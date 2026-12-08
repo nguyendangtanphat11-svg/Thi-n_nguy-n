@@ -1,7 +1,7 @@
 import type {Prisma} from '../../generated/prisma/client.js';
 import {CommunityError} from '../../errors/community.error.js';
 import {assertOne} from '../organizations/profile.repository.js';
-import {CAMPAIGN_PROGRESS_WRITE_ENABLED} from './campaign-progress.policy.js';
+import {campaignProgressWriteEnabled} from './campaign-progress.policy.js';
 import {encodeProgressEntry, type ProgressEntry} from './campaign-progress.dto.js';
 
 export const campaignReportSelection={id:true,campaign_id:true,content:true,created_at:true} as const;
@@ -15,7 +15,7 @@ export function campaignReportRow(tx:Prisma.TransactionClient,campaignId:bigint,
 }
 // Future internal use only: caller must hold organization lock and re-check eligibility.
 export async function appendCampaignReport(tx:Prisma.TransactionClient,campaignId:bigint,actorId:bigint,entry:Extract<ProgressEntry,{kind:'REPORT'}>){
- if(!CAMPAIGN_PROGRESS_WRITE_ENABLED)throw new CommunityError('FORBIDDEN');
+ if(!campaignProgressWriteEnabled())throw new CommunityError('FORBIDDEN');
  if(campaignId<=0n||actorId<=0n||entry.kind!=='REPORT')throw new CommunityError('CONFLICT');
  const content=encodeProgressEntry(entry);
  assertOne(await tx.$executeRaw`INSERT INTO campaign_reports (campaign_id,author_id,content) VALUES (${campaignId},${actorId},${content})`);
@@ -27,7 +27,7 @@ export async function appendCampaignReport(tx:Prisma.TransactionClient,campaignI
  return row;
 }
 export async function auditCampaignReport(tx:Prisma.TransactionClient,actorId:bigint,organizationId:bigint,campaignId:bigint,reportId:bigint){
- if(!CAMPAIGN_PROGRESS_WRITE_ENABLED)throw new CommunityError('FORBIDDEN');
+ if(!campaignProgressWriteEnabled())throw new CommunityError('FORBIDDEN');
  const details=JSON.stringify({organizationId:String(organizationId),reportId:String(reportId)});
  assertOne(await tx.$executeRaw`INSERT INTO audit_logs (actor_id,entity_type,entity_id,action,details) VALUES (${actorId},'CAMPAIGN',${campaignId},'CAMPAIGN_REPORT_CREATE',${details})`);
 }

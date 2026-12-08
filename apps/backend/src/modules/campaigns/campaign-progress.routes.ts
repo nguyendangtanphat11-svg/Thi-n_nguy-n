@@ -1,9 +1,10 @@
 import { createCommunityRouter } from '../community/community-router.js';
-import { communityReadMiddleware } from '../../middlewares/community-http.middleware.js';
+import { communityReadMiddleware, communityWriteMiddleware } from '../../middlewares/community-http.middleware.js';
 import { actor, id, action } from '../organizations/organization.controller.js';
 import { campaignProgressHttpEnabled } from './campaign-progress-http.config.js';
-import { listCampaignUpdates, campaignUpdateDetail } from './campaign-update.service.js';
-import { listCampaignReports, campaignReportDetail } from './campaign-report.service.js';
+import {campaignProgressWriteEnabled} from './campaign-progress.policy.js';
+import { listCampaignUpdates, campaignUpdateDetail, createCampaignUpdate } from './campaign-update.service.js';
+import { listCampaignReports, campaignReportDetail, createCampaignReport } from './campaign-report.service.js';
 import { getCampaignProgressStatistics } from './campaign-progress-statistics.service.js';
 
 export function createCampaignProgressRouter() {
@@ -26,6 +27,37 @@ export function createCampaignProgressRouter() {
     router.get(base + '/reports', ...read, action(req => listCampaignReports(actor(req), id(req), id(req, 'campaignId'), req.query), {query: true}));
     router.get(base + '/reports/:reportId', ...read, action(req => campaignReportDetail(actor(req), id(req), id(req, 'campaignId'), id(req, 'reportId'))));
     router.get(base + '/progress/statistics', ...read, action(req => getCampaignProgressStatistics(actor(req), id(req), id(req, 'campaignId'))));
-    // No public, create, edit, delete, media or approval endpoints.
+    // Official structured progress entries only.
+    // No development demo or public mutation endpoint.
+    if(campaignProgressWriteEnabled()){
+
+      const write=[
+        ...communityWriteMiddleware("profileWrite","json"),
+        noStore
+      ];
+
+      router.post(
+        base+'/updates',
+        ...write,
+        action(req=>createCampaignUpdate(
+          actor(req),
+          id(req),
+          id(req,'campaignId'),
+          req.body
+        ),{created:true})
+      );
+
+      router.post(
+        base+'/reports',
+        ...write,
+        action(req=>createCampaignReport(
+          actor(req),
+          id(req),
+          id(req,'campaignId'),
+          req.body
+        ),{created:true})
+      );
+
+    }
   });
 }

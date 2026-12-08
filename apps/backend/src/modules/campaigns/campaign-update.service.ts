@@ -5,7 +5,10 @@ import {CommunityError} from '../../errors/community.error.js';
 import {profileTransaction} from '../organizations/profile.repository.js';
 import {managedContext,managedCampaign} from './campaign.repository.js';
 import {registrationContext} from './campaign-registration.repository.js';
-import {CAMPAIGN_PROGRESS_WRITE_ENABLED,canReadCampaignProgress,eligibleForProgressEntry} from './campaign-progress.policy.js';
+import {latestVerification} from '../organizations/verification.repository.js';
+import {latestCampaignVerification} from './campaign-verification.repository.js';
+import {MAX_PROGRESS_STATISTICS_ROWS} from './campaign-progress-statistics.dto.js';
+import {campaignProgressWriteEnabled,canReadCampaignProgress,eligibleForProgressEntry} from './campaign-progress.policy.js';
 import {campaignProgressQuerySchema,campaignUpdateCreateSchema} from './campaign-progress.validator.js';
 import {campaignProgressDto,type ProgressRow} from './campaign-progress.dto.js';
 import {campaignUpdatePage,campaignUpdateRow,appendCampaignUpdate,auditCampaignUpdate} from './campaign-update.repository.js';
@@ -40,10 +43,37 @@ export function campaignUpdateDetail(actor:CommunityActor,organizationId:bigint,
 export function createCampaignUpdate(actor:CommunityActor,organizationId:bigint,campaignId:bigint,input:unknown){
  const x=campaignUpdateCreateSchema.parse(input);
  return profileTransaction(actor,async(tx,p)=>{
-  if(!CAMPAIGN_PROGRESS_WRITE_ENABLED)throw new CommunityError('FORBIDDEN');
+  if(!campaignProgressWriteEnabled())throw new CommunityError('FORBIDDEN');
   const {managed,row}=await updateContext(tx,p,organizationId,campaignId);
   const ctx=await registrationContext(tx,{organization:managed.row,campaign:row});
+
+  if(process.env.NODE_ENV==='production'){
+
+   const officialOrg=await latestVerification(tx,organizationId);
+   const officialCampaign=await latestCampaignVerification(tx,campaignId);
+
+   if(
+    officialOrg?.review_note!=='PRODUCTION_INDEPENDENT_REVIEW'||
+    officialCampaign?.review_note!=='ORGANIZATION_DIRECT_PRODUCTION'
+   ){
+    throw new CommunityError('FORBIDDEN');
+   }
+
+  }
   if(!ctx.areaAndCategoryEligible||!eligibleForProgressEntry('UPDATE',p,ctx.organization,managed.m,ctx.campaign,ctx.organizationVerification,ctx.campaignVerification,ctx.now))throw new CommunityError('FORBIDDEN');
+  // The organization lock serializes all official appends.
+  const total=await tx.campaign_updates.count({
+   where:{campaign_id:campaignId}
+  });
+
+  if(total>=MAX_PROGRESS_STATISTICS_ROWS){
+   throw new CommunityError('CONFLICT');
+  }
+
+  if(!campaignProgressWriteEnabled()){
+   throw new CommunityError('FORBIDDEN');
+  }
+
   const entry=await appendCampaignUpdate(tx,campaignId,p.userId,{version:1,kind:'UPDATE',milestone:x.milestone});
   await auditCampaignUpdate(tx,p.userId,organizationId,campaignId,entry.id);
   return dto(entry,campaignId);
