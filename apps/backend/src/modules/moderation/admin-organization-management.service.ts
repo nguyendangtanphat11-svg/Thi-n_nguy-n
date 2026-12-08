@@ -165,13 +165,32 @@ async function deleteEligibleCampaign(
   });
 }
 
+// PROD-02.12B.4
+function requireProductionOrganizationManagementRead(): void {
+
+  if (process.env.NODE_ENV !== "production") {
+    gate();
+    return;
+  }
+
+  if (
+    process.env.PROD_COMMUNITY_READ_ENABLED !== "true" ||
+    process.env.PROD_ADMIN_DASHBOARD_ENABLED !== "true" ||
+    process.env.MODERATION_REVIEW_ENABLED !== "true"
+  ) {
+    throw new CommunityError(
+      "COMMUNITY_SERVICE_UNAVAILABLE"
+    );
+  }
+}
+
 export async function listAdminOrganizationRecords(
   actor:CommunityActor,
   kindInput:unknown,
   input:unknown
 ){
 
-  gate();
+  requireProductionOrganizationManagementRead();
 
   const kind=kindSchema.parse(kindInput);
   const query=listSchema.parse(input);
@@ -181,7 +200,7 @@ export async function listAdminOrganizationRecords(
 
     return await getPrismaClient().$transaction(async tx=>{
 
-      await requireModerationTransactionAuthorization(tx,actor);
+      await requireModerationTransactionAuthorization(tx,actor); requireProductionOrganizationManagementRead();
 
       const exact=query.q
         ?communityIdSchema.safeParse(query.q)
@@ -222,7 +241,7 @@ export async function listAdminOrganizationRecords(
 
         const page=finishCommunityPage(rows,query,r=>r.id);
 
-        await requireModerationTransactionAuthorization(tx,actor);
+        await requireModerationTransactionAuthorization(tx,actor); requireProductionOrganizationManagementRead();
 
         return {
           items:page.items.map(r=>({
@@ -271,7 +290,7 @@ export async function listAdminOrganizationRecords(
 
       const page=finishCommunityPage(rows,query,r=>r.id);
 
-      await requireModerationTransactionAuthorization(tx,actor);
+      await requireModerationTransactionAuthorization(tx,actor); requireProductionOrganizationManagementRead();
 
       return {
         items:page.items.map(r=>({
@@ -292,7 +311,10 @@ export async function listAdminOrganizationRecords(
         nextCursor:page.nextCursor
       };
 
-    },{isolationLevel:'Serializable'});
+    },{isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "ReadCommitted"
+        : "Serializable"});
 
   }catch(e){
     throw mapInteractionDatabaseError(e);
@@ -539,7 +561,7 @@ export async function readAdminOrganizationDetail(
   input:unknown
 ){
 
-  gate();
+  requireProductionOrganizationManagementRead();
 
   const kind=kindSchema.parse(kindInput);
   const id=BigInt(communityIdSchema.parse(idInput));
@@ -549,7 +571,7 @@ export async function readAdminOrganizationDetail(
   try{
     return await getPrismaClient().$transaction(async tx=>{
 
-      const admin=await requireModerationTransactionAuthorization(tx,actor);
+      const admin=await requireModerationTransactionAuthorization(tx,actor); requireProductionOrganizationManagementRead();
 
       if(kind==='organizations'){
 
@@ -622,7 +644,7 @@ export async function readAdminOrganizationDetail(
           members,query,r=>r.id
         );
 
-        await requireModerationTransactionAuthorization(tx,actor);
+        await requireModerationTransactionAuthorization(tx,actor); requireProductionOrganizationManagementRead();
 
         return {
           facts:[
@@ -678,7 +700,7 @@ export async function readAdminOrganizationDetail(
 
       const config=campaign.campaign_contribution_config;
 
-      await requireModerationTransactionAuthorization(tx,actor);
+      await requireModerationTransactionAuthorization(tx,actor); requireProductionOrganizationManagementRead();
 
       return {
         facts:[
@@ -698,7 +720,10 @@ export async function readAdminOrganizationDetail(
         nextCursor:null
       };
 
-    },{isolationLevel:'Serializable'});
+    },{isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "ReadCommitted"
+        : "Serializable"});
 
   }catch(e){
     throw mapInteractionDatabaseError(e);
