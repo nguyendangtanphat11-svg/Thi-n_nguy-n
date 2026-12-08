@@ -29,8 +29,27 @@ export async function listModerationCommunityQueue(actor:CommunityActor,input:un
  },{isolationLevel:"Serializable"});}catch(e){throw mapInteractionDatabaseError(e);}
 }
 const reportListSchema=communityPageQuerySchema.extend({status:z.enum(['ALL',...reportStatuses]).optional(),target:z.enum(['POST','COMMENT']).optional(),q:z.string().trim().min(1).max(100).optional()});
+// PROD-02.12C
+function requireProductionReportRead(): void {
+
+  if (process.env.NODE_ENV !== "production") {
+    gate();
+    return;
+  }
+
+  if (
+    process.env.PROD_COMMUNITY_READ_ENABLED !== "true" ||
+    process.env.PROD_ADMIN_DASHBOARD_ENABLED !== "true" ||
+    process.env.MODERATION_REVIEW_ENABLED !== "true"
+  ) {
+    throw new CommunityError(
+      "COMMUNITY_SERVICE_UNAVAILABLE"
+    );
+  }
+}
+
 export async function listAdminReports(actor:CommunityActor,input:unknown){
- gate();const q=reportListSchema.parse(input),w=buildCommunityPageWindow(q);
+ requireProductionReportRead();const q=reportListSchema.parse(input),w=buildCommunityPageWindow(q);
  try{return await getPrismaClient().$transaction(async tx=>{
   const admin=await requireModerationTransactionAuthorization(tx,actor);
   const term=q.q?.replace(/[\\%_]/g,c=>'\\'+c),exact=communityIdSchema.safeParse(q.q);
@@ -43,10 +62,13 @@ export async function listAdminReports(actor:CommunityActor,input:unknown){
     select:{id:true,post_id:true,comment_id:true,reason:true,status:true,created_at:true,
       users:{select:{user_profiles:{select:{display_name:true}}}},comments:{select:{post_id:true}}},orderBy:{id:'desc'},take:w.take});
   const page=finishCommunityPage(rows,q,r=>r.id);
-  await requireModerationTransactionAuthorization(tx,actor);gate();
+  await requireModerationTransactionAuthorization(tx,actor);requireProductionReportRead();
   return {items:page.items.map(r=>({id:String(r.id),postId:r.post_id===null?null:String(r.post_id),commentId:r.comment_id===null?null:String(r.comment_id),
     sourcePostId:String(r.post_id??r.comments?.post_id),reporter:r.users.user_profiles?.display_name??null,reason:r.reason,status:r.status,createdAt:r.created_at.toISOString()})),nextCursor:page.nextCursor};
- },{isolationLevel:'Serializable'});}catch(e){throw mapInteractionDatabaseError(e);}
+ },{isolationLevel:
+    process.env.NODE_ENV === "production"
+      ? "ReadCommitted"
+      : "Serializable"});}catch(e){throw mapInteractionDatabaseError(e);}
 }
 const targetPostSelect={id:true,title:true,content:true,status:true,deleted_at:true,updated_at:true} as const;
 async function findReport(tx:Prisma.TransactionClient,admin:bigint,id:bigint){
@@ -54,7 +76,7 @@ async function findReport(tx:Prisma.TransactionClient,admin:bigint,id:bigint){
    posts:{select:targetPostSelect},comments:{select:{id:true,post_id:true,content:true,status:true,deleted_at:true,posts:{select:targetPostSelect}}}}});
 }
 export async function readAdminReport(actor:CommunityActor,idInput:unknown){
- gate();const id=BigInt(communityIdSchema.parse(idInput));
+ requireProductionReportRead();const id=BigInt(communityIdSchema.parse(idInput));
  try{return await getPrismaClient().$transaction(async tx=>{
   const admin=await requireModerationTransactionAuthorization(tx,actor);
   const row=await findReport(tx,admin,id);if(!row)throw new CommunityError('NOT_FOUND');
@@ -62,13 +84,16 @@ export async function readAdminReport(actor:CommunityActor,idInput:unknown){
   if(!post||!target||!reportStatuses.some(s=>s===row.status))throw new CommunityError('CONFLICT');
   const history=await tx.audit_logs.findMany({where:{actor_id:admin,entity_type:'REPORT',entity_id:id,action:{in:['COMMUNITY_REPORT_RESOLVED','COMMUNITY_REPORT_DISMISSED']}},
     select:{id:true,action:true,created_at:true,details:true},orderBy:{id:'desc'},take:20});
-  await requireModerationTransactionAuthorization(tx,actor);gate();
+  await requireModerationTransactionAuthorization(tx,actor);requireProductionReportRead();
   const available=post.deleted_at===null&&target.deleted_at===null;
   return {id:String(row.id),status:row.status,revision:reportRevision(row),kind:row.comment_id===null?'POST':'COMMENT',
     postId:String(post.id),targetId:String(target.id),postTitle:post.deleted_at===null?post.title:null,
     targetStatus:target.deleted_at===null?target.status:'DELETED',content:available?target.content:null,
     reason:row.reason,history:history.map(h=>({id:String(h.id),decision:h.action==='COMMUNITY_REPORT_RESOLVED'?'RESOLVED':'DISMISSED',note:ownReportNote(h.details),createdAt:h.created_at.toISOString()}))};
- },{isolationLevel:'Serializable'});}catch(e){throw mapInteractionDatabaseError(e);}
+ },{isolationLevel:
+    process.env.NODE_ENV === "production"
+      ? "ReadCommitted"
+      : "Serializable"});}catch(e){throw mapInteractionDatabaseError(e);}
 }
 // A report decision does not implicitly change the reported content.
 // All callers must submit the revision returned by the reviewed detail.
