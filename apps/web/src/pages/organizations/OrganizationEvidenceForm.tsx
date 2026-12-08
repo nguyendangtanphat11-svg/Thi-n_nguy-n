@@ -1,4 +1,11 @@
 import {
+  submitProductionEvidence,
+  productionEvidenceTypes,
+  productionEvidenceLabels,
+  type ProductionEvidenceType
+} from '../../features/organizations/production-organization.api';
+import type { ComponentProps } from 'react';
+import {
  useEffect,
  useRef,
  useState,
@@ -36,7 +43,7 @@ const documents=[
  }
 ] as const;
 
-export default function OrganizationEvidenceForm({
+function LocalOrganizationEvidenceForm({
  scope,
  profile,
  verificationId,
@@ -549,4 +556,200 @@ export default function OrganizationEvidenceForm({
 
  </section>;
 
+}
+
+// PROD-02.8F
+type ProductionFormProps =
+  ComponentProps<typeof LocalOrganizationEvidenceForm>;
+
+function ProductionOrganizationEvidenceForm({
+  scope,
+  profile,
+  verificationId,
+  onCancel,
+  onSaved
+}: ProductionFormProps) {
+
+  const [type, setType] =
+    useState<ProductionEvidenceType>("PUBLIC_CHARTER");
+
+  const [content, setContent] = useState("");
+  const [confirmed, setConfirmed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [unknown, setUnknown] = useState(false);
+
+  const active = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => active.current?.abort();
+  }, []);
+
+  const bytes = new TextEncoder().encode(content).length;
+
+  const allowed =
+    !busy &&
+    !unknown &&
+    confirmed &&
+    validEvidenceContent(content);
+
+  async function submit() {
+
+    if (!allowed || active.current) return;
+
+    const controller = new AbortController();
+
+    active.current = controller;
+    setBusy(true);
+
+    try {
+
+      await submitProductionEvidence(
+        scope,
+        profile.id,
+        verificationId,
+        profile.updatedAt,
+        type,
+        content,
+        confirmed,
+        controller.signal
+      );
+
+      if (!controller.signal.aborted) {
+        setContent("");
+        setConfirmed(false);
+        onSaved();
+      }
+
+    } catch {
+
+      if (!controller.signal.aborted) {
+        setUnknown(true);
+      }
+
+    } finally {
+
+      if (active.current === controller) {
+        active.current = null;
+
+        if (!controller.signal.aborted) {
+          setBusy(false);
+        }
+      }
+    }
+  }
+
+  return (
+    <section className="cco-panel cco-content">
+
+      <h2>Minh chứng xác minh tổ chức</h2>
+
+      <p>
+        Cung cấp thông tin tổ chức có thể xác minh độc lập.
+        Không gửi giấy tờ tùy thân hoặc dữ liệu cá nhân.
+      </p>
+
+      <form onSubmit={event => {
+        event.preventDefault();
+        void submit();
+      }}>
+
+        <label>
+          Loại minh chứng
+
+          <select
+            value={type}
+            disabled={busy || unknown}
+            onChange={event => {
+              const next = productionEvidenceTypes.find(
+                item => item === event.target.value
+              );
+
+              if (next) {
+                setType(next);
+                setConfirmed(false);
+              }
+            }}
+          >
+            {productionEvidenceTypes.map(item => (
+              <option key={item} value={item}>
+                {productionEvidenceLabels[item]}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label>
+          Nội dung minh chứng
+
+          <textarea
+            rows={8}
+            value={content}
+            disabled={busy || unknown}
+            onChange={event => {
+              setContent(event.target.value);
+              setConfirmed(false);
+            }}
+            placeholder="Nhập thông tin công khai của tổ chức..."
+          />
+        </label>
+
+        <p>{bytes.toLocaleString("vi-VN")} / 16.384 byte</p>
+
+        <label>
+          <input
+            type="checkbox"
+            checked={confirmed}
+            disabled={busy || unknown}
+            onChange={event =>
+              setConfirmed(event.target.checked)
+            }
+          />
+          Tôi xác nhận đây là thông tin tổ chức chính xác,
+          có thể kiểm chứng và không chứa dữ liệu cá nhân.
+        </label>
+
+        {unknown && (
+          <p role="alert">
+            Chưa xác nhận được kết quả lưu.
+            Hãy quay lại hồ sơ để kiểm tra trước khi gửi lại.
+          </p>
+        )}
+
+        <div className="cco-profile-actions">
+
+          <button
+            type="submit"
+            className="ccw-button ccw-primary"
+            disabled={!allowed}
+          >
+            {busy ? "Đang gửi..." : "Gửi minh chứng"}
+          </button>
+
+          <button
+            type="button"
+            className="ccw-button ccw-outline"
+            disabled={busy}
+            onClick={onCancel}
+          >
+            Quay lại hồ sơ
+          </button>
+
+        </div>
+      </form>
+    </section>
+  );
+}
+
+export default function OrganizationEvidenceForm(
+  props: ProductionFormProps
+) {
+
+  if (
+    import.meta.env.PROD &&
+    import.meta.env.VITE_PROD_ORGANIZATION_UI_ENABLED === "true"
+  ) {
+    return <ProductionOrganizationEvidenceForm {...props} />;
+  }
+
+  return <LocalOrganizationEvidenceForm {...props} />;
 }

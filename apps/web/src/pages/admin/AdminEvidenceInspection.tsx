@@ -1,9 +1,14 @@
+import {
+  approveProductionOrganization,
+  canApproveProductionEvidence
+} from '../../features/organizations/production-organization.api';
+import type { ComponentProps } from 'react';
 import {useEffect,useRef,useState} from 'react';
 import type {ReviewDetail} from '../../features/organizations/admin-organization-review.api';
 import {inspectEvidence,approveTestEvidence,canTestApproveSnapshot,type EvidenceInspection} from '../../features/organizations/admin-evidence-inspection.api';
 import './admin-evidence-inspection.css';
 const labels={PUBLIC_CHARTER:'Điều lệ công khai',PUBLIC_ACTIVITY_REPORT:'Báo cáo hoạt động công khai',ORGANIZATION_REGISTRATION:'Đăng ký tổ chức'};
-export function AdminEvidenceInspection({scope,detail,reload,back}:{scope:string;detail:ReviewDetail;reload:()=>void;back:()=>void}){
+function LocalAdminEvidenceInspection({scope,detail,reload,back}:{scope:string;detail:ReviewDetail;reload:()=>void;back:()=>void}){
  const [state,setState]=useState<'idle'|'loading'|'ready'|'error'|'approving'|'approved'|'unknown'>('idle');
  const [snapshot,setSnapshot]=useState<EvidenceInspection|null>(null);
  const [confirmed,setConfirmed]=useState(false);
@@ -189,4 +194,268 @@ export function AdminEvidenceInspection({scope,detail,reload,back}:{scope:string
   </small>
 
  </section></section>;
+}
+
+
+// PROD-02.8F
+type ProductionAdminProps =
+  ComponentProps<typeof LocalAdminEvidenceInspection>;
+
+function ProductionAdminEvidenceInspection({
+  scope,
+  detail,
+  reload,
+  back
+}: ProductionAdminProps) {
+
+  const [snapshot, setSnapshot] =
+    useState<EvidenceInspection | null>(null);
+
+  const [confirmed, setConfirmed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [unknown, setUnknown] = useState(false);
+  const [approved, setApproved] = useState(false);
+  const [error, setError] = useState("");
+
+  const active = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => active.current?.abort();
+  }, []);
+
+  async function inspect() {
+
+    if (active.current || unknown || approved) return;
+
+    const controller = new AbortController();
+    active.current = controller;
+
+    setBusy(true);
+    setError("");
+    setConfirmed(false);
+
+    try {
+
+      const result = await inspectEvidence(
+        scope,
+        detail.key,
+        detail.expectedUpdatedAt,
+        controller.signal
+      );
+
+      if (!controller.signal.aborted) {
+        setSnapshot(result);
+      }
+
+    } catch {
+
+      if (!controller.signal.aborted) {
+        setSnapshot(null);
+        setError("Không đọc được minh chứng.");
+      }
+
+    } finally {
+
+      if (active.current === controller) {
+        active.current = null;
+
+        if (!controller.signal.aborted) {
+          setBusy(false);
+        }
+      }
+    }
+  }
+
+  const eligible = snapshot !== null &&
+    canApproveProductionEvidence(
+      detail.key,
+      detail.expectedUpdatedAt,
+      snapshot
+    );
+
+  async function approve() {
+
+    if (
+      !snapshot ||
+      !eligible ||
+      !confirmed ||
+      active.current ||
+      unknown ||
+      approved
+    ) return;
+
+    const controller = new AbortController();
+    active.current = controller;
+
+    setBusy(true);
+    setError("");
+
+    try {
+
+      await approveProductionOrganization(
+        scope,
+        detail.key,
+        detail.expectedUpdatedAt,
+        snapshot,
+        confirmed,
+        controller.signal
+      );
+
+      if (!controller.signal.aborted) {
+        setApproved(true);
+        setSnapshot(null);
+        setConfirmed(false);
+      }
+
+    } catch {
+
+      if (!controller.signal.aborted) {
+        setUnknown(true);
+        setSnapshot(null);
+        setConfirmed(false);
+      }
+
+    } finally {
+
+      if (active.current === controller) {
+        active.current = null;
+
+        if (!controller.signal.aborted) {
+          setBusy(false);
+        }
+      }
+    }
+  }
+
+  if (detail.key.kind !== "organization") return null;
+
+  return (
+    <section className="ccar-inspection">
+
+      <h4>Xác minh tổ chức</h4>
+
+      <p>
+        ADMIN phải đối chiếu thông tin với nguồn độc lập.
+        Việc đọc minh chứng không tự động xác nhận tính xác thực.
+      </p>
+
+      {error && <p role="alert">{error}</p>}
+
+      {approved ? (
+        <>
+          <p role="status">
+            Tổ chức đã được phê duyệt.
+          </p>
+          <button type="button" onClick={back}>
+            Về danh sách tổ chức
+          </button>
+        </>
+      ) : unknown ? (
+        <>
+          <p role="alert">
+            Chưa xác nhận được kết quả phê duyệt.
+            Không gửi lại tự động.
+          </p>
+          <button type="button" onClick={reload}>
+            Tải lại hồ sơ
+          </button>
+        </>
+      ) : (
+        <>
+
+          {!snapshot && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void inspect()}
+            >
+              {busy ? "Đang tải..." : "Kiểm tra minh chứng"}
+            </button>
+          )}
+
+          {snapshot && (
+            <>
+
+              <p>
+                Đã tải {snapshot.items.length} tài liệu.
+              </p>
+
+              {snapshot.items.map(item => (
+                <details key={item.id}>
+                  <summary>
+                    {labels[item.documentType]} · #{item.id}
+                  </summary>
+
+                  <pre>{item.content}</pre>
+
+                  <p>SHA-256: <code>{item.digest}</code></p>
+                </details>
+              ))}
+
+              {!eligible ? (
+                <p role="status">
+                  Hồ sơ chưa đủ minh chứng bắt buộc.
+                </p>
+              ) : (
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={confirmed}
+                    disabled={busy}
+                    onChange={event =>
+                      setConfirmed(event.target.checked)
+                    }
+                  />
+
+                  Tôi đã xác minh độc lập tính xác thực
+                  của tổ chức và chịu trách nhiệm về quyết định.
+                </label>
+              )}
+
+              <button
+                type="button"
+                disabled={
+                  busy || !confirmed || !eligible
+                }
+                onClick={() => void approve()}
+              >
+                {busy ? "Đang xử lý..." : "Phê duyệt tổ chức"}
+              </button>
+
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  setSnapshot(null);
+                  setConfirmed(false);
+                }}
+              >
+                Ẩn minh chứng
+              </button>
+
+            </>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+export function AdminEvidenceInspection(
+  props: ProductionAdminProps
+) {
+
+  if (
+    import.meta.env.PROD &&
+    import.meta.env.VITE_PROD_ORGANIZATION_UI_ENABLED === "true"
+  ) {
+    return (
+      <ProductionAdminEvidenceInspection
+        key={props.detail.expectedUpdatedAt}
+        {...props}
+      />
+    );
+  }
+
+  return <LocalAdminEvidenceInspection {...props} />;
 }

@@ -319,7 +319,13 @@ function Profile({scope,id,back,canSubmit}:{scope:string;id:string;back:()=>void
 
  );
  const eligible=profile&&'data'in profile&&canSubmitOrganizationProfile(profile.data,loadedHistory,canSubmit);
- const evidenceId=profile&&'data'in profile?pendingEvidenceId(profile.data,loadedHistory,canSubmit&&import.meta.env.DEV&&import.meta.env.VITE_ORGANIZATION_EVIDENCE_ENABLED==='true'):null;
+ const evidenceId=profile&&'data'in profile?pendingEvidenceId(profile.data,loadedHistory,canSubmit&&(
+  (import.meta.env.DEV &&
+   import.meta.env.VITE_ORGANIZATION_EVIDENCE_ENABLED === "true")
+  ||
+  (import.meta.env.PROD &&
+   import.meta.env.VITE_PROD_ORGANIZATION_UI_ENABLED === "true")
+)):null;
  function returnFromEvidence(){setAttaching(false);refresh(n=>n+1);refreshHistory(n=>n+1);}
  if(attaching&&evidenceId&&profile&&'data'in profile)return <OrganizationEvidenceForm key={profile.data.updatedAt} scope={scope} profile={profile.data} verificationId={evidenceId} onCancel={returnFromEvidence} onSaved={()=>{setNotice('Đã gửi minh chứng. Chưa được phê duyệt.');returnFromEvidence();}}/>;
  function returnToProfile(){setSubmitting(false);refresh(n=>n+1);refreshHistory(n=>n+1);}
