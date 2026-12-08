@@ -29,15 +29,8 @@ function RegistrationFacts({row}:{row:CampaignRegistration}){return <dl classNam
 type Managed={orgId:string;campaign:CampaignProfile};
 function RegistrationControls({scope,row,managed,reload}:{scope:string;row:CampaignRegistration;managed?:Managed;reload:()=>void}){
  const action=registrationAction(row,!!managed);if(!action)return null;
- const labels={APPROVE:'Approve',CANCEL:'Hủy đăng ký',REJECT:'Từ chối đăng ký',REMOVE:'Loại bỏ đăng ký'};
- return <>{managed&&row.status==='PENDING'&&import.meta.env.PROD&&
- <ManagementAction
-  label={'Ch\u1ea5p nh\u1eadn \u0111\u0103ng k\u00fd'}
-  description={'X\u00e9t duy\u1ec7t \u0111\u0103ng k\u00fd theo s\u1ed1 l\u01b0\u1ee3ng c\u00f2n l\u1ea1i.'}
-  run={signal=>changeRegistration(scope,row,'APPROVE',{orgId:managed.orgId,campaignId:managed.campaign.id},signal)}
-  reload={reload}
- />}
- <ManagementAction label={labels[action]} description="Thao tác kết thúc lượt đăng ký hiện tại. Chưa hỗ trợ đăng ký lại. Backend kiểm tra quyền và trạng thái mới nhất." run={signal=>changeRegistration(scope,row,action,managed?{orgId:managed.orgId,campaignId:managed.campaign.id}:undefined,signal)} reload={reload}/></>;
+ const labels={CANCEL:'Hủy đăng ký',REJECT:'Từ chối đăng ký',REMOVE:'Loại bỏ đăng ký'};
+ return <ManagementAction label={labels[action]} description="Thao tác kết thúc lượt đăng ký hiện tại. Chưa hỗ trợ đăng ký lại. Backend kiểm tra quyền và trạng thái mới nhất." run={signal=>changeRegistration(scope,row,action,managed?{orgId:managed.orgId,campaignId:managed.campaign.id}:undefined,signal)} reload={reload}/>;
 }
 function Detail({scope,selected,managed,back}:{scope:string;selected:CampaignRegistration;managed?:Managed;back:()=>void}){
  const [rev,refresh]=useState(0);

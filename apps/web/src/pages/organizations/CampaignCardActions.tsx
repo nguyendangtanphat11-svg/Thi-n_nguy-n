@@ -3,6 +3,7 @@
 
 import {useEffect,useState} from 'react';
 
+import {publishProductionCampaign} from '../../features/organizations/production-organization.api';
 import {request}
   from '../../features/community/workspace-api';
 
@@ -85,6 +86,34 @@ export default function CampaignCardActions({
     action:'PUBLISH_DEMO'|'WITHDRAW',
     signal:AbortSignal
   ){
+
+    if(import.meta.env.PROD){
+
+      if(action==='PUBLISH_DEMO'){
+
+        await publishProductionCampaign(
+          scope,
+          orgId,
+          campaign.id,
+          campaign.updatedAt,
+          signal
+        );
+
+      }else{
+
+        await closeCampaign(
+          scope,
+          orgId,
+          campaign,
+          history,
+          'CANCEL',
+          signal
+        );
+
+      }
+
+      return;
+    }
 
     const result=await request(
       '/me/organizations/'+orgId+
@@ -263,12 +292,15 @@ export default function CampaignCardActions({
 
         }
 
-        {import.meta.env.DEV&&
-         ['PENDING','APPROVED'].includes(campaign.status)&&
+        {(
+          import.meta.env.DEV
+            ?['PENDING','APPROVED'].includes(campaign.status)
+            :import.meta.env.PROD&&canDelete
+         )&&
 
           <ManagementAction
-            label="Công bố chiến dịch mẫu"
-            description="Hiển thị chiến dịch mẫu tại Khám phá trên localhost, không nhận tiền thật. Chỉ công bố dữ liệu mẫu không chứa thông tin cá nhân."
+            label={import.meta.env.PROD?'C\u00f4ng b\u1ed1 chi\u1ebfn d\u1ecbch':'Công bố chiến dịch mẫu'}
+            description={import.meta.env.PROD?'C\u00f4ng b\u1ed1 chi\u1ebfn d\u1ecbch h\u1ee3p l\u1ec7.':'Hiển thị chiến dịch mẫu tại Khám phá trên localhost, không nhận tiền thật. Chỉ công bố dữ liệu mẫu không chứa thông tin cá nhân.'}
             run={signal=>publication('PUBLISH_DEMO',signal)}
             reload={reload}
           />

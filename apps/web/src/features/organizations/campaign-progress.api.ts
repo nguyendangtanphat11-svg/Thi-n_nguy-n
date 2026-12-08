@@ -40,39 +40,6 @@ function base(orgId:string,campaignId:string){return `/me/organizations/${id(org
 function segment(kind:Kind){return choice(kind,['UPDATE','REPORT'] as const)==='UPDATE'?'updates':'reports';}
 function get(scope:string,path:string,signal?:AbortSignal){if(!scope.trim())return fail();return request(path,scope,'GET',undefined,signal);}
 export const campaignProgressApi={
- async create(
-  scope:string,
-  orgId:string,
-  campaignId:string,
-  kind:Kind,
-  value:string,
-  signal?:AbortSignal
- ){
-
-  if(!scope.trim())return fail();
-
-  const body=kind==='UPDATE'
-   ?{milestone:choice(value,MILESTONES)}
-   :{outcome:choice(value,OUTCOMES)};
-
-  const saved=record(
-   await request(
-    `${base(orgId,campaignId)}/${segment(kind)}`,
-    scope,'POST',body,signal
-   ),
-   campaignId,
-   kind
-  );
-
-  const entry=saved.entry;
-
-  if(
-   !entry||
-   (entry.kind==='UPDATE'?entry.milestone:entry.outcome)!==value
-  )return fail();
-
-  return saved;
- },
  async list(scope:string,orgId:string,campaignId:string,kind:Kind,f:ProgressFilter={},signal?:AbortSignal){return page(await get(scope,`${base(orgId,campaignId)}/${segment(kind)}?${query(f)}`,signal),campaignId,kind,f);},
  async detail(scope:string,orgId:string,campaignId:string,kind:Kind,entryId:string,signal?:AbortSignal){return record(await get(scope,`${base(orgId,campaignId)}/${segment(kind)}/${id(entryId)}`,signal),campaignId,kind,entryId);},
  async statistics(scope:string,orgId:string,campaignId:string,signal?:AbortSignal){return stats(await get(scope,`${base(orgId,campaignId)}/progress/statistics`,signal),orgId,campaignId);},
