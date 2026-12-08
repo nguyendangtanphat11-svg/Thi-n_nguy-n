@@ -16,13 +16,37 @@ const querySchema = z.strictObject({
   limit: z.string().regex(/^(?:[1-9]|[12][0-9]|30)$/).transform(Number).optional(),
 });
 
+// PROD-02.12B.1A
+function requireProductionAdminUserRead(): void {
+
+  if (
+    process.env.NODE_ENV === "production" &&
+    process.env.PROD_ADMIN_USER_READ_ENABLED !== "true"
+  ) {
+
+    throw new CommunityError(
+      "COMMUNITY_SERVICE_UNAVAILABLE"
+    );
+  }
+}
+
 export async function listAdminUsers(actor: CommunityActor, input: unknown) {
   const query = querySchema.parse(input);
   const limit = query.limit ?? 20;
+  requireProductionAdminUserRead();
+
   try {
     return await getPrismaClient().$transaction(async tx => {
       const fresh = await requireCommunityActionSession(tx, actor);
       assertRoleManagementAccess(fresh.principal);
+
+      if (
+        process.env.NODE_ENV === "production" &&
+        !fresh.principal.user.roles.includes("ADMIN")
+      ) {
+
+        throw new CommunityError("FORBIDDEN");
+      }
       if (!fresh.principal.mfaVerifiedAt) throw new CommunityError('FORBIDDEN');
       const canReadIdentity = fresh.principal.permissions.includes('community.moderate');
       const filters: Prisma.usersWhereInput[] = [{ deleted_at: null }];
@@ -50,6 +74,16 @@ export async function listAdminUsers(actor: CommunityActor, input: unknown) {
       const page = rows.slice(0, limit);
       const current = await requireCommunityActionSession(tx, fresh);
       assertRoleManagementAccess(current.principal);
+
+      requireProductionAdminUserRead();
+
+      if (
+        process.env.NODE_ENV === "production" &&
+        !current.principal.user.roles.includes("ADMIN")
+      ) {
+
+        throw new CommunityError("FORBIDDEN");
+      }
       if (!current.principal.mfaVerifiedAt || (canReadIdentity && !current.principal.permissions.includes('community.moderate'))) throw new CommunityError('FORBIDDEN');
       return {
         items: page.map(row => {
@@ -64,16 +98,29 @@ export async function listAdminUsers(actor: CommunityActor, input: unknown) {
         }),
         nextCursor: rows.length > limit ? page[page.length - 1]!.id.toString() : null,
       };
-    }, { isolationLevel: 'Serializable', timeout: 15000 });
+    }, { isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "ReadCommitted"
+        : "Serializable", timeout: 15000 });
   } catch (error) { throw mapInteractionDatabaseError(error); }
 }
 
 export async function readAdminUser(actor: CommunityActor, rawId: unknown) {
   const id = BigInt(communityIdSchema.parse(rawId));
+  requireProductionAdminUserRead();
+
   try {
     return await getPrismaClient().$transaction(async tx => {
       const fresh = await requireCommunityActionSession(tx, actor);
       assertRoleManagementAccess(fresh.principal);
+
+      if (
+        process.env.NODE_ENV === "production" &&
+        !fresh.principal.user.roles.includes("ADMIN")
+      ) {
+
+        throw new CommunityError("FORBIDDEN");
+      }
       if (!fresh.principal.mfaVerifiedAt) throw new CommunityError('FORBIDDEN');
       const row = await tx.users.findFirst({where:{id,deleted_at:null},select:{
         id:true,status:true,email_verified_at:true,created_at:true,updated_at:true,email:true,
@@ -88,12 +135,25 @@ export async function readAdminUser(actor: CommunityActor, rawId: unknown) {
       const activeSessions = canInspectSessions ? await tx.user_sessions.count({where:{user_id:id,revoked_at:null,expires_at:{gt:new Date()}}}) : null;
       const current = await requireCommunityActionSession(tx, fresh);
       assertRoleManagementAccess(current.principal);
+
+      requireProductionAdminUserRead();
+
+      if (
+        process.env.NODE_ENV === "production" &&
+        !current.principal.user.roles.includes("ADMIN")
+      ) {
+
+        throw new CommunityError("FORBIDDEN");
+      }
       if (!current.principal.mfaVerifiedAt || (canReadIdentity && !current.principal.permissions.includes('community.moderate'))) throw new CommunityError('FORBIDDEN');
       return {userId:row.id.toString(),status:row.status,displayName:(canReadIdentity ? row.user_profiles : publicProfile)?.display_name??null,
         fullName:canReadIdentity ? row.user_profiles?.full_name??null : null, accountEmail:canReadIdentity ? row.email : null,
         hasPublicAvatar:row.status==='ACTIVE'&&publicProfile?.avatar_id!=null,emailVerified:row.email_verified_at!==null,
         createdAt:row.created_at.toISOString(),updatedAt:row.updated_at.toISOString(),protectedAccount,
         canEditPublicName:canReadIdentity&&row.user_profiles!==null,roles:[...new Set(row.user_roles_user_roles_user_idTousers.filter(r=>r.roles.is_active).map(r=>r.roles.code))].sort(),activeSessions};
-    },{isolationLevel:'Serializable',timeout:15000});
+    },{isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "ReadCommitted"
+        : "Serializable",timeout:15000});
   } catch(error) {throw mapInteractionDatabaseError(error);}
 }
