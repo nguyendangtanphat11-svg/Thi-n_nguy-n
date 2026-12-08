@@ -33,18 +33,57 @@ function messengerIdentity(actor: CommunityActor) {
 // Keep irreversible effects outside work. A MySQL deadlock rolls back the
 // entire transaction, so a retry must repeat its session and access checks.
 async function runMessengerTransactionWithLock<T>(actor: CommunityActor, work: (tx: Prisma.TransactionClient, uid: bigint) => Promise<T>, lockMode:'UPDATE'|'SHARE'): Promise<T> {
-  for (let attempt=0; attempt<3; attempt++) {
+  const production = process.env.NODE_ENV === "production";
+
+  // PROD-02.10A
+  function requireTransactionEnabled() {
+
     requireMessengerEnabled();
+
+    if (
+      production &&
+      process.env.PROD_MESSENGER_TRANSACTION_ENABLED !== "true"
+    ) {
+
+      throw new CommunityError(
+        "COMMUNITY_SERVICE_UNAVAILABLE"
+      );
+    }
+  }
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+
+    requireTransactionEnabled();
     const uid = messengerIdentity(actor);
     try {
       return await getPrismaClient().$transaction(async tx => {
         const fresh = await requireCommunityActionSession(tx,actor,lockMode);
         if (messengerIdentity(fresh)!==uid || !await createFriendshipRepository(tx).eligible(uid,false)) throw new CommunityError('FORBIDDEN');
         const result = await work(tx,uid);
-        if (messengerIdentity(await requireCommunityActionSession(tx,fresh,lockMode))!==uid) throw new CommunityError('FORBIDDEN');
-        requireMessengerEnabled();
+        if (
+          messengerIdentity(
+            await requireCommunityActionSession(
+              tx, fresh, lockMode
+            )
+          ) !== uid
+        ) {
+          throw new CommunityError("FORBIDDEN");
+        }
+
+        if (
+          production &&
+          !await createFriendshipRepository(tx)
+            .eligible(uid, false)
+        ) {
+          throw new CommunityError("FORBIDDEN");
+        }
+
+        requireTransactionEnabled();
+
         return result;
-      },{isolationLevel:'Serializable'});
+      },{isolationLevel: production
+        ? "ReadCommitted"
+        : "Serializable"});
     } catch (error: unknown) {
       if (!retryableMessengerDeadlock(error)) throw mapPostDatabaseError(error);
       if (attempt===2) throw new CommunityError('CONFLICT');
