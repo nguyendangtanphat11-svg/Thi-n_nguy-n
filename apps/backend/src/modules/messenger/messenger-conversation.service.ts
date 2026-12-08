@@ -73,6 +73,12 @@ function messengerIdentity(actor: CommunityActor) {
 async function runMessengerTransactionWithLock<T>(actor: CommunityActor, work: (tx: Prisma.TransactionClient, uid: bigint) => Promise<T>, lockMode:'UPDATE'|'SHARE',allowProductionDirectWrite=false): Promise<T> {
   const production = process.env.NODE_ENV === "production";
 
+  // TiDB does not provide MySQL shared-lock semantics.
+  // Retain authenticated session locking on production.
+  const sessionLockMode = production
+    ? 'UPDATE' as const
+    : lockMode;
+
   // PROD-02.10A
   function requireTransactionEnabled() {
 
@@ -104,14 +110,12 @@ async function runMessengerTransactionWithLock<T>(actor: CommunityActor, work: (
     const uid = messengerIdentity(actor);
     try {
       return await getPrismaClient().$transaction(async tx => {
-        const fresh = await requireCommunityActionSession(tx,actor,lockMode);
+        const fresh = await requireCommunityActionSession(tx,actor,sessionLockMode);
         if (messengerIdentity(fresh)!==uid || !await createFriendshipRepository(tx).eligible(uid,false)) throw new CommunityError('FORBIDDEN');
         const result = await work(tx,uid);
         if (
           messengerIdentity(
-            await requireCommunityActionSession(
-              tx, fresh, lockMode
-            )
+            await requireCommunityActionSession(tx,fresh,sessionLockMode)
           ) !== uid
         ) {
           throw new CommunityError("FORBIDDEN");
@@ -134,7 +138,45 @@ async function runMessengerTransactionWithLock<T>(actor: CommunityActor, work: (
           :'Serializable'
       });
     } catch (error: unknown) {
-      if (!retryableMessengerDeadlock(error)) throw mapPostDatabaseError(error);
+      if(!retryableMessengerDeadlock(error)){
+
+if (
+    process.env.NODE_ENV === 'production' &&
+    error instanceof Error &&
+    !(error instanceof CommunityError)
+) {
+    const failure = error as Error & {
+        code?: unknown;
+        meta?: {
+            code?: unknown;
+            driverAdapterError?: {
+                cause?: {
+                    originalCode?: unknown;
+                };
+            };
+        };
+    };
+
+    const safeCode = (value: unknown) => {
+        const text = String(value ?? '');
+        return /^[A-Za-z0-9_]{1,32}$/.test(text)
+            ? text
+            : undefined;
+    };
+
+    console.error('[PROD MESSENGER ERROR]', {
+        name: safeCode(failure.name),
+        code: safeCode(failure.code),
+        databaseCode: safeCode(
+            failure.meta?.driverAdapterError
+                ?.cause?.originalCode
+            ?? failure.meta?.code
+        )
+    });
+}
+
+        throw mapPostDatabaseError(error);
+    }
       if (attempt===2) throw new CommunityError('CONFLICT');
       await delay(5*(attempt+1)+Math.floor(Math.random()*5));
     }

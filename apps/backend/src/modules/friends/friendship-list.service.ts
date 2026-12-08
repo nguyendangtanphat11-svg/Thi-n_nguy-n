@@ -59,5 +59,46 @@ export async function listFriendPeople(actor:CommunityActor,kind:FriendListKind,
   const items=rows.map(r=>({userId:r.userId.toString(),displayName:r.displayName,avatarMediaId:null,profileVisible:Boolean(r.isPublic),relationship:r.relationship,version:r.version?.toString()??null}));
   if(identity(await requireCommunityActionSession(tx,fresh))!==uid)throw new CommunityError('FORBIDDEN');
   requireEnabled();return finishFriendPage(items,limit);
- },{isolationLevel:'Serializable'});}catch(e){throw mapPostDatabaseError(e);}
+ },{isolationLevel:
+            process.env.NODE_ENV === 'production'
+                ? 'RepeatableRead'
+                : 'Serializable'});}catch(e){
+
+if (
+    process.env.NODE_ENV === 'production' &&
+    e instanceof Error &&
+    !(e instanceof CommunityError)
+) {
+    const failure = e as Error & {
+        code?: unknown;
+        meta?: {
+            code?: unknown;
+            driverAdapterError?: {
+                cause?: {
+                    originalCode?: unknown;
+                };
+            };
+        };
+    };
+
+    const safeCode = (value: unknown) => {
+        const text = String(value ?? '');
+        return /^[A-Za-z0-9_]{1,32}$/.test(text)
+            ? text
+            : undefined;
+    };
+
+    console.error('[PROD FRIENDSHIP ERROR]', {
+        name: safeCode(failure.name),
+        code: safeCode(failure.code),
+        databaseCode: safeCode(
+            failure.meta?.driverAdapterError
+                ?.cause?.originalCode
+            ?? failure.meta?.code
+        )
+    });
+}
+
+        throw mapPostDatabaseError(e);
+    }
 }
