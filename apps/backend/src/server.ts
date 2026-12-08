@@ -1,3 +1,4 @@
+import { startR2MediaDeleteWorker } from "./modules/media/media-r2-delete-queue.service.js";
 import {
   createServer,
 } from "node:http";
@@ -135,6 +136,7 @@ const io =
 // ==================================================
 
 let shuttingDown = false;
+let stopR2DeleteWorker: (() => void) | undefined;
 
 type ShutdownReason =
   | NodeJS.Signals
@@ -154,6 +156,7 @@ async function shutdown(
   }
 
   shuttingDown = true;
+  stopR2DeleteWorker?.();
 
   console.info(
     `Community Connect đang dừng (${reason}).`,
@@ -286,6 +289,10 @@ server.once(
 // ==================================================
 // START HTTP SERVER
 // ==================================================
+
+server.once("listening", () => {
+  stopR2DeleteWorker = startR2MediaDeleteWorker();
+});
 
 server.listen(
 

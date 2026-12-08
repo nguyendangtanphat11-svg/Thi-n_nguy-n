@@ -1,3 +1,4 @@
+import { enqueueR2MediaDelete } from "../media/media-r2-delete-queue.service.js";
 import { z } from "zod";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { adminMediaStates, adminMediaActionAllowed } from "./admin-media-policy.js";
@@ -11,7 +12,28 @@ import { requireModerationTransactionAuthorization } from "./moderation.authoriz
 import { createMediaReadRepository } from "../media/media.repository.js";
 import { readVerifiedCommunityBytes, deleteCommittedCommunityMedia } from "../media/media-storage.service.js";
 import { mapInteractionDatabaseError } from "../interactions/interaction-error.policy.js";
-function gate(){if(process.env.MODERATION_REVIEW_ENABLED!=="true"||!["development","test"].includes(process.env.NODE_ENV??""))throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");}
+// FIX-PROD-02.5.4D.1
+function gate() {
+
+  if (process.env.NODE_ENV === "production") {
+
+    if (
+      process.env.PROD_ADMIN_MEDIA_READ_ENABLED !== "true" ||
+      process.env.PROD_R2_READ_ENABLED !== "true"
+    ) {
+      throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
+    }
+
+    return;
+  }
+
+  if (
+    process.env.MODERATION_REVIEW_ENABLED !== "true" ||
+    !["development", "test"].includes(process.env.NODE_ENV ?? "")
+  ) {
+    throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
+  }
+}
 async function readAdminPostMedia(actor:CommunityActor,postInput:unknown,mediaInput:unknown,video:boolean){
  const postId=BigInt(communityIdSchema.parse(postInput)),mediaId=BigInt(communityIdSchema.parse(mediaInput));
  async function load(){gate();return getPrismaClient().$transaction(async tx=>{
@@ -24,7 +46,7 @@ async function readAdminPostMedia(actor:CommunityActor,postInput:unknown,mediaIn
   const d=audit?.details;const hash=d&&typeof d==="object"&&!Array.isArray(d)&&typeof d.mediaSha256==="string"?d.mediaSha256:null;
   if(link.media.facts.status==="APPROVED"&&(!hash||!(/^[a-f0-9]{64}$/).test(hash)))throw new CommunityError("MEDIA_UNAVAILABLE");
   await requireModerationTransactionAuthorization(tx,actor);gate();return {link,hash};
- },{isolationLevel:"Serializable"});}
+ },{isolationLevel: process.env.NODE_ENV === "production" ? "ReadCommitted" : "Serializable"});}
  try{const before=await load();const mime=before.link.media.metadata.mime_type;
  if(video && mime!=="video/mp4")throw new CommunityError("NOT_FOUND");
  if(!video&&mime==="video/mp4")return {mimeType:mime,bytes:null};
@@ -50,7 +72,27 @@ const manageSchema=z.strictObject({postId:communityIdSchema,action:z.enum(['HIDE
 function revision(value:unknown):string {
   return createHash('sha256').update(JSON.stringify(value,(_key,v:unknown)=>typeof v==='bigint'?v.toString():v)).digest('hex');
 }
-function writeGate(){gate();if(process.env.MODERATION_WRITE_ENABLED!=='true')throw new CommunityError('COMMUNITY_SERVICE_UNAVAILABLE');}
+function writeGate() {
+
+  gate();
+
+  if (process.env.NODE_ENV === "production") {
+
+    if (
+      process.env.PROD_ADMIN_MEDIA_DELETE_ENABLED !== "true" ||
+      process.env.PROD_R2_DELETE_QUEUE_ENABLED !== "true" ||
+      process.env.PROD_R2_WRITE_ENABLED !== "true"
+    ) {
+      throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
+    }
+
+    return;
+  }
+
+  if (process.env.MODERATION_WRITE_ENABLED !== "true") {
+    throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
+  }
+}
 // Reuse the canonical link repository: single personal-post attachment, active owner,
 // canonical storage metadata and no unrelated or profile usage. No storage path in DTO.
 async function loadLink(tx:Prisma.TransactionClient,postId:bigint,mediaId:bigint,moderator:bigint){
@@ -87,7 +129,7 @@ export async function listAdminPostMedia(actor:CommunityActor,input:unknown) {
         mimeType:m.mime_type,sizeBytes:String(m.file_size),status:m.status,visibility:m.visibility,createdAt:m.created_at.toISOString(),revision:candidate.revision});
     }
     await requireModerationTransactionAuthorization(tx,actor);gate();return {items,nextCursor:page.nextCursor};
-  },{isolationLevel:'Serializable'});}catch(e){throw mapInteractionDatabaseError(e);}
+  },{isolationLevel: process.env.NODE_ENV === "production" ? "ReadCommitted" : "Serializable"});}catch(e){throw mapInteractionDatabaseError(e);}
 }
 export async function manageAdminMedia(
   actor:CommunityActor,
@@ -103,12 +145,155 @@ export async function manageAdminMedia(
   const body=manageSchema.parse(input);
   const postId=BigInt(body.postId);
 
+  const production = process.env.NODE_ENV === "production";
+
+  if (production && body.action !== "DELETE") {
+    throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
+  }
+
   try{
+
+    const verified = production
+      ? await (async () => {
+
+          const snapshot = await getPrismaClient().$transaction(
+            async tx => {
+
+              const admin =
+                await requireModerationTransactionAuthorization(tx, actor);
+
+              const candidate =
+                await loadLink(tx, postId, mediaId, admin);
+
+              if (!candidate) {
+                throw new CommunityError("NOT_FOUND");
+              }
+
+              if (
+                candidate.revision !== body.revision ||
+                !adminMediaActionAllowed(
+                  candidate.link.media.facts.status,
+                  body.action
+                )
+              ) {
+                throw new CommunityError("CONFLICT");
+              }
+
+              await requireModerationTransactionAuthorization(tx, actor);
+
+              return candidate;
+            },
+            { isolationLevel: "ReadCommitted" }
+          );
+
+          const hash = createHash("sha256")
+            .update(await readVerifiedCommunityBytes(snapshot.link.media))
+            .digest("hex");
+
+          return { snapshot, hash };
+
+        })()
+      : null;
 
     const result=await getPrismaClient().$transaction(async tx=>{
 
       const admin=await requireModerationTransactionAuthorization(tx,actor);
+
+      if (verified) {
+
+        const owner = verified.snapshot.link.media.facts.uploader.id;
+
+        await tx.$queryRaw`
+          SELECT id FROM users
+          WHERE id = ${owner}
+          FOR UPDATE
+        `;
+
+        await tx.$queryRaw`
+          SELECT id FROM posts
+          WHERE id = ${postId}
+          FOR UPDATE
+        `;
+
+        await tx.$queryRaw`
+          SELECT id FROM media_files
+          WHERE id = ${mediaId}
+          FOR UPDATE
+        `;
+
+        const fk = await tx.$queryRaw<
+          {enabled: bigint | number}[]
+        >`SELECT @@foreign_key_checks AS enabled`;
+
+        if (Number(fk[0]?.enabled) !== 1) {
+          throw new CommunityError("CONFLICT");
+        }
+
+        const refs = await tx.$queryRaw<
+          {table_name: string; delete_rule: string}[]
+        >`
+          SELECT k.TABLE_NAME AS table_name,
+                 r.DELETE_RULE AS delete_rule
+          FROM information_schema.KEY_COLUMN_USAGE k
+          JOIN information_schema.REFERENTIAL_CONSTRAINTS r
+            ON r.CONSTRAINT_SCHEMA = k.CONSTRAINT_SCHEMA
+           AND r.CONSTRAINT_NAME = k.CONSTRAINT_NAME
+           AND r.TABLE_NAME = k.TABLE_NAME
+          WHERE k.REFERENCED_TABLE_SCHEMA = DATABASE()
+            AND k.REFERENCED_TABLE_NAME = 'media_files'
+        `;
+
+        const expected: Record<string, number> = {
+          campaign_media: 1,
+          campaign_reports: 1,
+          campaign_updates: 1,
+          community_groups: 2,
+          handover_media: 1,
+          incident_media: 1,
+          incident_updates: 1,
+          locations: 1,
+          message_attachments: 1,
+          organizations: 2,
+          post_media: 1,
+          resource_images: 1,
+          support_request_media: 1,
+          support_requests: 1,
+          support_updates: 1,
+          user_profiles: 2,
+          verification_documents: 1,
+          volunteer_task_updates: 1,
+        };
+
+        const actual: Record<string, number> = {};
+
+        for (const ref of refs) {
+
+          if (
+            !Object.hasOwn(expected, ref.table_name) ||
+            !["RESTRICT", "NO ACTION"].includes(ref.delete_rule)
+          ) {
+            throw new CommunityError("CONFLICT");
+          }
+
+          actual[ref.table_name] =
+            (actual[ref.table_name] ?? 0) + 1;
+        }
+
+        if (Object.entries(expected).some(
+          ([name, count]) => actual[name] !== count
+        )) {
+          throw new CommunityError("CONFLICT");
+        }
+      }
+
       const candidate=await loadLink(tx,postId,mediaId,admin);
+
+      if (
+        verified &&
+        candidate?.revision !== verified.snapshot.revision
+      ) {
+        throw new CommunityError("CONFLICT");
+      }
 
       if(!candidate){
         throw new CommunityError('NOT_FOUND');
@@ -209,7 +394,7 @@ export async function manageAdminMedia(
         }
 
         // Verify the canonical file before changing the database.
-        await readVerifiedCommunityBytes(m);
+        if (!production) await readVerifiedCommunityBytes(m);
 
         const removedLink=await tx.post_media.deleteMany({
           where:{
@@ -259,6 +444,30 @@ export async function manageAdminMedia(
           where:{id:postId},
           data:{updated_at:new Date()}
         });
+
+        // Production: persist deletion job before committing.
+        if (production) {
+
+          if (!verified) {
+            throw new CommunityError("CONFLICT");
+          }
+
+          await enqueueR2MediaDelete(
+            tx,
+            m,
+            admin,
+            verified.hash
+          );
+
+          await requireModerationTransactionAuthorization(tx,actor);
+          writeGate();
+
+          return {
+            id: String(mediaId),
+            status: "DELETED",
+            cleanup: null
+          };
+        }
 
         // Cleanup metadata only; no media content or backup.
         const cleanup=await tx.audit_logs.create({
@@ -335,7 +544,7 @@ export async function manageAdminMedia(
       };
 
     },{
-      isolationLevel:'Serializable',
+      isolationLevel: process.env.NODE_ENV === "production" ? "ReadCommitted" : "Serializable",
       timeout:30000
     });
 
@@ -390,7 +599,10 @@ export async function manageAdminMedia(
 
     return {
       id:result.id,
-      status:result.status
+      status:result.status,
+      ...(production && result.status === "DELETED"
+        ? { storageCleanup: "QUEUED" }
+        : {})
     };
 
   }catch(e){

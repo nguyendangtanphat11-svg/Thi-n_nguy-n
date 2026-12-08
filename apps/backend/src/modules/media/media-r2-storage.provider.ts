@@ -636,7 +636,8 @@ export function createR2StorageProvider():
     // Never delete using a read-only provider.
 
     async deleteCommittedCandidate() {
-      return unavailable();
+      // Production committed deletion must use the durable queue.
+      unavailable();
     },
 
   };
