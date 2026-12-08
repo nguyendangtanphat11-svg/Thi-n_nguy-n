@@ -1,3 +1,7 @@
+import {
+  requireMessengerReadEnabled
+} from "./messenger-conversation.service.js";
+
 import type { Server } from 'socket.io';
 import { authenticateSession } from '../auth/session.service.js';
 import { isValidAccessTokenFormat } from '../auth/token.service.js';
@@ -6,9 +10,29 @@ import { getDirectConversation, requireMessengerEnabled } from './messenger-conv
 import { publishMessengerSignal, subscribeMessengerUser, type MessengerSignal } from './messenger-realtime.events.js';
 
 const attached = new WeakSet<Server>();
-export const messengerRealtimeEnabled = () => process.env.MESSENGER_REALTIME_ENABLED === 'true' &&
-  process.env.MESSENGER_ENABLED === 'true' && process.env.FRIENDSHIP_ENABLED === 'true' &&
-  ['development','test'].includes(process.env.NODE_ENV ?? '');
+// FIX-PROD-02.10C.1
+export const messengerRealtimeEnabled = () => {
+
+  const base =
+    process.env.MESSENGER_REALTIME_ENABLED === "true" &&
+    process.env.MESSENGER_ENABLED === "true" &&
+    process.env.FRIENDSHIP_ENABLED === "true";
+
+  if (!base) return false;
+
+  if (process.env.NODE_ENV === "production") {
+    return (
+      process.env.PROD_COMMUNITY_READ_ENABLED === "true" &&
+      process.env.PROD_MESSENGER_TRANSACTION_ENABLED === "true" &&
+      process.env.PROD_MESSENGER_READ_ENABLED === "true" &&
+      process.env.PROD_MESSENGER_REALTIME_ENABLED === "true"
+    );
+  }
+
+  return ["development", "test"].includes(
+    process.env.NODE_ENV ?? ""
+  );
+};
 const validId = (value: unknown): value is string => typeof value === 'string' && /^[1-9][0-9]{0,19}$/.test(value) && BigInt(value) <= 18446744073709551615n;
 const object = (value: unknown): value is Record<string,unknown> => value !== null && typeof value === 'object' && !Array.isArray(value);
 
@@ -19,7 +43,11 @@ export function attachMessengerSocket(io: Server): void {
   let handshakes = 0;
   async function authenticate(token: unknown) {
     if (!messengerRealtimeEnabled() || !isValidAccessTokenFormat(token)) throw Error('UNAUTHORIZED');
-    requireMessengerEnabled();
+    if (process.env.NODE_ENV === "production") {
+      requireMessengerReadEnabled();
+    } else {
+      requireMessengerEnabled();
+    }
     const principal = await authenticateSession(token);
     validatePrincipalAccess(principal);
     if (principal.user.roles.includes('ADMIN') || !principal.permissions.includes('message.use')) throw Error('UNAUTHORIZED');
@@ -60,7 +88,11 @@ export function attachMessengerSocket(io: Server): void {
           if(s.kind==='typing' && watched!==s.conversationId)continue;
           const a=await fresh();
           // Recheck participant, friendship and blocking for every event. No blind room broadcast.
-          try { await getDirectConversation(a,{conversationId:s.conversationId}); } catch { if(s.kind!=='changed'||process.env.MESSENGER_GROUP_ENABLED!=='true')continue;try{const {authorizeGroupSignal}=await import('./messenger-group.service.js');await authorizeGroupSignal(a,s.conversationId);}catch{continue;} }
+          try { await getDirectConversation(a,{conversationId:s.conversationId}); } catch { if(
+            process.env.NODE_ENV === "production" ||
+            s.kind !== "changed" ||
+            process.env.MESSENGER_GROUP_ENABLED !== "true"
+          ) continue;try{const {authorizeGroupSignal}=await import('./messenger-group.service.js');await authorizeGroupSignal(a,s.conversationId);}catch{continue;} }
           if(stopped||!socket.connected||!messengerRealtimeEnabled())break;
           if(s.kind==='changed')socket.emit('messenger:changed');
           else if(g===generation && watched===s.conversationId)socket.emit('messenger:typing',{conversationId:s.conversationId,typing:s.typing===true});

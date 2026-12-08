@@ -13,7 +13,12 @@ export function useMessengerRealtime(scope: string, conversationId: string|null,
   const watchRef=useRef<()=>void>(()=>{});
   const sendRef=useRef<(typing:boolean)=>void>(()=>{});
   useEffect(()=>{
-    if(import.meta.env.VITE_MESSENGER_REALTIME_ENABLED!=='true' || !scope)return;
+    if (
+      import.meta.env.VITE_MESSENGER_REALTIME_ENABLED !== "true" ||
+      !scope
+    ) return;
+
+    const realtimeOrigin = productionRealtimeOrigin();
     let disposed=false, generation=0, socket:Socket|undefined, tokenValue:string|undefined;
     let retry:ReturnType<typeof setTimeout>|undefined, watchRetry:ReturnType<typeof setTimeout>|undefined;
     let typingExpiry:ReturnType<typeof setTimeout>|undefined, changeTimer:ReturnType<typeof setTimeout>|undefined;
@@ -35,12 +40,15 @@ export function useMessengerRealtime(scope: string, conversationId: string|null,
     sendRef.current=(typing)=>{const id=watchedRef.current;const now=Date.now();if(!active()||!socket?.connected||!id||confirmedWatch!==id||now-lastTyping<1600)return;lastTyping=now;socket.emit('messenger:typing',{conversationId:id,typing});};
     const schedule=()=>{if(!active()||retry!==undefined)return;retry=setTimeout(()=>{retry=undefined;void connect();},10000);};
     async function connect(){
+
+      if (realtimeOrigin === null) return;
+
       const g=++generation;if(!active()){close();return;}
       try{
         const token=await sessionManager.getAccessToken();if(!active()||g!==generation)return;
         if(socket&&tokenValue===token&&(socket.connected||socket.active))return;
         close();tokenValue=token;
-        const s=io('/messenger',{auth:{token},autoConnect:false,reconnection:false});socket=s;
+        const s=io(`${realtimeOrigin}/messenger`,{auth:{token},autoConnect:false,reconnection:false});socket=s;
         s.on('connect',()=>{if(socket!==s||!active())return;watch();changed();});
         s.on('messenger:changed',()=>{if(socket===s)changed();});
         s.on('messenger:typing',(payload:unknown)=>{
@@ -57,4 +65,40 @@ export function useMessengerRealtime(scope: string, conversationId: string|null,
   },[scope]);
   useEffect(()=>{watchRef.current();},[conversationId]);
   return useCallback((typing:boolean)=>sendRef.current(typing),[]);
+}
+
+
+// FIX-PROD-02.10C.1
+function productionRealtimeOrigin(): string | null {
+
+  if (!import.meta.env.PROD) return "";
+
+  if (
+    import.meta.env.VITE_PROD_REALTIME_ENABLED !== "true"
+  ) return null;
+
+  const configured =
+    import.meta.env.VITE_PROD_REALTIME_ORIGIN;
+
+  if (typeof configured !== "string") return null;
+
+  try {
+
+    const url = new URL(configured.trim());
+
+    if (
+      url.protocol !== "https:" ||
+      url.username ||
+      url.password ||
+      url.search ||
+      url.hash ||
+      url.pathname !== "/"
+    ) return null;
+
+    return url.origin;
+
+  } catch {
+
+    return null;
+  }
 }
