@@ -10,19 +10,95 @@ type Identity = ReturnType<typeof requireCommunityActionIdentity>;
 export const selection = { id: true, created_by: true, name: true, description: true,
   area_id: true, status: true, created_at: true, updated_at: true } as const;
 export type OrganizationRow = Prisma.organizationsGetPayload<{select: typeof selection}>;
-export async function profileTransaction<T>(actor: CommunityActor,
-  run: (tx: Prisma.TransactionClient, principal: PrincipalFacts) => Promise<T>): Promise<T> {
+export async function profileTransaction<T>(
+  actor: CommunityActor,
+  run: (
+    tx: Prisma.TransactionClient,
+    principal: PrincipalFacts
+  ) => Promise<T>
+): Promise<T> {
+
+  // PROD-02.8A
+  const production = process.env.NODE_ENV === "production";
+
+  function requireEnabled() {
+    if (
+      production &&
+      process.env.PROD_ORGANIZATION_TRANSACTION_ENABLED !== "true"
+    ) {
+      throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
+    }
+  }
+
+  requireEnabled();
+
   try {
-    return await getPrismaClient().$transaction(async tx => {
-      const u: Identity = requireCommunityActionIdentity(await requireCommunityActionSession(tx, actor));
-      // Re-read active account/email facts in this transaction, not the request body.
-      const row = await tx.users.findFirst({where:{id:u.userId,status:'ACTIVE',deleted_at:null,email_verified_at:{not:null}},select:{id:true}});
-      if (!row) throw new CommunityError('FORBIDDEN');
-      return run(tx,{userId:u.userId,active:true,emailVerified:true,
-        roles:u.principal.user.roles, permissions:u.principal.permissions,
-        mfaVerified:Boolean(u.principal.mfaVerifiedAt)});
-    },{isolationLevel:'Serializable'});
-  } catch (error) { throw mapInteractionDatabaseError(error); }
+
+    return await getPrismaClient().$transaction(
+      async tx => {
+
+        const fresh = await requireCommunityActionSession(
+          tx,
+          actor
+        );
+
+        const u: Identity =
+          requireCommunityActionIdentity(fresh);
+
+        const row = await tx.users.findFirst({
+          where: {
+            id: u.userId,
+            status: "ACTIVE",
+            deleted_at: null,
+            email_verified_at: { not: null },
+          },
+          select: { id: true },
+        });
+
+        if (!row) {
+          throw new CommunityError("FORBIDDEN");
+        }
+
+        const principal: PrincipalFacts = {
+          userId: u.userId,
+          active: true,
+          emailVerified: true,
+          roles: u.principal.user.roles,
+          permissions: u.principal.permissions,
+          mfaVerified: Boolean(u.principal.mfaVerifiedAt),
+        };
+
+        const result = await run(tx, principal);
+
+        if (production) {
+
+          requireEnabled();
+
+          const finalActor =
+            await requireCommunityActionSession(tx, fresh);
+
+          const finalIdentity =
+            requireCommunityActionIdentity(finalActor);
+
+          if (finalIdentity.userId !== u.userId) {
+            throw new CommunityError("FORBIDDEN");
+          }
+        }
+
+        return result;
+
+      },
+      {
+        isolationLevel: production
+          ? "ReadCommitted"
+          : "Serializable",
+      }
+    );
+
+  } catch (error) {
+
+    throw mapInteractionDatabaseError(error);
+  }
 }
 export async function lockOrganization(tx: Prisma.TransactionClient, id: bigint) {
   const locked = await tx.$queryRaw<{id:bigint}[]>`SELECT id FROM organizations WHERE id=${id} FOR UPDATE`;
