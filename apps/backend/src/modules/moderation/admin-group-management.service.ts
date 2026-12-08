@@ -41,11 +41,34 @@ const manageSchema=z.discriminatedUnion('action',[
   })
 ]);
 
+// PROD-02.12B.2D
+function requireProductionGroupManagement(write = false): void {
+
+  if (process.env.NODE_ENV !== "production") {
+    gate(write);
+    return;
+  }
+
+  if (
+    process.env.PROD_COMMUNITY_READ_ENABLED !== "true" ||
+    process.env.PROD_ADMIN_DASHBOARD_ENABLED !== "true" ||
+    process.env.MODERATION_REVIEW_ENABLED !== "true" ||
+    (
+      write &&
+      process.env.MODERATION_WRITE_ENABLED !== "true"
+    )
+  ) {
+    throw new CommunityError(
+      "COMMUNITY_SERVICE_UNAVAILABLE"
+    );
+  }
+}
+
 export async function listAdminGroups(
   actor:CommunityActor,
   input:unknown
 ){
-  gate();
+  requireProductionGroupManagement();
 
   const query=listSchema.parse(input);
   const window=buildCommunityPageWindow(query);
@@ -99,6 +122,7 @@ export async function listAdminGroups(
       const page=finishCommunityPage(rows,query,r=>r.id);
 
       await requireModerationTransactionAuthorization(tx,actor);
+      requireProductionGroupManagement();
 
       return {
         items:page.items.map(r=>({
@@ -117,7 +141,10 @@ export async function listAdminGroups(
         nextCursor:page.nextCursor
       };
 
-    },{isolationLevel:'Serializable'});
+    },{isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "ReadCommitted"
+        : "Serializable"});
 
   }catch(e){
     throw mapInteractionDatabaseError(e);
@@ -129,10 +156,23 @@ export async function manageAdminGroup(
   idInput:unknown,
   input:unknown
 ){
-  gate(true);
+  requireProductionGroupManagement(true);
 
   const id=BigInt(communityIdSchema.parse(idInput));
   const body=manageSchema.parse(input);
+
+  const allowedProductionActions: readonly string[] = [
+    "EDIT"
+  ];
+
+  if (
+    process.env.NODE_ENV === "production" &&
+    !allowedProductionActions.includes(body.action)
+  ) {
+    throw new CommunityError(
+      "COMMUNITY_SERVICE_UNAVAILABLE"
+    );
+  }
 
   try{
     return await getPrismaClient().$transaction(async tx=>{
@@ -194,7 +234,7 @@ export async function manageAdminGroup(
         });
 
         await requireModerationTransactionAuthorization(tx,actor);
-        gate(true);
+        requireProductionGroupManagement(true);
 
         return {id:String(id),status:'UPDATED'};
       }
@@ -272,12 +312,15 @@ export async function manageAdminGroup(
       });
 
       await requireModerationTransactionAuthorization(tx,actor);
-      gate(true);
+      requireProductionGroupManagement(true);
 
       return {id:String(id),status:'DELETED'};
 
     },{
-      isolationLevel:'Serializable',
+      isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "ReadCommitted"
+        : "Serializable",
       timeout:15000
     });
 
@@ -516,7 +559,7 @@ export async function listAdminGroupMembers(
   input:unknown
 ){
 
-  gate();
+  requireProductionGroupManagement();
 
   const groupId=BigInt(
     communityIdSchema.parse(groupInput)
@@ -594,6 +637,7 @@ export async function listAdminGroupMembers(
       const page=finishCommunityPage(rows,query,r=>r.id);
 
       await requireModerationTransactionAuthorization(tx,actor);
+      requireProductionGroupManagement();
 
       return {
         items:page.items.map(r=>{
@@ -620,7 +664,10 @@ export async function listAdminGroupMembers(
         nextCursor:page.nextCursor
       };
 
-    },{isolationLevel:'Serializable'});
+    },{isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "ReadCommitted"
+        : "Serializable"});
 
   }catch(e){
     throw mapInteractionDatabaseError(e);
