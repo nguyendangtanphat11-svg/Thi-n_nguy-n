@@ -130,3 +130,72 @@ export async function writeSupportPublication<T>(
     throw mapInteractionDatabaseError(error);
   }
 }
+
+
+// PROD-02.9C
+export async function writeSupportRegistration<T>(
+  actor: CommunityActor,
+  work: (
+    tx: Prisma.TransactionClient,
+    identity: ReturnType<typeof requireCommunityActionIdentity>
+  ) => Promise<T>
+): Promise<T> {
+
+  if (process.env.NODE_ENV !== "production") {
+    return writeSupport(actor, work);
+  }
+
+  function requireEnabled() {
+
+    if (
+      process.env.PROD_AID_REGISTRATION_ENABLED !== "true" ||
+      process.env.SUPPORT_MANAGEMENT_ENABLED !== "true"
+    ) {
+      throw new CommunityError(
+        "COMMUNITY_SERVICE_UNAVAILABLE"
+      );
+    }
+  }
+
+  requireEnabled();
+
+  try {
+
+    return await supportDb().$transaction(
+      async tx => {
+
+        requireEnabled();
+
+        const fresh =
+          await requireCommunityActionSession(tx, actor);
+
+        const identity =
+          requireCommunityActionIdentity(fresh);
+
+        if (
+          identity.principal.user.roles.includes("ADMIN")
+        ) {
+          throw new CommunityError("FORBIDDEN");
+        }
+
+        const result = await work(tx, identity);
+
+        await requireCommunityActionSession(tx, fresh);
+
+        requireEnabled();
+
+        return result;
+
+      },
+      {
+        isolationLevel: "ReadCommitted",
+        timeout: 15000,
+        maxWait: 5000,
+      }
+    );
+
+  } catch (error) {
+
+    throw mapInteractionDatabaseError(error);
+  }
+}

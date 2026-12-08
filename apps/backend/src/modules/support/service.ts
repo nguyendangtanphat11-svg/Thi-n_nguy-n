@@ -1,3 +1,5 @@
+// PROD-02.9C
+import { writeSupportRegistration } from "./repository.js";
 // PROD-02.9B
 import { writeSupportPublication } from "./repository.js";
 // PROD-02.9A
@@ -557,11 +559,43 @@ export function assign(actor:CommunityActor,id:bigint,input:unknown) {
   });
 }
 export function createPledge(actor:CommunityActor,id:bigint,input:unknown) {
-  return writeSupport(actor,async(tx,user)=>{
+  return writeSupportRegistration(actor,async(tx,user)=>{
     const whole=await isWholePackage(tx,'SUPPORT_REQUEST',id);
     if(whole)await tx.$queryRaw`SELECT id FROM support_requests WHERE id=${id} FOR UPDATE`;
+    if (
+      process.env.NODE_ENV === "production" &&
+      !whole
+    ) {
+      throw new CommunityError(
+        "COMMUNITY_SERVICE_UNAVAILABLE"
+      );
+    }
+
     await assertLegacyAidV1(tx,'SUPPORT',id);
     const row=await getRequest(tx,id);
+    if (process.env.NODE_ENV === "production") {
+
+      const blocked = await tx.user_blocks.findFirst({
+        where: {
+          OR: [
+            {
+              blocker_id: user.userId,
+              blocked_id: row.requester_id
+            },
+            {
+              blocker_id: row.requester_id,
+              blocked_id: user.userId
+            }
+          ]
+        },
+        select: { id: true }
+      });
+
+      if (blocked) {
+        throw new CommunityError("NOT_FOUND");
+      }
+    }
+
     if(row.requester_id===user.userId||!user.principal.permissions.includes(PERMISSIONS.SUPPORT_PLEDGE))throw new CommunityError('FORBIDDEN');
     assertStatus(row.status,['APPROVED']);
     if(!await tx.users.findFirst({where:{id:row.requester_id,status:'ACTIVE',deleted_at:null},select:{id:true}}))throw new CommunityError('NOT_FOUND');
@@ -679,13 +713,70 @@ export function listPledges(actor:CommunityActor,input:unknown,requestId?:bigint
 }
 export function decidePledge(actor:CommunityActor,id:bigint,input:unknown,cancel=false) {
   const next=cancel?'CANCELLED':schema.decisionBody.parse(input).decision;
-  return writeSupport(actor,async(tx,user)=>{
+  return writeSupportRegistration(actor,async(tx,user)=>{
     const pledge=await tx.support_pledges.findUnique({where:{id},select:{id:true,status:true,pledger_id:true,support_request_id:true,organization_id:true}});
     if(!pledge||pledge.organization_id!==null)throw new CommunityError('NOT_FOUND');
     const whole=await isWholePackage(tx,'SUPPORT_REQUEST',pledge.support_request_id);
     if(whole)await tx.$queryRaw`SELECT id FROM support_requests WHERE id=${pledge.support_request_id} FOR UPDATE`;
+    if (
+      process.env.NODE_ENV === "production" &&
+      !whole
+    ) {
+      throw new CommunityError(
+        "COMMUNITY_SERVICE_UNAVAILABLE"
+      );
+    }
+    if (process.env.NODE_ENV === "production") {
+
+      const current = await tx.support_pledges.findUnique({
+        where: { id },
+        select: {
+          status: true,
+          pledger_id: true,
+          support_request_id: true,
+          organization_id: true
+        }
+      });
+
+      if (
+        !current ||
+        current.status !== pledge.status ||
+        current.pledger_id !== pledge.pledger_id ||
+        current.support_request_id !== pledge.support_request_id ||
+        current.organization_id !== null
+      ) {
+        throw new CommunityError("CONFLICT");
+      }
+    }
+
     await assertLegacyAidV1(tx,'SUPPORT',pledge.support_request_id);
     const row=await getRequest(tx,pledge.support_request_id);
+    if (
+      process.env.NODE_ENV === "production" &&
+      next === "APPROVED"
+    ) {
+
+      const blocked = await tx.user_blocks.findFirst({
+        where: {
+          OR: [
+            {
+              blocker_id: row.requester_id,
+              blocked_id: pledge.pledger_id
+            },
+            {
+              blocker_id: pledge.pledger_id,
+              blocked_id: row.requester_id
+            }
+          ]
+        },
+        select: { id: true }
+      });
+
+      if (blocked) {
+        throw new CommunityError("CONFLICT");
+      }
+    }
+
     if(cancel){assertOwner(user.userId,pledge.pledger_id);if(!user.principal.permissions.includes(PERMISSIONS.SUPPORT_PLEDGE))throw new CommunityError('FORBIDDEN');}
     else{
       if(pledge.pledger_id===user.userId||(!whole&&row.requester_id===user.userId))throw new CommunityError('FORBIDDEN');

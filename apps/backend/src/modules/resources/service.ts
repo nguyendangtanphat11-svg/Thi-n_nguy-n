@@ -1,3 +1,5 @@
+// PROD-02.9C
+import { writeResourceRegistration } from "./repository.js";
 // PROD-02.9B
 import { writeResourcePublication } from "./repository.js";
 // PROD-02.9A
@@ -334,12 +336,44 @@ export function history(actor:CommunityActor,id:bigint,input:unknown){
   });
 }
 export function register(actor:CommunityActor,id:bigint,input:unknown){
-  return transaction(actor,async(tx,u)=>{
+  return writeResourceRegistration(actor,async(tx,u)=>{
     await assertLegacyAidV1(tx,'RESOURCE',id);
     const whole=await isWholePackage(tx,'RESOURCE',id);
     if(whole)await tx.$queryRaw`SELECT id FROM donation_resources WHERE id=${id} FOR UPDATE`;
+    if (
+      process.env.NODE_ENV === "production" &&
+      !whole
+    ) {
+      throw new CommunityError(
+        "COMMUNITY_SERVICE_UNAVAILABLE"
+      );
+    }
+
     const r=await tx.donation_resources.findFirst({where:{id,...visible(new Date())},select:selection});
     if(!r)throw new CommunityError('NOT_FOUND');
+    if (process.env.NODE_ENV === "production") {
+
+      const blocked = await tx.user_blocks.findFirst({
+        where: {
+          OR: [
+            {
+              blocker_id: u.userId,
+              blocked_id: r.donor_id
+            },
+            {
+              blocker_id: r.donor_id,
+              blocked_id: u.userId
+            }
+          ]
+        },
+        select: { id: true }
+      });
+
+      if (blocked) {
+        throw new CommunityError("NOT_FOUND");
+      }
+    }
+
     if(r.donor_id===u.userId)throw new CommunityError('FORBIDDEN');
     const x=whole?(z.strictObject({}).parse(input),{quantity:r.quantity_total.toFixed(3),message:undefined}):v.registrationBody.parse(input);
     if(whole&&(!r.quantity_reserved.isZero()||!r.quantity_delivered.isZero()||await tx.resource_requests.findFirst({
@@ -474,13 +508,70 @@ export function registrationDetail(actor:CommunityActor,id:bigint){
 }
 export function decideRegistration(actor:CommunityActor,id:bigint,input?:unknown){
   const action=input===undefined?'CANCELLED':v.reviewBody.parse(input).decision;
-  return transaction(actor,async(tx,u)=>{
+  return writeResourceRegistration(actor,async(tx,u)=>{
     const p=await tx.resource_requests.findUnique({where:{id},select:requestSelect});
     if(!p)throw new CommunityError('NOT_FOUND');
     const whole=await isWholePackage(tx,'RESOURCE',p.resource_id);
     if(whole)await tx.$queryRaw`SELECT id FROM donation_resources WHERE id=${p.resource_id} FOR UPDATE`;
+    if (
+      process.env.NODE_ENV === "production" &&
+      !whole
+    ) {
+      throw new CommunityError(
+        "COMMUNITY_SERVICE_UNAVAILABLE"
+      );
+    }
+    if (process.env.NODE_ENV === "production") {
+
+      const current = await tx.resource_requests.findUnique({
+        where: { id },
+        select: {
+          status: true,
+          requester_id: true,
+          resource_id: true,
+          quantity: true
+        }
+      });
+
+      if (
+        !current ||
+        current.status !== p.status ||
+        current.requester_id !== p.requester_id ||
+        current.resource_id !== p.resource_id ||
+        !current.quantity.equals(p.quantity)
+      ) {
+        throw new CommunityError("CONFLICT");
+      }
+    }
+
     await assertLegacyAidV1(tx,'RESOURCE',p.resource_id);
     const r=await resource(tx,p.resource_id);
+    if (
+      process.env.NODE_ENV === "production" &&
+      action === "APPROVED"
+    ) {
+
+      const blocked = await tx.user_blocks.findFirst({
+        where: {
+          OR: [
+            {
+              blocker_id: r.donor_id,
+              blocked_id: p.requester_id
+            },
+            {
+              blocker_id: p.requester_id,
+              blocked_id: r.donor_id
+            }
+          ]
+        },
+        select: { id: true }
+      });
+
+      if (blocked) {
+        throw new CommunityError("CONFLICT");
+      }
+    }
+
     owner(u.userId,action==='CANCELLED'?p.requester_id:r.donor_id);
     if(p.requester_id===r.donor_id)throw new CommunityError('CONFLICT');
     if(p.status!=='PENDING'&&!(action==='CANCELLED'&&p.status==='APPROVED'))throw new CommunityError('CONFLICT');

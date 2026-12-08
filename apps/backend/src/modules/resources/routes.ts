@@ -182,8 +182,57 @@ export function createResourceRouter(){
 
       }
 
-      // Registration, quantity and legacy review
-      // routes remain independently locked.
+      // PROD-02.9C
+      if (
+        process.env.PROD_AID_REGISTRATION_ENABLED === "true"
+      ) {
+
+        const registrationWrite =
+          communityWriteMiddleware("postWrite", "json");
+
+        const registrationEmpty =
+          communityWriteMiddleware("postWrite", "none");
+
+        router.post(
+          r + "/requests",
+          ...registrationWrite,
+          noStore,
+          action(
+            req => s.register(
+              actor(req), id(req), req.body
+            ),
+            { created: true }
+          )
+        );
+
+        router.post(
+          request + "/reviews",
+          ...registrationWrite,
+          noStore,
+          action(req =>
+            s.decideRegistration(
+              actor(req),
+              id(req, "requestId"),
+              req.body
+            )
+          )
+        );
+
+        router.post(
+          request + "/cancel",
+          ...registrationEmpty,
+          noStore,
+          action(req =>
+            s.decideRegistration(
+              actor(req),
+              id(req, "requestId")
+            )
+          )
+        );
+      }
+
+      // Agreement, completion and legacy review
+      // routes remain independently controlled.
       return;
     }
 
