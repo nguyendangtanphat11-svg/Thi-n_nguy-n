@@ -63,13 +63,33 @@ function hasDependencies(c:Record<string,number>){
   );
 }
 
+// PROD-02.12B.3
+function requireProductionAidRead(): void {
+
+  if (process.env.NODE_ENV !== "production") {
+    gate();
+    return;
+  }
+
+  if (
+    process.env.PROD_COMMUNITY_READ_ENABLED !== "true" ||
+    process.env.PROD_ADMIN_DASHBOARD_ENABLED !== "true" ||
+    process.env.MODERATION_REVIEW_ENABLED !== "true"
+  ) {
+
+    throw new CommunityError(
+      "COMMUNITY_SERVICE_UNAVAILABLE"
+    );
+  }
+}
+
 export async function listAdminAid(
   actor:CommunityActor,
   kindInput:unknown,
   input:unknown
 ){
 
-  gate();
+  requireProductionAidRead();
 
   const kind=kinds.parse(kindInput);
   const query=listSchema.parse(input);
@@ -78,7 +98,7 @@ export async function listAdminAid(
   try{
     return await getPrismaClient().$transaction(async tx=>{
 
-      await requireModerationTransactionAuthorization(tx,actor);
+      await requireModerationTransactionAuthorization(tx,actor); requireProductionAidRead();
 
       const exact=query.q
         ?communityIdSchema.safeParse(query.q)
@@ -127,7 +147,7 @@ export async function listAdminAid(
 
         const page=finishCommunityPage(rows,query,r=>r.id);
 
-        await requireModerationTransactionAuthorization(tx,actor);
+        await requireModerationTransactionAuthorization(tx,actor); requireProductionAidRead();
 
         return {
           items:page.items.map(r=>({
@@ -184,7 +204,7 @@ export async function listAdminAid(
 
       const page=finishCommunityPage(rows,query,r=>r.id);
 
-      await requireModerationTransactionAuthorization(tx,actor);
+      await requireModerationTransactionAuthorization(tx,actor); requireProductionAidRead();
 
       return {
         items:page.items.map(r=>({
@@ -206,7 +226,10 @@ export async function listAdminAid(
         nextCursor:page.nextCursor
       };
 
-    },{isolationLevel:'Serializable'});
+    },{isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "ReadCommitted"
+        : "Serializable"});
 
   }catch(e){
     throw mapInteractionDatabaseError(e);
