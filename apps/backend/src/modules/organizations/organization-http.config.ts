@@ -53,7 +53,22 @@ export function organizationEvidenceEnabled(
  mode:'submission'|'inspection'
 ):boolean{
 
- return organizationEvidenceTestEnabled(env,mode)||
+ if (env.NODE_ENV === "production") {
+    return (
+      env.PROD_ORGANIZATION_TRANSACTION_ENABLED === "true" &&
+      env.PROD_ORGANIZATION_API_ENABLED === "true" &&
+      env.PROD_ORGANIZATION_EVIDENCE_ENABLED === "true" &&
+      env.PROD_R2_READ_ENABLED === "true" &&
+      env.PROD_R2_WRITE_ENABLED === "true" &&
+      env[
+        mode === "submission"
+          ? "ORGANIZATION_EVIDENCE_SUBMISSION_ENABLED"
+          : "ORGANIZATION_EVIDENCE_INSPECTION_ENABLED"
+      ] === "true"
+    );
+  }
+
+  return organizationEvidenceTestEnabled(env,mode)||
   (
    organizationEvidenceDevelopmentEnabled(env)&&
    env[
@@ -77,4 +92,17 @@ export function organizationDevelopmentApprovalEnabled(
   env.ORGANIZATION_EVIDENCE_INSPECTION_ENABLED==='true'&&
   env.ORGANIZATION_APPROVAL_DEVELOPMENT_ENABLED==='true';
 
+}
+
+
+// PROD-02.8D
+export function organizationProductionApprovalEnabled(
+  env: Record<string, string | undefined>
+): boolean {
+  return (
+    env.NODE_ENV === "production" &&
+    env.PROD_ORGANIZATION_APPROVAL_ENABLED === "true" &&
+    organizationEvidenceEnabled(env, "submission") &&
+    organizationEvidenceEnabled(env, "inspection")
+  );
 }

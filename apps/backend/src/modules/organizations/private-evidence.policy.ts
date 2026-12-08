@@ -21,3 +21,10 @@ export function evidenceSnapshot(organizationId:string,verificationId:string,ver
   if(!items.length||items.length>MAX_EVIDENCE_DOCUMENTS||new Set(items.map(x=>x.id)).size!==items.length||items.some(x=>!validEvidenceType(x.documentType)||!/^\d+$/.test(x.id)||!/^[0-9a-f]{64}$/.test(x.digest))) throw new Error('INVALID_SNAPSHOT');
   return sha256(JSON.stringify([organizationId,verificationId,version,[...items].sort((a,b)=>a.id.localeCompare(b.id)).map(x=>[x.id,x.documentType,x.digest])]));
 }
+
+
+export function evidenceProvider(): string {
+  return process.env.NODE_ENV === "production"
+    ? "ORG_PRIVATE_R2"
+    : EVIDENCE_PROVIDER;
+}

@@ -1,3 +1,5 @@
+import { approveOrganizationProduction } from "./organization-evidence-http.js";
+import { organizationProductionApprovalEnabled } from "./organization-http.config.js";
 import {approveOrganizationDevelopment} from './organization-evidence-http.js';
 import {organizationDevelopmentApprovalEnabled} from './organization-http.config.js';
 
@@ -229,8 +231,72 @@ export function createOrganizationRouter() {
         );
       }
 
-      // Do not mount development-only approval,
-      // evidence, demo payment or campaign routes.
+      // PROD-02.8D: authenticated evidence and human review.
+
+      const productionModerate =
+        communityWriteMiddleware("moderation", "json");
+
+      if (organizationEvidenceHttpEnabled(process.env)) {
+
+        router.post(
+          verificationPath + "/evidence",
+          ...productionJson,
+          noStore,
+          action(
+            req => submitOrganizationEvidence(
+              actor(req), id(req), req.body
+            ),
+            { created: true }
+          )
+        );
+      }
+
+      if (organizationEvidenceInspectionEnabled(process.env)) {
+
+        router.post(
+          reviewRoot + "/:organizationId/:verificationId/evidence/inspect",
+          ...productionModerate,
+          noStore,
+          action(req =>
+            inspectOrganizationEvidence(
+              actor(req),
+              id(req),
+              id(req, "verificationId"),
+              req.body
+            )
+          )
+        );
+      }
+
+      if (
+        process.env.PROD_ORGANIZATION_REVIEW_READ_ENABLED === "true" &&
+        organizationProductionApprovalEnabled(process.env)
+      ) {
+
+        router.post(
+          reviewRoot + "/:organizationId/approve",
+          ...productionModerate,
+          noStore,
+          action(req =>
+            approveOrganizationProduction(
+              actor(req), id(req), req.body
+            )
+          )
+        );
+
+        router.post(
+          reviewRoot + "/:organizationId/decision",
+          ...productionModerate,
+          noStore,
+          action(req =>
+            verification.reviewOrganizationVerification(
+              actor(req), id(req), rejection.parse(req.body)
+            )
+          )
+        );
+      }
+
+      // Never mount local-only or synthetic approval routes.
 
       return;
     }

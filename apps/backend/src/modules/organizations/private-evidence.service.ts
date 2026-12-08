@@ -1,3 +1,4 @@
+import { organizationProductionApprovalEnabled } from "./organization-http.config.js";
 import {insertNotification as insertOrganizationNotice}
  from '../notifications/notification.repository.js';
 import { z } from 'zod';
@@ -10,7 +11,7 @@ import { canReadReviewQueue, canReadPendingReview } from './verification-review.
 import { canSubmitVerification } from './foundation.policy.js';
 import { organizationDevelopmentApprovalEnabled, organizationTestApprovalEnabled, organizationEvidenceEnabled, organizationEvidenceDevelopmentEnabled, ORGANIZATION_APPROVAL_TEST_DATABASE } from './organization-http.config.js';
 import { organizationIdSchema } from './foundation.validator.js';
-import { EVIDENCE_TYPES, EVIDENCE_PROVIDER, MAX_EVIDENCE_DOCUMENTS, validEvidenceType, validEvidenceKey, evidenceSnapshot } from './private-evidence.policy.js';
+import { EVIDENCE_TYPES, evidenceProvider, MAX_EVIDENCE_DOCUMENTS, validEvidenceType, validEvidenceKey, evidenceSnapshot } from './private-evidence.policy.js';
 import { readPrivateEvidence, writePrivateEvidence } from './private-evidence.storage.js';
 const version=z.iso.datetime({precision:3});
 const attachSchema=z.strictObject({verificationId:organizationIdSchema,expectedUpdatedAt:version,
@@ -29,7 +30,23 @@ async function assertEvidenceAccessDatabase(
  tx:Prisma.TransactionClient
 ){
 
- if(!organizationEvidenceDevelopmentEnabled(process.env)){
+ if (process.env.NODE_ENV === "production") {
+
+    const rows = await tx.$queryRaw<
+      { database_name: string | null }[]
+    >`SELECT DATABASE() AS database_name`;
+
+    if (
+      rows.length !== 1 ||
+      rows[0]?.database_name !== "community_connect"
+    ) {
+      throw new CommunityError("FORBIDDEN");
+    }
+
+    return;
+  }
+
+  if(!organizationEvidenceDevelopmentEnabled(process.env)){
 
   await assertEvidenceTestDatabase(tx);
 
@@ -66,7 +83,7 @@ async function inspect(tx:Prisma.TransactionClient,orgId:bigint,vId:bigint,updat
   const items=[];
   for(const row of rows){
     const m=row.media_files;
-    if(row.verification_id!==null||row.campaign_verification_id!==null||!validEvidenceType(row.document_type)||m.storage_provider!==EVIDENCE_PROVIDER||m.visibility!=='PRIVATE'||m.status!=='PENDING'||m.deleted_at!==null||m.mime_type!=='text/plain'||!validEvidenceKey(m.storage_key))throw new CommunityError('CONFLICT');
+    if(row.verification_id!==null||row.campaign_verification_id!==null||!validEvidenceType(row.document_type)||m.storage_provider!==evidenceProvider()||m.visibility!=='PRIVATE'||m.status!=='PENDING'||m.deleted_at!==null||m.mime_type!=='text/plain'||!validEvidenceKey(m.storage_key))throw new CommunityError('CONFLICT');
     const file=await readPrivateEvidence(m.storage_key,m.file_size).catch(()=>{throw new CommunityError('CONFLICT');});
     items.push({id:String(row.id),documentType:row.document_type,...file});
   }
@@ -85,7 +102,7 @@ export function attachPrivateEvidence(actor:CommunityActor,orgId:bigint,input:un
     if(org.area_id===null)throw new CommunityError('CONFLICT');await assertArea(tx,org.area_id);
     if(await tx.verification_documents.count({where:{organization_verification_id:v.id}})>=MAX_EVIDENCE_DOCUMENTS)throw new CommunityError('CONFLICT');
     const file=await writePrivateEvidence(x.content);
-    assertOne(await tx.$executeRaw`INSERT INTO media_files (uploaded_by,original_name,storage_key,storage_provider,mime_type,file_size,visibility,status) VALUES (${p.userId},'institutional-evidence.txt',${file.key},${EVIDENCE_PROVIDER},'text/plain',${file.size},'PRIVATE','PENDING')`);
+    assertOne(await tx.$executeRaw`INSERT INTO media_files (uploaded_by,original_name,storage_key,storage_provider,mime_type,file_size,visibility,status) VALUES (${p.userId},'institutional-evidence.txt',${file.key},${evidenceProvider()},'text/plain',${file.size},'PRIVATE','PENDING')`);
     const mediaId=await lastId(tx);
     assertOne(await tx.$executeRaw`INSERT INTO verification_documents (organization_verification_id,media_id,document_type) VALUES (${v.id},${mediaId},${x.documentType})`);
     const documentId=await lastId(tx);
@@ -109,20 +126,23 @@ export function inspectPrivateEvidence(actor:CommunityActor,orgId:bigint,vId:big
   });
 }
 // Isolated synthetic-data acceptance only. The general approval gate remains false.
-export function approveAfterInspection(actor:CommunityActor,orgId:bigint,input:unknown,mode:'test'|'development'='test'){
+export function approveAfterInspection(actor:CommunityActor,orgId:bigint,input:unknown,mode:'test'|'development'|'production'='test'){
   const x=approveSchema.parse(input);
   if(x.independentlyVerified!==true)throw new CommunityError('FORBIDDEN');
   return profileTransaction(actor,async(tx,p)=>{
     // ORG-008.4A
 
-    const enabled=mode==='development'
-      ?organizationDevelopmentApprovalEnabled(process.env)
-      :organizationTestApprovalEnabled(process.env);
+    const enabled =
+      mode === "production"
+        ? organizationProductionApprovalEnabled(process.env)
+        : mode === "development"
+          ? organizationDevelopmentApprovalEnabled(process.env)
+          : organizationTestApprovalEnabled(process.env);
 
     if(!enabled||!canReadReviewQueue(p)){
       throw new CommunityError('FORBIDDEN');
     }
-    if(mode==='development'){
+    if(mode==='development'||mode==='production'){
 
       await assertEvidenceAccessDatabase(tx);
 
@@ -138,10 +158,19 @@ export function approveAfterInspection(actor:CommunityActor,orgId:bigint,input:u
     const snapshot=await inspect(tx,orgId,v.id,org.updated_at);
     // Two distinct synthetic institutional document types are required for this test workflow.
     if(!snapshot.items.some(i=>i.documentType==='PUBLIC_CHARTER')||!snapshot.items.some(i=>i.documentType==='PUBLIC_ACTIVITY_REPORT')||snapshot.digest!==x.evidenceDigest)throw new CommunityError('CONFLICT');
+    if (
+      mode === "production" &&
+      !snapshot.items.some(
+        item => item.documentType === "ORGANIZATION_REGISTRATION"
+      )
+    ) {
+      throw new CommunityError("CONFLICT");
+    }
+
     const prior=await tx.audit_logs.findFirst({where:{actor_id:p.userId,entity_type:'ORGANIZATION',entity_id:orgId,action:'ORGANIZATION_EVIDENCE_INSPECT',details:{path:'$.evidenceDigest',equals:snapshot.digest}},select:{id:true}});
     if(!prior)throw new CommunityError('FORBIDDEN');
     const now=new Date(),expires=new Date(now.getTime()+90*86400000);
-    assertOne(await tx.$executeRaw`UPDATE organization_verifications SET status='APPROVED',reviewed_by=${p.userId},reviewed_at=${now},expires_at=${expires},review_note=CASE WHEN ${mode==='development'?1:0}=1 THEN 'LOCAL_DEVELOPMENT_TEST' ELSE review_note END WHERE id=${v.id} AND organization_id=${orgId} AND status='PENDING'`);
+    assertOne(await tx.$executeRaw`UPDATE organization_verifications SET status='APPROVED',reviewed_by=${p.userId},reviewed_at=${now},expires_at=${expires},review_note=CASE WHEN ${mode==='production'?1:0}=1 THEN 'PRODUCTION_INDEPENDENT_REVIEW' WHEN ${mode==='development'?1:0}=1 THEN 'LOCAL_DEVELOPMENT_TEST' ELSE review_note END WHERE id=${v.id} AND organization_id=${orgId} AND status='PENDING'`);
     assertOne(await tx.$executeRaw`UPDATE organizations SET status='APPROVED',updated_at=GREATEST(CURRENT_TIMESTAMP(3),updated_at+INTERVAL 1000 MICROSECOND) WHERE id=${orgId} AND status='PENDING' AND updated_at=${org.updated_at}`);
     await audit(tx,p.userId,orgId,'ORGANIZATION_VERIFICATION_APPROVE',v.id,snapshot.digest);
 

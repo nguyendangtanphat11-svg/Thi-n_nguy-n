@@ -179,7 +179,12 @@ const campaignDto=(row:PublicCampaignRow)=>({
  isTest:row.status!=='ACTIVE'||isLocalTest(row.campaign_verifications[0]),id:String(row.id),name:row.title,organizationId:String(row.organization_id),areaId:row.area_id?.toString()??null,
  startsAt:row.starts_at.toISOString(),endsAt:row.ends_at.toISOString(),categoryName:row.campaign_categories?.name??null,
 });
-const activeCampaign=(now:Date)=>({status:'ACTIVE',starts_at:{lte:now},ends_at:{gt:now},
+const activeCampaign=(now:Date)=>({
+  status:'ACTIVE',
+  ...(process.env.NODE_ENV === "production"
+    ? {}
+    : {starts_at:{lte:now}}),
+  ends_at:{gt:now},
  administrative_areas:{is_active:true},campaign_categories:{is_active:true}});
 // ORG-SIMPLE.04.2-FIX-V3
 

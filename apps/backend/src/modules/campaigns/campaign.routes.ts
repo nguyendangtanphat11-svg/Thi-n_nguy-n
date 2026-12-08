@@ -1,3 +1,4 @@
+import { publishProductionCampaign } from "./campaign-publication.service.js";
 import {listReportDrafts,createReportDraft} from './campaign-activity-draft.service.js';
 // ORG-SIMPLE.04.2.5
 
@@ -67,6 +68,151 @@ import { changeCampaignLifecycle } from './campaign-lifecycle.service.js';
 
 export function createCampaignRouter() {
   return createCommunityRouter(router => {
+    // PROD-02.8D
+    if (process.env.NODE_ENV === "production") {
+
+      if (
+        process.env.PROD_CAMPAIGN_API_ENABLED !== "true" ||
+        process.env.PROD_ORGANIZATION_TRANSACTION_ENABLED !== "true" ||
+        process.env.PROD_ORGANIZATION_API_ENABLED !== "true" ||
+        process.env.CAMPAIGN_MANAGEMENT_ENABLED !== "true"
+      ) return;
+
+      const read = communityReadMiddleware("read", "required");
+      const write = communityWriteMiddleware("profileWrite", "json");
+
+      const own = "/me/organizations/:organizationId/campaigns";
+      const detail = own + "/:campaignId";
+
+      const noStore: RequestHandler = (_req, res, next) => {
+        res.setHeader("Cache-Control", "private, no-store");
+        res.vary("Authorization");
+        next();
+      };
+
+      router.get(
+        "/me/campaign-categories",
+        ...read,
+        noStore,
+        action(
+          req => listCampaignCategories(actor(req), req.query),
+          { query: true }
+        )
+      );
+
+      router.get(
+        own,
+        ...read,
+        noStore,
+        action(
+          req => drafts.listManagedCampaigns(
+            actor(req), id(req), req.query
+          ),
+          { query: true }
+        )
+      );
+
+      router.post(
+        own,
+        ...write,
+        noStore,
+        action(
+          req => drafts.createCampaignDraft(
+            actor(req), id(req), req.body
+          ),
+          { created: true }
+        )
+      );
+
+      router.get(
+        detail,
+        ...read,
+        noStore,
+        action(req =>
+          drafts.managedCampaignDetail(
+            actor(req), id(req), id(req, "campaignId")
+          )
+        )
+      );
+
+      router.patch(
+        detail,
+        ...write,
+        noStore,
+        action(req =>
+          editCampaignContent(
+            actor(req),
+            id(req),
+            id(req, "campaignId"),
+            req.body,
+            false
+          )
+        )
+      );
+
+      router.get(
+        detail + "/gallery",
+        ...read,
+        noStore,
+        action(req =>
+          listGallery(
+            actor(req), id(req), id(req, "campaignId")
+          )
+        )
+      );
+
+      router.get(
+        detail + "/gallery/:slot",
+        ...read,
+        noStore,
+        action(req =>
+          readGalleryImage(
+            actor(req),
+            id(req),
+            id(req, "campaignId"),
+            gallerySlotSchema.parse(req.params.slot)
+          )
+        )
+      );
+
+      if (process.env.PROD_CAMPAIGN_GALLERY_ENABLED === "true") {
+
+        router.patch(
+          detail + "/gallery/:slot",
+          ...write,
+          noStore,
+          action(req =>
+            changeGallery(
+              actor(req),
+              id(req),
+              id(req, "campaignId"),
+              gallerySlotSchema.parse(req.params.slot),
+              req.body
+            )
+          )
+        );
+      }
+
+      if (process.env.PROD_CAMPAIGN_PUBLISH_ENABLED === "true") {
+
+        router.post(
+          detail + "/publication",
+          ...write,
+          noStore,
+          action(req =>
+            publishProductionCampaign(
+              actor(req),
+              id(req),
+              id(req, "campaignId"),
+              req.body
+            )
+          )
+        );
+      }
+
+      return;
+    }
+
     if (!campaignHttpEnabled(process.env)) return;
     const read = communityReadMiddleware('read', 'required');
     const write = communityWriteMiddleware('profileWrite', 'json');

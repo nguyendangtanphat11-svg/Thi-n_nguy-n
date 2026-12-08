@@ -21,6 +21,13 @@ export async function assertDraftEligible(tx:Prisma.TransactionClient,p:Principa
  const activeArea=await tx.administrative_areas.findFirst({where:{id:area,is_active:true},select:{id:true}});
  const category=await tx.campaign_categories.findUnique({where:{id:categoryId},select:{name:true,is_active:true}});
  const v=await latestVerification(tx,c.o.id);
+
+ if (
+   process.env.NODE_ENV === "production" &&
+   v?.review_note !== "PRODUCTION_INDEPENDENT_REVIEW"
+ ) {
+   throw new CommunityError("FORBIDDEN");
+ }
  const now=new Date(), startsAt=new Date(x.startsAt), endsAt=new Date(x.endsAt);
  if(!validCampaignWindow(startsAt,endsAt,now))throw new CommunityError('CONFLICT');
  if(!canCreateCampaignDraft(p,c.o,c.m,v?{status:v.status,reviewedAt:v.reviewed_at,expiresAt:v.expires_at}:null,now,{organizationAreaActive:!!activeArea,campaignAreaActive:!!activeArea,categoryEligible:isCampaignCategoryEligible(category)}))throw new CommunityError('FORBIDDEN');

@@ -13,7 +13,15 @@ export function organizationEvidenceHttpEnabled(env: Record<string,string|undefi
 const schema=z.strictObject({
   verificationId:organizationIdSchema,
   expectedUpdatedAt:z.iso.datetime({precision:3}),
-  documentType:z.enum(['PUBLIC_CHARTER','PUBLIC_ACTIVITY_REPORT']),
+  documentType:z.enum([
+    'PUBLIC_CHARTER',
+    'PUBLIC_ACTIVITY_REPORT',
+    'ORGANIZATION_REGISTRATION'
+  ]).refine(
+    value =>
+      value !== 'ORGANIZATION_REGISTRATION' ||
+      process.env.NODE_ENV === 'production'
+  ),
   content:z.string().min(1).max(16384),
   publicInstitutionalMaterial:z.literal(true),
 });
@@ -78,4 +86,24 @@ export async function approveOrganizationDevelopment(
 
  };
 
+}
+
+
+export async function approveOrganizationProduction(
+  actor: CommunityActor,
+  organizationId: bigint,
+  input: unknown
+) {
+
+  const result = await approveAfterInspection(
+    actor,
+    organizationId,
+    input,
+    "production"
+  );
+
+  return {
+    organizationId: String(organizationId),
+    ...result,
+  };
 }
