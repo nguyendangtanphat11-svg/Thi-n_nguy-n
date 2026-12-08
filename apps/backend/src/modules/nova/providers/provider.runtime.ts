@@ -47,6 +47,10 @@ export function createNovaRuntime(
   const cloudTimeout = readCloudTimeout(env);
 
   for (const status of statuses) {
+    if(env.NODE_ENV==='production' &&
+       status.id==='OLLAMA'){
+      continue;
+    }
     if (
       !status.enabled ||
       !status.configured ||

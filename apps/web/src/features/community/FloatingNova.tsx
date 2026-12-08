@@ -6,7 +6,7 @@ import './floating-nova.css';
 const NovaChat=lazy(()=>import('../../pages/community/NovaChatWorkspace').then(module=>({default:module.ChatWorkspace})));
 
 export function FloatingNova({auth,routeId}:{auth:AuthState;routeId:string}){
- if(!import.meta.env.DEV||import.meta.env.VITE_NOVA_CHAT_ENABLED!=='true'||auth.status!=='authenticated'||
+ if(import.meta.env.VITE_NOVA_CHAT_ENABLED!=='true'||auth.status!=='authenticated'||
   auth.roles.includes('ADMIN')||['nova','messages','conversation'].includes(routeId))return null;
  return <Launcher key={auth.sessionId} scope={auth.sessionId}/>;
 }

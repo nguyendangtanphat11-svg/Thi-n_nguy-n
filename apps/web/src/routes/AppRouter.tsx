@@ -89,7 +89,7 @@ function Destination({ pathname, auth }: { pathname: string; auth: AuthState }) 
   }
   const page = (match.id === 'messages' || match.id === 'conversation') ? <MessengerPage match={match} auth={auth} />
     : match.id === 'map' ? <MutualAid match={match} auth={auth} />
-    : match.id === 'nova' && import.meta.env.DEV && import.meta.env.VITE_NOVA_CHAT_ENABLED === 'true' ? <NovaChat match={match} auth={auth} />
+    : match.id === 'nova' && import.meta.env.VITE_NOVA_CHAT_ENABLED === 'true' ? <NovaChat match={match} auth={auth} />
     : canPreview(match.id, auth, import.meta.env.DEV) ? <AdvancedPreview match={match} auth={auth} />
     : (match.id === 'organization' || match.id === 'campaign') ? <PublicOrganization match={match} auth={auth} />
     : [

@@ -9,6 +9,14 @@ import {mutualAidIdSchema} from '../mutual-aid/validator.js';
 import type {CommunityActor} from '../community/community.types.js';
 
 export function novaHistoryEnabled(){
+ if(process.env.NODE_ENV==='production'){
+   return process.env.NOVA_ENABLED==='true' &&
+     process.env.NOVA_CHAT_ENABLED==='true' &&
+     process.env.NOVA_HISTORY_ENABLED==='true' &&
+     process.env.PROD_NOVA_CHAT_ENABLED==='true' &&
+     process.env.PROD_NOVA_HISTORY_ENABLED==='true' &&
+     process.env.PROD_COMMUNITY_READ_ENABLED==='true';
+ }
  return ['development','test'].includes(process.env.NODE_ENV??'')&&process.env.NOVA_CHAT_ENABLED==='true'&&process.env.NOVA_HISTORY_ENABLED==='true';
 }
 const titleBody=z.strictObject({title:z.string().trim().min(1).max(80)});
@@ -20,8 +28,51 @@ export function novaHistory<T>(person:CommunityActor,run:(tx:import('../../gener
  return getPrismaClient().$transaction(async tx=>{
   const {principal,userId}=requireCommunityActionIdentity(await requireCommunityActionSession(tx,person));
   if(principal.user.roles.includes('ADMIN')||principal.permissions.includes('community.moderate'))throw new CommunityError('FORBIDDEN');
+  if(process.env.NODE_ENV==='production'){
+   if(!novaHistoryEnabled()){
+     throw new CommunityError('COMMUNITY_SERVICE_UNAVAILABLE');
+   }
+
+   const locked=await tx.$queryRaw<{id:bigint}[]>`
+     SELECT id FROM users
+     WHERE id=${userId}
+     FOR UPDATE
+   `;
+
+   if(locked.length!==1){
+     throw new CommunityError('FORBIDDEN');
+   }
+
+   const fresh=requireCommunityActionIdentity(
+     await requireCommunityActionSession(tx,person)
+   );
+
+   if(fresh.userId!==userId ||
+      fresh.principal.user.roles.includes('ADMIN') ||
+      fresh.principal.permissions.includes('community.moderate')){
+     throw new CommunityError('FORBIDDEN');
+   }
+
+   const result=await run(tx,userId);
+
+   const final=requireCommunityActionIdentity(
+     await requireCommunityActionSession(tx,person)
+   );
+
+   if(final.userId!==userId ||
+      final.principal.user.roles.includes('ADMIN') ||
+      final.principal.permissions.includes('community.moderate') ||
+      !novaHistoryEnabled()){
+     throw new CommunityError('FORBIDDEN');
+   }
+
+   return result;
+  }
+
   return run(tx,userId);
- },{isolationLevel:'Serializable'});
+ },{isolationLevel:process.env.NODE_ENV==='production'
+   ?'ReadCommitted'
+   :'Serializable'});
 }
 export function loadNovaMessages(person:CommunityActor,rawId:string){
  const cid=BigInt(mutualAidIdSchema.parse(rawId));
@@ -44,6 +95,12 @@ export function storeNovaExchange(person:CommunityActor,rawId:string,prompt:stri
 export const novaHistoryRouter=createCommunityRouter(router=>{
  if(!novaHistoryEnabled())return;
  const root='/me/nova/conversations',entry=root+'/:conversationId';
+
+ router.use(root,(_req,res,next)=>{
+   res.setHeader('Cache-Control','private, no-store');
+   res.vary('Authorization');
+   next();
+ });
  const read=communityReadMiddleware('read','required');
  const write=communityWriteMiddleware('interaction','json');
  router.get(root,...read,action(req=>{

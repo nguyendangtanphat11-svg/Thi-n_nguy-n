@@ -136,7 +136,7 @@ export function ChatWorkspace({scope}:{scope:string}){
   const consentKey='nova-cloud-consent:'+scope;
    let consent=sessionStorage.getItem(consentKey);
 
-   if(consent===null){
+   if(consent===null || (import.meta.env.PROD && consent!=='true')){
      consent=window.confirm(
        'Cho phép Nova sử dụng Groq, Gemini và Cloudflare để xử lý nội dung và lịch sử hội thoại? Không nhập dữ liệu riêng tư hoặc bí mật.'
      )?'true':'false';
@@ -145,6 +145,8 @@ export function ChatWorkspace({scope}:{scope:string}){
    }
 
    const externalConsent=consent==='true';
+
+   if(import.meta.env.PROD&&!externalConsent)return;
 
    const abort=new AbortController();controller.current=abort;
   setBusy(true);setMessage('');

@@ -28,6 +28,12 @@ const body=z.strictObject({conversationId:mutualAidIdSchema.optional(),externalC
 const active=new Set<string>();
 
 export function novaChatEnabled(){
+ if(process.env.NODE_ENV==='production'){
+   return process.env.NOVA_ENABLED==='true' &&
+     process.env.NOVA_CHAT_ENABLED==='true' &&
+     process.env.PROD_NOVA_CHAT_ENABLED==='true' &&
+     process.env.PROD_COMMUNITY_READ_ENABLED==='true';
+ }
  return (process.env.NODE_ENV==='development'||process.env.NODE_ENV==='test')&&process.env.NOVA_CHAT_ENABLED==='true';
 }
 
@@ -38,7 +44,9 @@ export const novaChatRouter=createCommunityRouter(router=>{
   res.setHeader('Cache-Control','no-store');
   try{
    const runtime=createNovaRuntime();
-   const actual=await availableLocalModel().catch(()=>null);
+   const actual=process.env.NODE_ENV==='production'
+     ?null
+     :await availableLocalModel().catch(()=>null);
 
    const providers=runtime.registry.list().map(item=>({
      id:item.id,
@@ -71,6 +79,22 @@ export const novaChatRouter=createCommunityRouter(router=>{
   if(principal.user.roles.includes('ADMIN')){res.sendStatus(403);return;}
   const input=body.safeParse(req.body);
   if(!input.success||Object.keys(req.query).length){res.sendStatus(400);return;}
+  res.setHeader('Cache-Control','private, no-store');
+  res.vary('Authorization');
+
+  if(!novaChatEnabled()){
+    res.sendStatus(503);
+    return;
+  }
+
+  if(process.env.NODE_ENV==='production' &&
+     (input.data.provider!=='AUTO' ||
+      !input.data.externalConsent ||
+      process.env.NOVA_EXTERNAL_PROVIDERS_ENABLED!=='true')){
+    res.sendStatus(403);
+    return;
+  }
+
   const cid=input.data.conversationId;
   if(cid&&!novaHistoryEnabled()){res.sendStatus(404);return;}
   const key=principal.user.id;
@@ -144,6 +168,7 @@ export const novaChatRouter=createCommunityRouter(router=>{
     const fresh=await authenticateSession(token);
 
     if(
+      !novaChatEnabled() ||
       fresh.user.id!==key ||
       fresh.session.id!==principal.session.id ||
       fresh.user.roles.includes('ADMIN')
