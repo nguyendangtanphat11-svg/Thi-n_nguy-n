@@ -9,7 +9,17 @@ import { getOrganizationCoordinationDashboard } from './coordination-dashboard.s
 export function createOrganizationCoordinationRouter() {
   return createCommunityRouter(router => {
     if (!organizationCoordinationHttpEnabled(process.env)) return;
-    const read = communityReadMiddleware('read', 'required');
+    const noStore: import('express').RequestHandler =
+      (_req,res,next)=>{
+        res.setHeader('Cache-Control','private, no-store');
+        res.vary('Authorization');
+        next();
+      };
+
+    const read = [
+      noStore,
+      ...communityReadMiddleware('read','required')
+    ];
     const base = '/me/organizations/:organizationId/coordination';
     router.get(base + '/summary', ...read, action(req => getOrganizationCoordinationSummary(actor(req), id(req))));
     router.get(base + '/campaigns', ...read, action(req => listCoordinationCampaigns(actor(req), id(req), req.query), { query: true }));

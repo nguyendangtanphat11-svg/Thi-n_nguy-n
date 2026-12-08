@@ -8,7 +8,17 @@ import { getOrganizationResourceStatistics } from './organization-resource-stati
 export function createOrganizationResourceRouter() {
   return createCommunityRouter(router => {
     if (!organizationResourceHttpEnabled(process.env)) return;
-    const read = communityReadMiddleware('read', 'required');
+    const noStore: import('express').RequestHandler =
+      (_req,res,next)=>{
+        res.setHeader('Cache-Control','private, no-store');
+        res.vary('Authorization');
+        next();
+      };
+
+    const read = [
+      noStore,
+      ...communityReadMiddleware('read','required')
+    ];
     const base = '/me/organizations/:organizationId/resources';
     router.get(base, ...read, action(req => listOrganizationResources(actor(req), id(req), req.query), {query: true}));
     // Static route must precede the parameterized detail route.
