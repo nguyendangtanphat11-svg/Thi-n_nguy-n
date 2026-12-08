@@ -62,6 +62,7 @@ function normalizePrivacy(patch: ProfileDetailPatch, previous: ProfileDetailsRow
     }
   }
 }
+// PROD-03.2B-getOwnProfileDetails
 export async function getOwnProfileDetails(actor: CommunityActor): Promise<OwnProfileDetails> {
   requireCommunityActionIdentity(actor);
   requireEnabled();
@@ -71,9 +72,13 @@ export async function getOwnProfileDetails(actor: CommunityActor): Promise<OwnPr
       const row = await createProfileDetailsRepository(tx).findInternal(userId);
       requireEnabled();
       return ownerProjection(userId, row);
-    }, { isolationLevel: "Serializable" });
+    }, { isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "RepeatableRead"
+        : "Serializable" });
   } catch (error: unknown) { throw mapPostDatabaseError(error); }
 }
+// PROD-03.2B-updateOwnProfileDetails
 export async function updateOwnProfileDetails(actor: CommunityActor, input: unknown): Promise<OwnProfileDetails> {
   requireCommunityActionIdentity(actor);
   requireEnabled();
@@ -104,7 +109,10 @@ export async function updateOwnProfileDetails(actor: CommunityActor, input: unkn
       if (final.userId !== userId) throw new CommunityError("FORBIDDEN");
       requireEnabled();
       return ownerProjection(userId, row);
-    }, { isolationLevel: "Serializable" });
+    }, { isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "ReadCommitted"
+        : "Serializable" });
   } catch (error: unknown) { throw mapPostDatabaseError(error); }
 }
 

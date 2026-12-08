@@ -28,6 +28,7 @@ function edges(kind: Kind, targetId: bigint, visible: Prisma.usersWhereInput): P
     ? { followed_id: targetId, users_follows_follower_idTousers: { is: visible } }
     : { follower_id: targetId, users_follows_followed_idTousers: { is: visible } };
 }
+// PROD-03.2B-withVisibleProfile
 async function withVisibleProfile<T>(actor: CommunityActor, targetInput: unknown, read: (tx: Prisma.TransactionClient, viewer: bigint, target: bigint) => Promise<T>): Promise<T> {
   const requested = targetInput === undefined ? undefined : BigInt(communityIdSchema.parse(targetInput));
   try {
@@ -49,7 +50,10 @@ async function withVisibleProfile<T>(actor: CommunityActor, targetInput: unknown
       const result = await read(tx, viewer, target);
       await requireCommunityActionSession(tx, fresh);
       return result;
-    }, {isolationLevel:'Serializable'});
+    }, {isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "RepeatableRead"
+        : "Serializable"});
   } catch (error) { throw mapInteractionDatabaseError(error); }
 }
 export function readProfileConnectionCounts(actor: CommunityActor, target?: unknown) {

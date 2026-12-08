@@ -17,6 +17,7 @@ function requireEnabled(): void {
  * Owner-only data is exclusively served by getOwnProfileDetails.
  * The HTTP route must derive actor from verified middleware, never input.
  */
+// PROD-03.2B-readPublicProfileDetails
 export async function readPublicProfileDetails(actor: CommunityActor, targetId: bigint): Promise<PublicProfileDetails> {
   requireEnabled();
   const identity = requireCommunityActionIdentity(actor);
@@ -49,6 +50,9 @@ export async function readPublicProfileDetails(actor: CommunityActor, targetId: 
       requireEnabled();
       requireCommunityActionIdentity(fresh);
       return projectPublicProfileDetails(targetId, row);
-    }, { isolationLevel: "Serializable" });
+    }, { isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "RepeatableRead"
+        : "Serializable" });
   } catch (error: unknown) { throw mapPostDatabaseError(error); }
 }
