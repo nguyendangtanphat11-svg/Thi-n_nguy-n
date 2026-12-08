@@ -28,10 +28,28 @@ export function createMessengerConversationRepository(tx: Prisma.TransactionClie
       LEFT JOIN friendships f ON f.user_low_id=d.user_low_id AND f.user_high_id=d.user_high_id
       LEFT JOIN user_profiles p ON p.user_id=u.id
       LEFT JOIN conversation_member_preferences cmp ON cmp.conversation_id=c.id AND cmp.user_id=${uid}
-      LEFT JOIN messages lm ON ${isInbox}=1 AND lm.id=(SELECT m.id FROM messages m
-        WHERE m.conversation_id=c.id AND m.message_type IN ('TEXT','MEDIA')
-        AND NOT EXISTS(SELECT 1 FROM message_user_visibility v WHERE v.conversation_id=c.id AND v.message_id=m.id AND v.user_id=${uid})
-        ORDER BY m.id DESC LIMIT 1)
+      LEFT JOIN (
+        SELECT
+          m.conversation_id,
+          MAX(m.id) AS last_message_id
+        FROM messages m
+        JOIN conversation_members access_member
+          ON access_member.conversation_id=m.conversation_id
+          AND access_member.user_id=${uid}
+          AND access_member.left_at IS NULL
+        LEFT JOIN message_user_visibility hidden
+          ON hidden.conversation_id=m.conversation_id
+          AND hidden.message_id=m.id
+          AND hidden.user_id=${uid}
+        WHERE ${isInbox}=1
+          AND m.message_type IN ('TEXT','MEDIA')
+          AND hidden.message_id IS NULL
+        GROUP BY m.conversation_id
+      ) latest_message
+        ON latest_message.conversation_id=c.id
+      LEFT JOIN messages lm
+        ON lm.id=latest_message.last_message_id
+        AND lm.conversation_id=c.id
       WHERE (d.user_low_id=${uid} OR d.user_high_id=${uid})
         AND d.user_low_id<d.user_high_id AND d.request_status='ACCEPTED'
         AND (f.status='ACCEPTED' OR (${process.env.MESSENGER_REQUESTS_ENABLED==='true'}=1 AND d.request_consent=TRUE))
