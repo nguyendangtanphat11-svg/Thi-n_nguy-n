@@ -1,3 +1,4 @@
+// PROD-02.12B.5
 import type {Router} from 'express';
 import {
  getCommunityActor
@@ -30,6 +31,11 @@ export function mountLocationModeration(
 
   root+'/queue',
 
+  (_req,res,next)=>{
+    res.setHeader('Cache-Control','private, no-store');
+    res.vary('Authorization');
+    next();
+  },
   ...communityReadMiddleware(
    'read','required'
   ),
@@ -48,6 +54,11 @@ export function mountLocationModeration(
 
   root+'/:suggestionId',
 
+  (_req,res,next)=>{
+    res.setHeader('Cache-Control','private, no-store');
+    res.vary('Authorization');
+    next();
+  },
   ...communityReadMiddleware(
    'read','required'
   ),
@@ -65,6 +76,11 @@ export function mountLocationModeration(
 
   root+'/:suggestionId/decision',
 
+  (_req,res,next)=>{
+    res.setHeader('Cache-Control','private, no-store');
+    res.vary('Authorization');
+    next();
+  },
   ...communityWriteMiddleware(
    'moderation','json'
   ),
