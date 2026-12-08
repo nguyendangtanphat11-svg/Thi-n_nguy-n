@@ -15,7 +15,10 @@ import { mapPostDatabaseError } from "./post-error.policy.js";
 import { listClosedPublicFeed } from "./post-feed.repository.js";
 import { attachSharedOriginal } from "./post-shared-read.service.js";
 export function publicPostReadEnabled() {
-  return process.env.PUBLIC_POST_READ_ENABLED === "true" && (process.env.NODE_ENV === "development" || process.env.NODE_ENV === "test");
+  return process.env.PUBLIC_POST_READ_ENABLED === "true" && (process.env.NODE_ENV === "development" ||
+     process.env.NODE_ENV === "test" ||
+     (process.env.NODE_ENV === "production" &&
+      process.env.PROD_COMMUNITY_READ_ENABLED === "true"));
 }
 async function contextFor(repo:PostReadRepository,actor:CommunityActor):Promise<CommunityAccessContext>{
   return actor.kind === "GUEST" ? {actor,viewerAccount:null,blockChecks:[]} : loadOwnPostAccessContext(repo,actor);

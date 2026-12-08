@@ -14,7 +14,13 @@ const publicQuery = communityPageQuerySchema.extend(filters);
 const ownQuery = publicQuery.extend({ membershipStatus: z.enum(["ACTIVE", "PENDING"]).optional() });
 type Mode = "PUBLIC" | "MINE" | "RECOMMENDED";
 function enabled() {
-  if (process.env.GROUP_MANAGEMENT_ENABLED !== "true" || !["development", "test"].includes(process.env.NODE_ENV ?? "")) throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
+  if (process.env.GROUP_MANAGEMENT_ENABLED !== "true" || !(
+    ["development", "test"].includes(process.env.NODE_ENV ?? "") ||
+    (
+      process.env.NODE_ENV === "production" &&
+      process.env.PROD_COMMUNITY_READ_ENABLED === "true"
+    )
+  )) throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
 }
 export async function discoverGroups(actor: CommunityActor, input: unknown, mode: Mode) {
   enabled(); requireGroupActor(actor);
@@ -69,6 +75,9 @@ export async function discoverGroups(actor: CommunityActor, input: unknown, mode
       });
       await groupSession(tx, actor); enabled();
       return { items, nextCursor: rows.length > q.limit ? items[items.length - 1]!.id : null };
-    }, { isolationLevel: "Serializable" });
+    }, { isolationLevel:
+        process.env.NODE_ENV === "production"
+          ? "RepeatableRead"
+          : "Serializable" });
   } catch (error) { throw mapPostDatabaseError(error); }
 }

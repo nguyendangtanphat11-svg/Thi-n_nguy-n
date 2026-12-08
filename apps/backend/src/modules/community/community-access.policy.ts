@@ -124,7 +124,10 @@ export function canUpdateCommunityProfile(context: CommunityAccessContext, profi
 }
 function publicPost(post: CommunityPostFacts): boolean {
   return process.env.PUBLIC_POST_READ_ENABLED === "true" &&
-    (process.env.NODE_ENV === "development" || process.env.NODE_ENV === "test") && PUBLIC_POST_STATES.includes(post.status);
+    (process.env.NODE_ENV === "development" ||
+     process.env.NODE_ENV === "test" ||
+     (process.env.NODE_ENV === "production" &&
+      process.env.PROD_COMMUNITY_READ_ENABLED === "true")) && PUBLIC_POST_STATES.includes(post.status);
 }
 function eligiblePost(context: CommunityAccessContext, post: CommunityPostFacts): boolean {
   return validId(post.id) && post.organizationId === null && post.deletedAt === null &&
