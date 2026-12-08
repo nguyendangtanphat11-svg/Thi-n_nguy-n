@@ -36,7 +36,89 @@ const rejection = z.strictObject({
 
 export function createOrganizationRouter() {
   return createCommunityRouter(router => {
-    if (!organizationHttpEnabled(process.env)) return;
+    // PROD-02.8B
+    if (!organizationHttpEnabled(process.env)) {
+
+      if (
+        process.env.NODE_ENV !== "production" ||
+        process.env.ORGANIZATION_MANAGEMENT_ENABLED !== "true" ||
+        process.env.PROD_ORGANIZATION_TRANSACTION_ENABLED !== "true" ||
+        process.env.PROD_ORGANIZATION_API_ENABLED !== "true"
+      ) {
+        return;
+      }
+
+      const productionRead =
+        communityReadMiddleware("read", "required");
+
+      const productionWrite =
+        communityWriteMiddleware("profileWrite", "none");
+
+      const noStore: RequestHandler = (_req, res, next) => {
+        res.setHeader("Cache-Control", "private, no-store");
+        res.vary("Authorization");
+        next();
+      };
+
+      const followPath =
+        "/organizations/:organizationId/follow";
+
+      router.get(
+        "/me/organizations",
+        ...productionRead,
+        noStore,
+        action(
+          req => profile.ownList(actor(req), req.query),
+          { query: true }
+        )
+      );
+
+      router.get(
+        "/me/organizations/:organizationId",
+        ...productionRead,
+        noStore,
+        action(req =>
+          profile.ownDetail(actor(req), id(req))
+        )
+      );
+
+      router.get(
+        followPath + "-status",
+        ...productionRead,
+        noStore,
+        action(req =>
+          readFollowStatus(actor(req), id(req))
+        )
+      );
+
+      if (
+        process.env.PROD_ORGANIZATION_FOLLOW_ENABLED === "true"
+      ) {
+
+        router.put(
+          followPath,
+          ...productionWrite,
+          noStore,
+          action(req =>
+            followOrganization(actor(req), id(req))
+          )
+        );
+
+        router.delete(
+          followPath,
+          ...productionWrite,
+          noStore,
+          action(req =>
+            unfollowOrganization(actor(req), id(req))
+          )
+        );
+      }
+
+      // Do not mount development-only approval,
+      // evidence, demo payment or campaign routes.
+
+      return;
+    }
     const read = communityReadMiddleware('read', 'required');
     const write = communityWriteMiddleware('profileWrite', 'json');
     const moderate = communityWriteMiddleware('moderation', 'json');
