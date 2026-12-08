@@ -1788,7 +1788,7 @@ function LegacyAidMessengerProposalV2({
         Cập nhật phản hồi
        </button>
 
-       
+
       </div>
      :!lookupReady||lookup.error?
       <div className="aidm2-message">
@@ -1910,7 +1910,7 @@ function LegacyAidMessengerProposalV2({
       </form>}
     </>}
 
-    
+
     {sentId&&!row&&
      <div className="aidm2-success">
 
@@ -2236,7 +2236,7 @@ export function AidFeedCard({row,kind,categories,ctx}:{row:Row;kind:DiscoveryKin
    {row.description&&<p id={descriptionId}>{long&&!expanded?row.description.slice(0,240)+'…':row.description}</p>}
    {long&&<button type="button" className="ccma-social-more" aria-expanded={expanded} aria-controls={descriptionId}
     onClick={()=>expand(value=>!value)}>{expanded?'Thu gọn':'Xem thêm'}</button>}
-    
+
     {kind==='support'&&!!row.items?.length&&<><h3 className="ccma-list-title aidv7-list-title">Vật phẩm cần hỗ trợ</h3><ul className="ccma-social-items aidv7-support-items">{row.items.map(item=><li key={item.id}>
     <AidItemProgressV7
  name={item.name}
@@ -2955,10 +2955,10 @@ function Center({ctx}:{ctx:Context}){
  const sources=[
   useFeedSource(ctx,'support',kind,filter,cursor.support),
   useFeedSource(ctx,'resource',kind,filter,cursor.resource),
-  
+
  ].filter(source=>source.enabled);
  const categories={support:supportCategories.data??[],resource:resourceCategories.data??[],volunteer:[]};
- 
+
 // QA-MA-004.1
 
 const hiddenStates=new Set([
@@ -3022,11 +3022,11 @@ const rows=sources.flatMap(source=>
  const loading=sources.some(source=>!source.page&&!source.error);
  function apply(value:FeedFilter){setFilter(value);setCursor({support:'',resource:'',volunteer:''});}
  return <div className="ccma-center ccma-newsfeed ccma-catalog">
-  
+
   <AidComposer ctx={ctx}/>
   <div className="ccw-panel ccma-feed-controls">
    <div className="ccma-filter-heading"><div><h2>Khám phá tương trợ</h2><p>Tìm nhu cầu hỗ trợ và vật phẩm cho tặng.</p></div><span>Mới nhất</span></div>
-   
+
 <nav aria-label="Loại bài đăng" className="ccma-feed-tabs">
 
  {(['all',...discoveryKinds] as const).map(value=>
@@ -3272,7 +3272,7 @@ function Editor({ctx,kind,existing}:{ctx:Context;kind:'support'|'resource';exist
 
    <fieldset disabled={busy||saved||uncertain}>
 
-    
+
 
     <label>Tiêu đề
      <input
@@ -3366,7 +3366,7 @@ function Editor({ctx,kind,existing}:{ctx:Context;kind:'support'|'resource';exist
         onChange={x=>changeItem(item.key,'unit',x)}
        /></div>
 
-       
+
       </div>
      )}
 
@@ -5504,7 +5504,7 @@ function Detail({ctx,kind,id,own=false,review=false}:{ctx:Context;kind:'support'
  const pledgeList=useRead<Page>(scope,!data.data||(own&&data.data.workflowVersion===2)?null:kind==='support'&&(own||(review&&ctx.permissions.includes('coordination.review_pledge')))?path+'/pledges':kind==='resource'&&own?path+'/requests':null,revision);
  const history=useRead<{items:{id:string;action:string;createdAt:string}[]}>(scope,own&&kind==='resource'?path+'/history':null,revision);
  const assignments=useRead<Page>(scope,review&&kind==='support'&&ctx.permissions.includes('coordination.assign')&&data.data?.status==='APPROVED'?path+'/assignments':null,revision);
- 
+
 const row=data.data;
 
  const cancellationFinished=!!row&&(
@@ -5514,7 +5514,7 @@ const row=data.data;
 
   row.aidCoverage==='COMPLETED'||
 
-  packageState(row)==='COMPLETED'|| 
+  packageState(row)==='COMPLETED'||
 
   (kind==='support'&&
 
@@ -5575,7 +5575,7 @@ const row=data.data;
    if(method==='POST'&&(url===path+'/pledges'||url===path+'/requests')&&result&&typeof result==='object'&&'id' in result&&isId(result.id)){setRegistrationLink('/registrations?kind='+(kind==='support'?'pledges':'receiving')+'&id='+result.id);setNotice('Đã gửi đề nghị thành công. Vui lòng theo dõi phản hồi trong Hoạt động của tôi.');
     }
    refresh(x=>x+1);}
-  
+
 catch(e){
 
  const conflict=isApiError(e)&&e.status===409;
@@ -5728,7 +5728,7 @@ catch(e){
   {kind==='resource'&&<div><h2 className="aid-simple-item-title">Vật phẩm cho tặng</h2>{row.wholePackage&&<p>Đăng ký nhận toàn bộ gói vật phẩm bên dưới.</p>}
    {resourceLines(row).length?<ul className="ccma-resource-detail">{resourceLines(row).map(i=><li key={i.id}><strong>{i.name}</strong><span>{displayAidQuantity(i.quantity,i.unit)}</span></li>)}</ul>:<p>Chưa có danh sách vật phẩm.</p>}</div>}
   {kind==='support'&&row.items&&<div><h2 className="aid-simple-item-title">Vật phẩm cần hỗ trợ</h2>{row.items.length?<ul>{row.items.map(i=><li key={i.id}>{i.name} · {row.wholePackage?displayAidQuantity(i.needed,i.unit):'Cần '+i.needed+', giữ '+i.reserved+', nhận '+i.received+', còn '+i.remaining+' '+i.unit}</li>)}</ul>:<p>Chưa có dòng nhu cầu.</p>}</div>}
- 
+
  {own&&cancellationUnavailable&&
 
   row.status!=='CANCELLED'&&
@@ -5874,7 +5874,7 @@ catch(e){
  {(own||review)&&<Feedback error={pledgeList.error}>{pledgeList.data&&<section className="ccma-registration-section" aria-label={kind==='support'?'Danh sách cam kết':'Danh sách đăng ký nhận'}>
  <div className="ccma-registration-heading"><h3>{own?'Đề nghị tương trợ':kind==='support'?'Cam kết hỗ trợ':'Đăng ký nhận vật phẩm'}</h3><span>{pledgeList.data.items.length} lượt trên trang này</span><button type="button" className="ccw-button ccw-outline" disabled={busy} onClick={()=>refresh(value=>value+1)}>Làm mới danh sách</button></div>
  {own&&row.wholePackage&&<p className="ccw-muted">Mỗi thời điểm chỉ chọn một cam kết nguyên gói. Các lượt chờ khác sẽ kết thúc khi có người được chọn.</p>}
- 
+
 {own&&
  <div className="aid-simple-filters"
   aria-label="Lọc đề nghị tương trợ">
@@ -5941,7 +5941,7 @@ catch(e){
 
  </div>
 </div><span className="ccma-status" data-status={p.status}>{registrationStatus(p.status)}</span></div>
-  
+
 {own&&
  <div className="aid-simple-proposal-quantity">
 
@@ -5999,7 +5999,7 @@ catch(e){
    ?'Chưa có đề nghị tương trợ.'
    :'Không có đề nghị phù hợp trên trang này.'}
  </div>}</section>}</Feedback>}
- 
+
 {own&&
  <details className="aid-simple-advanced">
   <summary>
@@ -6053,7 +6053,7 @@ catch(e){
  {own&&scope&&attachmentAvailability.data?.readable&&<OwnAttachments key={scope+':'+id} scope={scope} kind={kind} id={id} revision={revision}/>}
  {own&&!attachmentAvailability.data?.readable&&row.images?.length?<div className="ccma-actions">{row.images.map(entry=>{const imgId=typeof entry==='string'?entry:entry.id;return <button type="button" className="ccw-button ccw-outline" key={imgId} disabled={busy} onClick={()=>void showImage(imgId)}>Xem ảnh #{imgId}</button>;})}</div>:null}
  {own&&image&&<div><img className="ccma-image" src={image.src} alt={'Ảnh riêng #'+image.id}/><button className="ccw-button ccw-outline" onClick={()=>setImage(undefined)}>Đóng ảnh</button></div>}
- 
+
 
   </div>
  </details>
@@ -6071,7 +6071,7 @@ const tabDefs=[
  {id:'pledges',label:'Đăng ký hỗ trợ',kind:'support',path:'/me/support/pledges'},
  {id:'receiving',label:'Đăng ký nhận vật phẩm',kind:'resource',path:'/me/resource-requests'},
  {id:'volunteer',label:'Nhiệm vụ tình nguyện',kind:'volunteer',path:'/me/volunteer-registrations'},
- 
+
  {id:'reviewSupport',label:'Xét duyệt yêu cầu',kind:'support',path:'/support/coordinator/requests',permission:'coordination.review_support'},
  {id:'reviewPledges',label:'Xét duyệt cam kết',kind:'support',path:'/support/coordinator/pledges',permission:'coordination.review_pledge'},
  {id:'reviewRegistrations',label:'Hàng đợi đăng ký vật phẩm',kind:'resource',path:'/resources/review/registrations',permission:'community.moderate'},
@@ -7554,7 +7554,7 @@ function Activities({ctx}:{ctx:Context}){
  onSelect={selectActivityV4}
    />
 
-   
+
 <section className="ccav5-content">
 
  {!overview&&tab.id==='volunteer'&&!id&&
@@ -8417,7 +8417,7 @@ function MapAllActivitiesV2({
  const [visibleLimitV83,setVisibleLimitV83]=
   useState(12);
 
- 
+
 
  const [expanded,setExpanded]=useState(false);
 
@@ -8571,7 +8571,7 @@ const href=rowKind==='volunteer'
 
      <small>{status.label}</small>
 
-     
+
 
      <a className="ccmap2-detail" href={href}>
       Xem chi tiết →
@@ -8625,7 +8625,7 @@ const href=rowKind==='volunteer'
 
   )}
 
-  
+
 
   {partial&&
 
@@ -8833,7 +8833,7 @@ function useMapActivityCountsV4(
 
       const page=asPage(raw);
 
-      
+
 for(const row of page.items){
 
  // MAP078-FIX: validate before counting.
@@ -10808,7 +10808,7 @@ const href=rowKind==='volunteer'
 
         </span>
 
-        
+
 
        </div>
 
@@ -11160,7 +11160,10 @@ function CommunityMap({
 
    if(!locationLabels[item.areaId]){
 
-    locationLabels[item.areaId]=item.name;
+    locationLabels[item.areaId] =
+      ctx.areas.find(
+        entry => entry.id === item.areaId
+      )?.name ?? "Địa điểm cộng đồng";
 
    }
 
@@ -11193,8 +11196,13 @@ function CommunityMap({
 
     )continue;
 
-    const title=
-     row.title??row.name??names[group.kind];
+    // PROD-02.11A
+    // Use public administrative-area names for map markers.
+    // Do not copy individual aid post titles into markers.
+    const title =
+      ctx.areas.find(
+        entry => entry.id === areaId
+      )?.name ?? names[group.kind];
 
     if(typeof title!=='string')continue;
 
@@ -11233,8 +11241,10 @@ function CommunityMap({
 
   };
 
-  locationLabels[areaId]=
-   publicDirectoryV75.rows[0]!.name;
+  locationLabels[areaId] =
+    ctx.areas.find(
+      entry => entry.id === areaId
+    )?.name ?? "Khu vực hoạt động";
 
  }
 
@@ -11399,7 +11409,7 @@ function CommunityMap({
   </button>
 
  )}
- 
+
 
     </div>
 
@@ -11579,7 +11589,7 @@ function CommunityMap({
 
         });
 
-        
+
 
        }}
       >
@@ -11699,7 +11709,7 @@ function CommunityMap({
 
           setMapFilter(emptyMapFilterV5);
 
-          
+
 
          }}
         >
@@ -11903,7 +11913,7 @@ export default function MutualAidWorkspace({match,auth}:{match:RouteMatch;auth:A
   <a href="/registrations?kind=support">Bài đăng của tôi</a>
   <a href="/registrations?kind=pledges">Đăng ký của tôi</a>
   {(auth.permissions.includes('handover.participate')||auth.permissions.includes('coordination.manage_handover'))&&<>
-   
+
   </>}
  </>}
  {! (auth.status==='authenticated')&&<a href="/login">Đăng nhập để xem hoạt động</a>}
