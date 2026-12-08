@@ -23,9 +23,23 @@ export async function changeMessengerSocial(actor:CommunityActor,params:unknown,
  const cid=BigInt(p.data.conversationId),mid=BigInt(p.data.messageId),input=b.data;
  const content=input.action==='REPLY'?normalizeMessageText(input.content):null;
  if(input.action==='REPLY'&&content===null)throw new CommunityError('INVALID_REQUEST_BODY');
- const committed=await runMessengerTransaction(actor,async(tx,uid)=>{
-  const repo=createMessengerConversationRepository(tx),source=await repo.detail(uid,cid);
-  if(!source)throw new CommunityError('NOT_FOUND');
+ const committed=await runMessengerDirectWriteTransaction(actor,async(tx,uid)=>{
+  const repo=createMessengerConversationRepository(tx),source=await requireLockedMessengerDirectConversation(tx,uid,cid);
+  let forwardTarget:typeof source|null=null;
+
+  if(input.action==='FORWARD'){
+
+   forwardTarget=await requireLockedMessengerDirectConversation(
+    tx,uid,BigInt(input.targetConversationId)
+   );
+
+   const currentSource=await repo.detail(uid,cid);
+
+   if(!currentSource||
+      currentSource.peerUserId!==source.peerUserId){
+    throw new CommunityError('NOT_FOUND');
+   }
+  }
   // The visibility predicate applies to every operation, including forwarding.
   const rows=await tx.$queryRaw<MessengerTextRow[]>`SELECT m.id,m.conversation_id,m.sender_id,m.message_type,m.content,m.created_at,m.edited_at,m.deleted_at FROM messages m WHERE m.id=${mid} AND m.conversation_id=${cid} AND m.message_type IN ('TEXT','MEDIA') AND NOT EXISTS(SELECT 1 FROM message_user_visibility v WHERE v.message_id=m.id AND v.conversation_id=m.conversation_id AND v.user_id=${uid}) FOR UPDATE`;
   const row=rows[0];if(!row||(row.deleted_at&&input.action!=='HIDE')||(row.message_type==='MEDIA'&&(input.action==='REPLY'||input.action==='FORWARD')))throw new CommunityError('NOT_FOUND');
@@ -40,7 +54,12 @@ export async function changeMessengerSocial(actor:CommunityActor,params:unknown,
   }else{
    if(input.action==='FORWARD'){
     signalCid=BigInt(input.targetConversationId);
-    const target=await repo.detail(uid,signalCid);if(!target)throw new CommunityError('NOT_FOUND');
+    const target=await repo.detail(uid,signalCid);
+
+    if(!target||!forwardTarget||
+       target.peerUserId!==forwardTarget.peerUserId){
+     throw new CommunityError('NOT_FOUND');
+    }
     recipients=[uid.toString(),target.peerUserId.toString()];
    }
    const text=input.action==='REPLY'?content:normalizeMessageText(row.content??'');
@@ -48,6 +67,26 @@ export async function changeMessengerSocial(actor:CommunityActor,params:unknown,
    const created=await createMessengerMessageRepository(tx).create(uid,signalCid,text,input.action==='REPLY'?mid:undefined);
    message=messengerMessageDto(input.action==='REPLY'?{...created,reply_preview:[...(row.content??'')].slice(0,180).join('')}:created,uid);
   }
+  if(process.env.NODE_ENV==='production'){
+
+   const currentSource=await repo.detail(uid,cid);
+
+   if(!currentSource||
+      currentSource.peerUserId!==source.peerUserId){
+    throw new CommunityError('NOT_FOUND');
+   }
+
+   if(input.action==='FORWARD'){
+
+    const currentTarget=await repo.detail(uid,signalCid);
+
+    if(!currentTarget||!forwardTarget||
+       currentTarget.peerUserId!==forwardTarget.peerUserId){
+     throw new CommunityError('NOT_FOUND');
+    }
+   }
+  }
+
   // Never store content, reaction value, or identities of other participants in audit metadata.
   await tx.audit_logs.create({data:{actor_id:uid,entity_type:'MESSAGE',entity_id:message?BigInt(message.id):mid,action:'MESSENGER_MESSAGE_'+input.action,details:{conversationId:signalCid.toString()}},select:{id:true}});
   return {result:{action:input.action,messageId:mid.toString(),message},recipients,signalCid};

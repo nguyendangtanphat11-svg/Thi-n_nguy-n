@@ -1,7 +1,11 @@
 import type { CommunityActor } from '../community/community.types.js';
 import { CommunityError } from '../../errors/community.error.js';
 import type { Prisma } from '../../generated/prisma/client.js';
-import { runMessengerReadTransaction,runMessengerTransaction } from './messenger-conversation.service.js';
+import {
+ runMessengerReadTransaction,
+ runMessengerDirectWriteTransaction,
+ requireLockedMessengerDirectConversation
+} from './messenger-conversation.service.js';
 import { createMessengerConversationRepository } from './messenger-conversation.repository.js';
 import { parseDirectDetail } from './messenger-conversation.validator.js';
 import { publishMessengerSignal } from './messenger-realtime.events.js';
@@ -23,8 +27,8 @@ export async function getMessengerPreference(actor:CommunityActor,params:unknown
 }
 export async function setMessengerPreference(actor:CommunityActor,params:unknown,body:unknown){
  const id=parseDirectDetail(params),{archived,expected}=parseArchiveBody(body);
- const result=await runMessengerTransaction(actor,async(tx,uid)=>{
-  await authorize(tx,uid,id);
+ const result=await runMessengerDirectWriteTransaction(actor,async(tx,uid)=>{
+  await requireLockedMessengerDirectConversation(tx,uid,id);
   const row=await getRow(tx,uid,id),current=dto(id,row);
   if(BigInt(current.version)!==expected)throw new CommunityError('CONFLICT');
   if(current.archived===archived)return {data:current,uid,changed:false};

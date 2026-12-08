@@ -1,3 +1,4 @@
+import {messengerReportReviewEnabled} from './messenger-report-review.service.js';
 import {
   requireMessengerReadEnabled,
   requireMessengerDirectWriteEnabled
@@ -34,6 +35,13 @@ const runtimeGate: RequestHandler = (_req,res,next) => {
 };
 
 export function registerMessengerRoutes(router: Router): void {
+
+  if(messengerReportReviewEnabled()){
+    const review=()=>[...communityReadMiddleware('read','required'),requirePermission('message.review_report')];
+    router.get('/admin/messenger/reports',...review(),async(req,res,next)=>{try{communityEmptyBodySchema.parse(req.params);const {listMessengerReports}=await import('./messenger-report-review.service.js');res.json(await listMessengerReports(getCommunityActor(req),req.query));}catch(e){next(e);}});
+    router.get('/admin/messenger/reports/:reportId',...review(),async(req,res,next)=>{try{communityEmptyBodySchema.parse(req.query);const {getMessengerReport}=await import('./messenger-report-review.service.js');res.json(await getMessengerReport(getCommunityActor(req),req.params));}catch(e){next(e);}});
+    router.post('/admin/messenger/reports/:reportId/decision',...communityWriteMiddleware('moderation','json'),requirePermission('message.review_report'),async(req,res,next)=>{try{communityEmptyBodySchema.parse(req.query);const {decideMessengerReport}=await import('./messenger-report-review.service.js');res.json(await decideMessengerReport(getCommunityActor(req),req.params,req.body));}catch(e){next(e);}});
+  }
 
   // PROD-02.10B
   if (process.env.NODE_ENV === "production") {
@@ -169,6 +177,13 @@ export function registerMessengerRoutes(router: Router): void {
       }
     );
 
+    // PROD-03.2C.2C - Conversation settings reads
+    router.get('/messenger/conversations/:conversationId/read-state',...productionRead(),async(req,res,next)=>{try{communityEmptyBodySchema.parse(req.query);res.json(await getMessengerReadState(getCommunityActor(req),req.params));}catch(error){next(error);}});
+    router.get('/messenger/conversations/:conversationId/search',...productionRead(),async(req,res,next)=>{try{res.json(await searchMessengerMessages(getCommunityActor(req),req.params,req.query));}catch(error){next(error);}});
+    router.get('/messenger/conversations/:conversationId/preferences',...productionRead(),async(req,res,next)=>{try{communityEmptyBodySchema.parse(req.query);res.json(await getMessengerPreference(getCommunityActor(req),req.params));}catch(error){next(error);}});
+    router.get('/messenger/conversations/:conversationId/mute',...productionRead(),async(req,res,next)=>{try{communityEmptyBodySchema.parse(req.query);res.json(await getMessengerMute(getCommunityActor(req),req.params));}catch(error){next(error);}});
+    router.get('/messenger/conversations/:conversationId/pin',...productionRead(),async(req,res,next)=>{try{communityEmptyBodySchema.parse(req.query);res.json(await getMessengerPin(getCommunityActor(req),req.params));}catch(error){next(error);}});
+
     // PROD-03.2C.2
     // Mount only reviewed direct conversation operations.
 
@@ -271,6 +286,13 @@ export function registerMessengerRoutes(router: Router): void {
           }
         }
       );
+
+      // PROD-03.2C.2C - Protected personal writes
+      router.post('/messenger/conversations/:conversationId/read-state',...directWrite("messengerSend"),async(req,res,next)=>{try{communityEmptyBodySchema.parse(req.query);res.json(await markMessengerRead(getCommunityActor(req),req.params,req.body));}catch(error){next(error);}});
+      router.post('/messenger/conversations/:conversationId/preferences',...directWrite("messengerSend"),async(req,res,next)=>{try{communityEmptyBodySchema.parse(req.query);res.json(await setMessengerPreference(getCommunityActor(req),req.params,req.body));}catch(error){next(error);}});
+      router.post('/messenger/conversations/:conversationId/mute',...directWrite("messengerSend"),async(req,res,next)=>{try{communityEmptyBodySchema.parse(req.query);res.json(await setMessengerMute(getCommunityActor(req),req.params,req.body));}catch(error){next(error);}});
+      router.post('/messenger/conversations/:conversationId/pin',...directWrite("messengerSend"),async(req,res,next)=>{try{communityEmptyBodySchema.parse(req.query);res.json(await setMessengerPin(getCommunityActor(req),req.params,req.body));}catch(error){next(error);}});
+      router.post('/messenger/conversations/:conversationId/messages/:messageId/report',...directWrite("messengerSend"),async(req,res,next)=>{try{communityEmptyBodySchema.parse(req.query);const r=await reportMessengerMessage(getCommunityActor(req),req.params,req.body);res.status(r.created?201:200).json(r);}catch(error){next(error);}});
     }
 
     // Unreviewed legacy writes, group, attachments and
@@ -279,12 +301,7 @@ export function registerMessengerRoutes(router: Router): void {
     return;
   }
 
-  if(process.env.MESSENGER_REPORT_REVIEW_ENABLED==='true'&&['development','test'].includes(process.env.NODE_ENV??'')){
-    const review=()=>[...communityReadMiddleware('read','required'),requirePermission('message.review_report')];
-    router.get('/admin/messenger/reports',...review(),async(req,res,next)=>{try{communityEmptyBodySchema.parse(req.params);const {listMessengerReports}=await import('./messenger-report-review.service.js');res.json(await listMessengerReports(getCommunityActor(req),req.query));}catch(e){next(e);}});
-    router.get('/admin/messenger/reports/:reportId',...review(),async(req,res,next)=>{try{communityEmptyBodySchema.parse(req.query);const {getMessengerReport}=await import('./messenger-report-review.service.js');res.json(await getMessengerReport(getCommunityActor(req),req.params));}catch(e){next(e);}});
-    router.post('/admin/messenger/reports/:reportId/decision',...communityWriteMiddleware('moderation','json'),requirePermission('message.review_report'),async(req,res,next)=>{try{communityEmptyBodySchema.parse(req.query);const {decideMessengerReport}=await import('./messenger-report-review.service.js');res.json(await decideMessengerReport(getCommunityActor(req),req.params,req.body));}catch(e){next(e);}});
-  }
+
   if (process.env.MESSENGER_ENABLED !== 'true' || process.env.FRIENDSHIP_ENABLED !== 'true' ||
       !['development','test'].includes(process.env.NODE_ENV ?? '')) return;
   const read = () => [runtimeGate,...communityReadMiddleware('messengerRead','required'),requirePermission('message.use')];

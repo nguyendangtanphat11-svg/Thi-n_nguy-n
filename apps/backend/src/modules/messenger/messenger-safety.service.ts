@@ -1,7 +1,11 @@
 import type { Prisma } from '../../generated/prisma/client.js';
 import type { CommunityActor } from '../community/community.types.js';
 import { CommunityError } from '../../errors/community.error.js';
-import { runMessengerReadTransaction,runMessengerTransaction } from './messenger-conversation.service.js';
+import {
+ runMessengerReadTransaction,
+ runMessengerDirectWriteTransaction,
+ requireLockedMessengerDirectConversation
+} from './messenger-conversation.service.js';
 import { createMessengerConversationRepository } from './messenger-conversation.repository.js';
 import { parseDirectDetail } from './messenger-conversation.validator.js';
 import { publishMessengerSignal } from './messenger-realtime.events.js';
@@ -29,8 +33,8 @@ export async function getMessengerMute(actor:CommunityActor,params:unknown){
 }
 export async function setMessengerMute(actor:CommunityActor,params:unknown,body:unknown){
  const cid=parseDirectDetail(params),{hours,expected}=parseMute(body);
- const result=await runMessengerTransaction(actor,async(tx,uid)=>{
-  await authorize(tx,uid,cid);const old=await muteRow(tx,uid,cid);if((old?.toISOString()??null)!==expected)throw new CommunityError('CONFLICT');
+ const result=await runMessengerDirectWriteTransaction(actor,async(tx,uid)=>{
+  await requireLockedMessengerDirectConversation(tx,uid,cid);const old=await muteRow(tx,uid,cid);if((old?.toISOString()??null)!==expected)throw new CommunityError('CONFLICT');
   if(hours===0&&old===null)return {uid,changed:false,data:{conversationId:cid.toString(),mutedUntil:null}};
   // MySQL DATETIME may have second precision; round and read persisted value.
   const until=hours===0?null:new Date(Math.floor(Date.now()/1000)*1000+hours*3600000);
@@ -42,8 +46,8 @@ export async function setMessengerMute(actor:CommunityActor,params:unknown,body:
 }
 export async function reportMessengerMessage(actor:CommunityActor,params:unknown,body:unknown){
  const {cid,mid,reason}=parseReport(params,body);
- return runMessengerTransaction(actor,async(tx,uid)=>{
-  const c=await authorize(tx,uid,cid);
+ return runMessengerDirectWriteTransaction(actor,async(tx,uid)=>{
+  const c=await requireLockedMessengerDirectConversation(tx,uid,cid);
   const rows=await tx.$queryRaw<{id:bigint}[]>`SELECT m.id FROM messages m WHERE m.id=${mid} AND m.conversation_id=${cid} AND m.sender_id=${c.peerUserId} AND m.deleted_at IS NULL AND m.message_type IN ('TEXT','MEDIA') AND NOT EXISTS(SELECT 1 FROM message_user_visibility v WHERE v.message_id=m.id AND v.conversation_id=m.conversation_id AND v.user_id=${uid}) FOR UPDATE`;
   if(!rows[0])throw new CommunityError('NOT_FOUND');
   const prior=await tx.message_reports.findFirst({where:{message_id:mid,conversation_id:cid,reporter_id:uid},select:{id:true}});
@@ -67,7 +71,7 @@ function pinDto(cid:bigint,row:{pinned_at:Date|null;version:bigint}|undefined){r
 export async function getMessengerPin(actor:CommunityActor,params:unknown){const cid=parseDirectDetail(params);return runMessengerReadTransaction(actor,async(tx,uid)=>{await authorize(tx,uid,cid);return pinDto(cid,await pinRow(tx,uid,cid));});}
 export async function setMessengerPin(actor:CommunityActor,params:unknown,body:unknown){
  const cid=parseDirectDetail(params),{pinned,expected}=parsePin(body);
- const result=await runMessengerTransaction(actor,async(tx,uid)=>{await authorize(tx,uid,cid);const old=await pinRow(tx,uid,cid),current=pinDto(cid,old);if(BigInt(current.version)!==expected)throw new CommunityError('CONFLICT');if(current.pinned===pinned)return {uid,changed:false,data:current};const at=pinned?new Date():null;
+ const result=await runMessengerDirectWriteTransaction(actor,async(tx,uid)=>{await requireLockedMessengerDirectConversation(tx,uid,cid);const old=await pinRow(tx,uid,cid),current=pinDto(cid,old);if(BigInt(current.version)!==expected)throw new CommunityError('CONFLICT');if(current.pinned===pinned)return {uid,changed:false,data:current};const at=pinned?new Date():null;
   if(!old)await tx.$executeRaw`INSERT INTO conversation_member_preferences (conversation_id,user_id,pinned_at,version) VALUES (${cid},${uid},${at},1)`;
   else {const count=await tx.$executeRaw`UPDATE conversation_member_preferences SET pinned_at=${at},version=version+1 WHERE conversation_id=${cid} AND user_id=${uid} AND version=${expected}`;if(count!==1)throw new CommunityError('CONFLICT');}
   const saved=await pinRow(tx,uid,cid);if(!saved||!!saved.pinned_at!==pinned||saved.version!==expected+1n)throw new CommunityError('CONFLICT');return {uid,changed:true,data:pinDto(cid,saved)};

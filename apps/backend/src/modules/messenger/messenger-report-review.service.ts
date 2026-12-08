@@ -5,13 +5,33 @@ import type {CommunityActor} from '../community/community.types.js';
 import {requireCommunityActionSession} from '../community/community-action-session.repository.js';
 import {mapPostDatabaseError} from '../posts/post-error.policy.js';
 import {REPORT_REASONS,evidenceStatus,reviewRevision,reviewDto,type ReviewRow,type ReportReason} from './messenger-report-review.policy.js';
-const flag=()=>{if(process.env.MESSENGER_REPORT_REVIEW_ENABLED!=='true'||!['development','test'].includes(process.env.NODE_ENV??''))throw new CommunityError('COMMUNITY_SERVICE_UNAVAILABLE');};
+// PROD-03.2C.2C
+export function messengerReportReviewEnabled():boolean{
+ if(process.env.MESSENGER_REPORT_REVIEW_ENABLED!=='true')return false;
+
+ if(process.env.NODE_ENV==='production'){
+  return process.env.MESSENGER_ENABLED==='true' &&
+   process.env.FRIENDSHIP_ENABLED==='true' &&
+   process.env.PROD_COMMUNITY_READ_ENABLED==='true' &&
+   process.env.PROD_MESSENGER_TRANSACTION_ENABLED==='true' &&
+   process.env.PROD_MESSENGER_READ_ENABLED==='true' &&
+   process.env.PROD_MESSENGER_WRITE_ENABLED==='true';
+ }
+
+ return ['development','test'].includes(process.env.NODE_ENV??'');
+}
+
+const flag=()=>{
+ if(!messengerReportReviewEnabled()){
+  throw new CommunityError('COMMUNITY_SERVICE_UNAVAILABLE');
+ }
+};
 const object=(x:unknown):x is Record<string,unknown>=>!!x&&typeof x==='object'&&!Array.isArray(x);
 function id(x:unknown){if(typeof x!=='string'||!/^[1-9][0-9]{0,19}(?![\s\S])/u.test(x)||BigInt(x)>18446744073709551615n)throw new CommunityError('INVALID_REQUEST_BODY');return BigInt(x);}
 async function admin<T>(actor:CommunityActor,work:(tx:Prisma.TransactionClient,uid:bigint)=>Promise<T>){flag();try{return await getPrismaClient().$transaction(async tx=>{
  async function verify(){const {principal:p}=await requireCommunityActionSession(tx,actor);const mfa=p.mfaVerifiedAt?Date.parse(p.mfaVerifiedAt):NaN;if(!p.user.roles.includes('ADMIN')||!p.permissions.includes('message.review_report')||!Number.isFinite(mfa)||mfa>Date.now())throw new CommunityError('FORBIDDEN');return BigInt(p.user.id);}
  const uid=await verify();const result=await work(tx,uid);if(await verify()!==uid)throw new CommunityError('FORBIDDEN');flag();return result;
- },{isolationLevel:'Serializable'});}catch(e){throw mapPostDatabaseError(e);}}
+ },{isolationLevel:process.env.NODE_ENV==='production'?'ReadCommitted':'Serializable'});}catch(e){throw mapPostDatabaseError(e);}}
 // Only positive runtime registry + valid DIRECT membership + allowlisted report reason.
 // No generic message inspection or conversation history endpoint.
 async function load(tx:Prisma.TransactionClient,uid:bigint,rid:bigint){

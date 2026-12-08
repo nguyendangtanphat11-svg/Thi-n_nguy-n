@@ -1,6 +1,10 @@
 import type { CommunityActor } from '../community/community.types.js';
 import { CommunityError } from '../../errors/community.error.js';
-import { runMessengerReadTransaction,runMessengerTransaction } from './messenger-conversation.service.js';
+import {
+ runMessengerReadTransaction,
+ runMessengerDirectWriteTransaction,
+ requireLockedMessengerDirectConversation
+} from './messenger-conversation.service.js';
 import { createMessengerConversationRepository } from './messenger-conversation.repository.js';
 import { parseMessengerMessageParams, parseMessengerHistoryQuery } from './messenger-message.validator.js';
 import { publishMessengerSignal } from './messenger-realtime.events.js';
@@ -27,8 +31,8 @@ export async function getMessengerReadState(actor:CommunityActor,params:unknown)
 }
 export async function markMessengerRead(actor:CommunityActor,params:unknown,body:unknown){
  const id=parseMessengerMessageParams(params),target=readTarget(body);
- const committed=await runMessengerTransaction(actor,async(tx,uid)=>{
-  const c=await createMessengerConversationRepository(tx).detail(uid,id);if(!c)throw new CommunityError('NOT_FOUND');
+ const committed=await runMessengerDirectWriteTransaction(actor,async(tx,uid)=>{
+  const c=await requireLockedMessengerDirectConversation(tx,uid,id);
   const rows=await tx.$queryRaw<{created_at:Date}[]>`SELECT m.created_at FROM messages m WHERE m.id=${target} AND m.conversation_id=${id} AND m.sender_id=${c.peerUserId} AND m.message_type IN ('TEXT','MEDIA') AND m.deleted_at IS NULL AND NOT EXISTS(SELECT 1 FROM message_user_visibility v WHERE v.message_id=m.id AND v.conversation_id=m.conversation_id AND v.user_id=${uid})`;
   const targetDate=rows[0]?.created_at;if(!targetDate)throw new CommunityError('NOT_FOUND');
   const changed=await tx.$executeRaw`UPDATE conversation_members SET last_read_at=${targetDate} WHERE conversation_id=${id} AND user_id=${uid} AND left_at IS NULL AND (last_read_at IS NULL OR last_read_at<${targetDate})`;
