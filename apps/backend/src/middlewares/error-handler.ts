@@ -153,6 +153,104 @@ export const errorHandler:
   "[BACKEND] Unexpected server error.",
 );
 
+    // PROD-02.1B: sanitized production diagnostics.
+    if (process.env.NODE_ENV === "production") {
+      try {
+        const codes: Record<string, string> = {};
+
+        const inspect = (
+          value: unknown,
+          depth = 0
+        ): void => {
+          if (
+            depth > 5 ||
+            typeof value !== "object" ||
+            value === null
+          ) return;
+
+          const row = value as Record<string, unknown>;
+
+          for (const key of [
+            "code", "errorCode", "originalCode",
+            "errno", "sqlState", "sqlstate"
+          ]) {
+            const item = row[key];
+
+            if (
+              (typeof item === "string" ||
+               typeof item === "number") &&
+              /^(?:P[0-9]{4}|[0-9]{3,5}|[0-9A-Z]{5}|ER_[A-Z0-9_]{1,60})$/.test(String(item))
+            ) {
+              codes[`${depth}.${key}`] = String(item);
+            }
+          }
+
+          for (const key of [
+            "meta", "cause", "driverAdapterError"
+          ]) {
+            inspect(row[key], depth + 1);
+          }
+        };
+
+        inspect(error);
+
+        const knownNames = [
+          "Error",
+          "TypeError",
+          "RangeError",
+          "SyntaxError",
+          "ReferenceError",
+          "DriverAdapterError",
+          "PrismaClientKnownRequestError",
+          "PrismaClientUnknownRequestError",
+          "PrismaClientValidationError",
+          "PrismaClientInitializationError"
+        ];
+
+        const name =
+          error instanceof Error &&
+          knownNames.includes(error.name)
+            ? error.name
+            : "UnknownError";
+
+        const route: unknown = _request.route?.path;
+
+        const safeRoute =
+          typeof route === "string" &&
+          /^\/[A-Za-z0-9_/:.-]{0,180}$/.test(route)
+            ? route
+            : "unresolved";
+
+        const frames =
+          error instanceof Error
+            ? (error.stack ?? "")
+                .split("\n")
+                .filter(line => /^\s+at\s/.test(line))
+                .map(line =>
+                  line.match(
+                    /\/(?:dist|src)\/((?:modules|middlewares|config|routes)\/[A-Za-z0-9_./-]+\.(?:js|ts):[0-9]+:[0-9]+)\)?$/
+                  )?.[1]
+                )
+                .filter(Boolean)
+                .slice(0, 5)
+            : [];
+
+        console.error(
+          "[PROD-ERROR]",
+          JSON.stringify({
+            method: _request.method,
+            route: safeRoute,
+            name,
+            databaseCodes: codes,
+            location: frames
+          })
+        );
+      } catch {
+        console.error("[PROD-ERROR] Diagnostic unavailable.");
+      }
+    }
+
+
 if (process.env.NODE_ENV === "development") {
   console.error("[DEBUG]", {
     method: _request.method,

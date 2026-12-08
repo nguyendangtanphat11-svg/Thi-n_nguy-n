@@ -6,9 +6,7 @@ import {
 // TRUSTED PROXY CONFIGURATION
 // ==================================================
 
-export type TrustedProxySetting =
-  | false
-  | string[];
+export type TrustedProxySetting = false | string[] | 1;
 
 // ==================================================
 // LOAD TRUSTED PROXY CONFIGURATION
@@ -28,6 +26,14 @@ export function getTrustedProxySetting(
   // Do not trust forwarded headers by default.
 
   if (configured === "") {
+    // Opt-in only for a verified single-hop Render ingress.
+    if (
+      env.NODE_ENV === "production" &&
+      env.RENDER === "true" &&
+      env.RENDER_TRUST_PROXY_ONE_HOP === "true"
+    ) {
+      return 1;
+    }
 
     return false;
   }
