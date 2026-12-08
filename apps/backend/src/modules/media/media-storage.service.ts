@@ -12,7 +12,19 @@ let providerPromise: Promise<CommunityStorageProvider> | undefined;
 function getProvider(): Promise<CommunityStorageProvider> {
   // Lazy opt-in: invalid/missing settings do not alter existing backend startup.
   // Cache initialization failure as well; correct configuration then restart.
-  providerPromise ??= Promise.resolve().then(() => createLocalStorageProvider(getStorageConfig()));
+  providerPromise ??= Promise.resolve().then(async () => {
+    if (
+      process.env.NODE_ENV === "production" &&
+      process.env.PROD_R2_READ_ENABLED === "true"
+    ) {
+      const { createR2StorageProvider } =
+        await import("./media-r2-storage.provider.js");
+
+      return createR2StorageProvider();
+    }
+
+    return createLocalStorageProvider(getStorageConfig());
+  });
   return providerPromise;
 }
 
