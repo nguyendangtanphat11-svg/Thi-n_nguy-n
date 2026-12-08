@@ -73,8 +73,153 @@ function createSmtp() {
   return { transporter, from };
 }
 
+
+function createGmailApiTransport() {
+  const clientId = (process.env.GMAIL_CLIENT_ID ?? "").trim();
+  const clientSecret = (process.env.GMAIL_CLIENT_SECRET ?? "").trim();
+  const refreshToken = (process.env.GMAIL_REFRESH_TOKEN ?? "").trim();
+  const sender = (process.env.GMAIL_SENDER_EMAIL ?? "").trim();
+  const senderName = (process.env.GMAIL_SENDER_NAME ?? "Community Connect").trim();
+
+  if (!clientId || !clientSecret || !refreshToken ||
+      !emailAddress(sender) || /[\r\n]/.test(senderName)) {
+    throw new EmailConfigurationError("Invalid Gmail API configuration.");
+  }
+
+  async function getAccessToken(): Promise<string> {
+    const response = await fetch(
+      "https://oauth2.googleapis.com/token",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: new URLSearchParams({
+          client_id: clientId,
+          client_secret: clientSecret,
+          refresh_token: refreshToken,
+          grant_type: "refresh_token"
+        }),
+        signal: AbortSignal.timeout(15000),
+        redirect: "error"
+      }
+    );
+
+    if (!response.ok) {
+      console.error("[GMAIL_API] OAuth HTTP", response.status);
+      throw new EmailConfigurationError("Gmail OAuth failed.");
+    }
+
+    const data = await response.json() as {
+      access_token?: string;
+      scope?: string;
+    };
+
+    if (typeof data.access_token !== "string" || !data.access_token) {
+      throw new EmailConfigurationError("Missing Gmail access token.");
+    }
+
+    if (data.scope && !data.scope.split(/\s+/).includes(
+      "https://www.googleapis.com/auth/gmail.send"
+    )) {
+      throw new EmailConfigurationError("Missing Gmail send scope.");
+    }
+
+    return data.access_token;
+  }
+
+  const composer = nodemailer.createTransport({
+    streamTransport: true,
+    buffer: true,
+    newline: "windows"
+  });
+
+  const transporter = {
+    async sendMail(input: {
+      from: string;
+      to: string;
+      subject: string;
+      text: string;
+    }) {
+      if (!emailAddress(input.to)) {
+        throw new EmailConfigurationError("Invalid recipient.");
+      }
+
+      const message = await composer.sendMail({
+        from: {
+          name: senderName,
+          address: sender
+        },
+        to: { address: input.to, name: "" },
+        subject: input.subject,
+        text: input.text,
+        disableFileAccess: true,
+        disableUrlAccess: true
+      });
+
+      if (!Buffer.isBuffer(message.message)) {
+        throw new Error("Invalid MIME message.");
+      }
+
+      const accessToken = await getAccessToken();
+
+      const response = await fetch(
+        "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            raw: message.message.toString("base64url")
+          }),
+          signal: AbortSignal.timeout(20000),
+          redirect: "error"
+        }
+      );
+
+      if (!response.ok) {
+        console.error("[GMAIL_API] Send HTTP", response.status);
+        throw new EmailConfigurationError("Gmail API delivery failed.");
+      }
+
+      return {
+        accepted: [input.to],
+        rejected: [] as string[]
+      };
+    },
+
+    async verify() {
+      await getAccessToken();
+      return true;
+    },
+
+    close() {
+      composer.close();
+    }
+  };
+
+  return { transporter, from: sender };
+}
+
+function createEmailTransport() {
+  const provider = (process.env.EMAIL_PROVIDER ?? "SMTP")
+    .trim().toUpperCase();
+
+  if (provider === "GMAIL_API") {
+    return createGmailApiTransport();
+  }
+
+  if (provider !== "SMTP") {
+    throw new EmailConfigurationError("Unsupported email provider.");
+  }
+
+  return createSmtp();
+}
+
 function makeMailer(kind: "VERIFY" | "RESET"): Mailer {
-  const { transporter, from } = createSmtp();
+  const { transporter, from } = createEmailTransport();
   return async ({ email, token, expiresAt }) => {
     if (!emailAddress(email) || typeof token !== "string" || !token ||
         /[\r\n]/.test(token) || !(expiresAt instanceof Date) ||
@@ -111,7 +256,7 @@ export function createPasswordResetMailer(): Mailer {
 
 // Verifies connection, TLS and authentication only. No message or DB write.
 export async function verifyEmailTransport(): Promise<void> {
-  const { transporter } = createSmtp();
+  const { transporter } = createEmailTransport();
   try { await transporter.verify(); }
   finally { transporter.close(); }
 }
@@ -120,7 +265,7 @@ export async function verifyEmailTransport(): Promise<void> {
 export async function sendAdminLoginCode(recipient: string, accountEmail: string, code: string, expiresAt: Date): Promise<void> {
   if (!emailAddress(recipient) || !emailAddress(accountEmail) || !/^[0-9]{6}$/.test(code) ||
       !Number.isFinite(expiresAt.getTime()) || expiresAt.getTime() <= Date.now()) throw new EmailConfigurationError();
-  const { transporter, from } = createSmtp();
+  const { transporter, from } = createEmailTransport();
   try {
     const result = await transporter.sendMail({ from, to: recipient, subject: "Community Connect — Xác nhận đăng nhập ADMIN",
       text: ["Yêu cầu đăng nhập quản trị", `Tài khoản: ${accountEmail}`, "Mã xác nhận:", code,
