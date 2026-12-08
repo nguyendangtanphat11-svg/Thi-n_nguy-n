@@ -615,5 +615,8 @@ export function withMediaWrite<T>(actor: CommunityActor,
     requireMediaUploadEnabled();
     await requireCommunityActionSession(tx, freshActor);
     return result;
-  }, { isolationLevel: "Serializable" });
+  }, { isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "ReadCommitted"
+        : "Serializable" });
 }

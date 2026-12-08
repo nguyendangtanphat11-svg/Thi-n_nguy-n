@@ -11,7 +11,10 @@ import { requireCommunityActionAuthorization } from "../community/community-acti
 import type { CommunityActor } from "../community/community.types.js";
 import { prepareNewPostMedia } from "./post-media.service.js";
 import { requireMediaUploadEnabled } from "../media/media-write.config.js";
-import { requirePostWriteEnabled } from "./post-write.config.js";
+import {
+  requirePostWriteEnabled,
+  isPostDirectPublishEnabled,
+} from "./post-write.config.js";
 import { loadOwnPostAccessContext, requireCreatePostAuthorization, requirePostPrincipalId } from "./post.authorization.js";
 import { mapPostDatabaseError } from "./post-error.policy.js";
 import { parseCreatePost } from "./post.validator.js";
@@ -38,12 +41,7 @@ export async function createOwnCommunityPost(actor: CommunityActor, input: unkno
 
     const hashes=new Map<bigint,string>();
 
-    if(
-      process.env.POST_DIRECT_PUBLISH_ENABLED==="true"&&
-      ["development","test"].includes(
-        process.env.NODE_ENV??""
-      )
-    ){
+    if (isPostDirectPublishEnabled()){
 
       const {readVerifiedCommunityBytes}=await import(
         "../media/media-storage.service.js"

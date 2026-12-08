@@ -7,6 +7,8 @@ import { Readable } from "node:stream";
 import {
   S3Client,
   GetObjectCommand,
+  PutObjectCommand,
+  DeleteObjectCommand,
 } from "@aws-sdk/client-s3";
 
 import { CommunityError } from "../../errors/community.error.js";
@@ -18,6 +20,7 @@ import {
 import {
   COMMUNITY_LOCAL_STORAGE_PROVIDER,
   getCommunityStoragePurpose,
+  createCommunityStorageKey,
 } from "./media-storage-key.js";
 
 import {
@@ -35,6 +38,7 @@ import { isMp4 } from "./media-video.validator.js";
 
 import {
   parseStorageManifest,
+  buildStorageManifest,
   requireMatchingManifest,
   sha256,
   MAX_MANIFEST_BYTES,
@@ -46,7 +50,12 @@ import type {
 
 import type {
   CommunityStorageProvider,
+  StorageUploadReceipt,
 } from "./media-storage.types.js";
+
+import {
+  snapshotValidatedFile,
+} from "./media-local-storage.provider.js";
 
 function unavailable(): never {
   throw new CommunityError(
@@ -201,6 +210,100 @@ export function createR2StorageProvider():
     }
   }
 
+  // PROD-02.5.3A: separate write credentials.
+  // Reads continue to use the existing read-only client.
+
+  let writeClient: S3Client | undefined;
+
+  const pendingReceipts = new WeakMap<
+    StorageUploadReceipt,
+    string
+  >();
+
+  function getWriteClient(): S3Client {
+
+    if (
+      process.env.NODE_ENV !== "production" ||
+      process.env.PROD_R2_READ_ENABLED !== "true" ||
+      process.env.PROD_R2_WRITE_ENABLED !== "true"
+    ) {
+      unavailable();
+    }
+
+    const accessKeyId =
+      process.env.R2_WRITE_ACCESS_KEY_ID ?? "";
+
+    const secretAccessKey =
+      process.env.R2_WRITE_SECRET_ACCESS_KEY ?? "";
+
+    if (!accessKeyId || !secretAccessKey) {
+      unavailable();
+    }
+
+    writeClient ??= new S3Client({
+      region: "auto",
+      endpoint:
+        `https://${accountId}.r2.cloudflarestorage.com`,
+      credentials: {
+        accessKeyId,
+        secretAccessKey,
+      },
+      forcePathStyle: true,
+      maxAttempts: 1,
+      requestChecksumCalculation: "WHEN_REQUIRED",
+      responseChecksumValidation: "WHEN_REQUIRED",
+    });
+
+    return writeClient;
+  }
+
+  async function putExclusive(
+    key: string,
+    bytes: Buffer,
+    mimeType: string,
+    callerSignal?: AbortSignal,
+  ): Promise<void> {
+
+    const writer = getWriteClient();
+
+    const timeout = AbortSignal.timeout(60000);
+
+    const signal = callerSignal
+      ? AbortSignal.any([callerSignal, timeout])
+      : timeout;
+
+    signal.throwIfAborted();
+
+    await writer.send(
+      new PutObjectCommand({
+        Bucket: bucket,
+        Key: key,
+        Body: bytes,
+        ContentLength: bytes.length,
+        ContentType: mimeType,
+        IfNoneMatch: "*",
+      }),
+      { abortSignal: signal },
+    );
+
+    signal.throwIfAborted();
+  }
+
+  async function removeObject(
+    key: string,
+  ): Promise<void> {
+
+    await getWriteClient().send(
+      new DeleteObjectCommand({
+        Bucket: bucket,
+        Key: key,
+      }),
+      {
+        abortSignal: AbortSignal.timeout(20000),
+      },
+    );
+  }
+
   const provider: CommunityStorageProvider = {
 
     provider: "R2",
@@ -316,18 +419,216 @@ export function createR2StorageProvider():
       });
     },
 
-    // Write operations remain unavailable.
+    // Controlled writes; committed deletion remains disabled.
 
-    async persist() {
-      return unavailable();
+    async persist(ownerId, file, signal) {
+
+      return limited(async () => {
+
+        getWriteClient();
+
+        if (
+          typeof ownerId !== "bigint" ||
+          !communityIdSchema.safeParse(
+            ownerId.toString()
+          ).success
+        ) {
+          throw new CommunityError(
+            "INVALID_REQUEST_BODY"
+          );
+        }
+
+        // Reuse the original LOCAL validation,
+        // including dimensions, MIME and signatures.
+
+        const bytes = snapshotValidatedFile(file);
+
+        const upload: PersistedCommunityUpload =
+          Object.freeze({
+            provider: COMMUNITY_LOCAL_STORAGE_PROVIDER,
+            key: createCommunityStorageKey(file.purpose),
+            purpose: file.purpose,
+            originalName: file.originalName,
+            mimeType: file.mimeType,
+            fileSize: BigInt(bytes.length),
+          });
+
+        const manifest = buildStorageManifest(
+          ownerId,
+          upload,
+          bytes,
+        );
+
+        const manifestBytes = Buffer.from(
+          JSON.stringify(manifest),
+          "utf8",
+        );
+
+        try {
+
+          signal?.throwIfAborted();
+
+          // Exclusive create, never overwrite.
+
+          await putExclusive(
+            upload.key,
+            bytes,
+            upload.mimeType,
+            signal,
+          );
+
+          signal?.throwIfAborted();
+
+          // Publish the manifest last.
+
+          await putExclusive(
+            `${upload.key}.manifest.json`,
+            manifestBytes,
+            "application/json",
+            signal,
+          );
+
+          const remoteManifest = parseStorageManifest(
+            await readBounded(
+              `${upload.key}.manifest.json`,
+              MAX_MANIFEST_BYTES,
+            ),
+          );
+
+          requireMatchingManifest(
+            remoteManifest,
+            ownerId,
+            upload,
+          );
+
+          const remoteBytes = await readBounded(
+            upload.key,
+            bytes.length,
+            bytes.length,
+          );
+
+          if (
+            remoteManifest.sha256 !== manifest.sha256 ||
+            sha256(remoteBytes) !== manifest.sha256
+          ) {
+            mediaFailure();
+          }
+
+          signal?.throwIfAborted();
+
+          const receipt: StorageUploadReceipt =
+            Object.freeze({
+              ownerId,
+              upload,
+            });
+
+          pendingReceipts.set(
+            receipt,
+            manifest.sha256,
+          );
+
+          return receipt;
+
+        } catch {
+
+          // An interrupted remote PUT may have committed.
+          // Do not delete on ambiguous outcomes.
+          // Retain possible orphan for reconciliation.
+
+          console.warn(
+            "[R2] Upload requires reconciliation."
+          );
+
+          unavailable();
+        }
+      });
     },
 
-    retainUpload() {
-      unavailable();
+    retainUpload(receipt) {
+
+      // Seal on successful or uncertain DB commit.
+      pendingReceipts.delete(receipt);
     },
 
-    async discardUncommittedUpload() {
-      return unavailable();
+    async discardUncommittedUpload(receipt, outcome) {
+
+      return limited(async () => {
+
+        getWriteClient();
+
+        const expectedHash =
+          pendingReceipts.get(receipt);
+
+        if (
+          outcome !== "CONFIRMED_NOT_COMMITTED" ||
+          expectedHash === undefined
+        ) {
+          mediaFailure();
+        }
+
+        // Consume exact process-local receipt.
+        pendingReceipts.delete(receipt);
+
+        try {
+
+          const upload = receipt.upload;
+
+          if (
+            upload.provider !==
+              COMMUNITY_LOCAL_STORAGE_PROVIDER ||
+            getCommunityStoragePurpose(upload.key) !==
+              upload.purpose
+          ) {
+            mediaFailure();
+          }
+
+          const manifest = parseStorageManifest(
+            await readBounded(
+              `${upload.key}.manifest.json`,
+              MAX_MANIFEST_BYTES,
+            ),
+          );
+
+          requireMatchingManifest(
+            manifest,
+            receipt.ownerId,
+            upload,
+          );
+
+          const bytes = await readBounded(
+            upload.key,
+            getMediaFileLimits(
+              upload.purpose,
+              upload.mimeType,
+            ).maxBytes,
+            Number(upload.fileSize),
+          );
+
+          if (
+            manifest.sha256 !== expectedHash ||
+            sha256(bytes) !== expectedHash
+          ) {
+            mediaFailure();
+          }
+
+          // Only remove a verified uncommitted upload.
+          // Manifest first, data second.
+
+          await removeObject(
+            `${upload.key}.manifest.json`,
+          );
+
+          await removeObject(upload.key);
+
+        } catch {
+
+          console.warn(
+            "[R2] Uncommitted cleanup requires reconciliation."
+          );
+
+          unavailable();
+        }
+      });
     },
 
     // FIX TS2741:

@@ -233,5 +233,8 @@ export function withUserProfileWrite<T>(actor: CommunityActor,
     const result = await work(createWriteRepository(tx, freshActor), freshActor);
     await requireCommunityActionSession(tx, freshActor);
     return result;
-  }, { isolationLevel: "Serializable" });
+  }, { isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "ReadCommitted"
+        : "Serializable" });
 }

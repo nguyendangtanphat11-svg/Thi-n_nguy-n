@@ -1,10 +1,6 @@
 // QA-FEED-001
 
-const directPublish = () =>
-  process.env.POST_DIRECT_PUBLISH_ENABLED === "true" &&
-  ["development","test"].includes(
-    process.env.NODE_ENV ?? ""
-  );
+const directPublish = isPostDirectPublishEnabled;
 
 import { insertNotification } from "../notifications/notification.repository.js";
 // COMMUNITY CONNECT V1.2 — TASK 8.5.3
@@ -13,7 +9,10 @@ import { insertNotification } from "../notifications/notification.repository.js"
 import { followingAuthorFilter } from "./post-following-filter.js";
 import { getPrismaClient } from "../../config/prisma.js";
 import { requireCommunityActionIdentity, requireCommunityActionSession } from "../community/community-action-session.repository.js";
-import { requirePostWriteEnabled } from "./post-write.config.js";
+import {
+  requirePostWriteEnabled,
+  isPostDirectPublishEnabled,
+} from "./post-write.config.js";
 import type { AuthenticatedCommunityActor } from "../community/community-action-session.repository.js";
 import type { CommunityActor } from "../community/community.types.js";
 import type { Prisma } from "../../generated/prisma/client.js";
@@ -505,7 +504,10 @@ export function withPostAuthorizedRead<T>(actor: CommunityActor,
     requirePostWriteEnabled();
     await requireCommunityActionSession(tx, freshActor);
     return result;
-  }, { isolationLevel: "Serializable" });
+  }, { isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "RepeatableRead"
+        : "Serializable" });
 }
 export function withPostWrite<T>(actor: CommunityActor,
   work: (repo: PostWriteRepository, freshActor: AuthenticatedCommunityActor) => Promise<T>): Promise<T> {
@@ -520,5 +522,8 @@ export function withPostWrite<T>(actor: CommunityActor,
     // Fail closed if the session or authorization expired/changed before commit.
     await requireCommunityActionSession(tx, freshActor);
     return result;
-  }, { isolationLevel: "Serializable" });
+  }, { isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "ReadCommitted"
+        : "Serializable" });
 }

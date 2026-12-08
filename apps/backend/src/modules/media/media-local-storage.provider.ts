@@ -64,7 +64,7 @@ function assertOwner(ownerId: bigint): void {
   }
 }
 
-function snapshotValidatedFile(file: ValidatedMediaFile): Buffer {
+export function snapshotValidatedFile(file: ValidatedMediaFile): Buffer {
   const purpose = mediaPurposeSchema.safeParse(file.purpose);
   if (!purpose.success || !mediaOriginalNameSchema.safeParse(file.originalName).success ||
       !Buffer.isBuffer(file.bytes) || file.bytes.length === 0 || file.fileSize !== BigInt(file.bytes.length)) {
