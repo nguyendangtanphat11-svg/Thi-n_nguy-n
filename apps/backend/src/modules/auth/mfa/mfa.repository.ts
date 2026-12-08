@@ -393,5 +393,9 @@ export async function withMfaTransaction<T>(userId: bigint,
     const result = await work(repository, tx);
     repository.assertReadyToCommit();
     return result;
-  }, { isolationLevel: "Serializable" });
+  }, { isolationLevel:
+      // FIX-PROD-AUTH-01
+      process.env.NODE_ENV === "production"
+        ? "ReadCommitted"
+        : "Serializable" });
 }
