@@ -70,10 +70,63 @@ export async function listAdminComments(actor:CommunityActor,raw:unknown) {
       ? "ReadCommitted"
       : "Serializable"});}catch(e){throw mapCommentDatabaseError(e);}
 }
+// PROD-02.12B.2B
+function requireProductionContentWrite(): void {
+
+  if (process.env.NODE_ENV !== "production") {
+    gate(true);
+    return;
+  }
+
+  if (
+    process.env.PROD_COMMUNITY_READ_ENABLED !== "true" ||
+    process.env.PROD_ADMIN_DASHBOARD_ENABLED !== "true" ||
+    process.env.MODERATION_REVIEW_ENABLED !== "true" ||
+    process.env.MODERATION_WRITE_ENABLED !== "true"
+  ) {
+    throw new CommunityError(
+      "COMMUNITY_SERVICE_UNAVAILABLE"
+    );
+  }
+}
+
 export async function manageAdminComment(actor:CommunityActor,idInput:unknown,raw:unknown){
-  gate(true);const id=BigInt(communityIdSchema.parse(idInput)),body=actionSchema.parse(raw);
+  requireProductionContentWrite();const id=BigInt(communityIdSchema.parse(idInput)),body=actionSchema.parse(raw);
+
+  // Keep destructive and requeue actions closed
+  // until their dedicated production review.
+
+  const productionAllowedActions: readonly string[] = [
+    "EDIT",
+    "HIDE"
+  ];
+
+  if (
+    process.env.NODE_ENV === "production" &&
+    !productionAllowedActions.includes(body.action)
+  ) {
+    throw new CommunityError(
+      "COMMUNITY_SERVICE_UNAVAILABLE"
+    );
+  }
+
   try{return await getPrismaClient().$transaction(async tx=>{
     const admin=await requireModerationTransactionAuthorization(tx,actor);
+
+    const lockedContent = await tx.$queryRaw<{id:bigint}[]>`
+      SELECT id
+      FROM comments
+      WHERE id = ${id}
+      FOR UPDATE
+    `;
+
+    if (
+      lockedContent.length !== 1 ||
+      lockedContent[0]?.id !== id
+    ) {
+      throw new CommunityError("NOT_FOUND");
+    }
+
     const row=await tx.comments.findFirst({where:{AND:[scope(),{id}]},select:{id:true,post_id:true,author_id:true,status:true,content:true}});
     if(!row)throw new CommunityError('NOT_FOUND');
     if(row.author_id===admin)throw new CommunityError('FORBIDDEN');
@@ -236,7 +289,7 @@ export async function manageAdminComment(actor:CommunityActor,idInput:unknown,ra
       });
 
       await requireModerationTransactionAuthorization(tx,actor);
-      gate(true);
+      requireProductionContentWrite();
 
       return {
         id:String(id),
@@ -309,8 +362,11 @@ export async function manageAdminComment(actor:CommunityActor,idInput:unknown,ra
     });
 
     await requireModerationTransactionAuthorization(tx,actor);
-    gate(true);
+    requireProductionContentWrite();
 
     return {id:String(id),status};
-  },{isolationLevel:'Serializable'});}catch(e){throw mapCommentDatabaseError(e);}
+  },{isolationLevel:
+    process.env.NODE_ENV === "production"
+      ? "ReadCommitted"
+      : "Serializable"});}catch(e){throw mapCommentDatabaseError(e);}
 }

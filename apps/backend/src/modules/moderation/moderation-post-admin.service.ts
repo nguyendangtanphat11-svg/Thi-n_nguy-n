@@ -54,10 +54,63 @@ export async function listAdminPosts(actor: CommunityActor, input:unknown) {
 }
 const base={reason:z.string().trim().min(1).max(2000),updatedAt:z.string().refine(v=>Number.isFinite(Date.parse(v))&&new Date(v).toISOString()===v)};
 const schema=z.discriminatedUnion("action",[z.strictObject({...base,action:z.literal("EDIT"),title:z.string().trim().min(1).max(200),content:z.string().trim().min(1).max(10000)}),z.strictObject({...base,action:z.literal("HIDE")}),z.strictObject({...base,action:z.literal("DELETE")}),z.strictObject({...base,action:z.literal("REQUEUE")})]);
+// PROD-02.12B.2B
+function requireProductionContentWrite(): void {
+
+  if (process.env.NODE_ENV !== "production") {
+    gate(true);
+    return;
+  }
+
+  if (
+    process.env.PROD_COMMUNITY_READ_ENABLED !== "true" ||
+    process.env.PROD_ADMIN_DASHBOARD_ENABLED !== "true" ||
+    process.env.MODERATION_REVIEW_ENABLED !== "true" ||
+    process.env.MODERATION_WRITE_ENABLED !== "true"
+  ) {
+    throw new CommunityError(
+      "COMMUNITY_SERVICE_UNAVAILABLE"
+    );
+  }
+}
+
 export async function manageAdminPost(actor:CommunityActor,idInput:unknown,input:unknown){
-  gate(true);const id=BigInt(communityIdSchema.parse(idInput)),body=schema.parse(input);
+  requireProductionContentWrite();const id=BigInt(communityIdSchema.parse(idInput)),body=schema.parse(input);
+
+  // Keep destructive and requeue actions closed
+  // until their dedicated production review.
+
+  const productionAllowedActions: readonly string[] = [
+    "EDIT",
+    "HIDE"
+  ];
+
+  if (
+    process.env.NODE_ENV === "production" &&
+    !productionAllowedActions.includes(body.action)
+  ) {
+    throw new CommunityError(
+      "COMMUNITY_SERVICE_UNAVAILABLE"
+    );
+  }
+
   try{return await getPrismaClient().$transaction(async tx=>{
     const admin=await requireModerationTransactionAuthorization(tx,actor);
+
+    const lockedContent = await tx.$queryRaw<{id:bigint}[]>`
+      SELECT id
+      FROM posts
+      WHERE id = ${id}
+      FOR UPDATE
+    `;
+
+    if (
+      lockedContent.length !== 1 ||
+      lockedContent[0]?.id !== id
+    ) {
+      throw new CommunityError("NOT_FOUND");
+    }
+
     const row=await tx.posts.findFirst({where:{id,organization_id:null, group_id: null,author_id:{not:admin},deleted_at:null},select:{id:true,author_id:true,title:true,content:true,status:true,updated_at:true}});
     if(!row)throw new CommunityError("NOT_FOUND");
     if(!adminPostActionAllowed(row.status,body.action)||row.updated_at.toISOString()!==body.updatedAt)throw new CommunityError("CONFLICT");
@@ -350,7 +403,7 @@ export async function manageAdminPost(actor:CommunityActor,idInput:unknown,input
       });
 
       await requireModerationTransactionAuthorization(tx,actor);
-      gate(true);
+      requireProductionContentWrite();
 
       return {
         id:id.toString(),
@@ -367,7 +420,10 @@ export async function manageAdminPost(actor:CommunityActor,idInput:unknown,input
     const notice = body.action === "HIDE" ? {type:"POST_HIDDEN",title:"Bài viết đã bị ẩn",body:"Bài viết của bạn đã bị ẩn bởi quản trị viên."}
       : body.action === "REQUEUE" ? {type:"POST_PENDING",title:"Bài viết đang chờ kiểm duyệt lại",body:"Bài viết của bạn đã được chuyển về hàng đợi kiểm duyệt."} : null;
     if(notice) await insertNotification(tx,{userId:row.author_id,...notice,payload:{postId:String(id)}});
-    await requireModerationTransactionAuthorization(tx,actor);gate(true);
+    await requireModerationTransactionAuthorization(tx,actor);requireProductionContentWrite();
     return {id:id.toString(),status:body.action==="HIDE"?"HIDDEN":body.action==="REQUEUE"?"PENDING":row.status};
-  },{isolationLevel:"Serializable"});}catch(e){throw mapInteractionDatabaseError(e);}
+  },{isolationLevel:
+    process.env.NODE_ENV === "production"
+      ? "ReadCommitted"
+      : "Serializable"});}catch(e){throw mapInteractionDatabaseError(e);}
 }
