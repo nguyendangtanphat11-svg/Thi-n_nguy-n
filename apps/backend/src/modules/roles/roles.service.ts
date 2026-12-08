@@ -175,6 +175,22 @@ export async function assignUserRole(
 
   assertRoleManagementAccess(principal);
 
+  // PROD-02.12B.1C
+  function requireProductionRoleWrite(): void {
+    if (
+      process.env.NODE_ENV === "production" &&
+      process.env.PROD_ADMIN_ACCOUNT_WRITE_ENABLED !== "true"
+    ) {
+      throw new AuthError(
+        "FORBIDDEN",
+        403,
+        "Chức năng quản lý vai trò chưa được kích hoạt."
+      );
+    }
+  }
+
+  requireProductionRoleWrite();
+
   const actorId =
     BigInt(principal.user.id);
 
@@ -229,6 +245,27 @@ export async function assignUserRole(
         // ==========================================
         // 6. VALIDATE TARGET USER
         // ==========================================
+
+        requireProductionRoleWrite();
+
+        // Share the target-user lock with account management.
+        const lockedTarget = await tx.$queryRaw<{id:bigint}[]>`
+          SELECT id
+          FROM users
+          WHERE id = ${input.userId}
+          FOR UPDATE
+        `;
+
+        if (
+          lockedTarget.length !== 1 ||
+          lockedTarget[0]?.id !== input.userId
+        ) {
+          throw new RolesError(
+            "USER_NOT_FOUND",
+            404,
+            "Không tìm thấy tài khoản."
+          );
+        }
 
         const targetUser =
           await findRoleTargetUser(
@@ -309,7 +346,34 @@ export async function assignUserRole(
             role.id,
           );
 
+        async function revalidateRoleAssignment(): Promise<void> {
+
+          const row = await lockSession(
+            tx,
+            actorId,
+            sessionId
+          );
+
+          const live = row
+            ? await loadPrincipal(tx, row, new Date())
+            : null;
+
+          if (
+            !live ||
+            !live.mfaVerifiedAt ||
+            live.mfaVerifiedAt !== principal.mfaVerifiedAt
+          ) {
+            throw invalidSession();
+          }
+
+          assertRoleManagementAccess(live);
+          requireProductionRoleWrite();
+        }
+
         if (existing) {
+
+          await revalidateRoleAssignment();
+
           return {
             data:
               toRoleAssignmentDto(existing),
@@ -357,6 +421,8 @@ export async function assignUserRole(
         // 11. RETURN COMMITTED RESULT
         // ==========================================
 
+        await revalidateRoleAssignment();
+
         return {
           data:
             toRoleAssignmentDto(assignment),
@@ -366,7 +432,10 @@ export async function assignUserRole(
       },
 
       {
-        isolationLevel: "Serializable",
+        isolationLevel:
+          process.env.NODE_ENV === "production"
+            ? "ReadCommitted"
+            : "Serializable",
       },
     );
   } catch (error: unknown) {
