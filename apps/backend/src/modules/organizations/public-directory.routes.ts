@@ -160,19 +160,41 @@ function publicCampaignContribution(
 
 }
 
+// FIX-PROD-02.8E.1
+function isProductionPublished(row: PublicCampaignRow): boolean {
+  const verification = row.campaign_verifications[0];
+
+  return (
+    process.env.NODE_ENV === "production" &&
+    row.status === "ACTIVE" &&
+    verification?.review_note === "ORGANIZATION_DIRECT_PRODUCTION" &&
+    current(verification, new Date())
+  );
+}
+
 const campaignDto=(row:PublicCampaignRow)=>({
 
  description:
-   process.env.NODE_ENV==='development'&&
-   ['PENDING','APPROVED'].includes(row.status)
-     ?row.description
-     :null,
+   (
+     isProductionPublished(row) ||
+     (
+       process.env.NODE_ENV === "development" &&
+       ["PENDING", "APPROVED"].includes(row.status)
+     )
+   )
+     ? row.description
+     : null,
 
  goal:
-   process.env.NODE_ENV==='development'&&
-   ['PENDING','APPROVED'].includes(row.status)
-     ?row.goal
-     :null,
+   (
+     isProductionPublished(row) ||
+     (
+       process.env.NODE_ENV === "development" &&
+       ["PENDING", "APPROVED"].includes(row.status)
+     )
+   )
+     ? row.goal
+     : null,
 
  contribution:publicCampaignContribution(row),
 
@@ -338,10 +360,21 @@ function visibleVerification(
   const verification=
     row.campaign_verifications[0];
 
-  if(row.status==='ACTIVE'){
+  if (row.status === "ACTIVE") {
 
-    return current(verification,now);
+    if (
+      process.env.NODE_ENV === "production" &&
+      (
+        organizationVerification?.review_note !==
+          "PRODUCTION_INDEPENDENT_REVIEW" ||
+        verification?.review_note !==
+          "ORGANIZATION_DIRECT_PRODUCTION"
+      )
+    ) {
+      return false;
+    }
 
+    return current(verification, now);
   }
 
   return allowLocalDemo&&
