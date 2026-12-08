@@ -25,6 +25,30 @@ export function requireMessengerEnabled() {
   if (process.env.MESSENGER_ENABLED !== 'true' || !['development','test'].includes(process.env.NODE_ENV ?? ''))
     throw new CommunityError('COMMUNITY_SERVICE_UNAVAILABLE');
 }
+// PROD-02.10B
+export function requireMessengerReadEnabled(): void {
+
+  if (process.env.NODE_ENV !== "production") {
+
+    requireMessengerEnabled();
+
+    return;
+  }
+
+  if (
+    process.env.FRIENDSHIP_ENABLED !== "true" ||
+    process.env.MESSENGER_ENABLED !== "true" ||
+    process.env.PROD_COMMUNITY_READ_ENABLED !== "true" ||
+    process.env.PROD_MESSENGER_TRANSACTION_ENABLED !== "true" ||
+    process.env.PROD_MESSENGER_READ_ENABLED !== "true"
+  ) {
+
+    throw new CommunityError(
+      "COMMUNITY_SERVICE_UNAVAILABLE"
+    );
+  }
+}
+
 function messengerIdentity(actor: CommunityActor) {
   const uid = identity(actor);
   if (!requireCommunityActionIdentity(actor).principal.permissions.includes('message.use')) throw new CommunityError('FORBIDDEN');
@@ -38,18 +62,23 @@ async function runMessengerTransactionWithLock<T>(actor: CommunityActor, work: (
   // PROD-02.10A
   function requireTransactionEnabled() {
 
-    requireMessengerEnabled();
+    if (!production) {
 
-    if (
-      production &&
-      process.env.PROD_MESSENGER_TRANSACTION_ENABLED !== "true"
-    ) {
+      requireMessengerEnabled();
+
+      return;
+    }
+
+    if (lockMode !== "SHARE") {
 
       throw new CommunityError(
         "COMMUNITY_SERVICE_UNAVAILABLE"
       );
     }
+
+    requireMessengerReadEnabled();
   }
+
 
   for (let attempt = 0; attempt < 3; attempt++) {
 
@@ -82,7 +111,7 @@ async function runMessengerTransactionWithLock<T>(actor: CommunityActor, work: (
 
         return result;
       },{isolationLevel: production
-        ? "ReadCommitted"
+        ? "RepeatableRead"
         : "Serializable"});
     } catch (error: unknown) {
       if (!retryableMessengerDeadlock(error)) throw mapPostDatabaseError(error);

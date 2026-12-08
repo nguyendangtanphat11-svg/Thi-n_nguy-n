@@ -1,3 +1,7 @@
+import {
+  requireMessengerReadEnabled
+} from "./messenger-conversation.service.js";
+
 import {getAidCompletion} from "../mutual-aid/aid-completion.service.js";
 import {
   getAidAgreement,
@@ -29,6 +33,147 @@ const runtimeGate: RequestHandler = (_req,res,next) => {
 };
 
 export function registerMessengerRoutes(router: Router): void {
+
+  // PROD-02.10B
+  if (process.env.NODE_ENV === "production") {
+
+    if (
+      process.env.PROD_MESSENGER_READ_ENABLED !== "true" ||
+      process.env.PROD_MESSENGER_TRANSACTION_ENABLED !== "true" ||
+      process.env.MESSENGER_ENABLED !== "true" ||
+      process.env.FRIENDSHIP_ENABLED !== "true"
+    ) return;
+
+    const productionReadGate: RequestHandler =
+      (_req, res, next) => {
+
+        res.setHeader(
+          "Cache-Control",
+          "private, no-store"
+        );
+
+        res.vary("Authorization");
+
+        try {
+
+          requireMessengerReadEnabled();
+
+          next();
+
+        } catch (error) {
+
+          next(error);
+        }
+      };
+
+    const productionRead = () => [
+      productionReadGate,
+
+      ...communityReadMiddleware(
+        "messengerRead",
+        "required"
+      ),
+
+      requirePermission("message.use")
+    ];
+
+    router.get(
+      "/messenger/inbox",
+      ...productionRead(),
+      async (req, res, next) => {
+
+        try {
+
+          communityEmptyBodySchema.parse(req.params);
+
+          res.json(
+            await listMessengerInbox(
+              getCommunityActor(req),
+              req.query
+            )
+          );
+
+        } catch (error) {
+
+          next(error);
+        }
+      }
+    );
+
+    router.get(
+      "/messenger/conversations",
+      ...productionRead(),
+      async (req, res, next) => {
+
+        try {
+
+          communityEmptyBodySchema.parse(req.params);
+
+          res.json(
+            await listDirectConversations(
+              getCommunityActor(req),
+              req.query
+            )
+          );
+
+        } catch (error) {
+
+          next(error);
+        }
+      }
+    );
+
+    router.get(
+      "/messenger/conversations/:conversationId",
+      ...productionRead(),
+      async (req, res, next) => {
+
+        try {
+
+          communityEmptyBodySchema.parse(req.query);
+
+          res.json(
+            await getDirectConversation(
+              getCommunityActor(req),
+              req.params
+            )
+          );
+
+        } catch (error) {
+
+          next(error);
+        }
+      }
+    );
+
+    router.get(
+      "/messenger/conversations/:conversationId/messages",
+      ...productionRead(),
+      async (req, res, next) => {
+
+        try {
+
+          res.json(
+            await listMessengerMessages(
+              getCommunityActor(req),
+              req.params,
+              req.query
+            )
+          );
+
+        } catch (error) {
+
+          next(error);
+        }
+      }
+    );
+
+    // Do not mount legacy write, group, attachment
+    // or message request routes in production.
+
+    return;
+  }
+
   if(process.env.MESSENGER_REPORT_REVIEW_ENABLED==='true'&&['development','test'].includes(process.env.NODE_ENV??'')){
     const review=()=>[...communityReadMiddleware('read','required'),requirePermission('message.review_report')];
     router.get('/admin/messenger/reports',...review(),async(req,res,next)=>{try{communityEmptyBodySchema.parse(req.params);const {listMessengerReports}=await import('./messenger-report-review.service.js');res.json(await listMessengerReports(getCommunityActor(req),req.query));}catch(e){next(e);}});
@@ -222,7 +367,7 @@ export function registerMessengerRoutes(router: Router): void {
     try { communityEmptyBodySchema.parse(req.query); res.json(await getDirectConversation(getCommunityActor(req),req.params)); }
     catch(error) { next(error); }
   });
-  
+
   router.get(
    '/messenger/conversations/:conversationId/aid-context',
    ...read(),
