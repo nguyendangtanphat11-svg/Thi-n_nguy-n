@@ -1,3 +1,4 @@
+import {volunteerProductionEnabled} from './production.config.js';
 import {recordAidNotice} from '../mutual-aid/notice.js';
 ﻿import {getPrismaClient} from '../../config/prisma.js';
 import {CommunityError} from '../../errors/community.error.js';
@@ -26,7 +27,40 @@ function paged(input:unknown){
  return {q,w,cursor:w.beforeId===null?{}:{id:{lt:w.beforeId}}};
 }
 async function tx<T>(actor:CommunityActor,work:(d:Tx,u:User)=>Promise<T>){
- try{return await db().$transaction(async d=>work(d,requireCommunityActionIdentity(await requireCommunityActionSession(d,actor))),{isolationLevel:'Serializable'});}
+ const production = process.env.NODE_ENV === 'production';
+
+ try {
+   if (production && !volunteerProductionEnabled()) {
+     throw new CommunityError('COMMUNITY_SERVICE_UNAVAILABLE');
+   }
+
+   return await db().$transaction(async d => {
+     const fresh = await requireCommunityActionSession(d, actor);
+     const identity = requireCommunityActionIdentity(fresh);
+
+     const result = await work(d, identity);
+
+     if (production) {
+       const final = requireCommunityActionIdentity(
+         await requireCommunityActionSession(d, fresh)
+       );
+
+       if (final.userId !== identity.userId) {
+         throw new CommunityError('FORBIDDEN');
+       }
+
+       if (!volunteerProductionEnabled()) {
+         throw new CommunityError('COMMUNITY_SERVICE_UNAVAILABLE');
+       }
+     }
+
+     return result;
+   }, {
+     isolationLevel: production
+       ? 'ReadCommitted'
+       : 'Serializable'
+   });
+ }
  catch(e){throw mapInteractionDatabaseError(e);}
 }
 async function audit(d:Tx,u:User,type:string,id:bigint,action:string){
@@ -174,7 +208,13 @@ async function registration(d:Tx,id:bigint){
 export function registrationAction(actor:CommunityActor,id:bigint,input?:unknown,cancel=false){
  const next=cancel?'CANCELLED':input===undefined?null:v.review.parse(input).status;
  return tx(actor,async(d,u)=>{
-  const r=await registration(d,id), t=await task(d,r.task_id,next!==null);
+  let r=await registration(d,id);
+   const t=await task(d,r.task_id,next!==null);
+
+   if(next!==null && process.env.NODE_ENV==='production'){
+     r=await registration(d,id);
+     if(r.task_id!==t.id)fail('CONFLICT');
+   }
   if(cancel||next===null){
    if(r.volunteer_profiles.user_id!==u.userId)fail('NOT_FOUND');
    if(next===null)return registrationDto(r);

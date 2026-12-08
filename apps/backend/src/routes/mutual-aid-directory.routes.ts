@@ -1,3 +1,4 @@
+import {volunteerProductionEnabled} from '../modules/volunteers/production.config.js';
 import {mountLocationReports} from '../modules/locations/location-report.routes.js';
 import {mountLocationPublication} from '../modules/locations/location-publication.routes.js';
 import {mountLocationVerification} from '../modules/locations/location-verification.routes.js';
@@ -50,7 +51,7 @@ export const mutualAidDirectoryRouter=createCommunityRouter(router=>{
   const resourceMultiItem=resource&&process.env.RESOURCE_MULTI_ITEM_ENABLED==='true'&&await resourceItemsTableExists(getPrismaClient());
   return {support,publicLocationCategories:locationCategoriesEnabled(),wholePackageForNewPosts:process.env.MUTUAL_AID_WHOLE_PACKAGE_ENABLED==='true',resourceMultiItem,publicOrganizations:process.env.ORGANIZATION_PUBLIC_DIRECTORY_ENABLED==='true',aidReports:aidReportsEnabled(),supportDirectPublish:support&&directPublishEnabled(),
    resource,
-   volunteer:developmentOrTest&&process.env.VOLUNTEER_MANAGEMENT_ENABLED==='true',
+   volunteer:(process.env.NODE_ENV === 'production' ? volunteerProductionEnabled() : (developmentOrTest&&process.env.VOLUNTEER_MANAGEMENT_ENABLED==='true')),
    handover:developmentOrTest&&process.env.HANDOVER_MANAGEMENT_ENABLED==='true'};
  }));
  // PROD-02.11B

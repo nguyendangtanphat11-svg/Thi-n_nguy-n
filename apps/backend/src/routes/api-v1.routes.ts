@@ -1,3 +1,4 @@
+import {volunteerProductionEnabled} from '../modules/volunteers/production.config.js';
 import {publicOrganizationRouter} from '../modules/organizations/public-directory.routes.js';
 import {novaHistoryRouter} from '../modules/nova/nova-history.routes.js';
 import {novaChatRouter} from '../modules/nova/nova-chat.routes.js';
@@ -195,7 +196,17 @@ if (
   apiV1Router.use(createResourceRouter());
 }
 
-if (['development','test'].includes(process.env.NODE_ENV??'development') && process.env.VOLUNTEER_MANAGEMENT_ENABLED==='true') apiV1Router.use(createVolunteerRouter());
+if (
+  volunteerProductionEnabled() ||
+  (
+    ['development','test'].includes(
+      process.env.NODE_ENV ?? 'development'
+    ) &&
+    process.env.VOLUNTEER_MANAGEMENT_ENABLED === 'true'
+  )
+) {
+  apiV1Router.use(createVolunteerRouter());
+}
 
 if (['development','test'].includes(process.env.NODE_ENV??'development') && process.env.HANDOVER_MANAGEMENT_ENABLED==='true') apiV1Router.use(createHandoverRouter());
 
