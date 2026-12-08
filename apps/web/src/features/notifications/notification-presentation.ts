@@ -31,6 +31,39 @@ export function validNoticeId(x:unknown):x is string {
 type Presentation={icon:Icon;link:{href:string;label:string}|null};
 export function notificationPresentation(n:NoticeTarget):Presentation {
 
+ // PROD-03.2C.2
+ // Fixed internal routes; no raw payload URLs.
+
+ if(n.type==='FRIEND_REQUEST'){
+   return {
+     icon:'person',
+     link:{
+       href:'/friends?tab=incoming',
+       label:'Xem l\u1eddi m\u1eddi k\u1ebft b\u1ea1n'
+     }
+   };
+ }
+
+ if(n.type==='FRIEND_ACCEPTED'){
+   return {
+     icon:'check_circle',
+     link:{
+       href:'/friends?tab=friends',
+       label:'Xem danh s\u00e1ch b\u1ea1n b\u00e8'
+     }
+   };
+ }
+
+ if(n.type==='MESSENGER_NEW_MESSAGE'){
+   return {
+     icon:'chat_bubble',
+     link:{
+       href:'/messages',
+       label:'M\u1edf Messenger'
+     }
+   };
+ }
+
  // ORG-008.5
 
  if(n.type==='ORGANIZATION_VERIFICATION_APPROVED'){

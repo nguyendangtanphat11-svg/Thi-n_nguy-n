@@ -1,7 +1,11 @@
 import { publishMessengerSignal } from './messenger-realtime.events.js';
 import { CommunityError } from '../../errors/community.error.js';
 import type { CommunityActor } from '../community/community.types.js';
-import { runMessengerReadTransaction,runMessengerTransaction } from './messenger-conversation.service.js';
+import {
+  runMessengerReadTransaction,
+  runMessengerDirectWriteTransaction,
+  lockMessengerDirectPair
+} from './messenger-conversation.service.js';
 import { createMessengerConversationRepository } from './messenger-conversation.repository.js';
 import { createMessengerMessageRepository } from './messenger-message.repository.js';
 import { finishMessagePage, messengerMessageDto } from './messenger-message.policy.js';
@@ -19,9 +23,25 @@ export async function listMessengerMessages(actor: CommunityActor, params: unkno
 export async function sendMessengerText(actor: CommunityActor, params: unknown, body: unknown) {
   const conversationId = parseMessengerMessageParams(params);
   const content = parseMessengerTextBody(body);
-  const committed = await runMessengerTransaction(actor,async(tx,uid)=>{
-    const conversation = await createMessengerConversationRepository(tx).detail(uid,conversationId);
-    if (!conversation) throw new CommunityError('NOT_FOUND');
+  const committed = await runMessengerDirectWriteTransaction(actor,async(tx,uid)=>{
+    const repo=createMessengerConversationRepository(tx);
+    const conversation=await repo.detail(uid,conversationId);
+
+    if(!conversation){
+      throw new CommunityError('NOT_FOUND');
+    }
+
+    if(process.env.NODE_ENV==='production'){
+      await lockMessengerDirectPair(
+        tx,uid,conversation.peerUserId
+      );
+
+      const current=await repo.detail(uid,conversationId);
+
+      if(!current||current.peerUserId!==conversation.peerUserId){
+        throw new CommunityError('NOT_FOUND');
+      }
+    }
     const row = await createMessengerMessageRepository(tx)
       .create(uid, conversationId, content);
 

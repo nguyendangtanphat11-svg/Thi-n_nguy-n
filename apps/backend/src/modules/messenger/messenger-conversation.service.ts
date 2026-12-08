@@ -49,6 +49,20 @@ export function requireMessengerReadEnabled(): void {
   }
 }
 
+// PROD-03.2C.2
+export function requireMessengerDirectWriteEnabled():void {
+  if(process.env.NODE_ENV!=='production'){
+    requireMessengerEnabled();
+    return;
+  }
+
+  requireMessengerReadEnabled();
+
+  if(process.env.PROD_MESSENGER_WRITE_ENABLED!=='true'){
+    throw new CommunityError('COMMUNITY_SERVICE_UNAVAILABLE');
+  }
+}
+
 function messengerIdentity(actor: CommunityActor) {
   const uid = identity(actor);
   if (!requireCommunityActionIdentity(actor).principal.permissions.includes('message.use')) throw new CommunityError('FORBIDDEN');
@@ -56,7 +70,7 @@ function messengerIdentity(actor: CommunityActor) {
 }
 // Keep irreversible effects outside work. A MySQL deadlock rolls back the
 // entire transaction, so a retry must repeat its session and access checks.
-async function runMessengerTransactionWithLock<T>(actor: CommunityActor, work: (tx: Prisma.TransactionClient, uid: bigint) => Promise<T>, lockMode:'UPDATE'|'SHARE'): Promise<T> {
+async function runMessengerTransactionWithLock<T>(actor: CommunityActor, work: (tx: Prisma.TransactionClient, uid: bigint) => Promise<T>, lockMode:'UPDATE'|'SHARE',allowProductionDirectWrite=false): Promise<T> {
   const production = process.env.NODE_ENV === "production";
 
   // PROD-02.10A
@@ -69,11 +83,15 @@ async function runMessengerTransactionWithLock<T>(actor: CommunityActor, work: (
       return;
     }
 
-    if (lockMode !== "SHARE") {
+    if(lockMode!=="SHARE"){
+      if(!allowProductionDirectWrite){
+        throw new CommunityError(
+          "COMMUNITY_SERVICE_UNAVAILABLE"
+        );
+      }
 
-      throw new CommunityError(
-        "COMMUNITY_SERVICE_UNAVAILABLE"
-      );
+      requireMessengerDirectWriteEnabled();
+      return;
     }
 
     requireMessengerReadEnabled();
@@ -110,9 +128,11 @@ async function runMessengerTransactionWithLock<T>(actor: CommunityActor, work: (
         requireTransactionEnabled();
 
         return result;
-      },{isolationLevel: production
-        ? "RepeatableRead"
-        : "Serializable"});
+      },{
+        isolationLevel:production
+          ?(lockMode==='UPDATE'?'ReadCommitted':'RepeatableRead')
+          :'Serializable'
+      });
     } catch (error: unknown) {
       if (!retryableMessengerDeadlock(error)) throw mapPostDatabaseError(error);
       if (attempt===2) throw new CommunityError('CONFLICT');
@@ -129,11 +149,52 @@ export function runMessengerTransaction<T>(actor:CommunityActor,work:(tx:Prisma.
 export function runMessengerReadTransaction<T>(actor:CommunityActor,work:(tx:Prisma.TransactionClient,uid:bigint)=>Promise<T>):Promise<T>{
   return runMessengerTransactionWithLock(actor,work,'SHARE');
 }
+export function runMessengerDirectWriteTransaction<T>(
+  actor:CommunityActor,
+  work:(tx:Prisma.TransactionClient,uid:bigint)=>Promise<T>
+):Promise<T>{
+  return runMessengerTransactionWithLock(
+    actor,work,'UPDATE',true
+  );
+}
+
+// Cooperating block, friendship and message operations
+// must serialize their account-bound mutations.
+export async function lockMessengerDirectPair(
+  tx:Prisma.TransactionClient,
+  uid:bigint,
+  peerId:bigint
+):Promise<void>{
+  if(process.env.NODE_ENV!=='production')return;
+
+  if(uid===peerId){
+    throw new CommunityError('INVALID_REQUEST_BODY');
+  }
+
+  const locked=await tx.$queryRaw<{id:bigint}[]>`
+    SELECT id
+    FROM users
+    WHERE id IN (${uid},${peerId})
+      AND status='ACTIVE'
+      AND deleted_at IS NULL
+      AND email_verified_at IS NOT NULL
+    ORDER BY id ASC
+    FOR UPDATE
+  `;
+
+  if(locked.length!==2){
+    throw new CommunityError('NOT_FOUND');
+  }
+}
+
 export async function startDirectConversation(actor: CommunityActor, input: unknown) {
   const target = parseDirectStart(input);
-  return runMessengerTransaction(actor,async(tx,uid)=>{
+  return runMessengerDirectWriteTransaction(actor,async(tx,uid)=>{
     const pair = canonicalPair(uid,target);
     if (!pair) throw new CommunityError('INVALID_REQUEST_BODY');
+
+    await lockMessengerDirectPair(tx,uid,target);
+
     const friends = createFriendshipRepository(tx);
     if (await friends.blocked(uid,target) || !await friends.eligible(target,false) || (await friends.find(pair))?.status!=='ACCEPTED') throw new CommunityError('NOT_FOUND');
     const repo = createMessengerConversationRepository(tx);

@@ -11,8 +11,33 @@ import { createFriendshipRepository } from './friendship.repository.js';
 import { DAILY_SEND_LIMIT } from './friendship-list.policy.js';
 import { insertNotification } from '../notifications/notification.repository.js';
 import { friendshipDto } from './friendship.dto.js';
+// PROD-03.2C.2
 export function requireEnabled(){
-  if(process.env.FRIENDSHIP_ENABLED!=='true'||!['development','test'].includes(process.env.NODE_ENV??''))throw new CommunityError('COMMUNITY_SERVICE_UNAVAILABLE');
+  if(process.env.FRIENDSHIP_ENABLED!=='true'){
+    throw new CommunityError('COMMUNITY_SERVICE_UNAVAILABLE');
+  }
+
+  if(process.env.NODE_ENV==='production'){
+    if(process.env.PROD_COMMUNITY_READ_ENABLED!=='true'){
+      throw new CommunityError('COMMUNITY_SERVICE_UNAVAILABLE');
+    }
+    return;
+  }
+
+  if(!['development','test'].includes(process.env.NODE_ENV??'')){
+    throw new CommunityError('COMMUNITY_SERVICE_UNAVAILABLE');
+  }
+}
+
+function requireFriendshipWriteEnabled(){
+  requireEnabled();
+
+  if(
+    process.env.NODE_ENV==='production' &&
+    process.env.PROD_FRIENDSHIP_WRITE_ENABLED!=='true'
+  ){
+    throw new CommunityError('COMMUNITY_SERVICE_UNAVAILABLE');
+  }
 }
 export function identity(actor:CommunityActor){
   const {principal,userId}=requireCommunityActionIdentity(actor);
@@ -20,7 +45,7 @@ export function identity(actor:CommunityActor){
   return userId;
 }
 export async function changeFriendship(actor:CommunityActor,input:unknown){
-  requireEnabled();
+  requireFriendshipWriteEnabled();
   const uid=identity(actor);
   const cmd=parseFriendshipCommand(input);
   const pair=canonicalPair(uid,cmd.targetId);
@@ -82,7 +107,7 @@ export async function changeFriendship(actor:CommunityActor,input:unknown){
       if(await repo.blocked(uid,cmd.targetId))throw new CommunityError('NOT_FOUND');
       const final=await requireCommunityActionSession(tx,fresh);
       if(identity(final)!==uid)throw new CommunityError('FORBIDDEN');
-      requireEnabled();
+      requireFriendshipWriteEnabled();
       return friendshipDto(uid,cmd.targetId,row);
     },{isolationLevel:
       process.env.NODE_ENV === "production"
@@ -107,6 +132,17 @@ export async function getFriendshipStatus(actor:CommunityActor,targetId:bigint){
       // Existing active relations remain manageable even if the profile becomes private.
       const existing=row?.status==='PENDING'||row?.status==='ACCEPTED';
       if(!await repo.eligible(targetId,!existing))throw new CommunityError('NOT_FOUND');
+
+      const final=await requireCommunityActionSession(tx,fresh);
+
+      if(identity(final)!==uid){
+        throw new CommunityError('FORBIDDEN');
+      }
+
+      if(await repo.blocked(uid,targetId)){
+        throw new CommunityError('NOT_FOUND');
+      }
+
       requireEnabled();
       return friendshipDto(uid,targetId,row);
     },{isolationLevel:

@@ -1,5 +1,6 @@
 import {
-  requireMessengerReadEnabled
+  requireMessengerReadEnabled,
+  requireMessengerDirectWriteEnabled
 } from "./messenger-conversation.service.js";
 
 import {getAidCompletion} from "../mutual-aid/aid-completion.service.js";
@@ -168,8 +169,71 @@ export function registerMessengerRoutes(router: Router): void {
       }
     );
 
-    // Do not mount legacy write, group, attachment
-    // or message request routes in production.
+    // PROD-03.2C.2
+    // Mount only reviewed direct conversation operations.
+
+    if(process.env.PROD_MESSENGER_WRITE_ENABLED==="true"){
+
+      const directWriteGate:RequestHandler=(_req,res,next)=>{
+        res.setHeader("Cache-Control","private, no-store");
+        res.vary("Authorization");
+
+        try{
+          requireMessengerDirectWriteEnabled();
+          next();
+        }catch(error){
+          next(error);
+        }
+      };
+
+      const directWrite=(
+        group:"messengerStart"|"messengerSend"
+      )=>[
+        directWriteGate,
+        ...communityWriteMiddleware(group,"json"),
+        requirePermission("message.use")
+      ];
+
+      router.post(
+        "/messenger/conversations/direct",
+        ...directWrite("messengerStart"),
+        async(req,res,next)=>{
+          try{
+            communityEmptyBodySchema.parse(req.params);
+            communityEmptyBodySchema.parse(req.query);
+
+            const result=await startDirectConversation(
+              getCommunityActor(req),req.body
+            );
+
+            res.status(result.created?201:200).json(result);
+          }catch(error){
+            next(error);
+          }
+        }
+      );
+
+      router.post(
+        "/messenger/conversations/:conversationId/messages",
+        ...directWrite("messengerSend"),
+        async(req,res,next)=>{
+          try{
+            communityEmptyBodySchema.parse(req.query);
+
+            const result=await sendMessengerText(
+              getCommunityActor(req),req.params,req.body
+            );
+
+            res.status(201).json(result);
+          }catch(error){
+            next(error);
+          }
+        }
+      );
+    }
+
+    // Unreviewed legacy writes, group, attachments and
+    // request-consent mutation routes remain closed.
 
     return;
   }
