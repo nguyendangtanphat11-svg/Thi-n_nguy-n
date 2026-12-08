@@ -22,7 +22,31 @@ export async function sendMessengerText(actor: CommunityActor, params: unknown, 
   const committed = await runMessengerTransaction(actor,async(tx,uid)=>{
     const conversation = await createMessengerConversationRepository(tx).detail(uid,conversationId);
     if (!conversation) throw new CommunityError('NOT_FOUND');
-    const row = await createMessengerMessageRepository(tx).create(uid,conversationId,content);
+    const row = await createMessengerMessageRepository(tx)
+      .create(uid, conversationId, content);
+
+    // PROD-02.10B.1
+    if (process.env.NODE_ENV === "production") {
+
+      if (
+        process.env.PROD_MESSENGER_WRITE_ENABLED !== "true"
+      ) {
+        throw new CommunityError(
+          "COMMUNITY_SERVICE_UNAVAILABLE"
+        );
+      }
+
+      const current =
+        await createMessengerConversationRepository(tx)
+          .detail(uid, conversationId);
+
+      if (
+        !current ||
+        current.peerUserId !== conversation.peerUserId
+      ) {
+        throw new CommunityError("NOT_FOUND");
+      }
+    }
     // No content, recipient identity, or preview in audit metadata.
     await tx.audit_logs.create({data:{actor_id:uid,entity_type:'MESSAGE',entity_id:row.id,
       action:'MESSENGER_TEXT_SEND',details:{type:'TEXT',conversationId:conversationId.toString()}},select:{id:true}});

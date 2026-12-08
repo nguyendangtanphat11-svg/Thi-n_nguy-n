@@ -27,9 +27,42 @@ export async function changeFriendship(actor:CommunityActor,input:unknown){
   if(!pair)throw new CommunityError('INVALID_REQUEST_BODY');
   try{
     return await getPrismaClient().$transaction(async tx=>{
-      const fresh=await requireCommunityActionSession(tx,actor);
-      if(identity(fresh)!==uid)throw new CommunityError('FORBIDDEN');
-      const repo=createFriendshipRepository(tx);
+      const fresh = await requireCommunityActionSession(
+        tx, actor
+      );
+
+      if (identity(fresh) !== uid) {
+        throw new CommunityError("FORBIDDEN");
+      }
+
+      // PROD-02.10B.1
+      if (process.env.NODE_ENV === "production") {
+
+        if (
+          process.env.PROD_FRIENDSHIP_WRITE_ENABLED !== "true"
+        ) {
+          throw new CommunityError(
+            "COMMUNITY_SERVICE_UNAVAILABLE"
+          );
+        }
+
+        const locked = await tx.$queryRaw<{id:bigint}[]>`
+          SELECT id
+          FROM users
+          WHERE id IN (${uid}, ${cmd.targetId})
+            AND status = 'ACTIVE'
+            AND deleted_at IS NULL
+            AND email_verified_at IS NOT NULL
+          ORDER BY id ASC
+          FOR UPDATE
+        `;
+
+        if (locked.length !== 2) {
+          throw new CommunityError("NOT_FOUND");
+        }
+      }
+
+      const repo = createFriendshipRepository(tx);
       if(!await repo.eligible(uid,false))throw new CommunityError('FORBIDDEN');
       if(await repo.blocked(uid,cmd.targetId))throw new CommunityError('NOT_FOUND');
       if((cmd.action==='SEND'||cmd.action==='ACCEPT')&&!await repo.eligible(cmd.targetId,cmd.action==='SEND'))throw new CommunityError('NOT_FOUND');
@@ -51,7 +84,10 @@ export async function changeFriendship(actor:CommunityActor,input:unknown){
       if(identity(final)!==uid)throw new CommunityError('FORBIDDEN');
       requireEnabled();
       return friendshipDto(uid,cmd.targetId,row);
-    },{isolationLevel:'Serializable'});
+    },{isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "ReadCommitted"
+        : "Serializable"});
   }catch(error:unknown){throw mapPostDatabaseError(error);}
 }
 
@@ -73,6 +109,9 @@ export async function getFriendshipStatus(actor:CommunityActor,targetId:bigint){
       if(!await repo.eligible(targetId,!existing))throw new CommunityError('NOT_FOUND');
       requireEnabled();
       return friendshipDto(uid,targetId,row);
-    },{isolationLevel:'Serializable'});
+    },{isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "RepeatableRead"
+        : "Serializable"});
   }catch(error:unknown){throw mapPostDatabaseError(error);}
 }
