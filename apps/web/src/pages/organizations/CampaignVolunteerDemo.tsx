@@ -406,6 +406,21 @@ export default function CampaignVolunteerDemo({
     ['localhost','127.0.0.1','[::1]']
       .includes(window.location.hostname);
 
+  if(import.meta.env.PROD && isTest!==true){
+
+    if(!scope){
+      return <p>{'\u0110\u0103ng nh\u1eadp \u0111\u1ec3 tham gia chi\u1ebfn d\u1ecbch.'}</p>;
+    }
+
+    return <OfficialVolunteerForm
+      key={scope+':official:'+campaignId+':'+mode}
+      scope={scope}
+      campaignId={campaignId}
+      mode={mode}
+    />;
+
+  }
+
   if(!enabled){
     return <p>Đăng ký tình nguyện chưa được mở.</p>;
   }
@@ -421,4 +436,263 @@ export default function CampaignVolunteerDemo({
     mode={mode}
   />;
 
+}
+
+// PROD-03.2C.3B
+type OfficialVolunteerSummary={
+ campaignId:string;
+ simulation:false;
+ targetVolunteers:number;
+ registeredCount:number;
+ approvedCount:number;
+ status:'PENDING'|'APPROVED'|'REJECTED'|'CANCELLED'|'REMOVED'|null;
+ accepting:boolean;
+};
+
+function parseOfficialVolunteer(
+ raw:unknown,
+ campaignId:string
+):OfficialVolunteerSummary{
+
+ const x=raw as OfficialVolunteerSummary;
+
+ if(
+  !x||
+  x.campaignId!==campaignId||
+  x.simulation!==false||
+  !Number.isSafeInteger(x.targetVolunteers)||
+  x.targetVolunteers<=0||
+  !Number.isSafeInteger(x.registeredCount)||
+  x.registeredCount<0||
+  !Number.isSafeInteger(x.approvedCount)||
+  x.approvedCount<0||
+  x.approvedCount>x.registeredCount||
+  ![null,'PENDING','APPROVED','REJECTED','CANCELLED','REMOVED'].includes(x.status)||
+  typeof x.accepting!=='boolean'
+ ){
+  throw new Error('Invalid official enrollment response');
+ }
+
+ return x;
+}
+
+function OfficialVolunteerForm({
+ scope,campaignId,mode
+}:{
+ scope:string;
+ campaignId:string;
+ mode:Mode;
+}){
+
+ const [data,setData]=useState<OfficialVolunteerSummary>();
+ const [loading,setLoading]=useState(true);
+ const [busy,setBusy]=useState(false);
+ const [error,setError]=useState('');
+ const [revision,refresh]=useState(0);
+
+ const active=useRef<AbortController|null>(null);
+ const mounted=useRef(false);
+
+ const base='/me/campaign-registrations/'+campaignId;
+ const path=base+'/enrollment';
+
+ useCampaignRefresh(
+  campaignId,'volunteer',()=>refresh(n=>n+1)
+ );
+
+ useEffect(()=>{
+
+  mounted.current=true;
+
+  return()=>{
+   mounted.current=false;
+   active.current?.abort();
+  };
+
+ },[]);
+
+ useEffect(()=>{
+
+  const controller=new AbortController();
+
+  setLoading(true);
+  setError('');
+
+  void request(
+   path,scope,'GET',undefined,controller.signal
+  ).then(raw=>{
+
+   if(!controller.signal.aborted){
+    setData(parseOfficialVolunteer(raw,campaignId));
+   }
+
+  }).catch(reason=>{
+
+   if(!controller.signal.aborted){
+    setData(undefined);
+    setError(getApiErrorMessage(reason));
+   }
+
+  }).finally(()=>{
+
+   if(!controller.signal.aborted){
+    setLoading(false);
+   }
+
+  });
+
+  return()=>controller.abort();
+
+ },[path,scope,campaignId,revision]);
+
+ const cancellable=
+  data?.status==='PENDING'||data?.status==='APPROVED';
+
+ async function change(){
+
+  if(
+   !data||active.current||loading||busy||
+   mode!=='registration'||
+   (!cancellable&&!data.accepting)
+  )return;
+
+  const controller=new AbortController();
+
+  active.current=controller;
+  setBusy(true);
+  setError('');
+
+  try{
+
+   const confirmed=await confirmDialog(
+    cancellable
+     ?'B\u1ea1n c\u00f3 mu\u1ed1n h\u1ee7y \u0111\u0103ng k\u00fd?'
+     :'G\u1eedi y\u00eau c\u1ea7u tham gia chi\u1ebfn d\u1ecbch?',
+    {title:'X\u00e1c nh\u1eadn'}
+   );
+
+   if(!confirmed||!mounted.current)return;
+
+   await request(
+    cancellable?base+'/cancel':path,
+    scope,'POST',{},
+    controller.signal
+   );
+
+   if(!controller.signal.aborted){
+    setData(undefined);
+    refresh(n=>n+1);
+   }
+
+  }catch(reason){
+
+   if(!controller.signal.aborted){
+    setError(getApiErrorMessage(reason));
+    setData(undefined);
+   }
+
+  }finally{
+
+   if(active.current===controller){
+    active.current=null;
+
+    if(mounted.current){
+     setBusy(false);
+    }
+   }
+
+  }
+
+ }
+
+ const labels={
+  PENDING:'Ch\u1edd t\u1ed5 ch\u1ee9c x\u00e9t duy\u1ec7t',
+  APPROVED:'\u0110\u00e3 \u0111\u01b0\u1ee3c ch\u1ea5p nh\u1eadn',
+  REJECTED:'\u0110\u00e3 b\u1ecb t\u1eeb ch\u1ed1i',
+  CANCELLED:'\u0110\u00e3 h\u1ee7y',
+  REMOVED:'\u0110\u00e3 b\u1ecb lo\u1ea1i kh\u1ecfi chi\u1ebfn d\u1ecbch'
+ };
+
+ const progress=data
+  ?Math.min(100,data.approvedCount/data.targetVolunteers*100)
+  :0;
+
+ return <section className="ccvol-fix">
+
+  {loading&&<p role="status">
+   {'\u0110ang t\u1ea3i d\u1eef li\u1ec7u...'}
+  </p>}
+
+  {error&&<div role="alert">
+   <p>{error}</p>
+   <button
+    type="button"
+    className="ccvol-outline"
+    disabled={busy||loading}
+    onClick={()=>refresh(n=>n+1)}>
+    {'Th\u1eed l\u1ea1i'}
+   </button>
+  </div>}
+
+  {data&&!loading&&<>
+
+   <div className="ccvol-summary">
+
+    <small>
+     {'T\u00ecnh nguy\u1ec7n vi\u00ean \u0111\u00e3 \u0111\u01b0\u1ee3c duy\u1ec7t'}
+    </small>
+
+    <div className="ccvol-number">
+     <strong>{data.approvedCount}</strong>
+     <span> / {data.targetVolunteers}</span>
+    </div>
+
+    <div
+     className="ccvol-progress"
+     role="progressbar"
+     aria-valuemin={0}
+     aria-valuemax={100}
+     aria-valuenow={progress}>
+     <span style={{width:progress+'%'}}/>
+    </div>
+
+    <div className="ccvol-meta">
+     <small>
+      {'C\u00f2n '}
+      {Math.max(0,data.targetVolunteers-data.registeredCount)}
+      {' v\u1ecb tr\u00ed'}
+     </small>
+     <small>{progress.toFixed(1)}%</small>
+    </div>
+
+   </div>
+
+   <p>
+    {data.status
+     ?labels[data.status]
+     :'Ch\u01b0a \u0111\u0103ng k\u00fd'}
+   </p>
+
+   {mode==='registration'&&
+    (cancellable||data.accepting)&&
+    <button
+     type="button"
+     className={cancellable?'ccvol-outline':'ccvol-primary'}
+     disabled={busy}
+     onClick={()=>void change()}>
+     {busy
+      ?'\u0110ang x\u1eed l\u00fd...'
+      :cancellable
+       ?'H\u1ee7y \u0111\u0103ng k\u00fd'
+       :'\u0110\u0103ng k\u00fd tham gia'}
+    </button>}
+
+   {!cancellable&&!data.accepting&&data.status===null&&
+    <small>
+     {'Chi\u1ebfn d\u1ecbch hi\u1ec7n kh\u00f4ng nh\u1eadn \u0111\u0103ng k\u00fd m\u1edbi.'}
+    </small>}
+
+  </>}
+
+ </section>;
 }

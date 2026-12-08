@@ -29,10 +29,63 @@ export async function registrationContext(tx:Prisma.TransactionClient,locked:Awa
  const ov=await latestVerification(tx,o.id),cv=await latestCampaignVerification(tx,c.id);
  const area=c.area_id!==null && o.area_id===c.area_id ? await tx.administrative_areas.findFirst({where:{id:c.area_id,is_active:true},select:{id:true}}):null;
  const category=await tx.campaign_categories.findUnique({where:{id:c.category_id},select:{name:true,is_active:true}});
- return {organization:{id:o.id,createdBy:o.created_by,status:o.status},campaign:{id:c.id,organizationId:c.organization_id,status:c.status,startsAt:c.starts_at,endsAt:c.ends_at},organizationVerification:ov?{status:ov.status,reviewedAt:ov.reviewed_at,expiresAt:ov.expires_at}:null,campaignVerification:cv?{status:cv.status,reviewedAt:cv.reviewed_at,expiresAt:cv.expires_at}:null,areaAndCategoryEligible:!!area&&isCampaignCategoryEligible(category),now:new Date()};
+ return {organization:{id:o.id,createdBy:o.created_by,status:o.status},campaign:{id:c.id,organizationId:c.organization_id,status:c.status,startsAt:c.starts_at,endsAt:c.ends_at},organizationVerification:ov?{status:ov.status,reviewedAt:ov.reviewed_at,expiresAt:ov.expires_at}:null,campaignVerification:cv?{status:cv.status,reviewedAt:cv.reviewed_at,expiresAt:cv.expires_at}:null,areaAndCategoryEligible:!!area&&isCampaignCategoryEligible(category)&&(
+  process.env.NODE_ENV!=='production'||(
+   ov?.review_note==='PRODUCTION_INDEPENDENT_REVIEW'&&
+   cv?.review_note==='ORGANIZATION_DIRECT_PRODUCTION'
+  )
+ ),now:new Date()};
 }
 // Future use only: service enrollment is hard-disabled until acceptance.
+// Caller must hold the shared organization lock.
+export async function readVolunteerCapacity(
+ tx:Prisma.TransactionClient,
+ campaignId:bigint
+){
+
+ const config=await tx.campaign_contribution_config.findUnique({
+  where:{campaign_id:campaignId},
+  select:{
+   campaign_type:true,
+   target_volunteers:true
+  }
+ });
+
+ const target=config?.target_volunteers;
+
+ if(
+  config?.campaign_type!=='VOLUNTEER'||
+  typeof target!=='number'||
+  !Number.isSafeInteger(target)||
+  target<=0
+ ){
+  throw new CommunityError('CONFLICT');
+ }
+
+ const occupied=await tx.campaign_members.count({
+  where:{
+   campaign_id:campaignId,
+   status:{in:['PENDING','APPROVED']}
+  }
+ });
+
+ const approved=await tx.campaign_members.count({
+  where:{
+   campaign_id:campaignId,
+   status:'APPROVED'
+  }
+ });
+
+ return {target,occupied,approved};
+}
+
 export async function insertCampaignRegistration(tx:Prisma.TransactionClient,campaignId:bigint,userId:bigint){
+
+ const capacity=await readVolunteerCapacity(tx,campaignId);
+
+ if(capacity.occupied>=capacity.target){
+  throw new CommunityError('CONFLICT');
+ }
  assertOne(await tx.$executeRaw`INSERT INTO campaign_members (campaign_id,user_id,status) VALUES (${campaignId},${userId},'PENDING')`);
  const row=await ownRegistration(tx,campaignId,userId);
  if(!row||row.status!=='PENDING')throw new CommunityError('CONFLICT');

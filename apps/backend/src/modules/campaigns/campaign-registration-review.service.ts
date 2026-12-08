@@ -43,14 +43,14 @@ export function managedCampaignRegistrationDetail(actor:CommunityActor,organizat
 export function reviewCampaignRegistration(actor:CommunityActor,organizationId:bigint,campaignId:bigint,registrationId:bigint,input:unknown){
  const q=campaignRegistrationDecisionSchema.parse(input);
  return profileTransaction(actor,async(tx,p)=>{
-  if(q.action==='APPROVE')throw new CommunityError('FORBIDDEN');
+  // Approval is authorized by registrationDecisionTarget.
   const {ctx,m}=await authorizedContext(tx,p,organizationId,campaignId);
   const row=await managedRegistration(tx,campaignId,registrationId);
   if(!row)throw new CommunityError('NOT_FOUND');
   if(row.user_id===p.userId)throw new CommunityError('FORBIDDEN');
   if(row.status!==q.expectedStatus)throw new CommunityError('CONFLICT');
   const target=registrationDecisionTarget(p,ctx,m,{campaignId:row.campaign_id,userId:row.user_id,status:row.status},q.action);
-  if(target!=='REJECTED'&&target!=='REMOVED')throw new CommunityError('CONFLICT');
+  if(target!=='APPROVED'&&target!=='REJECTED'&&target!=='REMOVED')throw new CommunityError('CONFLICT');
   const updated=await decideManagedRegistration(tx,campaignId,row,p.userId,target);
   await auditRegistrationDecision(tx,p.userId,organizationId,updated,q.action,row.status);
   return dto(updated,campaignId);

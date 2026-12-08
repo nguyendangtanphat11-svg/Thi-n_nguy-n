@@ -5,6 +5,30 @@ import { CAMPAIGN_APPROVAL_ENABLED } from './campaign-verification.policy.js';
 
 // Fail closed until the organization/campaign approval and participation safeguards are accepted.
 export const CAMPAIGN_ENROLLMENT_ENABLED = false as const;
+
+// PROD-03.2C.3B
+// Official enrollment must not enable legacy campaign
+// approval or development-only simulation.
+export function campaignEnrollmentEnabled():boolean {
+
+ if(process.env.NODE_ENV==='production'){
+
+  return (
+   process.env.PROD_ORGANIZATION_TRANSACTION_ENABLED==='true' &&
+   process.env.PROD_ORGANIZATION_API_ENABLED==='true' &&
+   process.env.CAMPAIGN_MANAGEMENT_ENABLED==='true' &&
+   process.env.PROD_CAMPAIGN_API_ENABLED==='true' &&
+   process.env.PROD_CAMPAIGN_PUBLISH_ENABLED==='true' &&
+   process.env.CAMPAIGN_REGISTRATION_ENABLED==='true' &&
+   process.env.PROD_CAMPAIGN_REGISTRATION_MANAGEMENT_ENABLED==='true' &&
+   process.env.PROD_CAMPAIGN_ENROLLMENT_ENABLED==='true'
+  );
+
+ }
+
+ return CAMPAIGN_ENROLLMENT_ENABLED &&
+        CAMPAIGN_APPROVAL_ENABLED;
+}
 export interface RegistrationCampaignFacts {
  readonly id: bigint;
  readonly organizationId: bigint;
@@ -40,7 +64,7 @@ export function campaignEnrollmentEligible(c: RegistrationContext): boolean {
   isCurrentVerification(c.campaignVerification,c.now);
 }
 export function canRequestCampaignRegistration(p: PrincipalFacts,c: RegistrationContext, existing: RegistrationRowFacts | null): boolean {
- return CAMPAIGN_ENROLLMENT_ENABLED && CAMPAIGN_APPROVAL_ENABLED && eligible(p) &&
+ return campaignEnrollmentEnabled() && eligible(p) && !p.roles.includes('ADMIN') && p.userId!==c.organization.createdBy &&
   campaignEnrollmentEligible(c) && existing === null;
 }
 export function canReadOwnCampaignRegistration(p: PrincipalFacts,row: RegistrationRowFacts): boolean {
@@ -60,6 +84,6 @@ export function registrationDecisionTarget(p:PrincipalFacts,c:RegistrationContex
  // Rejection/removal are cleanup paths even if verification is no longer current.
  if(action==='REJECT' && row.status==='PENDING') return 'REJECTED';
  if(action==='REMOVE' && row.status==='APPROVED') return 'REMOVED';
- if(action==='APPROVE' && row.status==='PENDING' && CAMPAIGN_ENROLLMENT_ENABLED && CAMPAIGN_APPROVAL_ENABLED && campaignEnrollmentEligible(c)) return 'APPROVED';
+ if(action==='APPROVE' && row.status==='PENDING' && campaignEnrollmentEnabled() && campaignEnrollmentEligible(c)) return 'APPROVED';
  return null;
 }

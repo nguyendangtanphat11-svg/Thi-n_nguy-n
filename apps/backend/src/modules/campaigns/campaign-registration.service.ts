@@ -1,11 +1,11 @@
 import { CommunityError } from '../../errors/community.error.js';
 import type { CommunityActor } from '../community/community.types.js';
 import { profileTransaction } from '../organizations/profile.repository.js';
-import { CAMPAIGN_APPROVAL_ENABLED } from './campaign-verification.policy.js';
-import { CAMPAIGN_ENROLLMENT_ENABLED,canRequestCampaignRegistration,canReadOwnCampaignRegistration,selfCancellationTarget } from './campaign-registration.policy.js';
+import { isCurrentVerification } from '../organizations/foundation.policy.js';
+import { campaignEnrollmentEnabled,campaignEnrollmentEligible,canRequestCampaignRegistration,canReadOwnCampaignRegistration,selfCancellationTarget } from './campaign-registration.policy.js';
 import { campaignRegistrationQuerySchema,campaignRegistrationRequestSchema,campaignRegistrationCancelSchema } from './campaign-registration.validator.js';
 import { ownCampaignRegistrationDto } from './campaign-registration.dto.js';
-import { ownRegistration,ownRegistrationPage,lockRegistrationCampaign,registrationContext,insertCampaignRegistration,cancelOwnRegistration,auditCampaignRegistration } from './campaign-registration.repository.js';
+import { ownRegistration,ownRegistrationPage,lockRegistrationCampaign,registrationContext,insertCampaignRegistration,readVolunteerCapacity,cancelOwnRegistration,auditCampaignRegistration } from './campaign-registration.repository.js';
 import type { RegistrationRow } from './campaign-registration.repository.js';
 import type { PrincipalFacts } from '../organizations/foundation.types.js';
 
@@ -30,10 +30,60 @@ export function ownCampaignRegistrationDetail(actor:CommunityActor,campaignId:bi
   return ownDto(row,p);
  });
 }
+export function getCampaignEnrollmentSummary(
+ actor:CommunityActor,
+ campaignId:bigint
+){
+
+ if(!campaignEnrollmentEnabled()){
+  throw new CommunityError('COMMUNITY_SERVICE_UNAVAILABLE');
+ }
+
+ return profileTransaction(actor,async(tx,p)=>{
+
+  if(!campaignEnrollmentEnabled()){
+   throw new CommunityError('COMMUNITY_SERVICE_UNAVAILABLE');
+  }
+
+  const locked=await lockRegistrationCampaign(tx,campaignId);
+  const ctx=await registrationContext(tx,locked);
+
+  if(
+   ctx.organization.status!=='APPROVED'||
+   ctx.campaign.status!=='ACTIVE'||
+   !ctx.areaAndCategoryEligible||
+   !isCurrentVerification(ctx.organizationVerification,ctx.now)||
+   !isCurrentVerification(ctx.campaignVerification,ctx.now)
+  ){
+   throw new CommunityError('NOT_FOUND');
+  }
+
+  const capacity=await readVolunteerCapacity(tx,campaignId);
+  const existing=await ownRegistration(tx,campaignId,p.userId);
+
+  return {
+   campaignId:String(campaignId),
+   simulation:false,
+   targetVolunteers:capacity.target,
+   registeredCount:capacity.occupied,
+   approvedCount:capacity.approved,
+   status:existing?.status??null,
+   accepting:
+    campaignEnrollmentEnabled()&&
+    campaignEnrollmentEligible(ctx)&&
+    !p.roles.includes('ADMIN')&&
+    p.userId!==ctx.organization.createdBy&&
+    existing===null&&
+    capacity.occupied<capacity.target
+  };
+
+ });
+}
+
 export function requestCampaignRegistration(actor:CommunityActor,campaignId:bigint,input:unknown){
  campaignRegistrationRequestSchema.parse(input);
  return profileTransaction(actor,async(tx,p)=>{
-  if(!CAMPAIGN_ENROLLMENT_ENABLED||!CAMPAIGN_APPROVAL_ENABLED)throw new CommunityError('FORBIDDEN');
+  if(!campaignEnrollmentEnabled())throw new CommunityError('FORBIDDEN');
   const locked=await lockRegistrationCampaign(tx,campaignId);
   const ctx=await registrationContext(tx,locked),existing=await ownRegistration(tx,campaignId,p.userId);
   if(!canRequestCampaignRegistration(p,ctx,existing?{campaignId:existing.campaign_id,userId:existing.user_id,status:existing.status}:null))throw new CommunityError('FORBIDDEN');

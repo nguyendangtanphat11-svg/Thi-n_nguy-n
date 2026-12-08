@@ -4,7 +4,8 @@ import { CommunityError } from '../../errors/community.error.js';
 import { actor, id, action } from '../organizations/organization.controller.js';
 import { campaignRegistrationHttpEnabled } from './campaign-registration-http.config.js';
 import { campaignRegistrationDecisionSchema } from './campaign-registration.validator.js';
-import { listOwnCampaignRegistrations, ownCampaignRegistrationDetail, cancelCampaignRegistration } from './campaign-registration.service.js';
+import {campaignEnrollmentEnabled} from './campaign-registration.policy.js';
+import { listOwnCampaignRegistrations, ownCampaignRegistrationDetail, cancelCampaignRegistration, requestCampaignRegistration, getCampaignEnrollmentSummary } from './campaign-registration.service.js';
 import { listManagedCampaignRegistrations, managedCampaignRegistrationDetail, reviewCampaignRegistration } from './campaign-registration-review.service.js';
 
 export function createCampaignRegistrationRouter() {
@@ -36,9 +37,30 @@ export function createCampaignRegistrationRouter() {
     router.get(detail, ...read, action(req => managedCampaignRegistrationDetail(actor(req), id(req), id(req, 'campaignId'), id(req, 'registrationId'))));
     router.post(detail + '/decision', ...write, action(async req => {
       const body = campaignRegistrationDecisionSchema.parse(req.body);
-      if (body.action !== 'REJECT' && body.action !== 'REMOVE') throw new CommunityError('FORBIDDEN');
+      if (body.action === 'APPROVE' && !campaignEnrollmentEnabled()) throw new CommunityError('FORBIDDEN');
       return reviewCampaignRegistration(actor(req), id(req), id(req, 'campaignId'), id(req, 'registrationId'), body);
     }));
-    // No enrollment or approval route; service and repository also deny approval.
+    if(campaignEnrollmentEnabled()){
+
+      router.get(
+        ownDetail+'/enrollment',
+        ...read,
+        action(req=>getCampaignEnrollmentSummary(
+          actor(req),
+          id(req,'campaignId')
+        ))
+      );
+
+      router.post(
+        ownDetail+'/enrollment',
+        ...write,
+        action(req=>requestCampaignRegistration(
+          actor(req),
+          id(req,'campaignId'),
+          req.body
+        ),{created:true})
+      );
+
+    }
   });
 }
