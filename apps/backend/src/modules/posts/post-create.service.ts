@@ -1,3 +1,4 @@
+import { videoUploadEnabled } from "../media/media-file.limits.js";
 // QA-FEED-001
 
 import {createHash as createPublicationHash}
@@ -65,6 +66,9 @@ export async function createOwnCommunityPost(actor: CommunityActor, input: unkno
     }
     const videos=prepared.candidates.filter(c=>c.metadata.mime_type==="video/mp4");
     if(videos.length>1)throw new CommunityError("PAYLOAD_TOO_LARGE");
+    if (videos.length && !videoUploadEnabled()) {
+      throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
+    }
     return await withPostWrite(actor, async (repo, freshActor) => {
       requirePostWriteEnabled();
       const context = await loadOwnPostAccessContext(repo, freshActor);

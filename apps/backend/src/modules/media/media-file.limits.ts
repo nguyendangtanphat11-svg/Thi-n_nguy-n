@@ -10,7 +10,40 @@ export type MediaImageMimeType = (typeof MEDIA_IMAGE_MIME_TYPES)[number];
 export type MediaStoredMimeType = MediaImageMimeType | "video/mp4";
 export const VIDEO_MAX_BYTES = 100 * MIB;
 export const VIDEO_MAX_SECONDS = 300;
-export function videoUploadEnabled():boolean {return process.env.VIDEO_UPLOAD_ENABLED === "true" && process.env.POST_DIRECT_PUBLISH_ENABLED === "true" && ["development","test"].includes(process.env.NODE_ENV ?? "");}
+// PROD-02.5.4A
+export function videoUploadEnabled(): boolean {
+  if (process.env.NODE_ENV === "production") {
+    return (
+      process.env.PROD_VIDEO_UPLOAD_ENABLED === "true" &&
+      process.env.PROD_R2_READ_ENABLED === "true" &&
+      process.env.PROD_R2_WRITE_ENABLED === "true" &&
+      process.env.PROD_MEDIA_UPLOAD_ENABLED === "true" &&
+      process.env.PROD_POST_WRITE_ENABLED === "true" &&
+      process.env.PROD_POST_DIRECT_PUBLISH_ENABLED === "true"
+    );
+  }
+
+  return (
+    process.env.VIDEO_UPLOAD_ENABLED === "true" &&
+    process.env.POST_DIRECT_PUBLISH_ENABLED === "true" &&
+    ["development", "test"].includes(
+      process.env.NODE_ENV ?? ""
+    )
+  );
+}
+
+// Upload limits only. Preserve legacy video read limits.
+export function getVideoUploadMaxBytes(): number {
+  return process.env.NODE_ENV === "production"
+    ? 16 * MIB
+    : VIDEO_MAX_BYTES;
+}
+
+export function getVideoUploadMaxSeconds(): number {
+  return process.env.NODE_ENV === "production"
+    ? 60
+    : VIDEO_MAX_SECONDS;
+}
 export function isStoredMediaMime(purpose:CommunityMediaPurpose,mime:string):boolean{return mime === "image/jpeg" || mime === "image/png" || (purpose === "POST" && mime === "video/mp4");}
 
 export interface MediaFileLimits {
@@ -51,7 +84,7 @@ export function getMediaFileLimits(purpose: CommunityMediaPurpose, mime?:string)
   }
 }
 
-export function getMediaUploadMaxBytes(purpose:CommunityMediaPurpose):number{return purpose === "POST" && videoUploadEnabled() ? VIDEO_MAX_BYTES : getMediaFileLimits(purpose).maxBytes;}
+export function getMediaUploadMaxBytes(purpose:CommunityMediaPurpose):number{return purpose === "POST" && videoUploadEnabled() ? getVideoUploadMaxBytes() : getMediaFileLimits(purpose).maxBytes;}
 
 export function getMediaMaxRequestBytes(purpose: CommunityMediaPurpose): number {
   return getMediaUploadMaxBytes(purpose) + MEDIA_UPLOAD_LIMITS.MULTIPART_OVERHEAD_BYTES;
