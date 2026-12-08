@@ -1,3 +1,7 @@
+import {
+    AnalyticsPanel
+} from '../../features/admin/AdminIntegrationPanels';
+
 import {AdminCenterLayout} from '../../layouts/AdminCenterLayout';
 
 import {
@@ -659,7 +663,24 @@ export default function AdminOverview({
 
       </section>
 
-    </div>
 
-  </AdminCenterLayout>;
+    {/* PROD-02.12A.2 */}
+    {import.meta.env.PROD &&
+      import.meta.env.VITE_PROD_ADMIN_ANALYTICS_ENABLED === 'true' &&
+      auth.status === 'authenticated' &&
+      auth.roles.includes('ADMIN') && (
+
+        <AnalyticsPanel
+          key={JSON.stringify([
+            auth.userId,
+            auth.sessionId,
+            [...auth.permissions].sort()
+          ])}
+          scope={auth.sessionId}
+          permissions={auth.permissions}
+        />
+
+      )}
+
+  </div></AdminCenterLayout>;
 }

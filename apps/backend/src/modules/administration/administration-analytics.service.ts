@@ -6,8 +6,34 @@ import {requireCommunityActionSession} from '../community/community-action-sessi
 import {mapInteractionDatabaseError} from '../interactions/interaction-error.policy.js';
 import {AnalyticsError,readAdminAnalytics,type AnalyticsCountInput,type AnalyticsReadTx} from './administration-analytics.core.js';
 
-function gate():void{
-  if(!['development','test'].includes(process.env.NODE_ENV??'')||process.env.ADMIN_ANALYTICS_ENABLED!=='true')throw new CommunityError('COMMUNITY_SERVICE_UNAVAILABLE');
+// PROD-02.12A.2
+function gate(): void {
+
+  if (process.env.NODE_ENV === "production") {
+
+    if (
+      process.env.PROD_ADMIN_DASHBOARD_ENABLED !== "true" ||
+      process.env.PROD_ADMIN_ANALYTICS_ENABLED !== "true" ||
+      process.env.ADMIN_ANALYTICS_ENABLED !== "true"
+    ) {
+      throw new CommunityError(
+        "COMMUNITY_SERVICE_UNAVAILABLE"
+      );
+    }
+
+    return;
+  }
+
+  if (
+    !["development", "test"].includes(
+      process.env.NODE_ENV ?? ""
+    ) ||
+    process.env.ADMIN_ANALYTICS_ENABLED !== "true"
+  ) {
+    throw new CommunityError(
+      "COMMUNITY_SERVICE_UNAVAILABLE"
+    );
+  }
 }
 // Fixed Prisma COUNT queries only. The service owns the selector and actor/scope facts.
 export async function countAdminAnalytics(tx:Prisma.TransactionClient,input:AnalyticsCountInput):Promise<number>{
@@ -40,6 +66,9 @@ export async function getAdminAnalytics(actor:CommunityActor,raw:unknown){
         count:input=>countAdminAnalytics(tx,input),
       };
       const result=await fn(port);gate();return result;
-    },{isolationLevel:'Serializable',timeout:15000}),raw);
+    },{isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "ReadCommitted"
+        : "Serializable",timeout:15000}),raw);
   }catch(error){if(error instanceof AnalyticsError)throw new CommunityError(error.code);throw mapInteractionDatabaseError(error);}
 }

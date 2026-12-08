@@ -132,8 +132,18 @@ apiV1Router.use(communitySearchRouter);
 apiV1Router.use(moderationRouter);
 
 apiV1Router.use(communitySocialRouter);
-
 apiV1Router.use(adminDashboardRouter);
+
+// PROD-02.12A.2
+if (
+  process.env.NODE_ENV === "production" &&
+  process.env.PROD_ADMIN_DASHBOARD_ENABLED === "true" &&
+  process.env.PROD_ADMIN_ANALYTICS_ENABLED === "true" &&
+  process.env.ADMIN_ANALYTICS_ENABLED === "true"
+) {
+
+  apiV1Router.use(adminAnalyticsRouter);
+}
 
 apiV1Router.use(adminUsersRouter);
 
