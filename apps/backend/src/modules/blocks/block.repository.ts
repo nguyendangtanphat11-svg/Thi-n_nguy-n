@@ -69,6 +69,36 @@ export function withBlockWrite<T>(actor: CommunityActor, targetId: bigint,
     requireBlockAction(fresh, targetId);
     const base = createWriteRepository(tx, fresh, targetId);
     const ownerId = requireCommunityActionIdentity(fresh).userId;
+
+    // PROD-03.2C.2B
+    // Messenger locks both participant account rows.
+    // Block mutations explicitly cooperate through the
+    // authenticated owner's row without requiring a
+    // public or active target for an unblock operation.
+    if(process.env.NODE_ENV==='production'){
+
+      const locked=await tx.$queryRaw<{id:bigint}[]>`
+        SELECT id
+        FROM users
+        WHERE id=${ownerId}
+        FOR UPDATE
+      `;
+
+      if(locked.length!==1||locked[0]?.id!==ownerId){
+        throw new CommunityError('FORBIDDEN');
+      }
+
+      const current=await requireCommunityActionSession(
+        tx,fresh
+      );
+
+      requireBlockAction(current,targetId);
+
+      if(requireCommunityActionIdentity(current).userId!==ownerId){
+        throw new CommunityError('FORBIDDEN');
+      }
+    }
+
     const result = await work({
       async block(id) { await base.block(id); await terminateFriendshipForBlock(tx, ownerId, id); await revokeMessengerPair(tx,ownerId,id); },
       async unblock(id) {

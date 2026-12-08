@@ -230,6 +230,47 @@ export function registerMessengerRoutes(router: Router): void {
           }
         }
       );
+
+      // PROD-03.2C.2B
+      router.post(
+        "/messenger/conversations/:conversationId/messages/:messageId/actions",
+        ...directWrite("messengerSend"),
+        async(req,res,next)=>{
+          try{
+            communityEmptyBodySchema.parse(req.query);
+
+            res.json(
+              await changeMessengerMessage(
+                getCommunityActor(req),
+                req.params,
+                req.body
+              )
+            );
+          }catch(error){
+            next(error);
+          }
+        }
+      );
+
+      router.post(
+        "/messenger/conversations/:conversationId/messages/:messageId/social",
+        ...directWrite("messengerSend"),
+        async(req,res,next)=>{
+          try{
+            communityEmptyBodySchema.parse(req.query);
+
+            res.json(
+              await changeMessengerSocial(
+                getCommunityActor(req),
+                req.params,
+                req.body
+              )
+            );
+          }catch(error){
+            next(error);
+          }
+        }
+      );
     }
 
     // Unreviewed legacy writes, group, attachments and

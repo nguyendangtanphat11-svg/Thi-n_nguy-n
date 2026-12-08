@@ -2,7 +2,10 @@ import {z} from 'zod';
 import {CommunityError} from '../../errors/community.error.js';
 import type {CommunityActor} from '../community/community.types.js';
 import {communityIdSchema} from '../community/community.validator.js';
-import {runMessengerTransaction} from './messenger-conversation.service.js';
+import {
+  runMessengerDirectWriteTransaction,
+  requireLockedMessengerDirectConversation
+} from './messenger-conversation.service.js';
 import {createMessengerConversationRepository} from './messenger-conversation.repository.js';
 import {messengerMessageDto,normalizeMessageText,type MessengerTextRow} from './messenger-message.policy.js';
 import {publishMessengerSignal} from './messenger-realtime.events.js';

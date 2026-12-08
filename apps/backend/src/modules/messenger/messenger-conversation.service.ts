@@ -187,6 +187,41 @@ export async function lockMessengerDirectPair(
   }
 }
 
+// PROD-03.2C.2B
+// Authorize the conversation before acquiring account locks,
+// then repeat authorization against current committed data.
+export async function requireLockedMessengerDirectConversation(
+  tx:Prisma.TransactionClient,
+  uid:bigint,
+  conversationId:bigint
+){
+  const repo=createMessengerConversationRepository(tx);
+
+  const before=await repo.detail(uid,conversationId);
+
+  if(!before){
+    throw new CommunityError('NOT_FOUND');
+  }
+
+  if(process.env.NODE_ENV!=='production'){
+    return before;
+  }
+
+  await lockMessengerDirectPair(
+    tx,
+    uid,
+    before.peerUserId
+  );
+
+  const current=await repo.detail(uid,conversationId);
+
+  if(!current||current.peerUserId!==before.peerUserId){
+    throw new CommunityError('NOT_FOUND');
+  }
+
+  return current;
+}
+
 export async function startDirectConversation(actor: CommunityActor, input: unknown) {
   const target = parseDirectStart(input);
   return runMessengerDirectWriteTransaction(actor,async(tx,uid)=>{
