@@ -1,3 +1,5 @@
+// PROD-02.9D
+import { authorizeAgreementForWrite } from "./aid-agreement.authorization.js";
 import {matchesActiveWholeSupport} from "./remaining-support.policy.js";
 import {loadCompletionLedger} from "./aid-completion.repository.js";
 import {assertCompletionSourceIntegrity} from "./aid-completion.integrity.js";
@@ -621,7 +623,7 @@ export async function createAidAgreement(
     actor,
     async (tx, uid) => {
       const access =
-        await authorizeAgreement(tx, uid, target);
+        await authorizeAgreementForWrite(tx, uid, target);
 
       const terms = await buildTerms(tx, access);
 
@@ -707,7 +709,7 @@ export async function confirmAidAgreement(
     actor,
     async (tx, uid) => {
       const access =
-        await authorizeAgreement(tx, uid, target);
+        await authorizeAgreementForWrite(tx, uid, target);
 
       const terms = await buildTerms(tx, access);
 

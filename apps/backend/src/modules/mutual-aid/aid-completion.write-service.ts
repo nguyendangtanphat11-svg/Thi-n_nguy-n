@@ -1,3 +1,4 @@
+// PROD-02.9D
 import {requestDisputeRetry} from "./aid-completion.retry.js";
 import {recordAidNotice} from "./notice.js";
 import {
@@ -118,10 +119,11 @@ export async function createAidCompletionRound(
 
         const data =
           await loadCompletionLedger(
-            tx,
-            uid,
-            target,
-          );
+          tx,
+          uid,
+          target,
+          true,
+        );
 
         const result =
           await openCompletionRound(
@@ -217,10 +219,11 @@ export async function reportAidCompletionRound(
 
         const data =
           await loadCompletionLedger(
-            tx,
-            uid,
-            target,
-          );
+          tx,
+          uid,
+          target,
+          true,
+        );
 
         const result =
           await submitAndReconcileCompletion(
@@ -333,8 +336,11 @@ export async function retryAidCompletionRound(
    requireCompletionWriteEnabled();
 
    const data=await loadCompletionLedger(
-    tx,uid,target
-   );
+          tx,
+          uid,
+          target,
+          true,
+        );
 
    const result=await requestDisputeRetry(
     tx,uid,target,id,body

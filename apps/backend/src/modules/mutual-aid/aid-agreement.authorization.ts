@@ -1,3 +1,4 @@
+import { isWholePackage as isAidWholePackage } from "./whole-package.js";
 
 // QA-MA-005.6B
 import {assertLegacyAidV1}
@@ -404,4 +405,91 @@ export async function authorizeAgreement(
 
     isOwner: actorId === ownerId,
   };
+}
+
+// PROD-02.9D
+export async function authorizeAgreementForWrite(
+  tx: Prisma.TransactionClient,
+  actorId: bigint,
+  target: AgreementTarget
+): Promise<AuthorizedAgreement> {
+
+  if (process.env.NODE_ENV !== "production") {
+    return authorizeAgreement(tx, actorId, target);
+  }
+
+  if (
+    process.env.PROD_AID_REGISTRATION_ENABLED !== "true" ||
+    process.env.PROD_AID_AGREEMENT_ENABLED !== "true"
+  ) {
+    throw new CommunityError(
+      "COMMUNITY_SERVICE_UNAVAILABLE"
+    );
+  }
+
+  // Validate participants before acquiring resource locks.
+  const initial = await authorizeAgreement(
+    tx, actorId, target
+  );
+
+  const whole = await isAidWholePackage(
+    tx,
+    target.kind === "SUPPORT"
+      ? "SUPPORT_REQUEST"
+      : "RESOURCE",
+    initial.sourceId
+  );
+
+  if (!whole) {
+    throw new CommunityError(
+      "COMMUNITY_SERVICE_UNAVAILABLE"
+    );
+  }
+
+  // Use the same parent row locks as registration.
+  const locked = target.kind === "SUPPORT"
+    ? await tx.$queryRaw<{ id: bigint }[]>`
+        SELECT id
+        FROM support_requests
+        WHERE id = ${initial.sourceId}
+        FOR UPDATE
+      `
+    : await tx.$queryRaw<{ id: bigint }[]>`
+        SELECT id
+        FROM donation_resources
+        WHERE id = ${initial.sourceId}
+        FOR UPDATE
+      `;
+
+  if (locked.length !== 1) {
+    throw new CommunityError("CONFLICT");
+  }
+
+  // Revalidate after obtaining the lock.
+  const current = await authorizeAgreement(
+    tx, actorId, target
+  );
+
+  if (
+    current.sourceId !== initial.sourceId ||
+    current.actorId !== initial.actorId ||
+    current.peerId !== initial.peerId ||
+    current.isOwner !== initial.isOwner
+  ) {
+    throw new CommunityError("CONFLICT");
+  }
+
+  if (
+    !await isAidWholePackage(
+      tx,
+      target.kind === "SUPPORT"
+        ? "SUPPORT_REQUEST"
+        : "RESOURCE",
+      current.sourceId
+    )
+  ) {
+    throw new CommunityError("CONFLICT");
+  }
+
+  return current;
 }

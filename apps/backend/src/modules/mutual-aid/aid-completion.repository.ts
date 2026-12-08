@@ -1,3 +1,5 @@
+// PROD-02.9D
+import { authorizeAgreementForWrite } from "./aid-agreement.authorization.js";
 import type {
   Prisma,
 } from "../../generated/prisma/client.js";
@@ -37,13 +39,16 @@ export async function loadCompletionLedger(
   tx: Tx,
   actorId: bigint,
   target: AgreementTarget,
+  forWrite = false,
 ) {
 
-  const access = await authorizeAgreement(
-    tx,
-    actorId,
-    target,
-  );
+  const access = forWrite
+    ? await authorizeAgreementForWrite(
+        tx, actorId, target
+      )
+    : await authorizeAgreement(
+        tx, actorId, target
+      );
 
   const agreement = await findAgreement(
     tx,
