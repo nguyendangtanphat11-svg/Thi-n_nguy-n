@@ -365,9 +365,25 @@ export async function updateRolePermissions(
   // 1. VALIDATE AUTHORIZATION
   // ================================================
 
-  assertPermissionManagementAccess(
-    principal,
-  );
+  assertPermissionManagementAccess(principal);
+
+  // PROD-02.12B.1D
+  function requireProductionPermissionWrite(): void {
+
+    if (
+      process.env.NODE_ENV === "production" &&
+      process.env.PROD_ADMIN_ACCOUNT_WRITE_ENABLED !== "true"
+    ) {
+
+      throw new AuthError(
+        "FORBIDDEN",
+        403,
+        "Permission management is disabled."
+      );
+    }
+  }
+
+  requireProductionPermissionWrite();
 
   const actorId =
     BigInt(principal.user.id);
@@ -400,8 +416,25 @@ export async function updateRolePermissions(
         // 4. FIND TARGET ROLE
         // ==========================================
 
-        const role =
-          await findRolePermissions(
+        requireProductionPermissionWrite();
+
+        const lockedRole = await tx.$queryRaw<{id:bigint}[]>`
+          SELECT id
+          FROM roles
+          WHERE id = ${input.roleId}
+          FOR UPDATE
+        `;
+
+        if (lockedRole.length !== 1) {
+
+          throw new PermissionsError(
+            "ROLE_NOT_FOUND",
+            404,
+            "Role not found."
+          );
+        }
+
+        const role =await findRolePermissions(
             tx,
 
             input.roleId,
@@ -476,7 +509,34 @@ export async function updateRolePermissions(
         // 8. RETURN WITHOUT WRITING IF UNCHANGED
         // ==========================================
 
+        async function revalidatePermissionWrite(): Promise<void> {
+
+          const row = await lockSession(
+            tx,
+            actorId,
+            sessionId
+          );
+
+          const live = row
+            ? await loadPrincipal(tx, row, new Date())
+            : null;
+
+          if (
+            !live ||
+            !live.mfaVerifiedAt ||
+            live.mfaVerifiedAt !== principal.mfaVerifiedAt
+          ) {
+            throw invalidSession();
+          }
+
+          assertPermissionManagementAccess(live);
+          requireProductionPermissionWrite();
+        }
+
         if (!changes.changed) {
+
+          await revalidatePermissionWrite();
+
           return {
             data: currentRole,
 
@@ -652,9 +712,10 @@ export async function updateRolePermissions(
         // 15. RETURN TRANSACTION RESULT
         // ==========================================
 
+        await revalidatePermissionWrite();
+
         return {
           data: result,
-
           changed: true,
 
           addedPermissions:
@@ -667,7 +728,9 @@ export async function updateRolePermissions(
 
       {
         isolationLevel:
-          "Serializable",
+      process.env.NODE_ENV === "production"
+        ? "ReadCommitted"
+        : "Serializable",
       },
     );
   } catch (error: unknown) {

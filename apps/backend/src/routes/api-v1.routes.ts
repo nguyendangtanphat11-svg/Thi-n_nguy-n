@@ -78,6 +78,8 @@ import { adminOperationsRouter } from "../modules/administration/administration-
 
 import { createMessagingRuntimeRouter } from "../modules/realtime/messaging-runtime.routes.js";
 
+import { adminRoleRevocationRouter } from "../modules/admin-users/admin-role-revocation.routes.js";
+
 export const apiV1Router = Router();
 apiV1Router.use(createMessagingRuntimeRouter());
 // Phase 12: read-only endpoints. Service flags and authorization remain authoritative.
@@ -146,6 +148,15 @@ if (
 }
 
 apiV1Router.use(adminUsersRouter);
+
+// PROD-02.12B.1D
+if (
+  process.env.NODE_ENV === "production" &&
+  process.env.PROD_ADMIN_ACCOUNT_WRITE_ENABLED === "true" &&
+  process.env.ADMIN_ROLE_REVOCATION_ENABLED === "true"
+) {
+  apiV1Router.use(adminRoleRevocationRouter);
+}
 
 apiV1Router.use(notificationRouter);
 

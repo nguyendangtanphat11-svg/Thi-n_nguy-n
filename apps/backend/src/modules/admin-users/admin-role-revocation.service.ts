@@ -9,7 +9,23 @@ import { isAdminId } from '../administration/administration.policy.js';
 import { listRevocationCandidates, requireRoleRevocationAccess, revokeRole, RoleRevocationError, type TargetFacts, type RevocationTx } from './admin-role-revocation.core.js';
 
 // Default off. Production remains closed until integration acceptance.
+// PROD-02.12B.1D
 function gate(): void {
+
+  if (process.env.NODE_ENV === "production") {
+
+    if (
+      process.env.PROD_ADMIN_ACCOUNT_WRITE_ENABLED !== "true" ||
+      process.env.ADMIN_ROLE_REVOCATION_ENABLED !== "true"
+    ) {
+      throw new CommunityError(
+        "COMMUNITY_SERVICE_UNAVAILABLE"
+      );
+    }
+
+    return;
+  }
+
   if (!['development','test'].includes(process.env.NODE_ENV ?? '') ||
       process.env.MODERATION_REVIEW_ENABLED !== 'true' || process.env.ADMIN_ROLE_REVOCATION_ENABLED !== 'true') throw new CommunityError('COMMUNITY_SERVICE_UNAVAILABLE');
 }
@@ -44,7 +60,10 @@ export async function readAdminRoleRevocationCandidates(actor: CommunityActor, i
       const target = await loadLockedTarget(tx,id);
       const final = await freshFacts(tx,actor);
       return {userId:id,items:listRevocationCandidates(final,id,target,new Date())};
-    },{isolationLevel:'Serializable',timeout:15000});
+    },{isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "ReadCommitted"
+        : "Serializable",timeout:15000});
   } catch(error) { return mapError(error); }
 }
 export async function revokeAdminUserRole(actor: CommunityActor, id: unknown, raw: unknown) {
@@ -67,6 +86,9 @@ export async function revokeAdminUserRole(actor: CommunityActor, id: unknown, ra
         },
       };
       return fn(port);
-    },{isolationLevel:'Serializable',timeout:15000}),id,raw);
+    },{isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "ReadCommitted"
+        : "Serializable",timeout:15000}),id,raw);
   } catch(error) { return mapError(error); }
 }
