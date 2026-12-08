@@ -18,13 +18,48 @@ const inputSchema = z.discriminatedUnion('action', [
   z.strictObject({...common, action:z.literal('REVOKE_SESSIONS')}),
   z.strictObject({...common, action:z.literal('HARD_DELETE'), confirmId:communityIdSchema}),
 ]);
+// FIX-PROD-02.12B.1B.1
 function gate() {
+
+  if (process.env.NODE_ENV === "production") {
+
+    if (
+      process.env.PROD_ADMIN_USER_READ_ENABLED !== "true" ||
+      process.env.PROD_ADMIN_ACCOUNT_WRITE_ENABLED !== "true"
+    ) {
+
+      throw new CommunityError(
+        "COMMUNITY_SERVICE_UNAVAILABLE"
+      );
+    }
+
+    return;
+  }
+
   if (process.env.MODERATION_REVIEW_ENABLED !== 'true' || !['development','test'].includes(process.env.NODE_ENV ?? '')) throw new CommunityError('COMMUNITY_SERVICE_UNAVAILABLE');
 }
 export async function manageAdminAccount(actor: CommunityActor, id: unknown, raw: unknown) {
   gate();
   const targetId = BigInt(communityIdSchema.parse(id));
   const input = inputSchema.parse(raw);
+
+  // FIX-PROD-02.12B.1B.1
+  const productionAllowedActions: readonly string[] = [
+    "EDIT_NAME",
+    "SUSPEND",
+    "RESTORE",
+    "REVOKE_SESSIONS"
+  ];
+
+  if (
+    process.env.NODE_ENV === "production" &&
+    !productionAllowedActions.includes(input.action)
+  ) {
+
+    throw new CommunityError(
+      "COMMUNITY_SERVICE_UNAVAILABLE"
+    );
+  }
   if (input.action === 'HARD_DELETE' && BigInt(input.confirmId) !== targetId) throw new CommunityError('INVALID_REQUEST_BODY');
   try {
     return await getPrismaClient().$transaction(async tx => {
@@ -33,6 +68,14 @@ export async function manageAdminAccount(actor: CommunityActor, id: unknown, raw
       const actorId = BigInt(fresh.principal.user.id);
       const requireWrite = (principal: typeof fresh.principal) => {
         assertRoleManagementAccess(principal);
+
+        if (
+          process.env.NODE_ENV === "production" &&
+          !principal.user.roles.includes("ADMIN")
+        ) {
+
+          throw new CommunityError("FORBIDDEN");
+        }
         if (!principal.permissions.includes('community.moderate') || actorId === targetId) throw new CommunityError('FORBIDDEN');
         if (!verifiedSessionMfa(principal.mfaVerifiedAt, Date.now())) throw new AuthError('MFA_REQUIRED', 403, 'Phiên ADMIN chưa được xác minh MFA.');
         gate();
@@ -318,6 +361,9 @@ export async function manageAdminAccount(actor: CommunityActor, id: unknown, raw
       const current = await requireCommunityActionSession(tx, fresh);
       requireWrite(current.principal);
       return {userId:targetId.toString(),action:input.action,status,softDeleted:false,hardDeleted:false,sessionsRevoked};
-    },{isolationLevel:'Serializable',timeout:15000});
+    },{isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "ReadCommitted"
+        : "Serializable",timeout:15000});
   } catch(error) { throw mapInteractionDatabaseError(error); }
 }
