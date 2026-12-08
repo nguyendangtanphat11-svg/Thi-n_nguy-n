@@ -81,5 +81,5 @@ export function withBlockWrite<T>(actor: CommunityActor, targetId: bigint,
     const finalActor = await requireCommunityActionSession(tx, fresh);
     requireBlockAction(finalActor, targetId);
     return result;
-  }, { isolationLevel: "Serializable" });
+  }, { isolationLevel: process.env.NODE_ENV === "production" ? "ReadCommitted" : "Serializable" });
 }

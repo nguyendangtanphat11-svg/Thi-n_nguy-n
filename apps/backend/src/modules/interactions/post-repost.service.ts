@@ -19,6 +19,13 @@ import { loadInteractionContext, loadInteractionPost } from "./interaction-targe
 import { parsePostRepostInput } from "./post-repost.validator.js";
 
 function requireRepostEnabled(): void {
+
+  if (
+    process.env.NODE_ENV === "production" &&
+    process.env.PROD_POST_REPOST_ENABLED !== "true"
+  ) {
+    throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
+  }
   requirePostWriteEnabled();
   requireInteractionWriteEnabled();
   if (process.env.POST_SHARING_ENABLED !== "true") throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
@@ -45,7 +52,7 @@ export async function createCommunityRepost(actor: CommunityActor, params: unkno
       if (requireCommunityActionIdentity(finalActor).userId !== ownerId) throw new CommunityError("FORBIDDEN");
       return { id: toCommunityIdDto(row.id), sharedPostId: toCommunityIdDto(root.id),
         status: "APPROVED" as const, createdAt: toCommunityDateTimeDto(row.created_at) };
-    }, { isolationLevel: "Serializable" });
+    }, { isolationLevel: process.env.NODE_ENV === "production" ? "ReadCommitted" : "Serializable" });
   } catch (error: unknown) { throw mapInteractionDatabaseError(error); }
 }
 
@@ -85,6 +92,6 @@ export async function updateCommunityRepost(actor: CommunityActor, params: unkno
       }
       requireRepostEnabled();
       await requireCommunityActionSession(tx, fresh);
-    }, {isolationLevel:"Serializable"});
+    }, {isolationLevel: process.env.NODE_ENV === "production" ? "ReadCommitted" : "Serializable"});
   } catch (error: unknown) { throw mapInteractionDatabaseError(error); }
 }

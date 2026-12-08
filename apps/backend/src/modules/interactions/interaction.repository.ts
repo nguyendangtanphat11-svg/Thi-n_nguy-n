@@ -111,5 +111,5 @@ export async function executeInteractionWrite(actor: CommunityActor, action: Int
     requireInteractionWriteEnabled();
     // Check expiration/identity once more after the last asynchronous reads.
     requireInteractionAction(finalActor, action, postId);
-  }, { isolationLevel: "Serializable" });
+  }, { isolationLevel: process.env.NODE_ENV === "production" ? "ReadCommitted" : "Serializable" });
 }

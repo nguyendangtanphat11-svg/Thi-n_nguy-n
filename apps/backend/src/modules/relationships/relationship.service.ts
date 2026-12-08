@@ -10,7 +10,21 @@ import { mapInteractionDatabaseError } from "../interactions/interaction-error.p
 import { buildCommunityPageWindow,finishCommunityPage } from "../community/community-pagination.js";
 import { communityPageQuerySchema,communityIdSchema } from "../community/community.validator.js";
 import type { Prisma } from "../../generated/prisma/client.js";
-function gate(){if(process.env.FOLLOW_WRITE_ENABLED!=="true" || !["development","test"].includes(process.env.NODE_ENV??"")) throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");}
+function gate(){
+
+  // PROD-02.6
+  if (process.env.NODE_ENV === "production") {
+
+    if (
+      process.env.PROD_FOLLOW_WRITE_ENABLED !== "true" ||
+      process.env.PROD_BLOCK_WRITE_ENABLED !== "true" ||
+      process.env.PROD_COMMUNITY_READ_ENABLED !== "true"
+    ) {
+      throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
+    }
+
+    return;
+  }if(process.env.FOLLOW_WRITE_ENABLED!=="true" || !["development","test"].includes(process.env.NODE_ENV??"")) throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");}
 async function authorize(tx:Prisma.TransactionClient,actor:Awaited<ReturnType<typeof requireCommunityActionSession>>,targetId:bigint,adding:boolean){
  const ownerId=requireCommunityActionIdentity(actor).userId;
  if(ownerId===targetId) throw new CommunityError("INVALID_REQUEST_BODY");
@@ -35,7 +49,7 @@ export async function changeFollow(actor:CommunityActor,input:unknown,adding:boo
   if(!adding) await tx.follows.deleteMany({where});
   if(await tx.follows.count({where})!==(adding?1:0)) throw new CommunityError("CONFLICT");
   await authorize(tx,await requireCommunityActionSession(tx,fresh),targetId,adding);gate();
- },{isolationLevel:"Serializable"});}catch(e){throw mapInteractionDatabaseError(e);}
+ },{isolationLevel: process.env.NODE_ENV === "production" ? "ReadCommitted" : "Serializable"});}catch(e){throw mapInteractionDatabaseError(e);}
 }
 export async function readRelationships(actor:CommunityActor,input:unknown,kind:"followers"|"following"|"blocks"){
  const query=communityPageQuerySchema.parse(input),window=buildCommunityPageWindow(query);
@@ -59,7 +73,7 @@ export async function readRelationships(actor:CommunityActor,input:unknown,kind:
     if(u.status!=="ACTIVE"||u.deleted_at!==null||u.user_profiles?.profile_visibility!=="PUBLIC")throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
     return {userId:u.id.toString(),displayName:u.user_profiles.display_name,avatarMediaId:null,createdAt:r.created_at.toISOString()};});
   await requireCommunityActionSession(tx,fresh);return {items,nextCursor:page.nextCursor};
- },{isolationLevel:"Serializable"});}catch(e){throw mapInteractionDatabaseError(e);}
+ },{isolationLevel: process.env.NODE_ENV === "production" ? "ReadCommitted" : "Serializable"});}catch(e){throw mapInteractionDatabaseError(e);}
 }
 
 // Only viewer-owned edge state; never reveal a reverse block or another user's list.
@@ -73,5 +87,5 @@ export async function readRelationshipState(actor:CommunityActor,input:unknown){
   const blocked=await tx.user_blocks.findFirst({where:{blocker_id:userId,blocked_id:targetId},select:{id:true}});
   await requireCommunityActionSession(tx,fresh);
   return {following:following!==null,blocked:blocked!==null};
- },{isolationLevel:"Serializable"});}catch(e){throw mapInteractionDatabaseError(e);}
+ },{isolationLevel: process.env.NODE_ENV === "production" ? "ReadCommitted" : "Serializable"});}catch(e){throw mapInteractionDatabaseError(e);}
 }

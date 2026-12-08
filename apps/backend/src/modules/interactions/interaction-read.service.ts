@@ -28,5 +28,5 @@ export async function readInteractionState(actor:CommunityActor,postId:bigint){
     const replies=Number(replyCommentCount[0]?.total);
     if(!Number.isSafeInteger(count)||count<0||!Number.isSafeInteger(replies)||replies<0||!Number.isSafeInteger(count+replies))throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
     return {likeCount,shareCount,rootCommentCount:count,totalCommentCount:count+replies,liked:like!==null,saved:save!==null,shared:share!==null};
-  },{isolationLevel:"Serializable"}); }catch(e){throw mapInteractionDatabaseError(e);}
+  },{isolationLevel: process.env.NODE_ENV === "production" ? "ReadCommitted" : "Serializable"}); }catch(e){throw mapInteractionDatabaseError(e);}
 }

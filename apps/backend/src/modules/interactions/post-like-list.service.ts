@@ -42,7 +42,7 @@ export async function listCommunityPostLikes(actor: CommunityActor, postId: bigi
     const post = await loadInteractionPost(tx, postId);
     if (!post || !canReadCommunityPost(await loadInteractionContext(tx, fresh, [post.author.id]), post)) throw new CommunityError("NOT_FOUND");
     return listVisible(tx, fresh, postId, input);
-  }, { isolationLevel: "Serializable" }); } catch (e) { throw mapInteractionDatabaseError(e); }
+  }, { isolationLevel: process.env.NODE_ENV === "production" ? "ReadCommitted" : "Serializable" }); } catch (e) { throw mapInteractionDatabaseError(e); }
 }
 export async function listGroupPostLikes(actor: CommunityActor, groupId: bigint, postId: bigint, input: unknown) {
   try { return await withGroupPostTransaction(actor, async (tx, uid) => {

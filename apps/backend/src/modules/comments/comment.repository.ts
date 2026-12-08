@@ -223,11 +223,25 @@ export function withCommentWrite<T>(actor: CommunityActor,
   work: (repo: CommentWriteRepository, freshActor: AuthenticatedCommunityActor) => Promise<T>): Promise<T> {
   // Operational gate is independent of user/action authorization.
   requirePostWriteEnabled();
+
+  if (
+    process.env.NODE_ENV === "production" &&
+    process.env.PROD_COMMENT_WRITE_ENABLED !== "true"
+  ) {
+    throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
+  }
   return getPrismaClient().$transaction(async tx => {
     const freshActor = await requireCommunityActionSession(tx, actor);
     const result = await work(createWriteRepository(tx, freshActor), freshActor);
     requirePostWriteEnabled();
+
+  if (
+    process.env.NODE_ENV === "production" &&
+    process.env.PROD_COMMENT_WRITE_ENABLED !== "true"
+  ) {
+    throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
+  }
     await requireCommunityActionSession(tx, freshActor);
     return result;
-  }, { isolationLevel: "Serializable" });
+  }, { isolationLevel: process.env.NODE_ENV === "production" ? "ReadCommitted" : "Serializable" });
 }
