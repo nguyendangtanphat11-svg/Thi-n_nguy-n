@@ -1,3 +1,4 @@
+// PROD-02.12B.2C
 // PROD-02.12B.2A
 import {
   testAdminNovaProvider
@@ -519,12 +520,12 @@ export const moderationRouter = createCommunityRouter(router => {
   );
 
   router.get('/moderation/media',...communityReadMiddleware('read','required'),async(req,res,next)=>{
-    try { res.setHeader("Cache-Control","no-store");res.json(await listAdminPostMedia(getCommunityActor(req),req.query)); } catch(e) { next(e); }
+    try{ res.setHeader("Cache-Control","private, no-store"); res.vary("Authorization");  res.json(await listAdminPostMedia(getCommunityActor(req),req.query)); } catch(e) { next(e); }
   });
   router.post('/moderation/media/:mediaId/manage',...communityWriteMiddleware('moderation','json'),async(req,res,next)=>{try{communityEmptyBodySchema.parse(req.query);res.setHeader('Cache-Control','no-store');res.json(await manageAdminMedia(getCommunityActor(req),req.params.mediaId,req.body));}catch(e){next(e);}});
   router.post('/moderation/media/:mediaId/video-review',...communityWriteMiddleware('moderation','json'),async(req,res,next)=>{try{communityEmptyBodySchema.parse(req.query);communityEmptyBodySchema.parse(req.body);res.setHeader('Cache-Control','no-store');res.json(await loadVideoModerationSnapshot(getCommunityActor(req),req.params.mediaId));}catch(e){next(e);}});
-  router.get("/moderation/posts/:postId/media/:mediaId/video",...communityReadMiddleware("read","required"),async(req,res,next)=>{try{communityEmptyBodySchema.parse(req.query);await sendCommunityVideo(req,res,()=>readAdminPostVideo(getCommunityActor(req),req.params.postId,req.params.mediaId));}catch(e){next(e);}});
-  router.get("/moderation/posts/:postId/media/:mediaId",...communityReadMiddleware("read","required"),async(req,res,next)=>{try{communityEmptyBodySchema.parse(req.query);res.setHeader("Cache-Control","no-store");res.json(await readAdminPostImage(getCommunityActor(req),req.params.postId,req.params.mediaId));}catch(e){next(e);}});
+  router.get("/moderation/posts/:postId/media/:mediaId/video",...communityReadMiddleware("read","required"),async(req,res,next)=>{try{ res.setHeader("Cache-Control","private, no-store"); res.vary("Authorization"); communityEmptyBodySchema.parse(req.query);await sendCommunityVideo(req,res,()=>readAdminPostVideo(getCommunityActor(req),req.params.postId,req.params.mediaId));}catch(e){next(e);}});
+  router.get("/moderation/posts/:postId/media/:mediaId",...communityReadMiddleware("read","required"),async(req,res,next)=>{try{ res.setHeader("Cache-Control","private, no-store"); res.vary("Authorization"); communityEmptyBodySchema.parse(req.query);res.json(await readAdminPostImage(getCommunityActor(req),req.params.postId,req.params.mediaId));}catch(e){next(e);}});
   router.get("/moderation/posts/:postId/comments",...communityReadMiddleware("read","required"),async(req,res,next)=>{try{res.json(await listAdminPostComments(getCommunityActor(req),req.params.postId,req.query));}catch(e){next(e);}});
   router.post("/moderation/posts/:postId/comments/:commentId/manage",...communityWriteMiddleware("moderation","json"),async(req,res,next)=>{try{communityEmptyBodySchema.parse(req.query);requireModerationServiceAuthorization(getCommunityActor(req));await manageComment(getCommunityActor(req),req.params.postId,req.params.commentId,req.body);res.sendStatus(204);}catch(e){next(e);}});
   router.get("/moderation/posts", ...communityReadMiddleware("read","required"),async(req,res,next)=>{try{res.setHeader("Cache-Control","private, no-store");res.vary("Authorization");res.json(await listAdminPosts(getCommunityActor(req),req.query));}catch(e){next(e);}});
