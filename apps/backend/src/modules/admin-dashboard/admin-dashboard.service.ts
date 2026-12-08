@@ -14,7 +14,27 @@ function gate() {
   }
 }
 export async function readAdminDashboard(actor: CommunityActor) {
-  gate();
+
+  // FIX-PROD-02.12A.1
+  function requireDashboardReadEnabled() {
+
+    if (process.env.NODE_ENV === "production") {
+
+      if (
+        process.env.PROD_ADMIN_DASHBOARD_ENABLED !== "true"
+      ) {
+
+        throw new CommunityError(
+          "COMMUNITY_SERVICE_UNAVAILABLE"
+        );
+      }
+
+      return;
+    }
+
+    gate();
+  }
+  requireDashboardReadEnabled();
   try {
     return await getPrismaClient().$transaction(async tx => {
       const moderator = await requireModerationTransactionAuthorization(tx, actor);
@@ -52,9 +72,12 @@ export async function readAdminDashboard(actor: CommunityActor) {
         return { day, posts: p, comments: c, users: u };
       }));
       await requireModerationTransactionAuthorization(tx, actor);
-      gate();
+      requireDashboardReadEnabled();
       return { generatedAt: now.toISOString(), timezone: 'UTC', totals: { posts: postCount, comments: commentCount, pendingPosts, pendingComments, pendingReports, users: userCount, activeUsers }, days };
-    }, { isolationLevel: 'Serializable', timeout: 15000 });
+    }, { isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "RepeatableRead"
+        : "Serializable", timeout: 15000 });
   } catch (error) { throw mapInteractionDatabaseError(error); }
 }
 
