@@ -16,8 +16,28 @@ const listQuerySchema=communityPageQuerySchema.extend({
 function gate(write=false) {
   if (process.env.MODERATION_REVIEW_ENABLED !== "true" || (write && process.env.MODERATION_WRITE_ENABLED !== "true") || !["development","test"].includes(process.env.NODE_ENV ?? "")) throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
 }
+// PROD-02.12B.2A
+function requireProductionDirectoryRead(): void {
+
+  if (process.env.NODE_ENV !== "production") {
+    gate();
+    return;
+  }
+
+  if (
+    process.env.PROD_COMMUNITY_READ_ENABLED !== "true" ||
+    process.env.PROD_ADMIN_DASHBOARD_ENABLED !== "true" ||
+    process.env.MODERATION_REVIEW_ENABLED !== "true"
+  ) {
+
+    throw new CommunityError(
+      "COMMUNITY_SERVICE_UNAVAILABLE"
+    );
+  }
+}
+
 export async function listAdminPosts(actor: CommunityActor, input:unknown) {
-  gate(); const query=listQuerySchema.parse(input), w=buildCommunityPageWindow(query);
+  requireProductionDirectoryRead(); const query=listQuerySchema.parse(input), w=buildCommunityPageWindow(query);
   try { return await getPrismaClient().$transaction(async tx=>{
     const admin=await requireModerationTransactionAuthorization(tx,actor);
     const exactId=query.q?communityIdSchema.safeParse(query.q):null;
@@ -25,9 +45,12 @@ export async function listAdminPosts(actor: CommunityActor, input:unknown) {
       ...(query.categoryId?{category_id:BigInt(query.categoryId)}:{}),
       ...(query.q?{OR:[{title:{contains:query.q}},{content:{contains:query.q}},...(exactId?.success?[{id:BigInt(exactId.data)}]:[])]}:{}),...(w.beforeId===null?{}:{id:{lt:w.beforeId}})},select:{id:true,title:true,content:true,status:true,created_at:true,updated_at:true,post_categories:{select:{id:true,name:true}},post_media:{select:{media_id:true},orderBy:{sort_order:"asc"},take:10},users:{select:{user_profiles:{select:{display_name:true}}}}},orderBy:{id:"desc"},take:w.take});
     const page=finishCommunityPage(rows,query,r=>r.id);
-    await requireModerationTransactionAuthorization(tx,actor);gate();
+    await requireModerationTransactionAuthorization(tx,actor);requireProductionDirectoryRead();
     return {items:page.items.map(r=>({id:r.id.toString(),title:r.title,content:r.content,status:r.status,createdAt:r.created_at.toISOString(),updatedAt:r.updated_at.toISOString(),author:r.users.user_profiles?.display_name??null,category:{id:r.post_categories.id.toString(),name:r.post_categories.name},mediaIds:r.post_media.map(m=>m.media_id.toString())})),nextCursor:page.nextCursor};
-  },{isolationLevel:"Serializable"}); } catch(e){throw mapInteractionDatabaseError(e);}
+  },{isolationLevel:
+    process.env.NODE_ENV === "production"
+      ? "ReadCommitted"
+      : "Serializable"}); } catch(e){throw mapInteractionDatabaseError(e);}
 }
 const base={reason:z.string().trim().min(1).max(2000),updatedAt:z.string().refine(v=>Number.isFinite(Date.parse(v))&&new Date(v).toISOString()===v)};
 const schema=z.discriminatedUnion("action",[z.strictObject({...base,action:z.literal("EDIT"),title:z.string().trim().min(1).max(200),content:z.string().trim().min(1).max(10000)}),z.strictObject({...base,action:z.literal("HIDE")}),z.strictObject({...base,action:z.literal("DELETE")}),z.strictObject({...base,action:z.literal("REQUEUE")})]);

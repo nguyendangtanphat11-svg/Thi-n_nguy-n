@@ -1,3 +1,4 @@
+// PROD-02.12B.2A
 import {
   testAdminNovaProvider
 } from './admin-nova-provider.service.js';
@@ -526,11 +527,11 @@ export const moderationRouter = createCommunityRouter(router => {
   router.get("/moderation/posts/:postId/media/:mediaId",...communityReadMiddleware("read","required"),async(req,res,next)=>{try{communityEmptyBodySchema.parse(req.query);res.setHeader("Cache-Control","no-store");res.json(await readAdminPostImage(getCommunityActor(req),req.params.postId,req.params.mediaId));}catch(e){next(e);}});
   router.get("/moderation/posts/:postId/comments",...communityReadMiddleware("read","required"),async(req,res,next)=>{try{res.json(await listAdminPostComments(getCommunityActor(req),req.params.postId,req.query));}catch(e){next(e);}});
   router.post("/moderation/posts/:postId/comments/:commentId/manage",...communityWriteMiddleware("moderation","json"),async(req,res,next)=>{try{communityEmptyBodySchema.parse(req.query);requireModerationServiceAuthorization(getCommunityActor(req));await manageComment(getCommunityActor(req),req.params.postId,req.params.commentId,req.body);res.sendStatus(204);}catch(e){next(e);}});
-  router.get("/moderation/posts", ...communityReadMiddleware("read","required"),async(req,res,next)=>{try{res.json(await listAdminPosts(getCommunityActor(req),req.query));}catch(e){next(e);}});
+  router.get("/moderation/posts", ...communityReadMiddleware("read","required"),async(req,res,next)=>{try{res.setHeader("Cache-Control","private, no-store");res.vary("Authorization");res.json(await listAdminPosts(getCommunityActor(req),req.query));}catch(e){next(e);}});
   router.post("/moderation/posts/:postId/manage", ...communityWriteMiddleware("moderation","json"),async(req,res,next)=>{try{communityEmptyBodySchema.parse(req.query);res.json(await manageAdminPost(getCommunityActor(req),req.params.postId,req.body));}catch(e){next(e);}});
   // Both POSTs use the dedicated moderator rate-limit group. Authorization
   // and session/MFA checks remain in the existing service and transaction.
-  router.get("/moderation/comments/directory", ...communityReadMiddleware("read","required"),async(req,res,next)=>{try{res.setHeader("Cache-Control","no-store");res.json(await listAdminComments(getCommunityActor(req),req.query));}catch(e){next(e);}});
+  router.get("/moderation/comments/directory", ...communityReadMiddleware("read","required"),async(req,res,next)=>{try{res.setHeader("Cache-Control","private, no-store");res.vary("Authorization");res.json(await listAdminComments(getCommunityActor(req),req.query));}catch(e){next(e);}});
   router.post("/moderation/comments/:commentId/manage", ...communityWriteMiddleware("moderation","json"),async(req,res,next)=>{try{communityEmptyBodySchema.parse(req.query);res.setHeader("Cache-Control","no-store");res.json(await manageAdminComment(getCommunityActor(req),req.params.commentId,req.body));}catch(e){next(e);}});
   router.get("/moderation/comments", ...communityReadMiddleware("read","required"),async(req,res,next)=>{try{res.json(await listModerationCommunityQueue(getCommunityActor(req),req.query,"COMMENT"));}catch(e){next(e);}});
   router.get("/moderation/reports", ...communityReadMiddleware("read","required"),async(req,res,next)=>{try{res.setHeader("Cache-Control","no-store");res.json(await listModerationCommunityQueue(getCommunityActor(req),req.query,"REPORT"));}catch(e){next(e);}});

@@ -25,8 +25,28 @@ function gate(write=false) {
 function scope():Prisma.commentsWhereInput {
   return {deleted_at:null,status:{in:[...commentStates]},posts:{is:{organization_id:null, group_id: null,deleted_at:null}}};
 }
+// PROD-02.12B.2A
+function requireProductionDirectoryRead(): void {
+
+  if (process.env.NODE_ENV !== "production") {
+    gate();
+    return;
+  }
+
+  if (
+    process.env.PROD_COMMUNITY_READ_ENABLED !== "true" ||
+    process.env.PROD_ADMIN_DASHBOARD_ENABLED !== "true" ||
+    process.env.MODERATION_REVIEW_ENABLED !== "true"
+  ) {
+
+    throw new CommunityError(
+      "COMMUNITY_SERVICE_UNAVAILABLE"
+    );
+  }
+}
+
 export async function listAdminComments(actor:CommunityActor,raw:unknown) {
-  gate();const q=listSchema.parse(raw),window=buildCommunityPageWindow(q);
+  requireProductionDirectoryRead();const q=listSchema.parse(raw),window=buildCommunityPageWindow(q);
   try{return await getPrismaClient().$transaction(async tx=>{
     const admin=await requireModerationTransactionAuthorization(tx,actor);
     const exact=communityIdSchema.safeParse(q.q);
@@ -39,13 +59,16 @@ export async function listAdminComments(actor:CommunityActor,raw:unknown) {
         posts:{select:{title:true,status:true,author_id:true,users:{select:{status:true,deleted_at:true}},post_categories:{select:{is_active:true}}}},
         comments:{select:{id:true,post_id:true,content:true,deleted_at:true}}},orderBy:{id:'desc'},take:window.take});
     const page=finishCommunityPage(rows,q,r=>r.id);
-    await requireModerationTransactionAuthorization(tx,actor);gate();
+    await requireModerationTransactionAuthorization(tx,actor);requireProductionDirectoryRead();
     return {items:page.items.map(r=>({id:String(r.id),postId:String(r.post_id),authorId:String(r.author_id),parentId:r.parent_id===null?null:String(r.parent_id),
       author:r.users.user_profiles?.display_name??null,content:r.content,status:r.status,createdAt:r.created_at.toISOString(),postTitle:r.posts.title,
       parentContent:r.comments&&r.comments.post_id===r.post_id&&r.comments.deleted_at===null?r.comments.content:null,
       canManage:r.author_id!==admin,
       canReview:r.author_id!==admin&&r.status==='PENDING'&&r.users.status==='ACTIVE'&&r.users.deleted_at===null&&r.posts.status==='APPROVED'&&r.posts.users.status==='ACTIVE'&&r.posts.users.deleted_at===null&&r.posts.post_categories.is_active})),nextCursor:page.nextCursor};
-  },{isolationLevel:'Serializable'});}catch(e){throw mapCommentDatabaseError(e);}
+  },{isolationLevel:
+    process.env.NODE_ENV === "production"
+      ? "ReadCommitted"
+      : "Serializable"});}catch(e){throw mapCommentDatabaseError(e);}
 }
 export async function manageAdminComment(actor:CommunityActor,idInput:unknown,raw:unknown){
   gate(true);const id=BigInt(communityIdSchema.parse(idInput)),body=actionSchema.parse(raw);
