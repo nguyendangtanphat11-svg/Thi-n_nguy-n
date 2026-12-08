@@ -10,8 +10,21 @@ import { listManagedCampaignRegistrations, managedCampaignRegistrationDetail, re
 export function createCampaignRegistrationRouter() {
   return createCommunityRouter(router => {
     if (!campaignRegistrationHttpEnabled(process.env)) return;
-    const read = communityReadMiddleware('read', 'required');
-    const write = communityWriteMiddleware('profileWrite', 'json');
+    const noStore: import("express").RequestHandler =
+      (_req, res, next) => {
+        res.setHeader("Cache-Control", "private, no-store");
+        res.vary("Authorization");
+        next();
+      };
+
+    const read = [
+      ...communityReadMiddleware("read", "required"),
+      noStore,
+    ];
+    const write = [
+      ...communityWriteMiddleware("profileWrite", "json"),
+      noStore,
+    ];
     const own = '/me/campaign-registrations';
     const ownDetail = own + '/:campaignId';
     const managed = '/me/organizations/:organizationId/campaigns/:campaignId/registrations';

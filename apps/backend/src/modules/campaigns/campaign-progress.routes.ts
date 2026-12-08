@@ -9,7 +9,17 @@ import { getCampaignProgressStatistics } from './campaign-progress-statistics.se
 export function createCampaignProgressRouter() {
   return createCommunityRouter(router => {
     if (!campaignProgressHttpEnabled(process.env)) return;
-    const read = communityReadMiddleware('read', 'required');
+    const noStore: import("express").RequestHandler =
+      (_req, res, next) => {
+        res.setHeader("Cache-Control", "private, no-store");
+        res.vary("Authorization");
+        next();
+      };
+
+    const read = [
+      ...communityReadMiddleware("read", "required"),
+      noStore,
+    ];
     const base = '/me/organizations/:organizationId/campaigns/:campaignId';
     router.get(base + '/updates', ...read, action(req => listCampaignUpdates(actor(req), id(req), id(req, 'campaignId'), req.query), {query: true}));
     router.get(base + '/updates/:updateId', ...read, action(req => campaignUpdateDetail(actor(req), id(req), id(req, 'campaignId'), id(req, 'updateId'))));
