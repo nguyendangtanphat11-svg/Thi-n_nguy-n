@@ -53,9 +53,34 @@ export const mutualAidDirectoryRouter=createCommunityRouter(router=>{
    volunteer:developmentOrTest&&process.env.VOLUNTEER_MANAGEMENT_ENABLED==='true',
    handover:developmentOrTest&&process.env.HANDOVER_MANAGEMENT_ENABLED==='true'};
  }));
- router.get('/mutual-aid/areas',...communityReadMiddleware('read','optional'),action(async()=>{
+ // PROD-02.11B
+ router.get(
+  '/mutual-aid/areas',
+
+  (_req, res, next) => {
+
+   res.setHeader(
+    'Cache-Control',
+    'private, no-store'
+   );
+
+   res.vary('Authorization');
+
+   next();
+  },
+
+  ...communityReadMiddleware('read','optional'),
+
+  action(async()=>{
   const rows=await getPrismaClient().administrative_areas.findMany({where:{is_active:true},
    select:{id:true,name:true},orderBy:{id:'asc'},take:500});
-  return rows.map(row=>({id:String(row.id),name:row.name}));
+  const publicRows = process.env.NODE_ENV === 'production'
+   ? rows.filter(row => !/\bDEV\b/i.test(row.name))
+   : rows;
+
+  return publicRows.map(row => ({
+   id: String(row.id),
+   name: row.name
+  }));
  }));
 });
