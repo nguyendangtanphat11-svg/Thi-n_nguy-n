@@ -18,6 +18,29 @@ export async function groupSession(tx: Prisma.TransactionClient, actor: Communit
   return requireGroupActor(fresh);
 }
 export async function groupAccess(tx: Prisma.TransactionClient, id: bigint, userId: bigint) {
+
+  // PROD-02.7 GROUP ACCESS LOCK
+  // Serialize cooperating group operations in production.
+  // Preserve existing authorization and membership checks.
+
+  if (process.env.NODE_ENV === "production") {
+
+    const locked = await tx.$queryRaw<
+      {id: bigint}[]
+    >`
+      SELECT id
+      FROM community_groups
+      WHERE id = ${id}
+        AND status = 'ACTIVE'
+        AND deleted_at IS NULL
+      FOR UPDATE
+    `;
+
+    if (locked.length !== 1) {
+      throw new CommunityError("NOT_FOUND");
+    }
+  }
+
   const group = await tx.community_groups.findFirst({ where: { id, status: "ACTIVE", deleted_at: null } });
   if (!group) throw new CommunityError("NOT_FOUND");
   const member = await tx.group_members.findFirst({ where: { group_id: id, user_id: userId } });

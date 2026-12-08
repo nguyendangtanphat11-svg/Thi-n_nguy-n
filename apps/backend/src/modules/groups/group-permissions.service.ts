@@ -6,7 +6,14 @@ import type { CommunityActor } from "../community/community.types.js";
 import { groupAccess, groupSession, requireGroupActor } from "./group.authorization.js";
 import { configurableRoles, groupPermissionCodes, isEditable, isImplemented, roleDefault, effectivePermission, type PermissionRow } from "./group-permissions.policy.js";
 import { groupCustomPermissionsEnabled, readGroupPermissionRows, writeGroupPermissionRow } from "./group-permissions.repository.js";
-function enabled(){if(!groupCustomPermissionsEnabled()||process.env.GROUP_MANAGEMENT_ENABLED!=="true"||!["development","test"].includes(process.env.NODE_ENV??""))throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");}
+function enabled(){if(!groupCustomPermissionsEnabled()||process.env.GROUP_MANAGEMENT_ENABLED!=="true"||!(
+      ["development", "test"].includes(process.env.NODE_ENV ?? "") ||
+      (
+        process.env.NODE_ENV === "production" &&
+        process.env.PROD_COMMUNITY_READ_ENABLED === "true" &&
+        process.env.PROD_GROUP_ADMIN_ENABLED === "true"
+      )
+    ))throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");}
 async function ownerContext(tx:Prisma.TransactionClient,gid:bigint,uid:bigint){
   const a=await groupAccess(tx,gid,uid);
   if(!a.owner)throw new CommunityError("FORBIDDEN");
@@ -14,7 +21,7 @@ async function ownerContext(tx:Prisma.TransactionClient,gid:bigint,uid:bigint){
 }
 function run<T>(actor:CommunityActor,gid:bigint,work:(tx:Prisma.TransactionClient,uid:bigint)=>Promise<T>){
   enabled();requireGroupActor(actor);
-  return getPrismaClient().$transaction(async tx=>{const uid=await groupSession(tx,actor);await ownerContext(tx,gid,uid);const result=await work(tx,uid);enabled();await groupSession(tx,actor);await ownerContext(tx,gid,uid);return result;},{isolationLevel:"Serializable"});
+  return getPrismaClient().$transaction(async tx=>{const uid=await groupSession(tx,actor);await ownerContext(tx,gid,uid);const result=await work(tx,uid);enabled();await groupSession(tx,actor);await ownerContext(tx,gid,uid);return result;},{isolationLevel: process.env.NODE_ENV === "production" ? "ReadCommitted" : "Serializable"});
 }
 function snapshot(gid:bigint,rows:PermissionRow[]){
  const cells=configurableRoles.flatMap(role=>groupPermissionCodes.map(permission=>{

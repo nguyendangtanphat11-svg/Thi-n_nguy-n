@@ -22,8 +22,13 @@ export function requireGroupPostEnabled(): void {
   if (
     process.env.GROUP_MANAGEMENT_ENABLED !== "true" ||
     process.env.GROUP_POST_ENABLED !== "true" ||
-    !["development", "test"].includes(
-      process.env.NODE_ENV ?? ""
+    !(
+      ["development", "test"].includes(process.env.NODE_ENV ?? "") ||
+      (
+        process.env.NODE_ENV === "production" &&
+        process.env.PROD_COMMUNITY_READ_ENABLED === "true" &&
+        process.env.PROD_GROUP_POST_ENABLED === "true"
+      )
     )
   ) {
     throw new CommunityError(
@@ -53,7 +58,7 @@ export function withGroupPostTransaction<T>(
 
       return result;
     },
-    { isolationLevel: "Serializable" },
+    { isolationLevel: process.env.NODE_ENV === "production" ? "ReadCommitted" : "Serializable" },
   );
 }
 

@@ -12,7 +12,14 @@ const reason=z.string().trim().min(1).max(1000).refine(v=>!v.includes("\0")&&!/[
 const createBody=z.strictObject({type:z.enum(restrictionTypes),hours:z.number().int().refine(n=>durations.some(h=>h===n)),reason});
 const revokeBody=z.strictObject({reason});
 const pageBody=z.strictObject({cursor:communityIdSchema.optional()});
-function enabled(){if(!restrictionsEnabled()||process.env.GROUP_MANAGEMENT_ENABLED!=="true"||!["development","test"].includes(process.env.NODE_ENV??""))throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");}
+function enabled(){if(!restrictionsEnabled()||process.env.GROUP_MANAGEMENT_ENABLED!=="true"||!(
+      ["development", "test"].includes(process.env.NODE_ENV ?? "") ||
+      (
+        process.env.NODE_ENV === "production" &&
+        process.env.PROD_COMMUNITY_READ_ENABLED === "true" &&
+        process.env.PROD_GROUP_ADMIN_ENABLED === "true"
+      )
+    ))throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");}
 async function context(tx:Tx,gid:bigint,mid:bigint,uid:bigint,writing:boolean){
  const a=await groupAccess(tx,gid,uid);
  if(!a.permissions.MEMBER_RESTRICT)throw new CommunityError("FORBIDDEN");
@@ -24,7 +31,7 @@ async function context(tx:Tx,gid:bigint,mid:bigint,uid:bigint,writing:boolean){
 }
 async function run<T>(actor:CommunityActor,gid:bigint,mid:bigint,writing:boolean,work:(tx:Tx,uid:bigint,target:bigint)=>Promise<T>){
  try{enabled();requireGroupActor(actor);
- return await getPrismaClient().$transaction(async tx=>{const uid=await groupSession(tx,actor);const target=await context(tx,gid,mid,uid,writing);const result=await work(tx,uid,target);enabled();if(await groupSession(tx,actor)!==uid||await context(tx,gid,mid,uid,writing)!==target)throw new CommunityError("CONFLICT");return result;},{isolationLevel:"Serializable"});}catch(e){throw mapPostDatabaseError(e);}
+ return await getPrismaClient().$transaction(async tx=>{const uid=await groupSession(tx,actor);const target=await context(tx,gid,mid,uid,writing);const result=await work(tx,uid,target);enabled();if(await groupSession(tx,actor)!==uid||await context(tx,gid,mid,uid,writing)!==target)throw new CommunityError("CONFLICT");return result;},{isolationLevel: process.env.NODE_ENV === "production" ? "ReadCommitted" : "Serializable"});}catch(e){throw mapPostDatabaseError(e);}
 }
 type Row={id:bigint;restriction_type:RestrictionType;reason:string;starts_at:Date;expires_at:Date;revoked_at:Date|null;revoke_reason:string|null;active:bigint|number|boolean};
 function dto(r:Row){return {id:String(r.id),type:r.restriction_type,reason:r.reason,startsAt:r.starts_at.toISOString(),expiresAt:r.expires_at.toISOString(),revokedAt:r.revoked_at?.toISOString()??null,revokeReason:r.revoke_reason,active:r.active===true||r.active===1||r.active===1n};}

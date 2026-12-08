@@ -26,14 +26,21 @@ const deny = (): never => { throw new CommunityError("FORBIDDEN"); };
 const conflict = (): never => { throw new CommunityError("CONFLICT"); };
 const missing = (): never => { throw new CommunityError("NOT_FOUND"); };
 function run<T>(actor: CommunityActor, work: (tx: Tx, uid: bigint) => Promise<T>) {
-  if (process.env.GROUP_MANAGEMENT_ENABLED !== "true" || !["development", "test"].includes(process.env.NODE_ENV ?? "")) throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
+  if (process.env.GROUP_MANAGEMENT_ENABLED !== "true" || !(
+      ["development", "test"].includes(process.env.NODE_ENV ?? "") ||
+      (
+        process.env.NODE_ENV === "production" &&
+        process.env.PROD_COMMUNITY_READ_ENABLED === "true" &&
+        process.env.PROD_GROUP_MEMBERSHIP_ENABLED === "true"
+      )
+    )) throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
   requireGroupActor(actor);
   return getPrismaClient().$transaction(async tx => {
     const uid = await groupSession(tx, actor);
     const result = await work(tx, uid);
     await groupSession(tx, actor);
     return result;
-  }, { isolationLevel: "Serializable" });
+  }, { isolationLevel: process.env.NODE_ENV === "production" ? "ReadCommitted" : "Serializable" });
 }
 const memberSelect = { id:true, user_id:true, role:true, status:true, joined_at:true, requested_at:true } as const;
 type MemberRow = Prisma.group_membersGetPayload<{ select: typeof memberSelect }>;

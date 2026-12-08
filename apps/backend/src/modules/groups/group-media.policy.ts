@@ -14,12 +14,32 @@ export type GroupMediaContext = Readonly<{
 
 export function requireGroupMediaEnabled(): void {
   if (process.env.GROUP_MANAGEMENT_ENABLED !== "true" ||
-      !["development", "test"].includes(process.env.NODE_ENV ?? "")) {
+      !(
+      ["development", "test"].includes(process.env.NODE_ENV ?? "") ||
+      (
+        process.env.NODE_ENV === "production" &&
+        process.env.PROD_COMMUNITY_READ_ENABLED === "true" &&
+        process.env.PROD_GROUP_MEDIA_ENABLED === "true"
+      )
+    )) {
     throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
   }
 }
 
 export function requireGroupMediaWriteEnabled(): void {
+
+  if (
+    process.env.NODE_ENV === "production" &&
+    (
+      process.env.PROD_GROUP_ADMIN_ENABLED !== "true" ||
+      process.env.PROD_R2_READ_ENABLED !== "true" ||
+      process.env.PROD_R2_WRITE_ENABLED !== "true" ||
+      process.env.PROD_MEDIA_UPLOAD_ENABLED !== "true"
+    )
+  ) {
+    throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
+  }
+
   requireGroupMediaEnabled();
   requireMediaUploadEnabled();
 }
@@ -72,5 +92,5 @@ export async function withGroupMediaAccess<T>(
     const current = await resolveGroupMediaContext(tx, actor, groupId, mode);
     if (current.userId !== context.userId) throw new CommunityError("FORBIDDEN");
     return result;
-  }, { isolationLevel: "Serializable" });
+  }, { isolationLevel: process.env.NODE_ENV === "production" ? "ReadCommitted" : "Serializable" });
 }

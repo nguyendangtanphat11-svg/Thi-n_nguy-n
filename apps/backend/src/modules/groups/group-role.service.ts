@@ -9,14 +9,21 @@ type Tx = Prisma.TransactionClient;
 type AssignableRole = "ADMIN" | "MODERATOR" | "MEMBER";
 const fail = (code: "FORBIDDEN" | "NOT_FOUND" | "CONFLICT"): never => { throw new CommunityError(code); };
 function run<T>(actor: CommunityActor, work: (tx: Tx, uid: bigint) => Promise<T>) {
-  if (process.env.GROUP_MANAGEMENT_ENABLED !== "true" || !["development", "test"].includes(process.env.NODE_ENV ?? "")) throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
+  if (process.env.GROUP_MANAGEMENT_ENABLED !== "true" || !(
+      ["development", "test"].includes(process.env.NODE_ENV ?? "") ||
+      (
+        process.env.NODE_ENV === "production" &&
+        process.env.PROD_COMMUNITY_READ_ENABLED === "true" &&
+        process.env.PROD_GROUP_ADMIN_ENABLED === "true"
+      )
+    )) throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
   requireGroupActor(actor);
   return getPrismaClient().$transaction(async tx => {
     const uid = await groupSession(tx, actor);
     const result = await work(tx, uid);
     await groupSession(tx, actor);
     return result;
-  }, { isolationLevel: "Serializable" });
+  }, { isolationLevel: process.env.NODE_ENV === "production" ? "ReadCommitted" : "Serializable" });
 }
 async function ownerContext(tx: Tx, gid: bigint, uid: bigint) {
   const access = await groupAccess(tx, gid, uid);

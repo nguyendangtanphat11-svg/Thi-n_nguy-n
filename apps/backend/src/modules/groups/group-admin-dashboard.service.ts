@@ -5,7 +5,14 @@ import { groupAccess, groupSession, requireGroupActor } from "./group.authorizat
 import { groupAdminCapabilities, groupModerationAvailable } from "./group-admin-capabilities.js";
 import { countReviewableReports } from "./group-report.service.js";
 import { countGroupMembers } from "./group-statistics.repository.js";
-function enabled(){if(process.env.GROUP_MANAGEMENT_ENABLED!=="true"||!["development","test"].includes(process.env.NODE_ENV??""))throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");}
+function enabled(){if(process.env.GROUP_MANAGEMENT_ENABLED!=="true"||!(
+      ["development", "test"].includes(process.env.NODE_ENV ?? "") ||
+      (
+        process.env.NODE_ENV === "production" &&
+        process.env.PROD_COMMUNITY_READ_ENABLED === "true" &&
+        process.env.PROD_GROUP_ADMIN_ENABLED === "true"
+      )
+    ))throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");}
 function safeCount(value:bigint){const n=Number(value);if(!Number.isSafeInteger(n)||n<0)throw new CommunityError("CONFLICT");return n;}
 type Daily={day:string;total:bigint};
 export const groupAdminDashboardService={
@@ -29,5 +36,5 @@ export const groupAdminDashboardService={
   const final=groupAdminCapabilities(await groupAccess(tx,gid,uid),groupModerationAvailable());if(JSON.stringify(final)!==JSON.stringify(caps))throw new CommunityError("FORBIDDEN");
   if(activityEnabled!==(process.env.GROUP_POST_ENABLED==="true"))throw new CommunityError("CONFLICT");
   return {groupId:String(gid),generatedAt:now.toISOString(),members,pendingMembers,pendingPosts,pendingReports,activity};
- },{isolationLevel:"Serializable"});}
+ },{isolationLevel: process.env.NODE_ENV === "production" ? "ReadCommitted" : "Serializable"});}
 };
