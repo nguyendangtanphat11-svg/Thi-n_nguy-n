@@ -1,0 +1,110 @@
+.ccma-shell,.ccma-section,.ccma-fields { display:grid; gap:var(--spacing-space-md); min-width:0; }
+.ccma-heading h1 { font-size:clamp(1.5rem,4vw,2.1rem); font-weight:700; margin-block:.4rem; }
+.ccma-heading p { margin-block:.5rem; }
+.ccma-shell h2,.ccma-shell h3 { font-weight:650; }
+.ccma-tabs,.ccma-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; }
+.ccma-tabs [aria-pressed=true] { background:var(--color-secondary); color:var(--color-primary-dark); }
+.ccma-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:.85rem; }
+.ccma-filters,.ccma-item-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:.75rem; align-items:end; }
+.ccma-card { min-width:0; overflow-wrap:anywhere; }
+.ccma-card h3 { margin:.45rem 0; }
+.ccma-feedback,.ccma-text { overflow-wrap:anywhere; white-space:pre-wrap; }
+.ccma-status { display:inline-block; border-radius:999px; padding:.2rem .65rem; background:var(--color-secondary); color:var(--color-primary-dark); font-size:.8rem; }
+.ccma-image { display:block; max-width:100%; max-height:30rem; object-fit:contain; }
+.ccma-skeleton { padding:.9rem; border-radius:var(--radius-md); background:var(--color-secondary); }
+
+/* Phase 09 — discovery UI, scoped to the Mutual Aid Center. */
+.ccma-center { display:grid; gap:16px; min-width:0; }
+.ccma-center .ccma-center-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:2px 0; }
+.ccma-center .ccma-center-head h1 { font-size:clamp(1.35rem,2.5vw,1.8rem); font-weight:750; line-height:1.25; margin:0 0 4px; }
+.ccma-center .ccma-center-head p { margin:0; font-size:.875rem; }
+.ccma-center .ccma-create { width:auto; min-height:36px; padding:8px 14px; white-space:nowrap; }
+.ccma-center .ccma-center-tabs { display:flex; flex-wrap:wrap; gap:20px; border-bottom:1px solid #dce7e0; }
+.ccma-center .ccma-center-tabs button { padding:10px 2px; background:transparent; border:0; border-bottom:3px solid transparent; font:inherit; font-size:.94rem; font-weight:600; color:inherit; cursor:pointer; }
+.ccma-center .ccma-center-tabs button[aria-pressed=true] { color:#16654c; border-bottom-color:#16654c; }
+.ccma-center .ccma-personal-nav { display:flex; flex-wrap:wrap; gap:10px 18px; font-size:.84rem; }
+.ccma-center .ccma-personal-nav a { color:#16654c; font-weight:600; text-decoration:none; }
+.ccma-center .ccma-personal-nav a:hover { text-decoration:underline; }
+.ccma-center .ccma-search { min-width:0; margin:0; gap:8px; }
+.ccma-center .ccma-search [hidden] { display:none!important; }
+.ccma-center .ccma-search-row { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:8px; }
+.ccma-center .ccma-search-row input { width:100%; min-width:0; min-height:42px; box-sizing:border-box; }
+.ccma-center .ccma-search-row button { width:auto; min-height:40px; padding:6px 12px; white-space:nowrap; }
+.ccma-center .ccma-filter-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); gap:10px; padding:12px; border:1px solid #dce7e0; border-radius:12px; }
+.ccma-center .ccma-filter-fields label { min-width:0; }
+.ccma-center .ccma-filter-fields .ccma-actions { grid-column:1/-1; }
+.ccma-center .ccma-section-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.ccma-center .ccma-section-head h2 { margin:0; font-size:1.1rem; font-weight:700; }
+.ccma-center .ccma-refresh { background:none; border:0; padding:6px; color:#16654c; font:inherit; font-size:.8rem; cursor:pointer; }
+.ccma-center .ccma-discovery-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,max(230px,calc((100% - 28px)/3))),1fr)); gap:14px; align-items:stretch; }
+.ccma-center .ccma-discovery-card { display:flex; flex-direction:column; min-width:0; padding:0; gap:0; border-radius:14px; overflow:hidden; transition:box-shadow .18s ease; }
+.ccma-center .ccma-discovery-card:hover { box-shadow:0 4px 16px #16654c1a; }
+.ccma-center .ccma-card-link { display:flex; flex-direction:column; flex:1; min-width:0; color:inherit; text-decoration:none; }
+.ccma-center .ccma-card-link:hover h3 { text-decoration:underline; text-underline-offset:3px; }
+.ccma-center .ccma-card-cover { display:grid; place-items:center; aspect-ratio:3/1; min-height:84px; background:linear-gradient(135deg,#dceee4,#b9d8c8); color:#16654c; }
+.ccma-center .ccma-cover-resource { background:linear-gradient(135deg,#e1eee8,#bdd9cd); }
+.ccma-center .ccma-cover-volunteer { background:linear-gradient(135deg,#e9f2e6,#cbdcc5); }
+.ccma-center .ccma-card-cover svg { width:44px; height:44px; opacity:.85; }
+.ccma-center .ccma-card-body { display:flex; flex-direction:column; flex:1; gap:8px; padding:14px; min-width:0; }
+.ccma-center .ccma-card-meta { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; }
+.ccma-center .ccma-category { color:#526a62; font-size:.78rem; overflow-wrap:anywhere; }
+.ccma-center .ccma-card-body h3 { font-size:1rem; font-weight:700; line-height:1.4; margin:0; overflow-wrap:anywhere; }
+.ccma-center .ccma-card-description { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; overflow-wrap:anywhere; font-size:.84rem; line-height:1.5; margin:0; }
+.ccma-center .ccma-card-area { display:flex; align-items:center; gap:5px; margin:0; font-size:.8rem; color:#526a62; overflow-wrap:anywhere; }
+.ccma-center .ccma-card-area svg { width:16px; height:16px; flex:none; }
+.ccma-center .ccma-available { margin:0; color:#16654c; font-size:.88rem; font-weight:650; }
+.ccma-center .ccma-item-summary { color:#526a62; font-size:.8rem; overflow-wrap:anywhere; }
+.ccma-center .ccma-priority { width:fit-content; font-size:.75rem; padding:4px 8px; border-radius:6px; background:#edf4ef; color:#16654c; }
+.ccma-center .ccma-priority[data-priority=HIGH] { background:#fff3d6; color:#805500; }
+.ccma-center .ccma-priority[data-priority=URGENT] { background:#fceced; color:#9c2f32; }
+.ccma-center .ccma-card-footer { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:10px 12px; border-top:1px solid #dce7e0; }
+.ccma-center .ccma-card-cta { color:#16654c; font-weight:650; font-size:.8rem; padding:6px 10px; border-radius:8px; background:#eaf4ee; }
+.ccma-center .ccma-pagination { justify-content:center; }
+.ccma-center .ccma-empty { display:grid; justify-items:center; text-align:center; padding:44px 16px; gap:8px; }
+.ccma-center .ccma-empty svg { width:48px; height:48px; color:#709b86; }
+.ccma-center .ccma-empty h3,.ccma-center .ccma-empty p { margin:0; }
+.ccma-center :is(button,a,input,select):focus-visible { outline:2px solid #16654c; outline-offset:2px; }
+.ccma-center .ccma-card-link:focus-visible { outline-offset:-3px; }
+.ccma-center button:disabled { opacity:.6; cursor:not-allowed; }
+@media(max-width:520px) {
+ .ccma-center .ccma-center-tabs { gap:12px; }
+ .ccma-center .ccma-center-tabs button { font-size:.83rem; }
+ .ccma-center .ccma-discovery-grid { grid-template-columns:minmax(0,1fr); }
+ .ccma-center .ccma-search-row { gap:5px; }
+ .ccma-center .ccma-search-row button { font-size:.78rem; padding:6px 8px; }
+ .ccma-center .ccma-card-body { padding:12px; }
+}
+@media(max-width:360px) {
+ .ccma-center .ccma-search-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+ .ccma-center .ccma-search-row input { grid-column:1/-1; }
+}
+@media(prefers-reduced-motion:reduce) { .ccma-center .ccma-discovery-card { transition:none; } }
+
+/* Phase 09 — form editor and private attachments */
+.ccma-editor { display:grid; gap:1rem; min-width:0; }
+.ccma-form-section { display:grid; gap:.85rem; min-width:0; margin:0; padding:1rem; border:1px solid #d9e5df; border-radius:12px; }
+.ccma-form-section legend { font-weight:700; padding:0 .4rem; color:var(--color-primary-dark); }
+.ccma-form-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.85rem; align-items:start; }
+.ccma-form-columns label,.ccma-choice-field { min-width:0; }
+.ccma-choice-field { display:grid; gap:.5rem; }
+.ccma-count { text-align:right; font-size:.78rem; color:#60756d; }
+.ccma-draft-item { display:grid; gap:.7rem; padding:.85rem; background:#f6f9f7; border:1px solid #dce7e0; border-radius:10px; min-width:0; }
+.ccma-draft-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.5rem; }
+.ccma-draft-heading button,.ccma-editor-actions .ccw-button { width:auto; }
+.ccma-editor-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:.6rem; }
+.ccma-media-chooser { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; padding:.85rem; border:1px dashed #b7d0c4; border-radius:10px; background:#f5faf7; }
+.ccma-media-chooser .ccma-media-button { display:grid; gap:.3rem; flex:1; min-width:min(100%,13rem); }
+.ccma-media-button .material-symbols-outlined { color:#16654c; font-size:1.5rem; }
+.ccma-media-button input[type=file] { padding:.45rem; width:100%; min-width:0; font-size:.78rem; }
+.ccma-media-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:.75rem; }
+.ccma-media-grid article { display:grid; gap:.5rem; min-width:0; padding:.65rem; border:1px solid #dce7e0; border-radius:10px; overflow:hidden; }
+.ccma-media-grid :is(img,video) { width:100%; max-height:18rem; aspect-ratio:4/3; object-fit:contain; background:#e9efeb; border-radius:6px; }
+.ccma-media-grid small,.ccma-media-grid p { overflow-wrap:anywhere; margin:0; }
+.ccma-editor :is(input,textarea,select) { box-sizing:border-box; min-width:0; }
+.ccma-editor fieldset:disabled { opacity:.8; }
+@media(max-width:600px){.ccma-form-columns{grid-template-columns:1fr}.ccma-form-section{padding:.75rem}.ccma-editor-actions .ccw-button{flex:1}}
+
+/* Phase 09: search existing administrative areas. */
+.ccma-area-picker { display:grid; gap:12px; min-width:0; padding:14px; border:1px solid #dce7e0; border-radius:12px; }
+.ccma-area-picker input,.ccma-area-picker select { width:100%; min-width:0; }
+.ccma-area-selected { padding:10px 12px; border-radius:8px; background:#e7f2ec; color:#16654c; font-weight:600; overflow-wrap:anywhere; }

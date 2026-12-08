@@ -1,0 +1,52 @@
+import {mountLocationReports} from '../modules/locations/location-report.routes.js';
+import {mountLocationPublication} from '../modules/locations/location-publication.routes.js';
+import {mountLocationVerification} from '../modules/locations/location-verification.routes.js';
+import {mountLocationModeration} from '../modules/locations/location-moderation.routes.js';
+import {mountLocationSuggestions} from '../modules/locations/location-suggestion.routes.js';
+import {
+ locationCategoriesEnabled,
+ listLocationCategories
+} from '../modules/locations/location-foundation.service.js';
+
+import {aidReportsEnabled} from './mutual-aid-report.routes.js';
+import {directPublishEnabled} from '../modules/support/direct-publish.policy.js';
+import {getPrismaClient} from '../config/prisma.js';
+import {createCommunityRouter} from '../modules/community/community-router.js';
+import {communityReadMiddleware} from '../middlewares/community-http.middleware.js';
+import {action} from '../modules/resources/controller.js';
+import {resourceItemsTableExists} from '../modules/resources/repository.js';
+
+export const mutualAidDirectoryRouter=createCommunityRouter(router=>{
+
+ mountLocationSuggestions(router);
+ mountLocationModeration(router);
+ mountLocationVerification(router);
+ mountLocationPublication(router);
+ mountLocationReports(router);
+
+ if(locationCategoriesEnabled()){
+
+  router.get(
+   '/location-categories',
+   ...communityReadMiddleware('read','optional'),
+   action(async()=>listLocationCategories())
+  );
+
+ }
+ router.get('/mutual-aid/availability',...communityReadMiddleware('read','optional'),action(async()=>{
+  const nonProduction=process.env.NODE_ENV!=='production';
+  const developmentOrTest=['development','test'].includes(process.env.NODE_ENV??'development');
+  const support=process.env.SUPPORT_MANAGEMENT_ENABLED==='true';
+  const resource=nonProduction&&process.env.RESOURCE_MANAGEMENT_ENABLED==='true';
+  const resourceMultiItem=resource&&process.env.RESOURCE_MULTI_ITEM_ENABLED==='true'&&await resourceItemsTableExists(getPrismaClient());
+  return {support,publicLocationCategories:locationCategoriesEnabled(),wholePackageForNewPosts:process.env.MUTUAL_AID_WHOLE_PACKAGE_ENABLED==='true',resourceMultiItem,publicOrganizations:process.env.ORGANIZATION_PUBLIC_DIRECTORY_ENABLED==='true',aidReports:aidReportsEnabled(),supportDirectPublish:support&&directPublishEnabled(),
+   resource,
+   volunteer:developmentOrTest&&process.env.VOLUNTEER_MANAGEMENT_ENABLED==='true',
+   handover:developmentOrTest&&process.env.HANDOVER_MANAGEMENT_ENABLED==='true'};
+ }));
+ router.get('/mutual-aid/areas',...communityReadMiddleware('read','optional'),action(async()=>{
+  const rows=await getPrismaClient().administrative_areas.findMany({where:{is_active:true},
+   select:{id:true,name:true},orderBy:{id:'asc'},take:500});
+  return rows.map(row=>({id:String(row.id),name:row.name}));
+ }));
+});

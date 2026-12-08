@@ -1,0 +1,3636 @@
+/* Scope every admin rule to the dedicated ADMIN shell. No community layout changes. */
+.cca-shell{display:grid;grid-template-columns:252px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:100dvh;min-height:0;background:#f4f6f9;color:#18362e}
+.cca-shell .cca-sidebar{grid-column:1;grid-row:1/3;display:flex;flex-direction:column;min-height:0;overflow:auto;background:#142d28;color:#d5e6df;padding:22px 14px;gap:26px}
+.cca-brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;padding:0 6px;min-height:48px}.cca-brand>span:last-child,.cca-name{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}.cca-brand strong{font-size:.9rem}.cca-brand small,.cca-sidebar-foot small{font-size:.68rem;color:#a6c9bc;letter-spacing:.06em}
+.cca-mark{display:grid;place-items:center;flex:none;width:40px;height:40px;background:#28644f;color:white;border-radius:12px}.cca-sidebar nav{display:grid;gap:6px}.cca-sidebar nav h2{font-size:.68rem;letter-spacing:.1em;color:#a6c9bc;margin:0 12px 6px}.cca-sidebar nav a,.cca-sidebar-foot a{display:flex;align-items:center;gap:10px;min-height:44px;border-radius:8px;padding:10px 12px;font-size:.86rem;font-weight:600;color:#d5e6df;text-decoration:none;overflow-wrap:anywhere}.cca-sidebar nav a:hover,.cca-sidebar-foot a:hover{background:#23463b}.cca-sidebar nav a[aria-current=page]{background:#28644f;color:#fff}.cca-sidebar-foot{margin-top:auto;display:grid;gap:12px;border-top:1px solid #35564c;padding-top:12px}.cca-sidebar-foot small{padding:0 12px}
+.cca-header{grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;background:#fff;border-bottom:1px solid #dde5e2;padding:12px clamp(12px,2.5vw,30px);min-height:68px}.cca-header-title,.cca-identity{display:flex;align-items:center;gap:12px;min-width:0}.cca-current{font-weight:700;font-size:1rem;overflow-wrap:anywhere}.cca-name{max-width:180px;font-size:.86rem}.cca-name small{font-size:.68rem;color:#536b62}.cca-identity .cca-mark{width:36px;height:36px;background:#e0f0e7;color:#16654c}.cca-logout{flex:none}.cca-toggle{display:none;min-height:44px;align-items:center;gap:5px;padding:8px;border:1px solid #c7d8d0;border-radius:8px;font-size:.8rem;color:#16654c;background:#fff;cursor:pointer}
+.cca-main{grid-column:2;grid-row:2;min-width:0;min-height:0;overflow:auto;scrollbar-gutter:stable;padding:clamp(12px,2.5vw,32px);overflow-wrap:anywhere}.cca-main>.ccw-stack{max-width:1440px;margin-inline:auto}.cca-breadcrumb{display:flex;align-items:center;gap:5px;flex-wrap:wrap;color:#536b62;font-size:.8rem;margin:0 auto 18px;max-width:1440px}.cca-breadcrumb a{color:#16654c;text-decoration:underline;text-underline-offset:3px}.cca-overview-head{display:grid;gap:8px;padding-block:4px 8px}.cca-overview-head h1{font-size:clamp(1.55rem,3vw,2.2rem);line-height:1.25;letter-spacing:-.03em;margin:0;font-weight:750}.cca-overview-head p{color:#536b62;margin:0}.cca-quick-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px;margin-top:16px}.cca-quick-links a{display:flex;align-items:center;gap:12px;padding:16px;border:1px solid #dce7e1;border-radius:12px;color:#18362e;text-decoration:none;min-width:0}.cca-quick-links a:hover{background:#eef6f1;border-color:#a6c9bc}.cca-quick-links a>span:nth-child(2){display:grid;gap:5px;flex:1;min-width:0}.cca-quick-links small{font-size:.8rem;color:#536b62}.cca-quick-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:10px;background:#e0f0e7;color:#16654c;flex:none}.cca-skip{position:fixed;top:6px;left:6px;z-index:100;clip-path:inset(50%);background:#fff;color:#16654c;padding:12px}.cca-skip:focus{clip-path:none}.cca-sidebar a:focus-visible{outline-color:#b6e6d0}
+@media(max-width:900px){.cca-shell{display:flex;flex-direction:column;height:auto;min-height:100dvh}.cca-header{order:0;flex-wrap:wrap}.cca-toggle{display:inline-flex}.cca-sidebar{order:1}.cca-shell .cca-sidebar[data-expanded=false]{display:none}.cca-shell .cca-sidebar[data-expanded=true]{max-height:55dvh;padding:16px;gap:14px}.cca-main{order:2;overflow:visible;flex:1}.cca-name{max-width:120px}.cca-header-title,.cca-identity{gap:8px}.cca-current{font-size:.86rem}}
+@media(max-width:480px){.cca-header{align-items:flex-start}.cca-header-title,.cca-identity{flex-wrap:wrap}.cca-name{max-width:145px}.cca-current{display:none}.cca-main{padding:12px}.cca-quick-links a{padding:12px}.cca-shell .ccw-queue-row{flex-wrap:wrap}}
+
+/* ADMIN V2 — preserve independent scroll areas and existing mobile menu. */
+.cca-shell .cca-sidebar{gap:18px;padding:20px 12px;scrollbar-width:thin;scrollbar-color:#527568 #142d28}
+.cca-shell .cca-v2-nav{gap:12px}
+.cca-v2-nav-group summary{font-size:.69rem;letter-spacing:.07em;font-weight:700;color:#a6c9bc;cursor:pointer;padding:8px 10px;line-height:1.45;overflow-wrap:anywhere}
+.cca-v2-nav-group summary:focus-visible{outline:2px solid #b6e6d0;outline-offset:2px;border-radius:5px}
+.cca-v2-nav-group>div{display:grid;gap:3px}
+.cca-shell .cca-v2-nav a{min-height:40px;padding:9px 10px;font-size:.83rem;line-height:1.35}
+.cca-v2-nav a[aria-current=page]{box-shadow:inset 3px 0 #9adcc4}
+.cca-shell .cca-v2-overview{gap:18px}
+.cca-v2-overview .cca-overview-head{padding:0 0 4px}
+.cca-shell .cca-v2-analysis-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;align-items:start}
+.cca-v2-analysis-grid>*{min-width:0}
+.cca-shell .cca-v2-pending .cca-stats-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+.cca-shell .cca-v2-pending .cca-stat{grid-template-columns:36px minmax(0,1fr) auto;align-items:center;padding:12px;gap:10px}
+.cca-shell .cca-v2-pending .cca-stat strong{font-size:1.25rem;text-align:right}
+.cca-v2-work-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+@media(max-width:1180px){.cca-shell .cca-v2-analysis-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.cca-shell .cca-v2-metrics .cca-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cca-shell .cca-v2-metrics .cca-stat{padding:10px}.cca-shell .cca-v2-metrics .cca-stat strong{font-size:1.35rem}}
+
+/* ADMIN V2.1 COMPLETE SIDEBAR */
+
+.cca-shell .cca-complete-nav {
+  display: grid;
+  gap: 8px;
+}
+
+.cca-complete-nav .cca-v2-nav-group {
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  padding-bottom: 5px;
+}
+
+.cca-complete-nav summary {
+  position: relative;
+  padding: 14px 35px 14px 10px;
+  border-radius: 8px;
+  font-size: .69rem;
+  line-height: 1.5;
+}
+
+.cca-complete-nav summary:hover {
+  background: #203e34;
+}
+
+.cca-group-count {
+  position: absolute;
+  right: 10px;
+  top: 13px;
+  color: #b4d3c5;
+  font-size: .68rem;
+}
+
+.cca-planned-entry {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  color: #b7c9c0;
+  font-size: .81rem;
+  line-height: 1.4;
+}
+
+.cca-planned-entry > span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cca-planned-entry small {
+  color: #9bb5a9;
+  font-size: .65rem;
+  font-weight: 400;
+}
+
+.cca-complete-nav a[aria-current="page"] {
+  background: #28644f;
+  color: #ffffff;
+  box-shadow: inset 3px 0 #9adcc4;
+}
+
+.cca-complete-nav a {
+  transition: background-color .15s ease;
+}
+
+@media(max-width:900px) {
+  .cca-shell .cca-sidebar[data-expanded=true] {
+    max-height: 70dvh;
+  }
+}
+
+
+/* ADMIN-03.1: Compact data-management sidebar */
+
+.cca-v3-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 10px 12px 20px;
+}
+
+.cca-v3-group {
+  min-width: 0;
+  margin: 0;
+}
+
+.cca-v3-group h2 {
+  margin: 0 8px 7px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .045em;
+  line-height: 1.5;
+  opacity: .62;
+}
+
+.cca-v3-links {
+  display: grid;
+  gap: 2px;
+}
+
+.cca-v3-links a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 39px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: background-color .15s ease;
+}
+
+.cca-v3-links a > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cca-v3-links a:hover {
+  background: rgba(127,127,127,.09);
+}
+
+.cca-v3-links a[aria-current="page"] {
+  background: rgba(36,124,88,.13);
+  border-color: rgba(36,124,88,.18);
+  font-weight: 650;
+}
+
+.cca-v3-links a:focus-visible {
+  outline: 2px solid #28745b;
+  outline-offset: 2px;
+}
+
+/* ADMIN-03.2 - System overview dashboard */
+
+.cca-v3-dashboard {
+  min-width: 0;
+}
+
+.cca-v3-dashboard-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.cca-v3-dashboard-toolbar h2,
+.cca-v3-dashboard-toolbar p {
+  margin: 0;
+}
+
+.cca-v3-metrics {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 14px;
+}
+
+.cca-v3-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid rgba(127,127,127,.19);
+  border-radius: 12px;
+  background: var(--cc-surface,#fff);
+  color: inherit;
+  text-decoration: none;
+}
+
+a.cca-v3-metric:hover {
+  border-color: #28745b;
+}
+
+.cca-v3-metric-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.cca-v3-metric > strong {
+  font-size: clamp(24px,3vw,34px);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.035em;
+}
+
+.cca-v3-metric > small {
+  opacity: .68;
+}
+
+.cca-v3-dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0,1.7fr) minmax(0,1fr);
+  gap: 16px;
+}
+
+.cca-v3-dashboard-panel {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid rgba(127,127,127,.19);
+  border-radius: 12px;
+  background: var(--cc-surface,#fff);
+}
+
+.cca-v3-dashboard-panel h2 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+
+.cca-v3-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0;
+  font-size: 12px;
+}
+
+.cca-v3-chart-legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cca-v3-chart-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.cca-v3-dashboard [data-series="posts"] {
+  background: #28745b;
+}
+
+.cca-v3-dashboard [data-series="support"] {
+  background: #6f9ac4;
+}
+
+.cca-v3-dashboard [data-series="resources"] {
+  background: #e2b56e;
+}
+
+.cca-v3-chart {
+  display: grid;
+  grid-template-columns: repeat(7,minmax(0,1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+.cca-v3-chart-day {
+  text-align: center;
+  min-width: 0;
+}
+
+.cca-v3-chart-day small {
+  display: block;
+  margin-top: 8px;
+  font-size: 11px;
+}
+
+.cca-v3-chart-bars {
+  height: 170px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  border-bottom: 1px solid rgba(127,127,127,.2);
+  background: repeating-linear-gradient(
+    to top,
+    transparent 0,
+    transparent 41px,
+    rgba(127,127,127,.09) 41px,
+    rgba(127,127,127,.09) 42px
+  );
+}
+
+.cca-v3-chart-bars > div {
+  width: 25%;
+  max-width: 18px;
+  border-radius: 4px 4px 0 0;
+}
+
+.cca-v3-chart-details {
+  margin-top: 20px;
+  font-size: 13px;
+}
+
+.cca-v3-chart-details summary {
+  cursor: pointer;
+}
+
+.cca-v3-queue-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(127,127,127,.13);
+}
+
+.cca-v3-queue-row > div {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.cca-v3-queue-row strong {
+  font-size: 14px;
+}
+
+.cca-v3-queue-row a {
+  font-size: 12px;
+}
+
+.cca-v3-queue-row > span {
+  font-size: 26px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.cca-v3-aid-summary {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 16px;
+  margin: 18px 0;
+}
+
+.cca-v3-aid-summary > div {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 9px;
+  background: rgba(127,127,127,.06);
+}
+
+.cca-v3-aid-summary span {
+  font-size: 13px;
+}
+
+.cca-v3-aid-summary strong {
+  font-size: 27px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cca-v3-updated {
+  font-size: 12px;
+}
+
+@media (max-width: 1200px) {
+
+  .cca-v3-metrics {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .cca-v3-dashboard-grid {
+    grid-template-columns: minmax(0,1fr);
+  }
+}
+
+@media (max-width: 650px) {
+
+  .cca-v3-metrics,
+  .cca-v3-aid-summary {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 8px;
+  }
+
+  .cca-v3-metric,
+  .cca-v3-dashboard-panel {
+    padding: 13px;
+  }
+
+  .cca-v3-chart {
+    gap: 3px;
+  }
+
+  .cca-v3-chart-bars {
+    height: 145px;
+    gap: 2px;
+  }
+
+  .cca-v3-metric-head {
+    align-items: flex-start;
+    font-size: 12px;
+  }
+}
+
+/* BEGIN ADMIN-03.3 */
+
+/* ====================================
+   ADMIN DESIGN TOKENS
+==================================== */
+
+.cca-shell {
+  --admin-border: rgba(127,127,127,.19);
+  --admin-hover: rgba(127,127,127,.045);
+  --admin-muted: rgba(127,127,127,.08);
+  --admin-accent: #28745b;
+  --admin-radius: 10px;
+}
+
+.cca-main,
+.cca-main .ccw-stack,
+.cca-main .ccw-panel {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* ====================================
+   PANEL AND SECTION HEADER
+==================================== */
+
+.cca-main .ccw-panel {
+  border-radius: var(--admin-radius);
+}
+
+.cca-main :is(
+  .ccw-section-head,
+  .cca-user-head,
+  .ccar-actions
+) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cca-main :is(
+  .ccw-section-head,
+  .cca-user-head
+) :is(h2,h3,p) {
+  margin-top: 0;
+  margin-bottom: 4px;
+}
+
+.cca-main .cca-overview-head h1 {
+  font-size: clamp(22px,2.2vw,30px);
+  line-height: 1.3;
+  letter-spacing: -.025em;
+}
+
+/* ====================================
+   TABLE CONTAINERS
+==================================== */
+
+.cca-main :is(
+  .cca-post-table-wrap,
+  .cca-user-table-scroll
+) {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  overscroll-behavior-x: contain;
+}
+
+/* ====================================
+   SHARED DATA TABLE
+==================================== */
+
+.cca-main :is(
+  .cca-post-table,
+  .cca-user-table
+) {
+  width: 100%;
+  min-width: 560px;
+  margin: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  text-align: left;
+}
+
+.cca-main :is(
+  .cca-post-table,
+  .cca-user-table
+) > thead > tr > th {
+  padding: 12px 14px;
+  background: var(--admin-muted);
+  border-bottom: 1px solid var(--admin-border);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+}
+
+.cca-main :is(
+  .cca-post-table,
+  .cca-user-table
+) > tbody > tr > :is(td,th) {
+  padding: 12px 14px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--admin-border);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.cca-main :is(
+  .cca-post-table,
+  .cca-user-table
+) > tbody > tr:last-child > :is(td,th) {
+  border-bottom: 0;
+}
+
+.cca-main :is(
+  .cca-post-table,
+  .cca-user-table
+) > tbody > tr:hover {
+  background: var(--admin-hover);
+}
+
+.cca-main :is(
+  .cca-post-table,
+  .cca-user-table
+) td > strong {
+  display: block;
+  font-weight: 650;
+}
+
+.cca-main :is(
+  .cca-post-table,
+  .cca-user-table
+) td > small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  line-height: 1.5;
+  opacity: .75;
+}
+
+.cca-main .cca-user-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 155px;
+}
+
+.cca-main .cca-user-identity small {
+  display: block;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+/* ====================================
+   SEARCH AND FILTERS
+==================================== */
+
+.cca-main :is(
+  .cca-user-filters,
+  .cca-post-filters,
+  form.ccw-form:has(input[type="search"])
+) {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  background: var(--admin-hover);
+}
+
+.cca-main :is(
+  .cca-user-filters,
+  .cca-post-filters,
+  form.ccw-form:has(input[type="search"])
+) > label {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 145px;
+  min-width: 0;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cca-main :is(
+  .cca-user-filters,
+  .cca-post-filters,
+  form.ccw-form:has(input[type="search"])
+) > label:has(input[type="search"]) {
+  flex: 2 1 240px;
+}
+
+.cca-main :is(
+  .cca-user-filters,
+  .cca-post-filters,
+  form.ccw-form:has(input[type="search"])
+) :is(input,select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 8px 11px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+.cca-main :is(
+  .cca-user-filters,
+  .cca-post-filters,
+  form.ccw-form:has(input[type="search"])
+) > button {
+  min-height: 40px;
+  flex-shrink: 0;
+}
+
+/* ====================================
+   BUTTONS AND ACTIONS
+==================================== */
+
+.cca-main .ccw-button {
+  min-height: 36px;
+  padding: 7px 12px;
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.cca-main :is(
+  .cca-post-table,
+  .cca-user-table
+) .ccw-button {
+  min-height: 32px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.cca-main :is(
+  .cca-account-buttons,
+  .ccw-decision-actions,
+  .cca-post-paging
+) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cca-main .ccw-danger {
+  color: #b42318;
+  border: 1px solid rgba(180,35,24,.25);
+  background: rgba(180,35,24,.06);
+}
+
+.cca-main .ccw-danger:hover:not(:disabled) {
+  background: rgba(180,35,24,.12);
+}
+
+.cca-main button:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+
+/* ====================================
+   STATUS LABELS
+==================================== */
+
+.cca-main :is(
+  .ccw-status,
+  .cca-user-status
+) {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  background: var(--admin-muted);
+}
+
+.cca-main :is(
+  [data-state="ACTIVE"],
+  [data-status="ACTIVE"],
+  [data-state="APPROVED"],
+  [data-status="APPROVED"],
+  [data-state="COMPLETED"],
+  [data-status="COMPLETED"]
+):is(.ccw-status,.cca-user-status) {
+  color: #237451;
+  background: rgba(35,116,81,.11);
+}
+
+.cca-main :is(
+  [data-state="PENDING"],
+  [data-status="PENDING"],
+  [data-state="WAITING"],
+  [data-status="WAITING"]
+):is(.ccw-status,.cca-user-status) {
+  color: #956018;
+  background: rgba(190,130,30,.13);
+}
+
+.cca-main :is(
+  [data-state="REJECTED"],
+  [data-status="REJECTED"],
+  [data-state="SUSPENDED"],
+  [data-status="SUSPENDED"],
+  [data-state="LOCKED"],
+  [data-status="LOCKED"]
+):is(.ccw-status,.cca-user-status) {
+  color: #b42318;
+  background: rgba(180,35,24,.1);
+}
+
+/* ====================================
+   PAGINATION
+==================================== */
+
+.cca-main .cca-post-paging {
+  justify-content: flex-end;
+  padding-top: 14px;
+}
+
+.cca-main .cca-post-paging > span:first-child {
+  margin-right: auto;
+}
+
+.cca-main nav[aria-label="Phân trang"] {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* ====================================
+   FEEDBACK
+==================================== */
+
+.cca-main p.ccw-error {
+  padding: 10px 12px;
+  border: 1px solid rgba(180,35,24,.22);
+  border-radius: 8px;
+  background: rgba(180,35,24,.055);
+  overflow-wrap: anywhere;
+}
+
+.cca-main p.ccw-success {
+  padding: 10px 12px;
+  border: 1px solid rgba(35,116,81,.2);
+  border-radius: 8px;
+  background: rgba(35,116,81,.06);
+  overflow-wrap: anywhere;
+}
+
+.cca-main :is(
+  button,input,select,textarea,a
+):focus-visible {
+  outline: 2px solid var(--admin-accent);
+  outline-offset: 2px;
+}
+
+/* ====================================
+   RESPONSIVE TABLES AND FILTERS
+==================================== */
+
+@media (max-width: 700px) {
+
+  .cca-main :is(
+    .cca-post-table,
+    .cca-user-table
+  ) > :is(thead,tbody) > tr > :is(td,th) {
+    padding: 10px;
+  }
+
+  .cca-main :is(
+    .cca-user-filters,
+    .cca-post-filters,
+    form.ccw-form:has(input[type="search"])
+  ) {
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .cca-main :is(
+    .cca-user-filters,
+    .cca-post-filters,
+    form.ccw-form:has(input[type="search"])
+  ) > label {
+    flex-basis: 100%;
+  }
+
+  .cca-main :is(
+    .cca-user-filters,
+    .cca-post-filters,
+    form.ccw-form:has(input[type="search"])
+  ) > button {
+    width: 100%;
+  }
+
+  .cca-main .ccw-button {
+    min-height: 40px;
+  }
+}
+
+/* END ADMIN-03.3 */
+
+
+/* BEGIN ADMIN-03.4 */
+
+/* =========================================
+   SHARED ADMIN FORM
+========================================= */
+
+.cca-shell {
+  --admin-form-border: rgba(127,127,127,.22);
+  --admin-form-surface: var(--cc-surface,#fff);
+  --admin-form-radius: 10px;
+  --admin-form-accent: #28745b;
+}
+
+.cca-main :is(
+  .ccw-panel.ccw-form,
+  .cca-account-action
+) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 860px;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--admin-form-border);
+  border-radius: var(--admin-form-radius);
+  background: var(--admin-form-surface);
+  display: grid;
+  gap: 16px;
+}
+
+/* Keep row-local account actions compact. */
+
+.cca-main .cca-user-inline-row > td {
+  padding: 12px;
+  vertical-align: top;
+}
+
+.cca-main .cca-user-inline-row .cca-account-action {
+  margin: 0;
+  padding: 16px;
+  gap: 12px;
+}
+
+/* =========================================
+   FORM HEADER
+========================================= */
+
+.cca-main :is(
+  .ccw-panel.ccw-form,
+  .cca-account-action
+) :is(h2,h3) {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.cca-main :is(
+  .ccw-panel.ccw-form,
+  .cca-account-action
+) > :is(.ccw-section-head,.cca-user-head) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--admin-form-border);
+}
+
+.cca-main :is(
+  .ccw-panel.ccw-form,
+  .cca-account-action
+) > p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   FORM LABELS AND FIELDS
+========================================= */
+
+.cca-main :is(
+  .ccw-form,
+  .cca-account-action
+) label:not(:has(input[type="checkbox"],input[type="radio"])) {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.cca-main :is(
+  .ccw-form,
+  .cca-account-action
+) :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  select,
+  textarea
+) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 40px;
+  padding: 10px 12px;
+  border: 1px solid var(--admin-form-border);
+  border-radius: 8px;
+  background: var(--admin-form-surface);
+  color: inherit;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.cca-main :is(
+  .ccw-form,
+  .cca-account-action
+) textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.cca-main :is(
+  .ccw-form,
+  .cca-account-action
+) :is(input,select,textarea)::placeholder {
+  color: currentColor;
+  opacity: .5;
+}
+
+/* =========================================
+   FIELD FOCUS AND DISABLED STATE
+========================================= */
+
+.cca-main :is(
+  .ccw-form,
+  .cca-account-action
+) :is(
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea
+):focus-visible {
+  border-color: var(--admin-form-accent);
+  outline: 2px solid rgba(40,116,91,.28);
+  outline-offset: 1px;
+}
+
+.cca-main :is(
+  .ccw-form,
+  .cca-account-action
+) :is(input,select,textarea):disabled {
+  background: rgba(127,127,127,.07);
+  opacity: .7;
+  cursor: not-allowed;
+}
+
+.cca-main :is(
+  .ccw-form,
+  .cca-account-action
+) :is(input,textarea)[readonly] {
+  background: rgba(127,127,127,.06);
+}
+
+.cca-main :is(
+  .ccw-form,
+  .cca-account-action
+) [aria-invalid="true"] {
+  border-color: #b42318;
+}
+
+/* =========================================
+   CHECKBOXES AND RADIO BUTTONS
+========================================= */
+
+.cca-main :is(
+  .ccw-form,
+  .cca-account-action
+) label:has(input[type="checkbox"],input[type="radio"]) {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.cca-main :is(
+  .ccw-form,
+  .cca-account-action
+) :is(input[type="checkbox"],input[type="radio"]) {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--admin-form-accent);
+}
+
+/* =========================================
+   FORM ACTIONS
+========================================= */
+
+.cca-main :is(
+  .ccw-panel.ccw-form,
+  .cca-account-action
+) > :is(
+  .ccw-decision-actions,
+  .cca-account-buttons
+) {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 14px;
+  margin-top: 2px;
+  border-top: 1px solid var(--admin-form-border);
+}
+
+.cca-main :is(
+  .ccw-panel.ccw-form,
+  .cca-account-action
+) .ccw-button {
+  min-height: 38px;
+  padding: 8px 14px;
+  border-radius: 7px;
+  font-weight: 600;
+}
+
+.cca-main :is(
+  .ccw-panel.ccw-form,
+  .cca-account-action
+) .ccw-primary:not(:disabled) {
+  background: var(--admin-form-accent);
+  border-color: var(--admin-form-accent);
+  color: #fff;
+}
+
+.cca-main :is(
+  .ccw-panel.ccw-form,
+  .cca-account-action
+) .ccw-danger:not(:disabled) {
+  background: #fff;
+  color: #b42318;
+  border: 1px solid #e4b8b3;
+}
+
+.cca-main :is(
+  .ccw-panel.ccw-form,
+  .cca-account-action
+) .ccw-danger:hover:not(:disabled) {
+  background: #fff1f0;
+}
+
+/* =========================================
+   ACCOUNT DETAIL
+========================================= */
+
+.cca-main .cca-user-details {
+  display: grid;
+  grid-template-columns: minmax(120px,1fr) minmax(0,2fr);
+  gap: 0 16px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.cca-main .cca-user-details :is(dt,dd) {
+  min-width: 0;
+  margin: 0;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(127,127,127,.12);
+  overflow-wrap: anywhere;
+}
+
+.cca-main .cca-user-details dt {
+  font-weight: 600;
+}
+
+/* =========================================
+   SUCCESS AND VALIDATION MESSAGES
+========================================= */
+
+.cca-main :is(
+  .ccw-panel.ccw-form,
+  .cca-account-action
+) p.ccw-error {
+  padding: 11px 13px;
+  border-radius: 8px;
+  border: 1px solid rgba(180,35,24,.22);
+  color: #a32c25;
+  background: #fff5f4;
+}
+
+.cca-main :is(
+  .ccw-success,
+  .cca-user-success
+) {
+  padding: 11px 13px;
+  border-radius: 8px;
+  border: 1px solid rgba(35,116,81,.22);
+  color: #16654c;
+  background: #eef8f1;
+  line-height: 1.6;
+}
+
+/* =========================================
+   RESPONSIVE ADMIN FORMS
+========================================= */
+
+@media (max-width: 700px) {
+
+  .cca-main :is(
+    .ccw-panel.ccw-form,
+    .cca-account-action
+  ) {
+    max-width: 100%;
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .cca-main :is(
+    .ccw-panel.ccw-form,
+    .cca-account-action
+  ) > :is(
+    .cca-account-buttons,
+    .ccw-decision-actions
+  ) {
+    justify-content: flex-start;
+  }
+
+  .cca-main :is(
+    .ccw-panel.ccw-form,
+    .cca-account-action
+  ) > :is(
+    .cca-account-buttons,
+    .ccw-decision-actions
+  ) > button {
+    flex: 1 1 120px;
+    min-height: 44px;
+  }
+
+  .cca-main .cca-user-details {
+    grid-template-columns: minmax(0,1fr);
+  }
+
+  .cca-main .cca-user-details dt {
+    padding-bottom: 2px;
+    border-bottom: 0;
+  }
+
+  .cca-main .cca-user-details dd {
+    padding-top: 2px;
+  }
+}
+
+/* END ADMIN-03.4 */
+
+
+/* BEGIN ADMIN-03.5 */
+
+/* =========================================
+   RESPONSIVE ADMIN SHELL
+========================================= */
+
+.cca-shell {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  grid-template-columns: 248px minmax(0,1fr);
+}
+
+.cca-shell .cca-sidebar {
+  box-sizing: border-box;
+  min-width: 0;
+  overscroll-behavior-y: contain;
+}
+
+.cca-shell .cca-header {
+  box-sizing: border-box;
+  position: relative;
+  z-index: 20;
+  min-width: 0;
+  gap: 12px;
+}
+
+.cca-shell .cca-main {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  scroll-padding-top: 16px;
+}
+
+.cca-shell .cca-main > .ccw-stack {
+  width: 100%;
+  max-width: 1500px;
+}
+
+.cca-shell .cca-header-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cca-shell .cca-current {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* =========================================
+   SIDEBAR
+========================================= */
+
+.cca-shell .cca-sidebar .cca-v3-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 0 2px 12px;
+}
+
+.cca-shell .cca-v3-links a {
+  min-height: 40px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.cca-shell .cca-v3-links a[aria-current="page"] {
+  background: #28644f;
+  color: #fff;
+  border-color: transparent;
+  box-shadow: inset 3px 0 #a5d8c4;
+}
+
+.cca-shell .cca-sidebar-foot {
+  flex-shrink: 0;
+}
+
+.cca-shell .cca-brand {
+  flex-shrink: 0;
+}
+
+/* =========================================
+   SAFE CONTENT WIDTH
+========================================= */
+
+.cca-main :is(
+  section,
+  article,
+  form,
+  .ccw-stack,
+  .ccw-panel,
+  .cca-v3-dashboard-grid
+) {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.cca-main :is(
+  img,
+  video,
+  canvas
+) {
+  max-width: 100%;
+}
+
+.cca-main :is(
+  .cca-post-table-wrap,
+  .cca-user-table-scroll
+) {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cca-main :is(
+  .cca-post-table,
+  .cca-user-table
+) {
+  min-width: 640px;
+}
+
+.cca-main .cca-user-table {
+  min-width: 850px;
+}
+
+.cca-main pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.cca-main :is(input,select,textarea) {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* =========================================
+   ACCOUNT DROPDOWN
+========================================= */
+
+.cca-shell .cc-social-menu-panel {
+  box-sizing: border-box;
+  max-width: calc(100vw - 24px);
+  max-height: 70dvh;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+/* =========================================
+   DESKTOP
+========================================= */
+
+@media (min-width: 1201px) {
+
+  .cca-shell {
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .cca-shell .cca-sidebar {
+    max-height: 100dvh;
+  }
+
+  .cca-shell .cca-main {
+    overflow: auto;
+  }
+}
+
+/* =========================================
+   SMALL LAPTOP
+========================================= */
+
+@media (min-width: 901px) and (max-width: 1200px) {
+
+  .cca-shell {
+    grid-template-columns: 218px minmax(0,1fr);
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .cca-shell .cca-sidebar {
+    padding: 16px 9px;
+    gap: 16px;
+  }
+
+  .cca-shell .cca-brand {
+    gap: 7px;
+  }
+
+  .cca-shell .cca-brand strong {
+    font-size: 12px;
+  }
+
+  .cca-shell .cca-mark {
+    width: 34px;
+    height: 34px;
+  }
+
+  .cca-shell .cca-main {
+    overflow: auto;
+    padding: 20px;
+  }
+
+  .cca-shell .cca-v3-links a {
+    font-size: 12px;
+  }
+
+  .cca-shell .cca-v3-metrics {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .cca-shell .cca-v3-dashboard-grid {
+    grid-template-columns: minmax(0,1fr);
+  }
+}
+
+/* =========================================
+   TABLET AND MOBILE MENU
+
+   Reuse the existing expanded state.
+   No overlay and no extra focus trap.
+========================================= */
+
+@media (max-width: 900px) {
+
+  .cca-shell {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100dvh;
+    width: 100%;
+  }
+
+  .cca-shell .cca-header {
+    position: sticky;
+    top: 0;
+    order: 0;
+    flex-wrap: wrap;
+    min-height: 60px;
+    padding: 10px 16px;
+    background: #fff;
+  }
+
+  .cca-shell .cca-toggle {
+    display: inline-flex;
+    flex-shrink: 0;
+    min-height: 44px;
+  }
+
+  .cca-shell .cca-sidebar {
+    order: 1;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .cca-shell .cca-sidebar[data-expanded="false"] {
+    display: none;
+  }
+
+  .cca-shell .cca-sidebar[data-expanded="true"] {
+    display: flex;
+    max-height: 65dvh;
+    overflow-y: auto;
+    padding: 14px;
+    gap: 14px;
+  }
+
+  .cca-shell .cca-sidebar .cca-v3-nav {
+    padding: 0;
+    gap: 12px;
+  }
+
+  .cca-shell .cca-v3-links a {
+    min-height: 44px;
+  }
+
+  .cca-shell .cca-main {
+    order: 2;
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    overflow: visible;
+    padding: 18px;
+    scroll-padding-top: 84px;
+  }
+
+  .cca-shell .cca-main .ccw-panel {
+    max-width: 100%;
+  }
+
+  .cca-shell .cca-v3-dashboard-grid {
+    grid-template-columns: minmax(0,1fr);
+  }
+
+  .cca-shell .cca-v3-aid-summary {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+
+  .cca-shell .cca-header {
+    min-height: 58px;
+    padding: 8px 12px;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .cca-shell .cca-header-title {
+    flex: 1 1 120px;
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .cca-shell .cca-header .cca-current {
+    display: block;
+    font-size: 12px;
+  }
+
+  .cca-shell .cca-toggle {
+    padding: 8px;
+  }
+
+  .cca-shell .cca-toggle > span {
+    font-size: 12px;
+  }
+
+  .cca-shell .cca-name {
+    max-width: 100px;
+  }
+
+  .cca-shell .cca-main {
+    padding: 12px;
+  }
+
+  .cca-shell .cca-breadcrumb {
+    font-size: 11px;
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+
+  .cca-shell .cca-overview-head h1 {
+    font-size: 23px;
+  }
+
+  .cca-shell .cca-overview-head p {
+    font-size: 13px;
+  }
+
+  .cca-shell .cca-v3-metrics {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 9px;
+  }
+
+  .cca-shell .cca-v3-metric {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .cca-shell .cca-v3-metric > strong {
+    font-size: 25px;
+  }
+
+  .cca-shell .cca-v3-metric-head {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .cca-shell .cca-v3-dashboard-panel {
+    padding: 14px;
+  }
+
+  .cca-shell .cca-quick-links {
+    grid-template-columns: minmax(0,1fr);
+    gap: 8px;
+  }
+
+  .cca-main :is(
+    .ccw-panel.ccw-form,
+    .cca-account-action
+  ) {
+    padding: 12px;
+    max-width: 100%;
+  }
+
+  /* 16px prevents unwanted iOS input zoom. */
+
+  .cca-main :is(
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea
+  ) {
+    font-size: 16px;
+  }
+
+  .cca-main :is(
+    .ccw-button,
+    .cca-account-buttons button,
+    .ccw-decision-actions button
+  ) {
+    min-height: 44px;
+  }
+
+  .cca-main :is(
+    .cca-post-paging,
+    .cca-user-pagination
+  ) {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .cca-main :is(
+    .cca-post-paging,
+    .cca-user-pagination
+  ) > span {
+    flex-basis: 100%;
+  }
+}
+
+/* =========================================
+   EXTRA SMALL MOBILE
+========================================= */
+
+@media (max-width: 380px) {
+
+  .cca-shell .cca-header .cca-current {
+    display: none;
+  }
+
+  .cca-shell .cca-main {
+    padding: 9px;
+  }
+
+  .cca-shell .cca-v3-aid-summary {
+    grid-template-columns: minmax(0,1fr);
+  }
+
+  .cca-shell .cca-v3-metric {
+    padding: 10px;
+  }
+
+  .cca-shell .cca-v3-metric-head {
+    overflow-wrap: anywhere;
+  }
+
+  .cca-shell .cca-v3-metric > strong {
+    font-size: 22px;
+  }
+}
+
+/* Respect the operating system motion preference. */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .cca-shell,
+  .cca-shell *,
+  .cca-shell *::before,
+  .cca-shell *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* END ADMIN-03.5 */
+
+
+/* BEGIN FIX-ADMIN-006 */
+
+.cca-shell .cca-aid-dialog {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(640px,calc(100vw - 28px));
+  max-width: calc(100vw - 28px);
+  max-height: 90dvh;
+  padding: 0;
+  border: 1px solid #dce5e0;
+  border-radius: 16px;
+  background: #fff;
+  color: #18362e;
+  overflow: auto;
+  box-shadow: 0 24px 90px rgba(15,40,32,.18);
+}
+
+.cca-shell .cca-aid-dialog::backdrop {
+  background: rgba(12,30,25,.48);
+}
+
+.cca-shell .cca-aid-dialog > .ccw-panel.ccw-form {
+  width: 100%;
+  max-width: none;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: none;
+  padding: 24px;
+  gap: 14px;
+}
+
+.cca-shell .cca-aid-dialog .ccw-section-head {
+  align-items: center;
+  padding-bottom: 12px;
+}
+
+.cca-shell .cca-aid-dialog .ccw-section-head h3 {
+  font-size: 22px;
+}
+
+.cca-shell .cca-aid-dialog textarea {
+  min-height: 120px;
+}
+
+.cca-shell .cca-aid-dialog .ccw-error {
+  margin: 0;
+}
+
+.cca-shell .cca-aid-danger-zone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 0 0;
+  margin-top: 4px;
+  border-top: 1px solid #e7e9e8;
+}
+
+.cca-shell .cca-aid-danger-zone strong {
+  color: #b42318;
+  font-size: 14px;
+}
+
+.cca-shell .cca-aid-danger-zone p {
+  margin: 4px 0 0;
+  color: #62766e;
+  font-size: 12px;
+}
+
+.cca-shell .cca-aid-danger-zone button {
+  flex-shrink: 0;
+}
+
+@media(max-width:600px) {
+
+  .cca-shell .cca-aid-dialog {
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+    max-height: 94dvh;
+  }
+
+  .cca-shell .cca-aid-dialog > .ccw-panel.ccw-form {
+    padding: 16px;
+  }
+
+  .cca-shell .cca-aid-dialog .ccw-section-head h3 {
+    font-size: 18px;
+  }
+}
+
+/* END FIX-ADMIN-006 */
+
+
+/* BEGIN FIX-ADMIN-007 */
+
+.cca-shell .cca-post-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
+  width: min(1060px,calc(100vw - 40px));
+  max-width: calc(100vw - 40px);
+  max-height: 92dvh;
+  padding: 0;
+  border: 1px solid #dce6e0;
+  border-radius: 16px;
+  background: #fff;
+  color: #18362e;
+  overflow: hidden;
+  box-shadow: 0 25px 90px rgba(10,35,25,.22);
+}
+
+.cca-shell .cca-post-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.cca-post-dialog::backdrop {
+  background: rgba(13,33,27,.48);
+}
+
+.cca-post-dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 20px 24px;
+  border-bottom: 1px solid #e4ebe6;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.cca-post-dialog-header h2 {
+  font-size: 23px;
+  margin: 5px 0 8px;
+  line-height: 1.3;
+}
+
+.cca-post-dialog-header p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.cca-post-close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid #e2e9e5;
+  border-radius: 9px;
+  background: #f6f8f7;
+  color: #536b62;
+  cursor: pointer;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.cca-post-dialog-body {
+  display: grid;
+  grid-template-columns: minmax(0,1.1fr) minmax(0,1fr);
+  min-height: 0;
+  overflow: auto;
+}
+
+.cca-post-dialog-body > section {
+  min-width: 0;
+  padding: 24px;
+}
+
+.cca-post-edit {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+.cca-post-edit > h3,
+.cca-post-preview > h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.cca-post-edit .ccw-form {
+  display: grid;
+  gap: 14px;
+}
+
+.cca-post-edit .ccw-form label {
+  font-size: 13px;
+}
+
+.cca-post-edit textarea {
+  resize: vertical;
+}
+
+.cca-post-edit .ccw-form textarea:last-child {
+  min-height: 80px;
+}
+
+.cca-post-meta {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #f4f7f5;
+  font-size: 12px;
+}
+
+.cca-post-preview {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  background: #f6f8f7;
+  border-left: 1px solid #e4ebe6;
+}
+
+.cca-post-preview-card {
+  display: grid;
+  gap: 9px;
+  padding: 15px;
+  border: 1px solid #dfe8e2;
+  border-radius: 11px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.cca-post-preview-card h3 {
+  margin: 4px 0 0;
+  font-size: 15px;
+}
+
+.cca-post-preview :is(img,video) {
+  max-width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  border-radius: 9px;
+}
+
+.cca-post-preview .ccw-post-images {
+  grid-template-columns: minmax(0,1fr);
+}
+
+.cca-post-preview .ccw-post-image {
+  max-height: 300px;
+}
+
+.cca-post-preview .ccw-panel {
+  padding: 12px;
+  border-radius: 10px;
+}
+
+.cca-post-dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 24px;
+  border-top: 1px solid #e4ebe6;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.cca-post-footer-right {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Consistent sidebar and header on desktop. */
+
+@media (min-width: 901px) {
+  .ccw-shell.cca-shell {
+    display: grid;
+    grid-template-columns: 240px minmax(0,1fr);
+    grid-template-rows: auto minmax(0,1fr);
+    height: 100dvh;
+  }
+
+  .ccw-shell.cca-shell > .cca-sidebar[data-expanded] {
+    display: flex;
+    grid-column: 1;
+    grid-row: 1 / 3;
+    width: auto;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  .ccw-shell.cca-shell > .cca-header {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  .ccw-shell.cca-shell > .cca-main {
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 0;
+    min-width: 0;
+    overflow: auto;
+  }
+}
+
+@media (max-width: 760px) {
+
+  .cca-shell .cca-post-dialog {
+    width: calc(100vw - 20px);
+    max-width: calc(100vw - 20px);
+    max-height: 94dvh;
+  }
+
+  .cca-post-dialog-body {
+    grid-template-columns: minmax(0,1fr);
+  }
+
+  .cca-post-preview {
+    border-left: 0;
+    border-top: 1px solid #e4ebe6;
+  }
+
+  .cca-post-dialog-body > section,
+  .cca-post-dialog-header {
+    padding: 16px;
+  }
+
+  .cca-post-dialog-footer {
+    padding: 12px 16px;
+    flex-wrap: wrap;
+  }
+
+  .cca-post-footer-right {
+    flex: 1 1 auto;
+  }
+}
+
+/* END FIX-ADMIN-007 */
+
+
+/* BEGIN FIX-ADMIN-010A */
+
+.cca-group-manager {
+  min-width: 0;
+  width: 100%;
+}
+
+.cca-main .cca-group-manager .cca-group-filters {
+  display: grid;
+  grid-template-columns:
+    minmax(0,2fr)
+    minmax(140px,1fr)
+    auto;
+  align-items: end;
+  gap: 12px;
+}
+
+.cca-group-manager .cca-group-table {
+  min-width: 720px;
+}
+
+.cca-group-table th:first-child {
+  width: 32%;
+}
+
+.cca-group-row-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cca-group-row-name > div:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cca-group-row-symbol,
+.cca-group-symbol {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: #e0eee6;
+  color: #28644f;
+  font-weight: 700;
+}
+
+.cca-group-row-symbol {
+  width: 42px;
+  height: 42px;
+  border-radius: 9px;
+  font-size: 18px;
+}
+
+.cca-group-symbol {
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  font-size: 25px;
+}
+
+.cca-group-row-name small {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  opacity: .75;
+}
+
+.cca-group-status {
+  display: inline-flex;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: #edf0ee;
+  color: #62766e;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.cca-group-status[data-state="ACTIVE"] {
+  background: #e2f0e7;
+  color: #237451;
+}
+
+.cca-group-status[data-state="SUSPENDED"] {
+  background: #fbe9e7;
+  color: #b42318;
+}
+
+.cca-group-empty {
+  padding: 36px 12px;
+  text-align: center;
+  color: #62766e;
+}
+
+/* Detail dialog */
+
+dialog.cca-group-dialog {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(1160px,calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  max-height: 92dvh;
+  padding: 0;
+  border: 1px solid #dce7e1;
+  border-radius: 15px;
+  background: #fff;
+  color: #18362e;
+  overflow: hidden;
+  box-shadow: 0 24px 90px rgba(15,40,32,.22);
+}
+
+dialog.cca-group-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.cca-group-dialog::backdrop {
+  background: rgba(12,30,25,.5);
+}
+
+.cca-group-dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 20px 24px;
+  border-bottom: 1px solid #e4ebe6;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.cca-group-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.cca-group-identity > div:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cca-group-identity h2 {
+  margin: 5px 0;
+  font-size: 23px;
+  line-height: 1.4;
+}
+
+.cca-group-identity p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.cca-group-close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid #dce7e1;
+  border-radius: 8px;
+  background: #f6f8f7;
+  color: #536b62;
+  font-size: 24px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.cca-group-dialog-body {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 24px;
+  display: grid;
+  align-content: start;
+  gap: 20px;
+}
+
+/* Summary */
+
+.cca-group-stats {
+  display: grid;
+  grid-template-columns:
+    repeat(3,minmax(0,1fr));
+  gap: 12px;
+}
+
+.cca-group-stats > div {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  background: #f5f8f6;
+  border: 1px solid #e0e8e3;
+  border-radius: 10px;
+}
+
+.cca-group-stats span {
+  font-size: 12px;
+  color: #62766e;
+}
+
+.cca-group-stats strong {
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.cca-group-stats .cca-group-state {
+  font-size: 17px;
+}
+
+.cca-group-state[data-state="ACTIVE"] {
+  color: #237451;
+}
+
+.cca-group-state[data-state="SUSPENDED"] {
+  color: #b42318;
+}
+
+/* Two-column editor */
+
+.cca-group-detail-grid {
+  display: grid;
+  grid-template-columns:
+    minmax(0,1fr)
+    minmax(0,1.45fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.cca-group-edit {
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.cca-group-edit h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.cca-group-edit .ccw-form {
+  display: grid;
+  gap: 14px;
+}
+
+.cca-group-facts {
+  display: grid;
+  grid-template-columns:
+    minmax(90px,1fr)
+    minmax(0,1.5fr);
+  gap: 0 12px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.cca-group-facts dt,
+.cca-group-facts dd {
+  margin: 0;
+  padding: 10px 0;
+  border-bottom: 1px solid #e9eeeb;
+  overflow-wrap: anywhere;
+}
+
+.cca-group-facts dt {
+  color: #62766e;
+}
+
+.cca-group-member-pane {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cca-group-member-pane > .ccw-panel {
+  padding: 16px;
+  min-width: 0;
+  border-radius: 10px;
+}
+
+.cca-group-member-pane h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.cca-main .cca-group-member-pane .ccw-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cca-main .cca-group-member-pane
+.cca-post-table {
+  min-width: 410px;
+}
+
+.cca-main .cca-group-member-pane
+.cca-post-table :is(td,th) {
+  padding: 10px 8px;
+  font-size: 12px;
+}
+
+.cca-group-dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 24px;
+  border-top: 1px solid #e4ebe6;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.cca-group-footer-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Responsive */
+
+@media(max-width:900px) {
+
+  .cca-group-detail-grid {
+    grid-template-columns: minmax(0,1fr);
+  }
+
+  .cca-group-dialog-body {
+    padding: 16px;
+  }
+}
+
+@media(max-width:600px) {
+
+  .cca-main .cca-group-manager .cca-group-filters {
+    grid-template-columns: minmax(0,1fr);
+  }
+
+  dialog.cca-group-dialog {
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+    max-height: 94dvh;
+  }
+
+  .cca-group-dialog-header,
+  .cca-group-dialog-footer {
+    padding: 14px;
+  }
+
+  .cca-group-identity h2 {
+    font-size: 18px;
+  }
+
+  .cca-group-symbol {
+    width: 42px;
+    height: 42px;
+  }
+
+  .cca-group-stats {
+    gap: 6px;
+  }
+
+  .cca-group-stats > div {
+    padding: 10px;
+  }
+
+  .cca-group-stats strong {
+    font-size: 21px;
+  }
+
+  .cca-group-stats .cca-group-state {
+    font-size: 13px;
+  }
+
+  .cca-group-dialog-footer button {
+    min-height: 44px;
+  }
+}
+
+/* END FIX-ADMIN-010A */
+
+
+/* BEGIN FIX-ADMIN-011 */
+
+.cca-shell .cca-aid-dialog {
+  width: min(720px,calc(100vw - 28px));
+  max-width: calc(100vw - 28px);
+  max-height: 92dvh;
+  border-radius: 15px;
+  box-shadow: 0 24px 80px rgba(15,40,32,.22);
+}
+
+.cca-shell .cca-aid-dialog > .ccw-panel.ccw-form {
+  padding: 24px;
+  gap: 16px;
+}
+
+.cca-aid-dialog .ccw-section-head h3 {
+  font-size: 22px;
+  line-height: 1.4;
+}
+
+.cca-aid-dialog .ccw-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+.cca-aid-dialog textarea {
+  min-height: 115px;
+  resize: vertical;
+}
+
+.cca-aid-dialog .ccw-error {
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.6;
+  background: #fff5f4;
+  color: #a32c25;
+  border: 1px solid #efc7c4;
+  border-radius: 8px;
+}
+
+.cca-aid-dialog .cca-aid-danger-zone {
+  padding-top: 18px;
+  margin-top: 4px;
+  border-top: 1px solid #e2e9e5;
+}
+
+.cca-aid-dialog .cca-aid-confirm-delete {
+  box-sizing: border-box;
+  width: 100%;
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  background: #fff8f7;
+  border: 1px solid #efc7c4;
+  border-radius: 10px;
+}
+
+.cca-aid-dialog .cca-aid-confirm-delete > strong {
+  color: #b42318;
+  font-size: 15px;
+}
+
+.cca-aid-dialog .cca-aid-confirm-delete p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #536b62;
+  overflow-wrap: anywhere;
+}
+
+.cca-aid-dialog .cca-aid-confirm-meta {
+  padding: 10px 12px;
+  border: 1px solid #eadedb;
+  border-radius: 7px;
+  background: #fff;
+}
+
+.cca-aid-dialog .cca-aid-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 5px;
+}
+
+.cca-shell .cca-aid-dialog
+.ccw-button.cca-aid-confirm-button {
+  min-height: 38px;
+  background: #b42318;
+  border: 1px solid #b42318;
+  color: #fff;
+  font-weight: 600;
+}
+
+.cca-shell .cca-aid-dialog
+.cca-aid-confirm-button:hover:not(:disabled) {
+  background: #912018;
+  border-color: #912018;
+}
+
+.cca-aid-dialog button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+@media(max-width:600px) {
+
+  .cca-shell .cca-aid-dialog {
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+    max-height: 94dvh;
+  }
+
+  .cca-shell .cca-aid-dialog > .ccw-panel.ccw-form {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .cca-aid-dialog .cca-aid-confirm-delete {
+    padding: 12px;
+  }
+
+  .cca-aid-dialog .cca-aid-confirm-actions button {
+    flex: 1 1 110px;
+    min-height: 44px;
+  }
+}
+
+/* END FIX-ADMIN-011 */
+
+
+/* BEGIN FIX-ADMIN-012 */
+
+.cca-org-manager {
+  width: 100%;
+  min-width: 0;
+}
+
+.cca-org-manager .cca-post-table th:first-child {
+  width: 36%;
+}
+
+.cca-org-status {
+  display: inline-flex;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: #edf1ee;
+  color: #62766e;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cca-org-status:is(
+  [data-state="ACTIVE"],
+  [data-state="APPROVED"],
+  [data-state="COMPLETED"]
+) {
+  background: #e2f0e7;
+  color: #237451;
+}
+
+.cca-org-status[data-state="PENDING"] {
+  background: #fff2db;
+  color: #956018;
+}
+
+.cca-org-status:is(
+  [data-state="REJECTED"],
+  [data-state="SUSPENDED"]
+) {
+  background: #fbe9e7;
+  color: #b42318;
+}
+
+dialog.cca-org-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
+  width: min(1180px,calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  max-height: 92dvh;
+  padding: 0;
+  border: 1px solid #dce7e1;
+  border-radius: 16px;
+  background: #fff;
+  color: #18362e;
+  overflow: hidden;
+  box-shadow: 0 24px 90px rgba(15,40,32,.22);
+}
+
+dialog.cca-org-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.cca-org-dialog::backdrop {
+  background: rgba(12,30,25,.48);
+}
+
+.cca-org-dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-shrink: 0;
+  gap: 16px;
+  padding: 20px 24px;
+  border-bottom: 1px solid #e4ebe6;
+}
+
+.cca-org-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.cca-org-identity > div:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cca-org-symbol {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  background: #e0eee6;
+  color: #28644f;
+  font-weight: 700;
+  font-size: 19px;
+  flex-shrink: 0;
+}
+
+.cca-org-identity h2 {
+  font-size: 24px;
+  margin: 5px 0 8px;
+  line-height: 1.35;
+}
+
+.cca-org-close {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1px solid #dce7e1;
+  border-radius: 8px;
+  background: #f5f8f6;
+  color: #536b62;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.cca-org-dialog-body {
+  min-height: 0;
+  padding: 24px;
+  overflow: auto;
+  display: grid;
+  align-content: start;
+  gap: 20px;
+}
+
+.cca-org-stats {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit,minmax(135px,1fr));
+  gap: 12px;
+}
+
+.cca-org-stats > div {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  background: #f5f8f6;
+  border: 1px solid #e0e8e3;
+  border-radius: 10px;
+  min-width: 0;
+}
+
+.cca-org-stats span {
+  color: #62766e;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.cca-org-stats strong {
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cca-org-detail-grid {
+  display: grid;
+  grid-template-columns:
+    minmax(0,1fr)
+    minmax(0,1.45fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.cca-org-editor {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #e0e8e3;
+  border-radius: 12px;
+}
+
+.cca-org-editor h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.cca-org-editor .ccw-form {
+  display: grid;
+  gap: 14px;
+}
+
+.cca-org-editor textarea {
+  min-height: 150px;
+  resize: vertical;
+}
+
+.cca-org-revision {
+  display: grid;
+  gap: 5px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #f5f8f6;
+  font-size: 12px;
+}
+
+.cca-org-revision span {
+  color: #62766e;
+}
+
+.cca-org-save-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.cca-org-information {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cca-org-information > .ccw-panel {
+  min-width: 0;
+  padding: 18px;
+  border-radius: 12px;
+}
+
+.cca-org-information h3 {
+  font-size: 16px;
+  margin: 0;
+}
+
+.cca-main .cca-org-information .cca-post-table {
+  min-width: 0;
+}
+
+.cca-main .cca-org-information
+.cca-post-table:has(thead) {
+  min-width: 410px;
+}
+
+.cca-main .cca-org-information
+.cca-post-table :is(td,th) {
+  padding: 9px 11px;
+  font-size: 12px;
+}
+
+.cca-org-confirm {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  background: #fff8f7;
+  border: 1px solid #efc7c4;
+  border-radius: 10px;
+}
+
+.cca-org-confirm strong {
+  color: #b42318;
+}
+
+.cca-org-confirm p {
+  font-size: 13px;
+  margin: 0;
+  line-height: 1.65;
+}
+
+.cca-org-confirm-actions,
+.cca-org-dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cca-org-confirm-actions {
+  justify-content: flex-end;
+}
+
+.cca-org-confirm-button {
+  background: #b42318 !important;
+  color: #fff !important;
+  border-color: #b42318 !important;
+}
+
+.cca-org-dialog-footer {
+  flex-shrink: 0;
+  padding: 16px 24px;
+  border-top: 1px solid #e4ebe6;
+  background: #fff;
+}
+
+@media(max-width:900px) {
+
+  .cca-org-detail-grid {
+    grid-template-columns: minmax(0,1fr);
+  }
+
+  .cca-org-dialog-body {
+    padding: 16px;
+  }
+}
+
+@media(max-width:600px) {
+
+  dialog.cca-org-dialog {
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+    max-height: 94dvh;
+  }
+
+  .cca-org-dialog-header,
+  .cca-org-dialog-footer {
+    padding: 14px;
+  }
+
+  .cca-org-identity h2 {
+    font-size: 19px;
+  }
+
+  .cca-org-stats {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 8px;
+  }
+
+  .cca-org-stats > div {
+    padding: 12px;
+  }
+
+  .cca-org-stats strong {
+    font-size: 22px;
+  }
+
+  .cca-org-editor,
+  .cca-org-information > .ccw-panel {
+    padding: 14px;
+  }
+
+  .cca-org-dialog button {
+    min-height: 44px;
+  }
+}
+
+/* END FIX-ADMIN-012 */
+
+
+/* BEGIN NOVA-ADMIN-01A */
+
+.cca-nova-v1 {
+  width: 100%;
+  min-width: 0;
+  gap: 18px;
+}
+
+.cca-nova-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #dce7e1;
+  border-radius: 14px;
+}
+
+.cca-nova-heading h1 {
+  margin: 6px 0;
+  font-size: 30px;
+}
+
+.cca-nova-heading p {
+  color: #62766e;
+  margin: 0;
+  font-size: 13px;
+}
+
+.cca-nova-metrics,
+.cca-nova-providers,
+.cca-nova-settings-grid {
+  display: grid;
+  gap: 14px;
+  align-items: start;
+}
+
+.cca-nova-metrics {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+}
+
+.cca-nova-providers {
+  grid-template-columns: repeat(4,minmax(0,1fr));
+}
+
+.cca-nova-settings-grid {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+}
+
+.cca-nova-metrics article,
+.cca-nova-providers article {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid #dce7e1;
+  border-radius: 12px;
+}
+
+.cca-nova-metrics span,
+.cca-nova-v1 small {
+  color: #62766e;
+  font-size: 12px;
+}
+
+.cca-nova-metrics strong {
+  font-size: 25px;
+  overflow-wrap: anywhere;
+}
+
+.cca-nova-provider-head,
+.cca-nova-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cca-nova-provider-head strong {
+  font-size: 17px;
+}
+
+.cca-nova-status {
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: #edf0ee;
+  color: #62766e;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.cca-nova-status[data-ready="true"] {
+  background: #e2f0e7;
+  color: #237451;
+}
+
+.cca-nova-model {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  background: #f4f7f5;
+  border-radius: 8px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.cca-nova-model p {
+  margin: 0;
+  color: #62766e;
+  line-height: 1.6;
+}
+
+.cca-nova-setting {
+  border-bottom: 1px solid #e9eeeb;
+  padding: 12px 0;
+  font-size: 13px;
+}
+
+.cca-nova-v1 h2 {
+  font-size: 18px;
+}
+
+@media(max-width:1250px) {
+  .cca-nova-providers {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width:760px) {
+  .cca-nova-metrics,
+  .cca-nova-settings-grid {
+    grid-template-columns: minmax(0,1fr);
+  }
+}
+
+@media(max-width:480px) {
+  .cca-nova-providers {
+    grid-template-columns: minmax(0,1fr);
+  }
+}
+
+/* END NOVA-ADMIN-01A */
+
+
+/* BEGIN NOVA-ADMIN-02 */
+
+.cca-nova-chat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 620px;
+  border: 1px solid #dce7e1;
+  border-radius: 15px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.cca-nova-chat-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 18px 22px;
+  border-bottom: 1px solid #e4ebe6;
+}
+
+.cca-nova-chat-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cca-nova-chat-identity h2 {
+  margin: 0 0 5px;
+  font-size: 18px;
+}
+
+.cca-nova-chat-logo,
+.cca-nova-welcome-icon {
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #086348;
+  font-weight: 750;
+  flex-shrink: 0;
+}
+
+.cca-nova-chat-logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  font-size: 20px;
+}
+
+.cca-nova-welcome-icon {
+  width: 66px;
+  height: 66px;
+  border-radius: 20px;
+  font-size: 30px;
+}
+
+.cca-nova-chat-content {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-height: 340px;
+  max-height: 560px;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+.cca-nova-welcome {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  margin: auto;
+  width: min(100%,620px);
+  text-align: center;
+  padding: 25px 0;
+}
+
+.cca-nova-welcome h2 {
+  font-size: 25px;
+  margin: 0;
+}
+
+.cca-nova-welcome p {
+  margin: 0;
+  color: #62766e;
+  font-size: 14px;
+}
+
+.cca-nova-suggestions {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.cca-nova-suggestions button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 16px;
+  border: 1px solid #dce7e1;
+  border-radius: 10px;
+  color: #18362e;
+  background: #fff;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cca-nova-suggestions button:hover:not(:disabled) {
+  background: #f0f7f3;
+  border-color: #91b8a6;
+}
+
+.cca-nova-suggestions button span {
+  color: #28644f;
+  font-size: 18px;
+}
+
+.cca-nova-message {
+  display: grid;
+  gap: 8px;
+  width: fit-content;
+  max-width: 85%;
+  font-size: 14px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.cca-nova-message > strong {
+  font-size: 12px;
+  color: #62766e;
+}
+
+.cca-nova-message > div {
+  padding: 13px 17px;
+  border-radius: 12px;
+  background: #f3f6f4;
+  white-space: pre-wrap;
+}
+
+.cca-nova-message[data-role="user"] {
+  align-self: flex-end;
+}
+
+.cca-nova-message[data-role="user"] > div {
+  background: #e0eee6;
+}
+
+.cca-nova-thinking {
+  color: #62766e;
+  font-size: 13px;
+}
+
+.cca-nova-composer {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border-top: 1px solid #e4ebe6;
+}
+
+.cca-nova-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  color: #536b62;
+  line-height: 1.5;
+}
+
+.cca-nova-input-box {
+  border: 1px solid #cfddd5;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.cca-nova-input-box textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  border: 0;
+  padding: 16px;
+  font: inherit;
+  font-size: 14px;
+  resize: vertical;
+  min-height: 75px;
+}
+
+.cca-nova-input-box:focus-within {
+  border-color: #28644f;
+}
+
+.cca-nova-composer-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 12px;
+}
+
+.cca-nova-disclaimer {
+  text-align: center;
+  font-size: 11px;
+  color: #62766e;
+}
+
+@media(max-width:600px) {
+
+  .cca-nova-chat-head,
+  .cca-nova-chat-content,
+  .cca-nova-composer {
+    padding: 14px;
+  }
+
+  .cca-nova-suggestions {
+    grid-template-columns: minmax(0,1fr);
+  }
+
+  .cca-nova-message {
+    max-width: 95%;
+  }
+
+  .cca-nova-welcome h2 {
+    font-size: 21px;
+  }
+}
+
+/* END NOVA-ADMIN-02 */
+
+
+/* BEGIN NOVA-ADMIN-03 */
+
+.cca-nova-statistics {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.cca-nova-stat-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.cca-nova-stat-heading h2 {
+  margin: 7px 0;
+  font-size: 21px;
+}
+
+.cca-nova-stat-heading p {
+  margin: 0;
+  font-size: 13px;
+  color: #62766e;
+  line-height: 1.6;
+}
+
+.cca-nova-stat-preview {
+  display: grid;
+  gap: 8px;
+  padding: 18px;
+  border-radius: 10px;
+  background: #f4f7f5;
+}
+
+.cca-nova-stat-preview p {
+  margin: 0;
+  color: #62766e;
+  font-size: 13px;
+}
+
+.cca-nova-stat-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cca-nova-stat-toolbar small {
+  font-size: 12px;
+  color: #62766e;
+}
+
+.cca-nova-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 12px;
+}
+
+.cca-nova-stat-card {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 18px;
+  min-width: 0;
+  border-radius: 11px;
+  border: 1px solid #dce7e1;
+  background: #fff;
+}
+
+.cca-nova-stat-card > span {
+  color: #62766e;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cca-nova-stat-card > strong {
+  color: #18362e;
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.cca-nova-stat-detail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cca-nova-stat-detail small {
+  font-size: 11px;
+  color: #62766e;
+}
+
+.cca-nova-stat-detail b {
+  color: #28644f;
+  font-size: 13px;
+}
+
+.cca-nova-stat-card progress {
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  accent-color: #28644f;
+}
+
+.cca-nova-stat-card progress::-webkit-progress-bar {
+  background: #edf1ee;
+}
+
+.cca-nova-stat-card progress::-webkit-progress-value {
+  background: #28644f;
+  border-radius: 10px;
+}
+
+@media(max-width:1250px) {
+  .cca-nova-stat-grid {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+}
+
+@media(max-width:900px) {
+  .cca-nova-stat-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width:480px) {
+
+  .cca-nova-stat-card {
+    padding: 12px;
+  }
+
+  .cca-nova-stat-card > strong {
+    font-size: 24px;
+  }
+
+  .cca-nova-stat-heading h2 {
+    font-size: 18px;
+  }
+}
+
+/* END NOVA-ADMIN-03 */
+
+
+/* BEGIN NOVA-ADMIN-04 */
+
+.cca-provider-test {
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+}
+
+.cca-provider-test-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:14px;
+}
+
+.cca-provider-test-head h2 {
+  margin:6px 0;
+  font-size:21px;
+}
+
+.cca-provider-test-head p {
+  margin:0;
+  color:#62766e;
+  font-size:13px;
+}
+
+.cca-provider-test-note {
+  margin:0;
+  padding:12px 14px;
+  border-radius:9px;
+  background:#f4f7f5;
+  color:#62766e;
+  font-size:12px;
+  line-height:1.7;
+}
+
+.cca-provider-test-grid {
+  display:grid;
+  grid-template-columns:
+    repeat(4,minmax(0,1fr));
+  gap:12px;
+}
+
+.cca-provider-test-grid article {
+  display:flex;
+  flex-direction:column;
+  gap:15px;
+  padding:18px;
+  border:1px solid #dce7e1;
+  border-radius:12px;
+  background:#fff;
+  min-width:0;
+}
+
+.cca-provider-test-title {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.cca-provider-symbol {
+  display:grid;
+  place-items:center;
+  width:40px;
+  height:40px;
+  flex-shrink:0;
+  border-radius:10px;
+  background:#e0eee6;
+  color:#28644f;
+  font-weight:750;
+  font-size:21px;
+}
+
+.cca-provider-test-title strong {
+  display:block;
+  font-size:16px;
+}
+
+.cca-provider-test-title small {
+  display:block;
+  margin-top:5px;
+  color:#62766e;
+  font-size:11px;
+}
+
+.cca-provider-test-state {
+  padding:10px;
+  border-radius:7px;
+  background:#fff2db;
+  color:#956018;
+  font-size:12px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+
+.cca-provider-test-state:is(
+  [data-state="UNTESTED"],
+  [data-state="ABORTED"],
+  [data-state="DISABLED"]
+) {
+  background:#f1f3f2;
+  color:#62766e;
+}
+
+.cca-provider-test-state[data-state="SUCCESS"] {
+  background:#e2f0e7;
+  color:#237451;
+}
+
+.cca-provider-test-state:is(
+  [data-state="AUTH_FAILED"],
+  [data-state="INVALID_RESPONSE"],
+  [data-state="CLIENT_ERROR"],
+  [data-state="UPSTREAM_UNAVAILABLE"]
+) {
+  background:#fff0ee;
+  color:#a32c25;
+}
+
+.cca-provider-test-details {
+  display:grid;
+  gap:6px;
+  color:#62766e;
+  font-size:12px;
+}
+
+.cca-provider-test-grid article > button {
+  margin-top:auto;
+}
+
+@media(max-width:1250px) {
+
+  .cca-provider-test-grid {
+    grid-template-columns:
+      repeat(2,minmax(0,1fr));
+  }
+
+}
+
+@media(max-width:550px) {
+
+  .cca-provider-test-grid {
+    grid-template-columns:minmax(0,1fr);
+  }
+
+  .cca-provider-test-grid button {
+    min-height:44px;
+  }
+
+}
+
+/* END NOVA-ADMIN-04 */
+
+
+/* BEGIN NOVA-ADMIN-05A */
+
+.cca-nova-provider-picker {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  min-width:0;
+}
+
+.cca-nova-provider-picker select {
+  min-height:36px;
+  max-width:100%;
+  padding:7px 30px 7px 11px;
+  border:1px solid #dce7e1;
+  border-radius:8px;
+  background:#f4f7f5;
+  color:#18362e;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+}
+
+.cca-nova-provider-picker select:hover {
+  border-color:#91b8a6;
+}
+
+.cca-nova-provider-picker select:focus-visible {
+  outline:2px solid #28644f;
+  outline-offset:2px;
+}
+
+.cca-nova-provider-picker select:disabled {
+  opacity:.6;
+  cursor:not-allowed;
+}
+
+.cca-nova-provider-picker small {
+  color:#62766e;
+  font-size:11px;
+}
+
+@media(max-width:550px) {
+
+  .cca-nova-composer-footer {
+    flex-wrap:wrap;
+  }
+
+  .cca-nova-provider-picker select {
+    min-height:44px;
+  }
+
+}
+
+/* END NOVA-ADMIN-05A */

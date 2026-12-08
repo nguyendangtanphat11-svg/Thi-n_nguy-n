@@ -1,0 +1,6 @@
+.cco-verify-submit{display:grid;gap:1rem;min-width:0;overflow-wrap:anywhere}
+.cco-verify-description{white-space:pre-wrap;margin:0}
+.cco-verify-confirm{display:flex;gap:.65rem;align-items:flex-start;line-height:1.5;margin-block:1rem}
+.cco-verify-confirm input{flex:none;width:1.15rem;height:1.15rem;margin-top:.2rem;accent-color:var(--color-primary,#16654c)}
+.cco-verify-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.75rem;margin-top:1rem}
+@media(max-width:480px){.cco-verify-actions>button{flex:1 1 100%;white-space:normal}}

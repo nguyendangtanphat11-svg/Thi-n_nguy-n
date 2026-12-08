@@ -1,0 +1,16 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { cropRectangle, DEFAULT_PROFILE_CROP } from '../src/features/community/profile-crop.ts';
+const crop = (x:number,y:number) => ({enabled:true,x,y});
+test('preserve original by default',()=>assert.deepEqual(cropRectangle(800,600,'avatar'),{x:0,y:0,width:800,height:600}));
+test('center square',()=>assert.deepEqual(cropRectangle(800,600,'avatar',crop(50,50)),{x:100,y:0,width:600,height:600}));
+test('bottom square',()=>assert.deepEqual(cropRectangle(600,800,'avatar',crop(50,100)),{x:0,y:200,width:600,height:600}));
+test('right cover',()=>assert.deepEqual(cropRectangle(1000,100,'cover',crop(100,0)),{x:700,y:0,width:300,height:100}));
+test('center cover',()=>assert.deepEqual(cropRectangle(900,900,'cover',crop(0,50)),{x:0,y:300,width:900,height:300}));
+test('matching ratio',()=>assert.deepEqual(cropRectangle(300,100,'cover',crop(90,90)),{x:0,y:0,width:300,height:100}));
+test('clamp positions',()=>assert.deepEqual(cropRectangle(800,600,'avatar',crop(150,-20)),{x:200,y:0,width:600,height:600}));
+test('nonfinite position falls back to center',()=>assert.deepEqual(cropRectangle(800,600,'avatar',crop(NaN,NaN)),{x:100,y:0,width:600,height:600}));
+test('zero rejected',()=>assert.throws(()=>cropRectangle(0,600,'avatar'),RangeError));
+test('infinite dimensions rejected',()=>assert.throws(()=>cropRectangle(Infinity,600,'avatar'),RangeError));
+test('opt in only',()=>assert.equal(DEFAULT_PROFILE_CROP.enabled,false));
+test('all crop rectangles fit and retain aspect ratio',()=>{for(const w of [1,10,321,2000])for(const h of [1,17,500,3000])for(const slot of ['avatar','cover'] as const){const r=cropRectangle(w,h,slot,crop(100,100));assert(r.x>=0&&r.y>=0&&r.x+r.width<=w+1e-9&&r.y+r.height<=h+1e-9);assert(Math.abs(r.width/r.height-(slot==='avatar'?1:3))<1e-9);}});

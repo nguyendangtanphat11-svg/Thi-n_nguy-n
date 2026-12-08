@@ -1,0 +1,27 @@
+[
+  {
+    "path": "apps/web/src/routes/admin-navigation.ts",
+    "before": "11ebb32d661237376362d8e3a4df85bd622238e311cc26a375f8525f3d78ba24",
+    "after": "45108ac59649a0311a183abaaf5ab3d2cb7cb7c0fd65a92630a839cbfa1abbc3"
+  },
+  {
+    "path": "apps/web/src/layouts/AdminCenterLayout.tsx",
+    "before": "22ce1e68c97c40cb8029788d7e742c78566857938ef291a8846e59db2cb4fb0a",
+    "after": "ff463b8bca70f4fe63b673516d47b437862863606b1c64e0d4194d2f0f65da1e"
+  },
+  {
+    "path": "apps/web/src/pages/admin/AdminOverview.tsx",
+    "before": "007fac4889f6eb137cc6477325068671f5684a0f5764be3585141b2534967445",
+    "after": "3e0ecb0d0687f1f54d716428de90697cd5a2bf1b03421983e8a68d209945a92c"
+  },
+  {
+    "path": "apps/web/src/features/admin/AdminDashboardStatistics.tsx",
+    "before": "f04cd8d1f722d7d9d52144ca0995c654b5ca92c0c13103f5f91cff8e99cdd264",
+    "after": "39cab8a4cc4403e491cc7153d5479be81ef89a8547e9d029afe6058d7b580a08"
+  },
+  {
+    "path": "apps/web/src/layouts/admin-center.css",
+    "before": "820d79098f7095f73bf490f36c7a4eb9abf3fc1496eaf4585cb5fdeba32056d6",
+    "after": "04ead49d8d00d24472d6559011da2ed0429990822037e8c0f6b871a3e771e806"
+  }
+]

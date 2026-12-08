@@ -1,0 +1,5 @@
+.ccar-inspection{margin-block:1rem;padding-block:1rem;border-block:1px solid var(--color-border,#d4ded8);min-width:0}
+.ccar-inspection details{margin-block:.75rem;padding:.75rem;border:1px solid var(--color-border,#d4ded8);border-radius:.65rem;min-width:0}
+.ccar-inspection summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+.ccar-inspection pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;max-height:24rem;overflow:auto;margin-block:.75rem;padding:.75rem;background:rgba(127,127,127,.08);border-radius:.4rem}
+.ccar-digest{overflow-wrap:anywhere;word-break:break-all;font-size:.8rem}

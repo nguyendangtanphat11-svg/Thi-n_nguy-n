@@ -1,0 +1,2825 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model administrative_areas {
+  id                         BigInt                 @id @default(autoincrement()) @db.UnsignedBigInt
+  parent_id                  BigInt?                @db.UnsignedBigInt
+  code                       String                 @unique(map: "code") @db.VarChar(30)
+  name                       String                 @db.VarChar(150)
+  area_type                  String                 @db.VarChar(30)
+  is_active                  Boolean                @default(true)
+  created_at                 DateTime               @default(now())
+  updated_at                 DateTime               @default(now())
+  administrative_areas       administrative_areas?  @relation("administrative_areasToadministrative_areas", fields: [parent_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "administrative_areas_ibfk_1")
+  other_administrative_areas administrative_areas[] @relation("administrative_areasToadministrative_areas")
+  area_coordinators          area_coordinators[]
+  campaigns                  campaigns[]
+  community_groups           community_groups[]
+  donation_resources         donation_resources[]
+  incidents                  incidents[]
+  locations                  locations[]
+  organizations              organizations[]
+  posts                      posts[]
+  support_requests           support_requests[]
+  user_profiles              user_profiles[]
+  volunteer_profiles         volunteer_profiles[]
+
+  @@index([parent_id], map: "parent_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model ai_classifications {
+  id                 BigInt              @id @default(autoincrement()) @db.UnsignedBigInt
+  post_id            BigInt?             @db.UnsignedBigInt
+  comment_id         BigInt?             @db.UnsignedBigInt
+  support_request_id BigInt?             @db.UnsignedBigInt
+  resource_id        BigInt?             @db.UnsignedBigInt
+  campaign_id        BigInt?             @db.UnsignedBigInt
+  model_name         String              @db.VarChar(100)
+  label              String              @db.VarChar(100)
+  risk_score         Decimal?            @db.Decimal(5, 4)
+  result             Json?
+  created_at         DateTime            @default(now())
+  posts              posts?              @relation(fields: [post_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "ai_classifications_ibfk_1")
+  comments           comments?           @relation(fields: [comment_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "ai_classifications_ibfk_2")
+  support_requests   support_requests?   @relation(fields: [support_request_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "ai_classifications_ibfk_3")
+  donation_resources donation_resources? @relation(fields: [resource_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "ai_classifications_ibfk_4")
+  campaigns          campaigns?          @relation(fields: [campaign_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "ai_classifications_ibfk_5")
+
+  @@index([campaign_id], map: "campaign_id")
+  @@index([comment_id], map: "comment_id")
+  @@index([post_id], map: "post_id")
+  @@index([resource_id], map: "resource_id")
+  @@index([support_request_id], map: "support_request_id")
+}
+
+model ai_conversations {
+  id          BigInt        @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id     BigInt        @db.UnsignedBigInt
+  title       String?       @db.VarChar(200)
+  deleted_at  DateTime?
+  created_at  DateTime      @default(now())
+  users       users         @relation(fields: [user_id], references: [id], onUpdate: NoAction, map: "ai_conversations_ibfk_1")
+  ai_messages ai_messages[]
+
+  @@index([user_id], map: "user_id")
+}
+
+model ai_messages {
+  id               BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  conversation_id  BigInt             @db.UnsignedBigInt
+  sender           ai_messages_sender
+  content          String             @db.Text
+  created_at       DateTime           @default(now())
+  ai_conversations ai_conversations   @relation(fields: [conversation_id], references: [id], onUpdate: NoAction, map: "ai_messages_ibfk_1")
+
+  @@index([conversation_id], map: "conversation_id")
+}
+
+model ai_suggestions {
+  id              BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id         BigInt    @db.UnsignedBigInt
+  suggestion_type String    @db.VarChar(50)
+  result          Json
+  expires_at      DateTime?
+  created_at      DateTime  @default(now())
+  users           users     @relation(fields: [user_id], references: [id], onUpdate: NoAction, map: "ai_suggestions_ibfk_1")
+
+  @@index([user_id], map: "user_id")
+}
+
+model appeal_reviews {
+  id          BigInt                @id @default(autoincrement()) @db.UnsignedBigInt
+  appeal_id   BigInt                @db.UnsignedBigInt
+  reviewer_id BigInt                @db.UnsignedBigInt
+  action      appeal_reviews_action
+  note        String                @db.Text
+  created_at  DateTime              @default(now())
+  appeals     appeals               @relation(fields: [appeal_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "appeal_reviews_ibfk_1")
+  users       users                 @relation(fields: [reviewer_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "appeal_reviews_ibfk_2")
+
+  @@index([appeal_id, created_at], map: "appeal_id")
+  @@index([reviewer_id], map: "reviewer_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model appeals {
+  id                BigInt           @id @default(autoincrement()) @db.UnsignedBigInt
+  appellant_id      BigInt           @db.UnsignedBigInt
+  audit_log_id      BigInt?          @db.UnsignedBigInt
+  moderation_log_id BigInt?          @db.UnsignedBigInt
+  message_report_id BigInt?          @db.UnsignedBigInt
+  reason            String           @db.Text
+  status            appeals_status   @default(PENDING)
+  created_at        DateTime         @default(now())
+  updated_at        DateTime         @default(now())
+  appeal_reviews    appeal_reviews[]
+  users             users            @relation(fields: [appellant_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "appeals_ibfk_1")
+  audit_logs        audit_logs?      @relation(fields: [audit_log_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "appeals_ibfk_2")
+  moderation_logs   moderation_logs? @relation(fields: [moderation_log_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "appeals_ibfk_3")
+  message_reports   message_reports? @relation(fields: [message_report_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "appeals_ibfk_4")
+
+  @@unique([appellant_id, audit_log_id], map: "appellant_id")
+  @@unique([appellant_id, moderation_log_id], map: "appellant_id_2")
+  @@unique([appellant_id, message_report_id], map: "appellant_id_3")
+  @@index([audit_log_id], map: "audit_log_id")
+  @@index([message_report_id], map: "message_report_id")
+  @@index([moderation_log_id], map: "moderation_log_id")
+  @@index([status, created_at], map: "status")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model area_coordinators {
+  id                                         BigInt                   @id @default(autoincrement()) @db.UnsignedBigInt
+  area_id                                    BigInt                   @db.UnsignedBigInt
+  user_id                                    BigInt                   @db.UnsignedBigInt
+  assigned_by                                BigInt                   @db.UnsignedBigInt
+  status                                     area_coordinators_status @default(PENDING)
+  starts_at                                  DateTime                 @default(now())
+  expires_at                                 DateTime?
+  created_at                                 DateTime                 @default(now())
+  updated_at                                 DateTime                 @default(now())
+  administrative_areas                       administrative_areas     @relation(fields: [area_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "area_coordinators_ibfk_1")
+  users_area_coordinators_user_idTousers     users                    @relation("area_coordinators_user_idTousers", fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "area_coordinators_ibfk_2")
+  users_area_coordinators_assigned_byTousers users                    @relation("area_coordinators_assigned_byTousers", fields: [assigned_by], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "area_coordinators_ibfk_3")
+
+  @@unique([area_id, user_id], map: "area_id")
+  @@index([assigned_by], map: "assigned_by")
+  @@index([user_id, status], map: "user_id")
+}
+
+model audit_logs {
+  id          BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  actor_id    BigInt?   @db.UnsignedBigInt
+  action      String    @db.VarChar(100)
+  entity_type String    @db.VarChar(100)
+  entity_id   BigInt?   @db.UnsignedBigInt
+  details     Json?
+  created_at  DateTime  @default(now())
+  appeals     appeals[]
+  users       users?    @relation(fields: [actor_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "audit_logs_ibfk_1")
+
+  @@index([actor_id], map: "actor_id")
+  @@index([entity_type, entity_id], map: "entity_type")
+}
+
+model auth_tokens {
+  id         BigInt                 @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id    BigInt                 @db.UnsignedBigInt
+  token_hash String                 @unique(map: "token_hash") @db.Char(64)
+  token_type auth_tokens_token_type
+  expires_at DateTime
+  used_at    DateTime?
+  revoked_at DateTime?
+  created_at DateTime               @default(now())
+  users      users                  @relation(fields: [user_id], references: [id], onUpdate: NoAction, map: "auth_tokens_ibfk_1")
+
+  @@index([user_id, token_type], map: "user_id")
+}
+
+model campaign_categories {
+  id          BigInt      @id @default(autoincrement()) @db.UnsignedBigInt
+  name        String      @unique(map: "name") @db.VarChar(150)
+  description String?     @db.Text
+  is_active   Boolean     @default(true)
+  created_at  DateTime    @default(now())
+  campaigns   campaigns[]
+}
+
+model campaign_members {
+  id          BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  campaign_id BigInt    @db.UnsignedBigInt
+  user_id     BigInt    @db.UnsignedBigInt
+  status      String    @default("PENDING") @db.VarChar(30)
+  created_at  DateTime  @default(now())
+  campaigns   campaigns @relation(fields: [campaign_id], references: [id], onUpdate: NoAction, map: "campaign_members_ibfk_1")
+  users       users     @relation(fields: [user_id], references: [id], onUpdate: NoAction, map: "campaign_members_ibfk_2")
+
+  @@unique([campaign_id, user_id], map: "campaign_id")
+  @@index([user_id], map: "user_id")
+}
+
+model campaign_reports {
+  id          BigInt       @id @default(autoincrement()) @db.UnsignedBigInt
+  campaign_id BigInt       @db.UnsignedBigInt
+  author_id   BigInt       @db.UnsignedBigInt
+  content     String       @db.Text
+  media_id    BigInt?      @db.UnsignedBigInt
+  created_at  DateTime     @default(now())
+  campaigns   campaigns    @relation(fields: [campaign_id], references: [id], onUpdate: NoAction, map: "campaign_reports_ibfk_1")
+  users       users        @relation(fields: [author_id], references: [id], onUpdate: NoAction, map: "campaign_reports_ibfk_2")
+  media_files media_files? @relation(fields: [media_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "campaign_reports_ibfk_3")
+
+  @@index([author_id], map: "author_id")
+  @@index([campaign_id], map: "campaign_id")
+  @@index([media_id], map: "media_id")
+}
+
+model campaign_updates {
+  id          BigInt       @id @default(autoincrement()) @db.UnsignedBigInt
+  campaign_id BigInt       @db.UnsignedBigInt
+  author_id   BigInt       @db.UnsignedBigInt
+  content     String       @db.Text
+  media_id    BigInt?      @db.UnsignedBigInt
+  created_at  DateTime     @default(now())
+  campaigns   campaigns    @relation(fields: [campaign_id], references: [id], onUpdate: NoAction, map: "campaign_updates_ibfk_1")
+  users       users        @relation(fields: [author_id], references: [id], onUpdate: NoAction, map: "campaign_updates_ibfk_2")
+  media_files media_files? @relation(fields: [media_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "campaign_updates_ibfk_3")
+
+  @@index([author_id], map: "author_id")
+  @@index([campaign_id], map: "campaign_id")
+  @@index([media_id], map: "media_id")
+}
+
+model campaign_verifications {
+  id                     BigInt                   @id @default(autoincrement()) @db.UnsignedBigInt
+  campaign_id            BigInt                   @db.UnsignedBigInt
+  reviewed_by            BigInt?                  @db.UnsignedBigInt
+  status                 String                   @default("PENDING") @db.VarChar(30)
+  review_note            String?                  @db.Text
+  reviewed_at            DateTime?
+  expires_at             DateTime?
+  created_at             DateTime                 @default(now())
+  campaigns              campaigns                @relation(fields: [campaign_id], references: [id], onUpdate: NoAction, map: "campaign_verifications_ibfk_1")
+  users                  users?                   @relation(fields: [reviewed_by], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "campaign_verifications_ibfk_2")
+  verification_documents verification_documents[]
+
+  @@index([campaign_id], map: "campaign_id")
+  @@index([reviewed_by], map: "reviewed_by")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model campaigns {
+  id                           BigInt                        @id @default(autoincrement()) @db.UnsignedBigInt
+  organization_id              BigInt                        @db.UnsignedBigInt
+  category_id                  BigInt                        @db.UnsignedBigInt
+  title                        String                        @db.VarChar(200)
+  description                  String                        @db.Text
+  goal                         String?                       @db.Text
+  address                      String?                       @db.VarChar(500)
+  area_id                      BigInt?                       @db.UnsignedBigInt
+  starts_at                    DateTime
+  ends_at                      DateTime
+  status                       String                        @default("PENDING") @db.VarChar(30)
+  created_at                   DateTime                      @default(now())
+  updated_at                   DateTime                      @default(now())
+  ai_classifications           ai_classifications[]
+  campaign_contribution_config campaign_contribution_config?
+  campaign_demo_donations      campaign_demo_donations[]
+  campaign_demo_expenses       campaign_demo_expenses[]
+  campaign_demo_referrals      campaign_demo_referrals[]
+  campaign_demo_volunteers     campaign_demo_volunteers[]
+  campaign_media               campaign_media[]
+  campaign_members             campaign_members[]
+  campaign_reports             campaign_reports[]
+  campaign_updates             campaign_updates[]
+  campaign_verifications       campaign_verifications[]
+  organizations                organizations                 @relation(fields: [organization_id], references: [id], onUpdate: NoAction, map: "campaigns_ibfk_1")
+  campaign_categories          campaign_categories           @relation(fields: [category_id], references: [id], onUpdate: NoAction, map: "campaigns_ibfk_2")
+  administrative_areas         administrative_areas?         @relation(fields: [area_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "campaigns_ibfk_3")
+  moderation_logs              moderation_logs[]
+  reports                      reports[]
+  volunteer_tasks              volunteer_tasks[]
+
+  @@index([area_id], map: "area_id")
+  @@index([category_id], map: "category_id")
+  @@index([organization_id], map: "organization_id")
+}
+
+model comments {
+  id                    BigInt                  @id @default(autoincrement()) @db.UnsignedBigInt
+  post_id               BigInt                  @db.UnsignedBigInt
+  author_id             BigInt                  @db.UnsignedBigInt
+  parent_id             BigInt?                 @db.UnsignedBigInt
+  content               String                  @db.Text
+  status                String                  @default("PENDING") @db.VarChar(30)
+  deleted_at            DateTime?
+  created_at            DateTime                @default(now())
+  ai_classifications    ai_classifications[]
+  posts                 posts                   @relation(fields: [post_id], references: [id], onUpdate: NoAction, map: "comments_ibfk_1")
+  users                 users                   @relation(fields: [author_id], references: [id], onUpdate: NoAction, map: "comments_ibfk_2")
+  comments              comments?               @relation("commentsTocomments", fields: [parent_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "comments_ibfk_3")
+  other_comments        comments[]              @relation("commentsTocomments")
+  group_content_reports group_content_reports[]
+  moderation_logs       moderation_logs[]
+  reports               reports[]
+
+  @@index([author_id], map: "author_id")
+  @@index([parent_id], map: "parent_id")
+  @@index([post_id], map: "post_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model conversation_members {
+  conversation_id                                                                                        BigInt                           @db.UnsignedBigInt
+  user_id                                                                                                BigInt                           @db.UnsignedBigInt
+  member_role                                                                                            conversation_members_member_role @default(MEMBER)
+  joined_at                                                                                              DateTime                         @default(now())
+  left_at                                                                                                DateTime?
+  last_read_at                                                                                           DateTime?
+  muted_until                                                                                            DateTime?
+  aid_agreements_aid_agreements_conversation_id_applicant_idToconversation_members                       aid_agreements[]                 @relation("aid_agreements_conversation_id_applicant_idToconversation_members")
+  aid_agreements_aid_agreements_conversation_id_owner_idToconversation_members                           aid_agreements[]                 @relation("aid_agreements_conversation_id_owner_idToconversation_members")
+  conversation_member_preferences                                                                        conversation_member_preferences?
+  conversations                                                                                          conversations                    @relation(fields: [conversation_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "conversation_members_ibfk_1")
+  users                                                                                                  users                            @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "conversation_members_ibfk_2")
+  direct_conversation_pairs_direct_conversation_pairs_conversation_id_user_high_idToconversation_members direct_conversation_pairs?       @relation("direct_conversation_pairs_conversation_id_user_high_idToconversation_members")
+  direct_conversation_pairs_direct_conversation_pairs_conversation_id_user_low_idToconversation_members  direct_conversation_pairs?       @relation("direct_conversation_pairs_conversation_id_user_low_idToconversation_members")
+  message_reactions                                                                                      message_reactions[]
+  message_reports                                                                                        message_reports[]
+  message_user_visibility                                                                                message_user_visibility[]
+  messages                                                                                               messages[]
+
+  @@id([conversation_id, user_id])
+  @@index([user_id, left_at], map: "user_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model conversations {
+  id                      BigInt                   @id @default(autoincrement()) @db.UnsignedBigInt
+  created_by              BigInt                   @db.UnsignedBigInt
+  type                    conversations_type       @default(DIRECT)
+  title                   String?                  @db.VarChar(200)
+  support_request_id      BigInt?                  @db.UnsignedBigInt
+  resource_request_id     BigInt?                  @db.UnsignedBigInt
+  handover_id             BigInt?                  @db.UnsignedBigInt
+  status                  conversations_status     @default(ACTIVE)
+  created_at              DateTime                 @default(now())
+  updated_at              DateTime                 @default(now())
+  conversation_members    conversation_members[]
+  users                   users                    @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "conversations_ibfk_1")
+  support_requests        support_requests?        @relation(fields: [support_request_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "conversations_ibfk_2")
+  resource_requests       resource_requests?       @relation(fields: [resource_request_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "conversations_ibfk_3")
+  resource_handovers      resource_handovers?      @relation(fields: [handover_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "conversations_ibfk_4")
+  messenger_conversations messenger_conversations?
+
+  @@index([created_by], map: "created_by")
+  @@index([handover_id], map: "handover_id")
+  @@index([resource_request_id], map: "resource_request_id")
+  @@index([support_request_id], map: "support_request_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model donation_resources {
+  id                      BigInt                    @id @default(autoincrement()) @db.UnsignedBigInt
+  donor_id                BigInt                    @db.UnsignedBigInt
+  organization_id         BigInt?                   @db.UnsignedBigInt
+  sponsor_id              BigInt?                   @db.UnsignedBigInt
+  category_id             BigInt                    @db.UnsignedBigInt
+  area_id                 BigInt?                   @db.UnsignedBigInt
+  name                    String                    @db.VarChar(200)
+  description             String?                   @db.Text
+  condition_note          String?                   @db.VarChar(255)
+  unit                    String                    @db.VarChar(30)
+  quantity_total          Decimal                   @db.Decimal(12, 3)
+  quantity_reserved       Decimal                   @default(0.000) @db.Decimal(12, 3)
+  quantity_delivered      Decimal                   @default(0.000) @db.Decimal(12, 3)
+  private_pickup_address  String?                   @db.VarChar(500)
+  available_until         DateTime?
+  status                  String                    @default("PENDING") @db.VarChar(30)
+  created_at              DateTime                  @default(now())
+  updated_at              DateTime                  @default(now())
+  workflow_version        Int                       @default(1) @db.UnsignedTinyInt
+  ai_classifications      ai_classifications[]
+  aid_social_interactions aid_social_interactions[]
+  users                   users                     @relation(fields: [donor_id], references: [id], onUpdate: NoAction, map: "donation_resources_ibfk_1")
+  organizations           organizations?            @relation(fields: [organization_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "donation_resources_ibfk_2")
+  sponsor_profiles        sponsor_profiles?         @relation(fields: [sponsor_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "donation_resources_ibfk_3")
+  resource_categories     resource_categories       @relation(fields: [category_id], references: [id], onUpdate: NoAction, map: "donation_resources_ibfk_4")
+  administrative_areas    administrative_areas?     @relation(fields: [area_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "donation_resources_ibfk_5")
+  handover_items          handover_items[]
+  moderation_logs         moderation_logs[]
+  reports                 reports[]
+  resource_history        resource_history[]
+  resource_images         resource_images[]
+  resource_package_items  resource_package_items[]
+  resource_requests       resource_requests[]
+
+  @@index([area_id], map: "area_id")
+  @@index([category_id], map: "category_id")
+  @@index([donor_id], map: "donor_id")
+  @@index([organization_id], map: "organization_id")
+  @@index([sponsor_id], map: "sponsor_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model follows {
+  id                               BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  follower_id                      BigInt   @db.UnsignedBigInt
+  followed_id                      BigInt   @db.UnsignedBigInt
+  created_at                       DateTime @default(now())
+  users_follows_follower_idTousers users    @relation("follows_follower_idTousers", fields: [follower_id], references: [id], onUpdate: NoAction, map: "follows_ibfk_1")
+  users_follows_followed_idTousers users    @relation("follows_followed_idTousers", fields: [followed_id], references: [id], onUpdate: NoAction, map: "follows_ibfk_2")
+
+  @@unique([follower_id, followed_id], map: "follower_id")
+  @@index([followed_id], map: "followed_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model handover_appointments {
+  id                 BigInt                       @id @default(autoincrement()) @db.UnsignedBigInt
+  handover_id        BigInt                       @db.UnsignedBigInt
+  proposed_by        BigInt                       @db.UnsignedBigInt
+  location_id        BigInt?                      @db.UnsignedBigInt
+  private_address    String?                      @db.VarChar(500)
+  starts_at          DateTime
+  ends_at            DateTime
+  note               String?                      @db.Text
+  status             handover_appointments_status @default(PROPOSED)
+  active_handover_id BigInt?                      @unique(map: "active_handover_id") @db.UnsignedBigInt
+  created_at         DateTime                     @default(now())
+  updated_at         DateTime                     @default(now())
+  resource_handovers resource_handovers           @relation(fields: [handover_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "handover_appointments_ibfk_1")
+  users              users                        @relation(fields: [proposed_by], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "handover_appointments_ibfk_2")
+  locations          locations?                   @relation(fields: [location_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "handover_appointments_ibfk_3")
+
+  @@index([handover_id, status], map: "handover_id")
+  @@index([location_id], map: "location_id")
+  @@index([proposed_by], map: "proposed_by")
+}
+
+model handover_confirmations {
+  id                 BigInt                                  @id @default(autoincrement()) @db.UnsignedBigInt
+  handover_id        BigInt                                  @db.UnsignedBigInt
+  user_id            BigInt                                  @db.UnsignedBigInt
+  participant_role   handover_confirmations_participant_role
+  decision           handover_confirmations_decision
+  note               String?                                 @db.Text
+  confirmed_at       DateTime                                @default(now())
+  resource_handovers resource_handovers                      @relation(fields: [handover_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "handover_confirmations_ibfk_1")
+  users              users                                   @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "handover_confirmations_ibfk_2")
+
+  @@unique([handover_id, participant_role], map: "handover_id")
+  @@unique([handover_id, user_id], map: "handover_id_2")
+  @@index([user_id], map: "user_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model handover_items {
+  id                     BigInt                @id @default(autoincrement()) @db.UnsignedBigInt
+  handover_id            BigInt                @db.UnsignedBigInt
+  support_pledge_item_id BigInt?               @db.UnsignedBigInt
+  resource_id            BigInt?               @db.UnsignedBigInt
+  item_name              String                @db.VarChar(200)
+  unit                   String                @db.VarChar(30)
+  quantity_expected      Decimal               @db.Decimal(12, 3)
+  quantity_actual        Decimal?              @db.Decimal(12, 3)
+  condition_note         String?               @db.Text
+  created_at             DateTime              @default(now())
+  updated_at             DateTime              @default(now())
+  resource_handovers     resource_handovers    @relation(fields: [handover_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "handover_items_ibfk_1")
+  support_pledge_items   support_pledge_items? @relation(fields: [support_pledge_item_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "handover_items_ibfk_2")
+  donation_resources     donation_resources?   @relation(fields: [resource_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "handover_items_ibfk_3")
+
+  @@unique([handover_id, support_pledge_item_id], map: "handover_id")
+  @@unique([handover_id, resource_id], map: "handover_id_2")
+  @@index([resource_id], map: "resource_id")
+  @@index([support_pledge_item_id], map: "support_pledge_item_id")
+}
+
+model handover_media {
+  handover_id        BigInt                 @db.UnsignedBigInt
+  media_id           BigInt                 @db.UnsignedBigInt
+  purpose            handover_media_purpose @default(EVIDENCE)
+  created_at         DateTime               @default(now())
+  resource_handovers resource_handovers     @relation(fields: [handover_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "handover_media_ibfk_1")
+  media_files        media_files            @relation(fields: [media_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "handover_media_ibfk_2")
+
+  @@id([handover_id, media_id])
+  @@index([media_id], map: "media_id")
+}
+
+model incident_categories {
+  id         BigInt      @id @default(autoincrement()) @db.UnsignedBigInt
+  code       String      @unique(map: "code") @db.VarChar(50)
+  name       String      @db.VarChar(150)
+  is_active  Boolean     @default(true)
+  created_at DateTime    @default(now())
+  incidents  incidents[]
+}
+
+model incident_confirmations {
+  id          BigInt                         @id @default(autoincrement()) @db.UnsignedBigInt
+  incident_id BigInt                         @db.UnsignedBigInt
+  user_id     BigInt                         @db.UnsignedBigInt
+  verdict     incident_confirmations_verdict
+  note        String?                        @db.Text
+  created_at  DateTime                       @default(now())
+  updated_at  DateTime                       @default(now())
+  incidents   incidents                      @relation(fields: [incident_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "incident_confirmations_ibfk_1")
+  users       users                          @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "incident_confirmations_ibfk_2")
+
+  @@unique([incident_id, user_id], map: "incident_id")
+  @@index([user_id], map: "user_id")
+}
+
+model incident_media {
+  incident_id BigInt      @db.UnsignedBigInt
+  media_id    BigInt      @db.UnsignedBigInt
+  sort_order  Int         @default(0) @db.UnsignedSmallInt
+  created_at  DateTime    @default(now())
+  incidents   incidents   @relation(fields: [incident_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "incident_media_ibfk_1")
+  media_files media_files @relation(fields: [media_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "incident_media_ibfk_2")
+
+  @@id([incident_id, media_id])
+  @@index([media_id], map: "media_id")
+}
+
+model incident_updates {
+  id           BigInt                         @id @default(autoincrement()) @db.UnsignedBigInt
+  incident_id  BigInt                         @db.UnsignedBigInt
+  author_id    BigInt                         @db.UnsignedBigInt
+  content      String                         @db.Text
+  status_after incident_updates_status_after?
+  media_id     BigInt?                        @db.UnsignedBigInt
+  created_at   DateTime                       @default(now())
+  incidents    incidents                      @relation(fields: [incident_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "incident_updates_ibfk_1")
+  users        users                          @relation(fields: [author_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "incident_updates_ibfk_2")
+  media_files  media_files?                   @relation(fields: [media_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "incident_updates_ibfk_3")
+
+  @@index([author_id], map: "author_id")
+  @@index([incident_id, created_at], map: "incident_id")
+  @@index([media_id], map: "media_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model incidents {
+  id                                 BigInt                   @id @default(autoincrement()) @db.UnsignedBigInt
+  reporter_id                        BigInt                   @db.UnsignedBigInt
+  category_id                        BigInt                   @db.UnsignedBigInt
+  area_id                            BigInt                   @db.UnsignedBigInt
+  reviewed_by                        BigInt?                  @db.UnsignedBigInt
+  title                              String                   @db.VarChar(200)
+  description                        String                   @db.Text
+  severity                           incidents_severity       @default(LOW)
+  latitude                           Decimal?                 @db.Decimal(6, 3)
+  longitude                          Decimal?                 @db.Decimal(7, 3)
+  public_radius_m                    Int                      @default(200) @db.UnsignedInt
+  public_landmark                    String?                  @db.VarChar(255)
+  is_anonymous                       Boolean                  @default(true)
+  observed_at                        DateTime
+  status                             incidents_status         @default(PENDING)
+  review_note                        String?                  @db.Text
+  reviewed_at                        DateTime?
+  resolved_at                        DateTime?
+  expires_at                         DateTime?
+  created_at                         DateTime                 @default(now())
+  updated_at                         DateTime                 @default(now())
+  incident_confirmations             incident_confirmations[]
+  incident_media                     incident_media[]
+  incident_updates                   incident_updates[]
+  users_incidents_reporter_idTousers users                    @relation("incidents_reporter_idTousers", fields: [reporter_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "incidents_ibfk_1")
+  incident_categories                incident_categories      @relation(fields: [category_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "incidents_ibfk_2")
+  administrative_areas               administrative_areas     @relation(fields: [area_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "incidents_ibfk_3")
+  users_incidents_reviewed_byTousers users?                   @relation("incidents_reviewed_byTousers", fields: [reviewed_by], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "incidents_ibfk_4")
+
+  @@index([area_id, status, observed_at], map: "area_id")
+  @@index([category_id], map: "category_id")
+  @@index([reporter_id], map: "reporter_id")
+  @@index([reviewed_by], map: "reviewed_by")
+  @@index([status, expires_at], map: "status")
+}
+
+model location_categories {
+  id                   BigInt                 @id @default(autoincrement()) @db.UnsignedBigInt
+  name                 String                 @unique(map: "name") @db.VarChar(150)
+  description          String?                @db.Text
+  is_active            Boolean                @default(true)
+  created_at           DateTime               @default(now())
+  location_suggestions location_suggestions[]
+  locations            locations[]
+}
+
+model location_reports {
+  id          BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  location_id BigInt    @db.UnsignedBigInt
+  reporter_id BigInt    @db.UnsignedBigInt
+  reason      String    @db.Text
+  status      String    @default("PENDING") @db.VarChar(30)
+  created_at  DateTime  @default(now())
+  locations   locations @relation(fields: [location_id], references: [id], onUpdate: NoAction, map: "location_reports_ibfk_1")
+  users       users     @relation(fields: [reporter_id], references: [id], onUpdate: NoAction, map: "location_reports_ibfk_2")
+
+  @@index([location_id], map: "location_id")
+  @@index([reporter_id], map: "reporter_id")
+}
+
+model location_suggestions {
+  id                                             BigInt              @id @default(autoincrement()) @db.UnsignedBigInt
+  submitted_by                                   BigInt              @db.UnsignedBigInt
+  location_id                                    BigInt?             @db.UnsignedBigInt
+  category_id                                    BigInt              @db.UnsignedBigInt
+  proposed_data                                  Json
+  status                                         String              @default("PENDING") @db.VarChar(30)
+  reviewed_by                                    BigInt?             @db.UnsignedBigInt
+  created_at                                     DateTime            @default(now())
+  users_location_suggestions_submitted_byTousers users               @relation("location_suggestions_submitted_byTousers", fields: [submitted_by], references: [id], onUpdate: NoAction, map: "location_suggestions_ibfk_1")
+  locations                                      locations?          @relation(fields: [location_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "location_suggestions_ibfk_2")
+  location_categories                            location_categories @relation(fields: [category_id], references: [id], onUpdate: NoAction, map: "location_suggestions_ibfk_3")
+  users_location_suggestions_reviewed_byTousers  users?              @relation("location_suggestions_reviewed_byTousers", fields: [reviewed_by], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "location_suggestions_ibfk_4")
+
+  @@index([category_id], map: "category_id")
+  @@index([location_id], map: "location_id")
+  @@index([reviewed_by], map: "reviewed_by")
+  @@index([submitted_by], map: "submitted_by")
+}
+
+model location_verifications {
+  id          BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  location_id BigInt    @db.UnsignedBigInt
+  reviewed_by BigInt?   @db.UnsignedBigInt
+  status      String    @default("PENDING") @db.VarChar(30)
+  review_note String?   @db.Text
+  reviewed_at DateTime?
+  expires_at  DateTime?
+  created_at  DateTime  @default(now())
+  locations   locations @relation(fields: [location_id], references: [id], onUpdate: NoAction, map: "location_verifications_ibfk_1")
+  users       users?    @relation(fields: [reviewed_by], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "location_verifications_ibfk_2")
+
+  @@index([location_id], map: "location_id")
+  @@index([reviewed_by], map: "reviewed_by")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model locations {
+  id                     BigInt                   @id @default(autoincrement()) @db.UnsignedBigInt
+  category_id            BigInt                   @db.UnsignedBigInt
+  area_id                BigInt?                  @db.UnsignedBigInt
+  organization_id        BigInt?                  @db.UnsignedBigInt
+  created_by             BigInt                   @db.UnsignedBigInt
+  name                   String                   @db.VarChar(200)
+  address                String                   @db.VarChar(500)
+  latitude               Decimal                  @db.Decimal(9, 6)
+  longitude              Decimal                  @db.Decimal(9, 6)
+  contact_phone          String?                  @db.VarChar(20)
+  opening_hours          String?                  @db.Text
+  description            String?                  @db.Text
+  media_id               BigInt?                  @db.UnsignedBigInt
+  status                 String                   @default("PENDING") @db.VarChar(30)
+  created_at             DateTime                 @default(now())
+  updated_at             DateTime                 @default(now())
+  handover_appointments  handover_appointments[]
+  location_reports       location_reports[]
+  location_suggestions   location_suggestions[]
+  location_verifications location_verifications[]
+  location_categories    location_categories      @relation(fields: [category_id], references: [id], onUpdate: NoAction, map: "locations_ibfk_1")
+  administrative_areas   administrative_areas?    @relation(fields: [area_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "locations_ibfk_2")
+  organizations          organizations?           @relation(fields: [organization_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "locations_ibfk_3")
+  users                  users                    @relation(fields: [created_by], references: [id], onUpdate: NoAction, map: "locations_ibfk_4")
+  media_files            media_files?             @relation(fields: [media_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "locations_ibfk_5")
+  support_pledges        support_pledges[]
+
+  @@index([area_id], map: "area_id")
+  @@index([category_id], map: "category_id")
+  @@index([created_by], map: "created_by")
+  @@index([media_id], map: "media_id")
+  @@index([organization_id], map: "organization_id")
+}
+
+model media_files {
+  id                                                       BigInt                   @id @default(autoincrement()) @db.UnsignedBigInt
+  uploaded_by                                              BigInt                   @db.UnsignedBigInt
+  original_name                                            String                   @db.VarChar(255)
+  storage_key                                              String                   @unique(map: "storage_key") @db.VarChar(500)
+  storage_provider                                         String                   @db.VarChar(50)
+  mime_type                                                String                   @db.VarChar(100)
+  file_size                                                BigInt                   @db.UnsignedBigInt
+  visibility                                               media_files_visibility   @default(PRIVATE)
+  status                                                   String                   @default("PENDING") @db.VarChar(30)
+  deleted_at                                               DateTime?
+  created_at                                               DateTime                 @default(now())
+  campaign_media                                           campaign_media?
+  campaign_reports                                         campaign_reports[]
+  campaign_updates                                         campaign_updates[]
+  community_groups_community_groups_avatar_idTomedia_files community_groups[]       @relation("community_groups_avatar_idTomedia_files")
+  community_groups_community_groups_cover_idTomedia_files  community_groups[]       @relation("community_groups_cover_idTomedia_files")
+  handover_media                                           handover_media[]
+  incident_media                                           incident_media[]
+  incident_updates                                         incident_updates[]
+  locations                                                locations[]
+  users                                                    users                    @relation(fields: [uploaded_by], references: [id], onUpdate: NoAction, map: "media_files_ibfk_1")
+  message_attachments                                      message_attachments[]
+  organizations_organizations_logo_idTomedia_files         organizations[]          @relation("organizations_logo_idTomedia_files")
+  organizations_organizations_cover_idTomedia_files        organizations[]          @relation("organizations_cover_idTomedia_files")
+  post_media                                               post_media[]
+  resource_images                                          resource_images[]
+  support_request_media                                    support_request_media[]
+  support_requests                                         support_requests[]
+  support_updates                                          support_updates[]
+  user_profiles_user_profiles_avatar_idTomedia_files       user_profiles[]          @relation("user_profiles_avatar_idTomedia_files")
+  user_profiles_user_profiles_cover_idTomedia_files        user_profiles[]          @relation("user_profiles_cover_idTomedia_files")
+  verification_documents                                   verification_documents[]
+  volunteer_task_updates                                   volunteer_task_updates[]
+
+  @@index([uploaded_by], map: "uploaded_by")
+}
+
+model message_attachments {
+  message_id  BigInt      @db.UnsignedBigInt
+  media_id    BigInt      @db.UnsignedBigInt
+  created_at  DateTime    @default(now())
+  messages    messages    @relation(fields: [message_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "message_attachments_ibfk_1")
+  media_files media_files @relation(fields: [media_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "message_attachments_ibfk_2")
+
+  @@id([message_id, media_id])
+  @@index([media_id], map: "media_id")
+}
+
+model message_reports {
+  id                   BigInt                 @id @default(autoincrement()) @db.UnsignedBigInt
+  message_id           BigInt                 @db.UnsignedBigInt
+  conversation_id      BigInt                 @db.UnsignedBigInt
+  reporter_id          BigInt                 @db.UnsignedBigInt
+  reviewed_by          BigInt?                @db.UnsignedBigInt
+  reason               String                 @db.Text
+  status               message_reports_status @default(PENDING)
+  review_note          String?                @db.Text
+  reviewed_at          DateTime?
+  created_at           DateTime               @default(now())
+  appeals              appeals[]
+  messages             messages               @relation(fields: [message_id, conversation_id], references: [id, conversation_id], onDelete: NoAction, onUpdate: NoAction, map: "message_reports_ibfk_1")
+  conversation_members conversation_members   @relation(fields: [conversation_id, reporter_id], references: [conversation_id, user_id], onDelete: NoAction, onUpdate: NoAction, map: "message_reports_ibfk_2")
+  users                users?                 @relation(fields: [reviewed_by], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "message_reports_ibfk_3")
+
+  @@unique([message_id, reporter_id], map: "message_id_2")
+  @@index([conversation_id, reporter_id], map: "conversation_id")
+  @@index([message_id, conversation_id], map: "message_id")
+  @@index([reviewed_by], map: "reviewed_by")
+  @@index([status, created_at], map: "status")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model messages {
+  id                      BigInt                    @id @default(autoincrement()) @db.UnsignedBigInt
+  conversation_id         BigInt                    @db.UnsignedBigInt
+  sender_id               BigInt                    @db.UnsignedBigInt
+  message_type            messages_message_type     @default(TEXT)
+  content                 String?                   @db.Text
+  reply_to_id             BigInt?                   @db.UnsignedBigInt
+  edited_at               DateTime?
+  deleted_at              DateTime?
+  created_at              DateTime                  @default(now())
+  message_attachments     message_attachments[]
+  message_reactions       message_reactions[]
+  message_reports         message_reports[]
+  message_user_visibility message_user_visibility[]
+  conversation_members    conversation_members      @relation(fields: [conversation_id, sender_id], references: [conversation_id, user_id], onDelete: NoAction, onUpdate: NoAction, map: "messages_ibfk_1")
+  messages                messages?                 @relation("messagesTomessages", fields: [reply_to_id, conversation_id], references: [id, conversation_id], onDelete: NoAction, onUpdate: NoAction, map: "messages_ibfk_2")
+  other_messages          messages[]                @relation("messagesTomessages")
+
+  @@unique([id, conversation_id], map: "id")
+  @@index([conversation_id, sender_id], map: "conversation_id")
+  @@index([conversation_id, id], map: "conversation_id_2")
+  @@index([reply_to_id, conversation_id], map: "reply_to_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model moderation_logs {
+  id                 BigInt              @id @default(autoincrement()) @db.UnsignedBigInt
+  moderator_id       BigInt              @db.UnsignedBigInt
+  report_id          BigInt?             @db.UnsignedBigInt
+  post_id            BigInt?             @db.UnsignedBigInt
+  comment_id         BigInt?             @db.UnsignedBigInt
+  support_request_id BigInt?             @db.UnsignedBigInt
+  resource_id        BigInt?             @db.UnsignedBigInt
+  campaign_id        BigInt?             @db.UnsignedBigInt
+  action             String              @db.VarChar(50)
+  reason             String?             @db.Text
+  created_at         DateTime            @default(now())
+  appeals            appeals[]
+  users              users               @relation(fields: [moderator_id], references: [id], onUpdate: NoAction, map: "moderation_logs_ibfk_1")
+  reports            reports?            @relation(fields: [report_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "moderation_logs_ibfk_2")
+  posts              posts?              @relation(fields: [post_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "moderation_logs_ibfk_3")
+  comments           comments?           @relation(fields: [comment_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "moderation_logs_ibfk_4")
+  support_requests   support_requests?   @relation(fields: [support_request_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "moderation_logs_ibfk_5")
+  donation_resources donation_resources? @relation(fields: [resource_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "moderation_logs_ibfk_6")
+  campaigns          campaigns?          @relation(fields: [campaign_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "moderation_logs_ibfk_7")
+
+  @@index([campaign_id], map: "campaign_id")
+  @@index([comment_id], map: "comment_id")
+  @@index([moderator_id], map: "moderator_id")
+  @@index([post_id], map: "post_id")
+  @@index([report_id], map: "report_id")
+  @@index([resource_id], map: "resource_id")
+  @@index([support_request_id], map: "support_request_id")
+}
+
+model notification_settings {
+  id             BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id        BigInt   @unique(map: "user_id") @db.UnsignedBigInt
+  email_enabled  Boolean  @default(true)
+  push_enabled   Boolean  @default(true)
+  in_app_enabled Boolean  @default(true)
+  created_at     DateTime @default(now())
+  users          users    @relation(fields: [user_id], references: [id], onUpdate: NoAction, map: "notification_settings_ibfk_1")
+}
+
+model notifications {
+  id         BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id    BigInt    @db.UnsignedBigInt
+  type       String    @db.VarChar(50)
+  title      String    @db.VarChar(200)
+  body       String?   @db.Text
+  payload    Json?
+  read_at    DateTime?
+  created_at DateTime  @default(now())
+  users      users     @relation(fields: [user_id], references: [id], onUpdate: NoAction, map: "notifications_ibfk_1")
+
+  @@index([user_id], map: "user_id")
+}
+
+model organization_members {
+  id              BigInt                           @id @default(autoincrement()) @db.UnsignedBigInt
+  organization_id BigInt                           @db.UnsignedBigInt
+  user_id         BigInt                           @db.UnsignedBigInt
+  member_role     organization_members_member_role @default(MEMBER)
+  status          String                           @default("PENDING") @db.VarChar(30)
+  created_at      DateTime                         @default(now())
+  organizations   organizations                    @relation(fields: [organization_id], references: [id], onUpdate: NoAction, map: "organization_members_ibfk_1")
+  users           users                            @relation(fields: [user_id], references: [id], onUpdate: NoAction, map: "organization_members_ibfk_2")
+
+  @@unique([organization_id, user_id], map: "organization_id")
+  @@index([user_id], map: "user_id")
+}
+
+model organization_verifications {
+  id                     BigInt                   @id @default(autoincrement()) @db.UnsignedBigInt
+  organization_id        BigInt                   @db.UnsignedBigInt
+  reviewed_by            BigInt?                  @db.UnsignedBigInt
+  status                 String                   @default("PENDING") @db.VarChar(30)
+  review_note            String?                  @db.Text
+  reviewed_at            DateTime?
+  expires_at             DateTime?
+  created_at             DateTime                 @default(now())
+  organizations          organizations            @relation(fields: [organization_id], references: [id], onUpdate: NoAction, map: "organization_verifications_ibfk_1")
+  users                  users?                   @relation(fields: [reviewed_by], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "organization_verifications_ibfk_2")
+  verification_documents verification_documents[]
+
+  @@index([organization_id], map: "organization_id")
+  @@index([reviewed_by], map: "reviewed_by")
+}
+
+model organizations {
+  id                                              BigInt                       @id @default(autoincrement()) @db.UnsignedBigInt
+  created_by                                      BigInt                       @db.UnsignedBigInt
+  name                                            String                       @db.VarChar(200)
+  description                                     String?                      @db.Text
+  address                                         String?                      @db.VarChar(500)
+  contact_email                                   String?                      @db.VarChar(255)
+  contact_phone                                   String?                      @db.VarChar(20)
+  logo_id                                         BigInt?                      @db.UnsignedBigInt
+  cover_id                                        BigInt?                      @db.UnsignedBigInt
+  area_id                                         BigInt?                      @db.UnsignedBigInt
+  status                                          String                       @default("PENDING") @db.VarChar(30)
+  created_at                                      DateTime                     @default(now())
+  updated_at                                      DateTime                     @default(now())
+  campaigns                                       campaigns[]
+  donation_resources                              donation_resources[]
+  locations                                       locations[]
+  organization_followers                          organization_followers[]
+  organization_members                            organization_members[]
+  organization_verifications                      organization_verifications[]
+  users                                           users                        @relation(fields: [created_by], references: [id], onUpdate: NoAction, map: "organizations_ibfk_1")
+  media_files_organizations_logo_idTomedia_files  media_files?                 @relation("organizations_logo_idTomedia_files", fields: [logo_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "organizations_ibfk_2")
+  media_files_organizations_cover_idTomedia_files media_files?                 @relation("organizations_cover_idTomedia_files", fields: [cover_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "organizations_ibfk_3")
+  administrative_areas                            administrative_areas?        @relation(fields: [area_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "organizations_ibfk_4")
+  posts                                           posts[]
+  support_assignments                             support_assignments[]
+  support_pledges                                 support_pledges[]
+  volunteer_tasks                                 volunteer_tasks[]
+
+  @@index([area_id], map: "area_id")
+  @@index([cover_id], map: "cover_id")
+  @@index([created_by], map: "created_by")
+  @@index([logo_id], map: "logo_id")
+}
+
+model permissions {
+  id               BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  code             String             @unique(map: "code") @db.VarChar(100)
+  name             String             @db.VarChar(150)
+  module           String             @db.VarChar(100)
+  description      String?            @db.VarChar(500)
+  created_at       DateTime           @default(now())
+  role_permissions role_permissions[]
+}
+
+model post_categories {
+  id          BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  name        String   @unique(map: "name") @db.VarChar(150)
+  description String?  @db.Text
+  is_active   Boolean  @default(true)
+  created_at  DateTime @default(now())
+  posts       posts[]
+}
+
+model post_likes {
+  id         BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  post_id    BigInt   @db.UnsignedBigInt
+  user_id    BigInt   @db.UnsignedBigInt
+  created_at DateTime @default(now())
+  posts      posts    @relation(fields: [post_id], references: [id], onUpdate: NoAction, map: "post_likes_ibfk_1")
+  users      users    @relation(fields: [user_id], references: [id], onUpdate: NoAction, map: "post_likes_ibfk_2")
+
+  @@unique([post_id, user_id], map: "post_id")
+  @@index([user_id], map: "user_id")
+}
+
+model post_media {
+  id          BigInt      @id @default(autoincrement()) @db.UnsignedBigInt
+  post_id     BigInt      @db.UnsignedBigInt
+  media_id    BigInt      @db.UnsignedBigInt
+  sort_order  Int         @default(0) @db.UnsignedInt
+  created_at  DateTime    @default(now())
+  posts       posts       @relation(fields: [post_id], references: [id], onUpdate: NoAction, map: "post_media_ibfk_1")
+  media_files media_files @relation(fields: [media_id], references: [id], onUpdate: NoAction, map: "post_media_ibfk_2")
+
+  @@unique([post_id, media_id], map: "post_id")
+  @@index([media_id], map: "media_id")
+}
+
+model post_saves {
+  id         BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  post_id    BigInt   @db.UnsignedBigInt
+  user_id    BigInt   @db.UnsignedBigInt
+  created_at DateTime @default(now())
+  posts      posts    @relation(fields: [post_id], references: [id], onUpdate: NoAction, map: "post_saves_ibfk_1")
+  users      users    @relation(fields: [user_id], references: [id], onUpdate: NoAction, map: "post_saves_ibfk_2")
+
+  @@unique([post_id, user_id], map: "post_id")
+  @@index([user_id], map: "user_id")
+}
+
+model post_shares {
+  id         BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  post_id    BigInt   @db.UnsignedBigInt
+  user_id    BigInt   @db.UnsignedBigInt
+  caption    String?  @db.Text
+  created_at DateTime @default(now())
+  posts      posts    @relation(fields: [post_id], references: [id], onUpdate: NoAction, map: "post_shares_ibfk_1")
+  users      users    @relation(fields: [user_id], references: [id], onUpdate: NoAction, map: "post_shares_ibfk_2")
+
+  @@index([post_id], map: "post_id")
+  @@index([user_id], map: "user_id")
+}
+
+model posts {
+  id                    BigInt                  @id @default(autoincrement()) @db.UnsignedBigInt
+  author_id             BigInt                  @db.UnsignedBigInt
+  organization_id       BigInt?                 @db.UnsignedBigInt
+  group_id              BigInt?                 @db.UnsignedBigInt
+  category_id           BigInt                  @db.UnsignedBigInt
+  title                 String                  @db.VarChar(200)
+  content               String                  @db.Text
+  area_id               BigInt?                 @db.UnsignedBigInt
+  status                String                  @default("PENDING") @db.VarChar(30)
+  deleted_at            DateTime?
+  created_at            DateTime                @default(now())
+  updated_at            DateTime                @default(now())
+  shared_post_id        BigInt?                 @db.UnsignedBigInt
+  ai_classifications    ai_classifications[]
+  comments              comments[]
+  group_content_reports group_content_reports[]
+  group_post_controls   group_post_controls?
+  moderation_logs       moderation_logs[]
+  post_likes            post_likes[]
+  post_media            post_media[]
+  post_saves            post_saves[]
+  post_shares           post_shares[]
+  community_groups      community_groups?       @relation(fields: [group_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "fk_posts_group")
+  posts                 posts?                  @relation("postsToposts", fields: [shared_post_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "fk_posts_shared_post")
+  other_posts           posts[]                 @relation("postsToposts")
+  users                 users                   @relation(fields: [author_id], references: [id], onUpdate: NoAction, map: "posts_ibfk_1")
+  organizations         organizations?          @relation(fields: [organization_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "posts_ibfk_2")
+  post_categories       post_categories         @relation(fields: [category_id], references: [id], onUpdate: NoAction, map: "posts_ibfk_3")
+  administrative_areas  administrative_areas?   @relation(fields: [area_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "posts_ibfk_4")
+  reports               reports[]
+
+  @@index([area_id], map: "area_id")
+  @@index([author_id], map: "author_id")
+  @@index([category_id], map: "category_id")
+  @@index([organization_id], map: "organization_id")
+  @@index([status], map: "status")
+  @@index([group_id, status, deleted_at, id], map: "idx_posts_group_feed")
+  @@index([shared_post_id], map: "idx_posts_shared_post")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model reports {
+  id                 BigInt              @id @default(autoincrement()) @db.UnsignedBigInt
+  reporter_id        BigInt              @db.UnsignedBigInt
+  post_id            BigInt?             @db.UnsignedBigInt
+  comment_id         BigInt?             @db.UnsignedBigInt
+  support_request_id BigInt?             @db.UnsignedBigInt
+  resource_id        BigInt?             @db.UnsignedBigInt
+  campaign_id        BigInt?             @db.UnsignedBigInt
+  reason             String              @db.Text
+  status             String              @default("PENDING") @db.VarChar(30)
+  created_at         DateTime            @default(now())
+  moderation_logs    moderation_logs[]
+  users              users               @relation(fields: [reporter_id], references: [id], onUpdate: NoAction, map: "reports_ibfk_1")
+  posts              posts?              @relation(fields: [post_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "reports_ibfk_2")
+  comments           comments?           @relation(fields: [comment_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "reports_ibfk_3")
+  support_requests   support_requests?   @relation(fields: [support_request_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "reports_ibfk_4")
+  donation_resources donation_resources? @relation(fields: [resource_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "reports_ibfk_5")
+  campaigns          campaigns?          @relation(fields: [campaign_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "reports_ibfk_6")
+
+  @@index([campaign_id], map: "campaign_id")
+  @@index([comment_id], map: "comment_id")
+  @@index([post_id], map: "post_id")
+  @@index([reporter_id], map: "reporter_id")
+  @@index([resource_id], map: "resource_id")
+  @@index([support_request_id], map: "support_request_id")
+}
+
+model resource_categories {
+  id                    BigInt                  @id @default(autoincrement()) @db.UnsignedBigInt
+  name                  String                  @unique(map: "name") @db.VarChar(150)
+  description           String?                 @db.Text
+  is_active             Boolean                 @default(true)
+  created_at            DateTime                @default(now())
+  donation_resources    donation_resources[]
+  support_request_items support_request_items[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model resource_handovers {
+  id                     BigInt                   @id @default(autoincrement()) @db.UnsignedBigInt
+  resource_request_id    BigInt?                  @db.UnsignedBigInt
+  quantity               Decimal?                 @db.Decimal(12, 3)
+  private_address        String?                  @db.VarChar(500)
+  scheduled_at           DateTime?
+  donor_confirmed_at     DateTime?
+  receiver_confirmed_at  DateTime?
+  status                 String                   @default("PENDING") @db.VarChar(30)
+  created_at             DateTime                 @default(now())
+  updated_at             DateTime                 @default(now())
+  support_pledge_id      BigInt?                  @db.UnsignedBigInt
+  coordinator_id         BigInt?                  @db.UnsignedBigInt
+  actual_started_at      DateTime?
+  actual_ended_at        DateTime?
+  receipt_code           String?                  @unique(map: "uq_rh_receipt_code") @db.VarChar(64)
+  finalized_at           DateTime?
+  conversations          conversations[]
+  handover_appointments  handover_appointments[]
+  handover_confirmations handover_confirmations[]
+  handover_items         handover_items[]
+  handover_media         handover_media[]
+  users                  users?                   @relation(fields: [coordinator_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_rh_coordinator")
+  support_pledges        support_pledges?         @relation(fields: [support_pledge_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_rh_support_pledge")
+  resource_requests      resource_requests?       @relation(fields: [resource_request_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "resource_handovers_ibfk_1")
+
+  @@index([coordinator_id], map: "fk_rh_coordinator")
+  @@index([support_pledge_id], map: "fk_rh_support_pledge")
+  @@index([resource_request_id], map: "resource_request_id")
+}
+
+model resource_history {
+  id                 BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  resource_id        BigInt             @db.UnsignedBigInt
+  actor_id           BigInt             @db.UnsignedBigInt
+  action             String             @db.VarChar(50)
+  quantity_delta     Decimal?           @db.Decimal(12, 3)
+  details            Json?
+  created_at         DateTime           @default(now())
+  donation_resources donation_resources @relation(fields: [resource_id], references: [id], onUpdate: NoAction, map: "resource_history_ibfk_1")
+  users              users              @relation(fields: [actor_id], references: [id], onUpdate: NoAction, map: "resource_history_ibfk_2")
+
+  @@index([actor_id], map: "actor_id")
+  @@index([resource_id], map: "resource_id")
+}
+
+model resource_images {
+  id                 BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  resource_id        BigInt             @db.UnsignedBigInt
+  media_id           BigInt             @db.UnsignedBigInt
+  created_at         DateTime           @default(now())
+  donation_resources donation_resources @relation(fields: [resource_id], references: [id], onUpdate: NoAction, map: "resource_images_ibfk_1")
+  media_files        media_files        @relation(fields: [media_id], references: [id], onUpdate: NoAction, map: "resource_images_ibfk_2")
+
+  @@unique([resource_id, media_id], map: "resource_id")
+  @@index([media_id], map: "media_id")
+}
+
+/// Each Resource has at least one line after migration 004. Legacy quantity is retained as one line.
+model resource_package_items {
+  id                     BigInt                   @id @default(autoincrement()) @db.UnsignedBigInt
+  resource_id            BigInt                   @db.UnsignedBigInt
+  sort_order             Int                      @db.UnsignedSmallInt
+  name                   String                   @db.VarChar(200)
+  unit                   String                   @db.VarChar(30)
+  quantity               Decimal                  @db.Decimal(12, 3)
+  created_at             DateTime                 @default(now())
+  updated_at             DateTime                 @default(now())
+  donation_resources     donation_resources       @relation(fields: [resource_id], references: [id], onUpdate: Restrict, map: "fk_rpi_resource")
+  resource_request_items resource_request_items[]
+
+  @@unique([resource_id, sort_order], map: "uq_rpi_resource_order")
+  @@unique([id, resource_id], map: "uq_rpi_id_resource")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model resource_requests {
+  id                     BigInt                   @id @default(autoincrement()) @db.UnsignedBigInt
+  resource_id            BigInt                   @db.UnsignedBigInt
+  requester_id           BigInt                   @db.UnsignedBigInt
+  quantity               Decimal                  @db.Decimal(12, 3)
+  message                String?                  @db.Text
+  status                 String                   @default("PENDING") @db.VarChar(30)
+  created_at             DateTime                 @default(now())
+  updated_at             DateTime                 @default(now())
+  aid_agreements         aid_agreements?
+  conversations          conversations[]
+  resource_handovers     resource_handovers[]
+  resource_request_items resource_request_items[]
+  donation_resources     donation_resources       @relation(fields: [resource_id], references: [id], onUpdate: NoAction, map: "resource_requests_ibfk_1")
+  users                  users                    @relation(fields: [requester_id], references: [id], onUpdate: NoAction, map: "resource_requests_ibfk_2")
+
+  @@unique([id, resource_id], map: "uq_rr_id_resource")
+  @@index([requester_id], map: "requester_id")
+  @@index([resource_id], map: "resource_id")
+}
+
+model role_permissions {
+  id            BigInt      @id @default(autoincrement()) @db.UnsignedBigInt
+  role_id       BigInt      @db.UnsignedBigInt
+  permission_id BigInt      @db.UnsignedBigInt
+  created_at    DateTime    @default(now())
+  roles         roles       @relation(fields: [role_id], references: [id], onUpdate: NoAction, map: "role_permissions_ibfk_1")
+  permissions   permissions @relation(fields: [permission_id], references: [id], onUpdate: NoAction, map: "role_permissions_ibfk_2")
+
+  @@unique([role_id, permission_id], map: "role_id")
+  @@index([permission_id], map: "permission_id")
+}
+
+model roles {
+  id               BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  code             String             @unique(map: "code") @db.VarChar(50)
+  name             String             @db.VarChar(100)
+  description      String?            @db.VarChar(500)
+  is_active        Boolean            @default(true)
+  created_at       DateTime           @default(now())
+  updated_at       DateTime           @default(now())
+  role_permissions role_permissions[]
+  user_roles       user_roles[]
+}
+
+model skills {
+  id               BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  name             String             @unique(map: "name") @db.VarChar(150)
+  description      String?            @db.Text
+  is_active        Boolean            @default(true)
+  created_at       DateTime           @default(now())
+  volunteer_skills volunteer_skills[]
+}
+
+model sponsor_profiles {
+  id                 BigInt               @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id            BigInt               @unique(map: "user_id") @db.UnsignedBigInt
+  name               String               @db.VarChar(200)
+  description        String?              @db.Text
+  contact_info       String?              @db.VarChar(255)
+  status             String               @default("PENDING") @db.VarChar(30)
+  created_at         DateTime             @default(now())
+  donation_resources donation_resources[]
+  users              users                @relation(fields: [user_id], references: [id], onUpdate: NoAction, map: "sponsor_profiles_ibfk_1")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model support_assignments {
+  id                                           BigInt           @id @default(autoincrement()) @db.UnsignedBigInt
+  support_request_id                           BigInt           @db.UnsignedBigInt
+  assignee_id                                  BigInt?          @db.UnsignedBigInt
+  organization_id                              BigInt?          @db.UnsignedBigInt
+  assigned_by                                  BigInt           @db.UnsignedBigInt
+  status                                       String           @default("PENDING") @db.VarChar(30)
+  created_at                                   DateTime         @default(now())
+  support_requests                             support_requests @relation(fields: [support_request_id], references: [id], onUpdate: NoAction, map: "support_assignments_ibfk_1")
+  users_support_assignments_assignee_idTousers users?           @relation("support_assignments_assignee_idTousers", fields: [assignee_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "support_assignments_ibfk_2")
+  organizations                                organizations?   @relation(fields: [organization_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "support_assignments_ibfk_3")
+  users_support_assignments_assigned_byTousers users            @relation("support_assignments_assigned_byTousers", fields: [assigned_by], references: [id], onUpdate: NoAction, map: "support_assignments_ibfk_4")
+
+  @@index([assigned_by], map: "assigned_by")
+  @@index([assignee_id], map: "assignee_id")
+  @@index([organization_id], map: "organization_id")
+  @@index([support_request_id], map: "support_request_id")
+}
+
+model support_categories {
+  id               BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  name             String             @unique(map: "name") @db.VarChar(150)
+  description      String?            @db.Text
+  is_active        Boolean            @default(true)
+  created_at       DateTime           @default(now())
+  support_requests support_requests[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model support_confirmations {
+  id                 BigInt           @id @default(autoincrement()) @db.UnsignedBigInt
+  support_request_id BigInt           @db.UnsignedBigInt
+  confirmed_by       BigInt           @db.UnsignedBigInt
+  is_received        Boolean
+  feedback           String?          @db.Text
+  rating             Int?             @db.UnsignedTinyInt
+  created_at         DateTime         @default(now())
+  support_requests   support_requests @relation(fields: [support_request_id], references: [id], onUpdate: NoAction, map: "support_confirmations_ibfk_1")
+  users              users            @relation(fields: [confirmed_by], references: [id], onUpdate: NoAction, map: "support_confirmations_ibfk_2")
+
+  @@index([confirmed_by], map: "confirmed_by")
+  @@index([support_request_id], map: "support_request_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model support_pledge_items {
+  id                    BigInt                @id @default(autoincrement()) @db.UnsignedBigInt
+  pledge_id             BigInt                @db.UnsignedBigInt
+  support_request_id    BigInt                @db.UnsignedBigInt
+  request_item_id       BigInt                @db.UnsignedBigInt
+  quantity_pledged      Decimal               @db.Decimal(12, 3)
+  condition_note        String?               @db.VarChar(500)
+  created_at            DateTime              @default(now())
+  quantity_completed    Decimal?              @db.Decimal(12, 3)
+  handover_items        handover_items[]
+  support_pledges       support_pledges       @relation(fields: [pledge_id, support_request_id], references: [id, support_request_id], onDelete: NoAction, onUpdate: NoAction, map: "support_pledge_items_ibfk_1")
+  support_request_items support_request_items @relation(fields: [request_item_id, support_request_id], references: [id, support_request_id], onDelete: NoAction, onUpdate: NoAction, map: "support_pledge_items_ibfk_2")
+
+  @@unique([pledge_id, request_item_id], map: "pledge_id_2")
+  @@index([pledge_id, support_request_id], map: "pledge_id")
+  @@index([request_item_id, support_request_id], map: "request_item_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model support_pledges {
+  id                                       BigInt                 @id @default(autoincrement()) @db.UnsignedBigInt
+  support_request_id                       BigInt                 @db.UnsignedBigInt
+  pledger_id                               BigInt                 @db.UnsignedBigInt
+  organization_id                          BigInt?                @db.UnsignedBigInt
+  reviewed_by                              BigInt?                @db.UnsignedBigInt
+  message                                  String?                @db.Text
+  preferred_start_at                       DateTime?
+  preferred_end_at                         DateTime?
+  preferred_location_id                    BigInt?                @db.UnsignedBigInt
+  commitment_accepted_at                   DateTime?
+  commitment_version                       String?                @db.VarChar(30)
+  status                                   support_pledges_status @default(PENDING)
+  review_note                              String?                @db.Text
+  reviewed_at                              DateTime?
+  created_at                               DateTime               @default(now())
+  updated_at                               DateTime               @default(now())
+  aid_agreements                           aid_agreements?
+  resource_handovers                       resource_handovers[]
+  support_pledge_items                     support_pledge_items[]
+  support_requests                         support_requests       @relation(fields: [support_request_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "support_pledges_ibfk_1")
+  users_support_pledges_pledger_idTousers  users                  @relation("support_pledges_pledger_idTousers", fields: [pledger_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "support_pledges_ibfk_2")
+  organizations                            organizations?         @relation(fields: [organization_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "support_pledges_ibfk_3")
+  users_support_pledges_reviewed_byTousers users?                 @relation("support_pledges_reviewed_byTousers", fields: [reviewed_by], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "support_pledges_ibfk_4")
+  locations                                locations?             @relation(fields: [preferred_location_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "support_pledges_ibfk_5")
+
+  @@unique([id, support_request_id], map: "id")
+  @@index([organization_id], map: "organization_id")
+  @@index([pledger_id, status], map: "pledger_id")
+  @@index([preferred_location_id], map: "preferred_location_id")
+  @@index([reviewed_by], map: "reviewed_by")
+  @@index([support_request_id, status], map: "support_request_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model support_request_items {
+  id                   BigInt                 @id @default(autoincrement()) @db.UnsignedBigInt
+  support_request_id   BigInt                 @db.UnsignedBigInt
+  resource_category_id BigInt?                @db.UnsignedBigInt
+  name                 String                 @db.VarChar(200)
+  unit                 String                 @db.VarChar(30)
+  quantity_needed      Decimal                @db.Decimal(12, 3)
+  quantity_reserved    Decimal                @default(0.000) @db.Decimal(12, 3)
+  quantity_received    Decimal                @default(0.000) @db.Decimal(12, 3)
+  description          String?                @db.Text
+  created_at           DateTime               @default(now())
+  updated_at           DateTime               @default(now())
+  support_pledge_items support_pledge_items[]
+  support_requests     support_requests       @relation(fields: [support_request_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "support_request_items_ibfk_1")
+  resource_categories  resource_categories?   @relation(fields: [resource_category_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "support_request_items_ibfk_2")
+
+  @@unique([id, support_request_id], map: "id")
+  @@index([resource_category_id], map: "resource_category_id")
+  @@index([support_request_id], map: "support_request_id")
+}
+
+model support_request_media {
+  support_request_id BigInt           @db.UnsignedBigInt
+  media_id           BigInt           @db.UnsignedBigInt
+  sort_order         Int              @default(0) @db.UnsignedSmallInt
+  created_at         DateTime         @default(now())
+  support_requests   support_requests @relation(fields: [support_request_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "support_request_media_ibfk_1")
+  media_files        media_files      @relation(fields: [media_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "support_request_media_ibfk_2")
+
+  @@id([support_request_id, media_id])
+  @@index([media_id], map: "media_id")
+}
+
+model support_requests {
+  id                                         BigInt                    @id @default(autoincrement()) @db.UnsignedBigInt
+  requester_id                               BigInt                    @db.UnsignedBigInt
+  category_id                                BigInt                    @db.UnsignedBigInt
+  area_id                                    BigInt?                   @db.UnsignedBigInt
+  title                                      String                    @db.VarChar(200)
+  description                                String                    @db.Text
+  priority                                   support_requests_priority @default(NORMAL)
+  private_address                            String?                   @db.VarChar(500)
+  private_contact                            String?                   @db.VarChar(255)
+  needed_at                                  DateTime?
+  media_id                                   BigInt?                   @db.UnsignedBigInt
+  status                                     String                    @default("PENDING") @db.VarChar(30)
+  reviewed_by                                BigInt?                   @db.UnsignedBigInt
+  created_at                                 DateTime                  @default(now())
+  updated_at                                 DateTime                  @default(now())
+  workflow_version                           Int                       @default(1) @db.UnsignedTinyInt
+  ai_classifications                         ai_classifications[]
+  aid_social_interactions                    aid_social_interactions[]
+  conversations                              conversations[]
+  moderation_logs                            moderation_logs[]
+  reports                                    reports[]
+  support_assignments                        support_assignments[]
+  support_confirmations                      support_confirmations[]
+  support_pledges                            support_pledges[]
+  support_request_items                      support_request_items[]
+  support_request_media                      support_request_media[]
+  users_support_requests_requester_idTousers users                     @relation("support_requests_requester_idTousers", fields: [requester_id], references: [id], onUpdate: NoAction, map: "support_requests_ibfk_1")
+  support_categories                         support_categories        @relation(fields: [category_id], references: [id], onUpdate: NoAction, map: "support_requests_ibfk_2")
+  administrative_areas                       administrative_areas?     @relation(fields: [area_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "support_requests_ibfk_3")
+  media_files                                media_files?              @relation(fields: [media_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "support_requests_ibfk_4")
+  users_support_requests_reviewed_byTousers  users?                    @relation("support_requests_reviewed_byTousers", fields: [reviewed_by], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "support_requests_ibfk_5")
+  support_updates                            support_updates[]
+  volunteer_tasks                            volunteer_tasks[]
+
+  @@index([area_id], map: "area_id")
+  @@index([category_id], map: "category_id")
+  @@index([media_id], map: "media_id")
+  @@index([requester_id], map: "requester_id")
+  @@index([reviewed_by], map: "reviewed_by")
+}
+
+model support_updates {
+  id                 BigInt           @id @default(autoincrement()) @db.UnsignedBigInt
+  support_request_id BigInt           @db.UnsignedBigInt
+  author_id          BigInt           @db.UnsignedBigInt
+  content            String           @db.Text
+  media_id           BigInt?          @db.UnsignedBigInt
+  created_at         DateTime         @default(now())
+  support_requests   support_requests @relation(fields: [support_request_id], references: [id], onUpdate: NoAction, map: "support_updates_ibfk_1")
+  users              users            @relation(fields: [author_id], references: [id], onUpdate: NoAction, map: "support_updates_ibfk_2")
+  media_files        media_files?     @relation(fields: [media_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "support_updates_ibfk_3")
+
+  @@index([author_id], map: "author_id")
+  @@index([media_id], map: "media_id")
+  @@index([support_request_id], map: "support_request_id")
+}
+
+model system_settings {
+  id            BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  setting_key   String   @unique(map: "setting_key") @db.VarChar(100)
+  setting_value Json
+  updated_by    BigInt?  @db.UnsignedBigInt
+  created_at    DateTime @default(now())
+  updated_at    DateTime @default(now())
+  users         users?   @relation(fields: [updated_by], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "system_settings_ibfk_1")
+
+  @@index([updated_by], map: "updated_by")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model user_blocks {
+  id                                  BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  blocker_id                          BigInt   @db.UnsignedBigInt
+  blocked_id                          BigInt   @db.UnsignedBigInt
+  created_at                          DateTime @default(now())
+  users_user_blocks_blocker_idTousers users    @relation("user_blocks_blocker_idTousers", fields: [blocker_id], references: [id], onUpdate: NoAction, map: "user_blocks_ibfk_1")
+  users_user_blocks_blocked_idTousers users    @relation("user_blocks_blocked_idTousers", fields: [blocked_id], references: [id], onUpdate: NoAction, map: "user_blocks_ibfk_2")
+
+  @@unique([blocker_id, blocked_id], map: "blocker_id")
+  @@index([blocked_id], map: "blocked_id")
+}
+
+model user_profiles {
+  user_id                                          BigInt                           @id @db.UnsignedBigInt
+  full_name                                        String                           @db.VarChar(150)
+  display_name                                     String?                          @db.VarChar(100)
+  bio                                              String?                          @db.Text
+  avatar_id                                        BigInt?                          @db.UnsignedBigInt
+  cover_id                                         BigInt?                          @db.UnsignedBigInt
+  area_id                                          BigInt?                          @db.UnsignedBigInt
+  profile_visibility                               user_profiles_profile_visibility @default(PRIVATE)
+  created_at                                       DateTime                         @default(now())
+  updated_at                                       DateTime                         @default(now())
+  user_profile_details                             user_profile_details?
+  users                                            users                            @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "user_profiles_ibfk_1")
+  media_files_user_profiles_avatar_idTomedia_files media_files?                     @relation("user_profiles_avatar_idTomedia_files", fields: [avatar_id], references: [id], onUpdate: NoAction, map: "user_profiles_ibfk_2")
+  media_files_user_profiles_cover_idTomedia_files  media_files?                     @relation("user_profiles_cover_idTomedia_files", fields: [cover_id], references: [id], onUpdate: NoAction, map: "user_profiles_ibfk_3")
+  administrative_areas                             administrative_areas?            @relation(fields: [area_id], references: [id], onUpdate: NoAction, map: "user_profiles_ibfk_4")
+
+  @@index([area_id], map: "area_id")
+  @@index([avatar_id], map: "avatar_id")
+  @@index([cover_id], map: "cover_id")
+}
+
+model user_roles {
+  id                                  BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id                             BigInt   @db.UnsignedBigInt
+  role_id                             BigInt   @db.UnsignedBigInt
+  assigned_by                         BigInt?  @db.UnsignedBigInt
+  created_at                          DateTime @default(now())
+  users_user_roles_user_idTousers     users    @relation("user_roles_user_idTousers", fields: [user_id], references: [id], onUpdate: NoAction, map: "user_roles_ibfk_1")
+  roles                               roles    @relation(fields: [role_id], references: [id], onUpdate: NoAction, map: "user_roles_ibfk_2")
+  users_user_roles_assigned_byTousers users?   @relation("user_roles_assigned_byTousers", fields: [assigned_by], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "user_roles_ibfk_3")
+
+  @@unique([user_id, role_id], map: "user_id")
+  @@index([assigned_by], map: "assigned_by")
+  @@index([role_id], map: "role_id")
+}
+
+model user_sessions {
+  id                     BigInt                   @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id                BigInt                   @db.UnsignedBigInt
+  refresh_token_hash     String                   @unique(map: "refresh_token_hash") @db.Char(64)
+  device_name            String?                  @db.VarChar(150)
+  platform               user_sessions_platform
+  ip_address             String?                  @db.VarChar(45)
+  user_agent             String?                  @db.Text
+  expires_at             DateTime
+  revoked_at             DateTime?
+  last_used_at           DateTime?
+  created_at             DateTime                 @default(now())
+  mfa_verified_at        DateTime?
+  session_refresh_tokens session_refresh_tokens[]
+  users                  users                    @relation(fields: [user_id], references: [id], onUpdate: NoAction, map: "user_sessions_ibfk_1")
+
+  @@index([expires_at], map: "expires_at")
+  @@index([user_id], map: "user_id")
+}
+
+model user_verifications {
+  id                                          BigInt                   @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id                                     BigInt                   @db.UnsignedBigInt
+  reviewed_by                                 BigInt?                  @db.UnsignedBigInt
+  status                                      String                   @default("PENDING") @db.VarChar(30)
+  review_note                                 String?                  @db.Text
+  reviewed_at                                 DateTime?
+  expires_at                                  DateTime?
+  created_at                                  DateTime                 @default(now())
+  verification_type                           String                   @db.VarChar(50)
+  updated_at                                  DateTime                 @default(now())
+  users_user_verifications_user_idTousers     users                    @relation("user_verifications_user_idTousers", fields: [user_id], references: [id], onUpdate: NoAction, map: "user_verifications_ibfk_1")
+  users_user_verifications_reviewed_byTousers users?                   @relation("user_verifications_reviewed_byTousers", fields: [reviewed_by], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "user_verifications_ibfk_2")
+  verification_documents                      verification_documents[]
+
+  @@index([reviewed_by], map: "reviewed_by")
+  @@index([user_id], map: "user_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model users {
+  id                                                                    BigInt                       @id @default(autoincrement()) @db.UnsignedBigInt
+  email                                                                 String?                      @unique(map: "email") @db.VarChar(255)
+  phone                                                                 String?                      @unique(map: "phone") @db.VarChar(20)
+  password_hash                                                         String                       @db.VarChar(255)
+  status                                                                users_status                 @default(PENDING)
+  email_verified_at                                                     DateTime?
+  phone_verified_at                                                     DateTime?
+  last_login_at                                                         DateTime?
+  deleted_at                                                            DateTime?
+  created_at                                                            DateTime                     @default(now())
+  updated_at                                                            DateTime                     @default(now())
+  ai_conversations                                                      ai_conversations[]
+  ai_suggestions                                                        ai_suggestions[]
+  aid_social_interactions                                               aid_social_interactions[]
+  appeal_reviews                                                        appeal_reviews[]
+  appeals                                                               appeals[]
+  area_coordinators_area_coordinators_user_idTousers                    area_coordinators[]          @relation("area_coordinators_user_idTousers")
+  area_coordinators_area_coordinators_assigned_byTousers                area_coordinators[]          @relation("area_coordinators_assigned_byTousers")
+  audit_logs                                                            audit_logs[]
+  auth_tokens                                                           auth_tokens[]
+  campaign_demo_donations                                               campaign_demo_donations[]
+  campaign_demo_expenses                                                campaign_demo_expenses[]
+  campaign_demo_referrals                                               campaign_demo_referrals[]
+  campaign_demo_volunteers                                              campaign_demo_volunteers[]
+  campaign_members                                                      campaign_members[]
+  campaign_reports                                                      campaign_reports[]
+  campaign_updates                                                      campaign_updates[]
+  campaign_verifications                                                campaign_verifications[]
+  comments                                                              comments[]
+  community_groups                                                      community_groups[]
+  conversation_members                                                  conversation_members[]
+  conversations                                                         conversations[]
+  direct_conversation_pairs                                             direct_conversation_pairs[]
+  donation_resources                                                    donation_resources[]
+  follows_follows_follower_idTousers                                    follows[]                    @relation("follows_follower_idTousers")
+  follows_follows_followed_idTousers                                    follows[]                    @relation("follows_followed_idTousers")
+  friendships_friendships_user_high_idTousers                           friendships[]                @relation("friendships_user_high_idTousers")
+  friendships_friendships_user_low_idTousers                            friendships[]                @relation("friendships_user_low_idTousers")
+  friendships_friendships_requested_byTousers                           friendships[]                @relation("friendships_requested_byTousers")
+  group_content_reports_group_content_reports_reporter_idTousers        group_content_reports[]      @relation("group_content_reports_reporter_idTousers")
+  group_content_reports_group_content_reports_resolved_byTousers        group_content_reports[]      @relation("group_content_reports_resolved_byTousers")
+  group_invitations_group_invitations_invitee_idTousers                 group_invitations[]          @relation("group_invitations_invitee_idTousers")
+  group_invitations_group_invitations_inviter_idTousers                 group_invitations[]          @relation("group_invitations_inviter_idTousers")
+  group_member_restrictions_group_member_restrictions_imposed_byTousers group_member_restrictions[]  @relation("group_member_restrictions_imposed_byTousers")
+  group_member_restrictions_group_member_restrictions_revoked_byTousers group_member_restrictions[]  @relation("group_member_restrictions_revoked_byTousers")
+  group_members_group_members_reviewed_byTousers                        group_members[]              @relation("group_members_reviewed_byTousers")
+  group_members_group_members_user_idTousers                            group_members[]              @relation("group_members_user_idTousers")
+  group_moderation_logs                                                 group_moderation_logs[]
+  group_post_controls                                                   group_post_controls[]
+  group_role_permissions                                                group_role_permissions[]
+  group_settings                                                        group_settings[]
+  handover_appointments                                                 handover_appointments[]
+  handover_confirmations                                                handover_confirmations[]
+  incident_confirmations                                                incident_confirmations[]
+  incident_updates                                                      incident_updates[]
+  incidents_incidents_reporter_idTousers                                incidents[]                  @relation("incidents_reporter_idTousers")
+  incidents_incidents_reviewed_byTousers                                incidents[]                  @relation("incidents_reviewed_byTousers")
+  location_reports                                                      location_reports[]
+  location_suggestions_location_suggestions_submitted_byTousers         location_suggestions[]       @relation("location_suggestions_submitted_byTousers")
+  location_suggestions_location_suggestions_reviewed_byTousers          location_suggestions[]       @relation("location_suggestions_reviewed_byTousers")
+  location_verifications                                                location_verifications[]
+  locations                                                             locations[]
+  media_files                                                           media_files[]
+  message_reports                                                       message_reports[]
+  moderation_logs                                                       moderation_logs[]
+  notification_settings                                                 notification_settings?
+  notifications                                                         notifications[]
+  organization_followers                                                organization_followers[]
+  organization_members                                                  organization_members[]
+  organization_verifications                                            organization_verifications[]
+  organizations                                                         organizations[]
+  post_likes                                                            post_likes[]
+  post_saves                                                            post_saves[]
+  post_shares                                                           post_shares[]
+  posts                                                                 posts[]
+  reports                                                               reports[]
+  resource_handovers                                                    resource_handovers[]
+  resource_history                                                      resource_history[]
+  resource_requests                                                     resource_requests[]
+  sponsor_profiles                                                      sponsor_profiles?
+  support_assignments_support_assignments_assignee_idTousers            support_assignments[]        @relation("support_assignments_assignee_idTousers")
+  support_assignments_support_assignments_assigned_byTousers            support_assignments[]        @relation("support_assignments_assigned_byTousers")
+  support_confirmations                                                 support_confirmations[]
+  support_pledges_support_pledges_pledger_idTousers                     support_pledges[]            @relation("support_pledges_pledger_idTousers")
+  support_pledges_support_pledges_reviewed_byTousers                    support_pledges[]            @relation("support_pledges_reviewed_byTousers")
+  support_requests_support_requests_requester_idTousers                 support_requests[]           @relation("support_requests_requester_idTousers")
+  support_requests_support_requests_reviewed_byTousers                  support_requests[]           @relation("support_requests_reviewed_byTousers")
+  support_updates                                                       support_updates[]
+  system_settings                                                       system_settings[]
+  user_blocks_user_blocks_blocker_idTousers                             user_blocks[]                @relation("user_blocks_blocker_idTousers")
+  user_blocks_user_blocks_blocked_idTousers                             user_blocks[]                @relation("user_blocks_blocked_idTousers")
+  user_messaging_settings                                               user_messaging_settings?
+  user_mfa_challenges                                                   user_mfa_challenges[]
+  user_mfa_methods                                                      user_mfa_methods?
+  user_profiles                                                         user_profiles?
+  user_roles_user_roles_user_idTousers                                  user_roles[]                 @relation("user_roles_user_idTousers")
+  user_roles_user_roles_assigned_byTousers                              user_roles[]                 @relation("user_roles_assigned_byTousers")
+  user_sessions                                                         user_sessions[]
+  user_verifications_user_verifications_user_idTousers                  user_verifications[]         @relation("user_verifications_user_idTousers")
+  user_verifications_user_verifications_reviewed_byTousers              user_verifications[]         @relation("user_verifications_reviewed_byTousers")
+  volunteer_profiles                                                    volunteer_profiles?
+  volunteer_registrations                                               volunteer_registrations[]
+  volunteer_task_updates                                                volunteer_task_updates[]
+  volunteer_tasks                                                       volunteer_tasks[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model verification_documents {
+  id                           BigInt                      @id @default(autoincrement()) @db.UnsignedBigInt
+  verification_id              BigInt?                     @db.UnsignedBigInt
+  organization_verification_id BigInt?                     @db.UnsignedBigInt
+  campaign_verification_id     BigInt?                     @db.UnsignedBigInt
+  media_id                     BigInt                      @db.UnsignedBigInt
+  document_type                String                      @db.VarChar(50)
+  created_at                   DateTime                    @default(now())
+  user_verifications           user_verifications?         @relation(fields: [verification_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "verification_documents_ibfk_1")
+  organization_verifications   organization_verifications? @relation(fields: [organization_verification_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "verification_documents_ibfk_2")
+  campaign_verifications       campaign_verifications?     @relation(fields: [campaign_verification_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "verification_documents_ibfk_3")
+  media_files                  media_files                 @relation(fields: [media_id], references: [id], onUpdate: NoAction, map: "verification_documents_ibfk_4")
+
+  @@index([campaign_verification_id], map: "campaign_verification_id")
+  @@index([media_id], map: "media_id")
+  @@index([organization_verification_id], map: "organization_verification_id")
+  @@index([verification_id], map: "verification_id")
+}
+
+model volunteer_profiles {
+  id                      BigInt                    @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id                 BigInt                    @unique(map: "user_id") @db.UnsignedBigInt
+  area_id                 BigInt?                   @db.UnsignedBigInt
+  availability            String?                   @db.Text
+  interests               String?                   @db.Text
+  status                  String                    @default("PENDING") @db.VarChar(30)
+  created_at              DateTime                  @default(now())
+  updated_at              DateTime                  @default(now())
+  users                   users                     @relation(fields: [user_id], references: [id], onUpdate: NoAction, map: "volunteer_profiles_ibfk_1")
+  administrative_areas    administrative_areas?     @relation(fields: [area_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "volunteer_profiles_ibfk_2")
+  volunteer_registrations volunteer_registrations[]
+  volunteer_skills        volunteer_skills[]
+
+  @@index([area_id], map: "area_id")
+}
+
+model volunteer_registrations {
+  id                     BigInt                   @id @default(autoincrement()) @db.UnsignedBigInt
+  task_id                BigInt                   @db.UnsignedBigInt
+  volunteer_id           BigInt                   @db.UnsignedBigInt
+  status                 String                   @default("PENDING") @db.VarChar(30)
+  reviewed_by            BigInt?                  @db.UnsignedBigInt
+  created_at             DateTime                 @default(now())
+  volunteer_tasks        volunteer_tasks          @relation(fields: [task_id], references: [id], onUpdate: NoAction, map: "volunteer_registrations_ibfk_1")
+  volunteer_profiles     volunteer_profiles       @relation(fields: [volunteer_id], references: [id], onUpdate: NoAction, map: "volunteer_registrations_ibfk_2")
+  users                  users?                   @relation(fields: [reviewed_by], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "volunteer_registrations_ibfk_3")
+  volunteer_task_updates volunteer_task_updates[]
+
+  @@unique([task_id, volunteer_id], map: "task_id")
+  @@index([reviewed_by], map: "reviewed_by")
+  @@index([volunteer_id], map: "volunteer_id")
+}
+
+model volunteer_skills {
+  id                 BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  volunteer_id       BigInt             @db.UnsignedBigInt
+  skill_id           BigInt             @db.UnsignedBigInt
+  created_at         DateTime           @default(now())
+  volunteer_profiles volunteer_profiles @relation(fields: [volunteer_id], references: [id], onUpdate: NoAction, map: "volunteer_skills_ibfk_1")
+  skills             skills             @relation(fields: [skill_id], references: [id], onUpdate: NoAction, map: "volunteer_skills_ibfk_2")
+
+  @@unique([volunteer_id, skill_id], map: "volunteer_id")
+  @@index([skill_id], map: "skill_id")
+}
+
+model volunteer_task_updates {
+  id                      BigInt                  @id @default(autoincrement()) @db.UnsignedBigInt
+  registration_id         BigInt                  @db.UnsignedBigInt
+  author_id               BigInt                  @db.UnsignedBigInt
+  content                 String                  @db.Text
+  media_id                BigInt?                 @db.UnsignedBigInt
+  created_at              DateTime                @default(now())
+  volunteer_registrations volunteer_registrations @relation(fields: [registration_id], references: [id], onUpdate: NoAction, map: "volunteer_task_updates_ibfk_1")
+  users                   users                   @relation(fields: [author_id], references: [id], onUpdate: NoAction, map: "volunteer_task_updates_ibfk_2")
+  media_files             media_files?            @relation(fields: [media_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "volunteer_task_updates_ibfk_3")
+
+  @@index([author_id], map: "author_id")
+  @@index([media_id], map: "media_id")
+  @@index([registration_id], map: "registration_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model volunteer_tasks {
+  id                      BigInt                    @id @default(autoincrement()) @db.UnsignedBigInt
+  campaign_id             BigInt?                   @db.UnsignedBigInt
+  support_request_id      BigInt?                   @db.UnsignedBigInt
+  organization_id         BigInt?                   @db.UnsignedBigInt
+  created_by              BigInt                    @db.UnsignedBigInt
+  title                   String                    @db.VarChar(200)
+  description             String?                   @db.Text
+  capacity                Int                       @default(1) @db.UnsignedInt
+  starts_at               DateTime?
+  ends_at                 DateTime?
+  status                  String                    @default("PENDING") @db.VarChar(30)
+  created_at              DateTime                  @default(now())
+  updated_at              DateTime                  @default(now())
+  volunteer_registrations volunteer_registrations[]
+  campaigns               campaigns?                @relation(fields: [campaign_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "volunteer_tasks_ibfk_1")
+  support_requests        support_requests?         @relation(fields: [support_request_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "volunteer_tasks_ibfk_2")
+  organizations           organizations?            @relation(fields: [organization_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "volunteer_tasks_ibfk_3")
+  users                   users                     @relation(fields: [created_by], references: [id], onUpdate: NoAction, map: "volunteer_tasks_ibfk_4")
+
+  @@index([campaign_id], map: "campaign_id")
+  @@index([created_by], map: "created_by")
+  @@index([organization_id], map: "organization_id")
+  @@index([support_request_id], map: "support_request_id")
+}
+
+model session_refresh_tokens {
+  id                           BigInt                  @id @default(autoincrement()) @db.UnsignedBigInt
+  session_id                   BigInt                  @db.UnsignedBigInt
+  token_hash                   String                  @unique(map: "uq_srt_token_hash") @db.Char(64)
+  expires_at                   DateTime
+  used_at                      DateTime?
+  revoked_at                   DateTime?
+  replaced_by_id               BigInt?                 @unique(map: "uq_srt_replacement") @db.UnsignedBigInt
+  created_at                   DateTime                @default(now())
+  session_refresh_tokens       session_refresh_tokens? @relation("session_refresh_tokensTosession_refresh_tokens", fields: [session_id, replaced_by_id], references: [session_id, id], onUpdate: Restrict, map: "fk_srt_same_session_replacement")
+  other_session_refresh_tokens session_refresh_tokens? @relation("session_refresh_tokensTosession_refresh_tokens")
+  user_sessions                user_sessions           @relation(fields: [session_id], references: [id], onUpdate: Restrict, map: "fk_srt_session")
+
+  @@unique([session_id, id], map: "uq_srt_session_id_id")
+  @@unique([session_id, replaced_by_id], map: "uq_srt_session_replacement")
+  @@index([expires_at], map: "idx_srt_expires_at")
+  @@index([session_id, used_at, revoked_at], map: "idx_srt_session_state")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model user_mfa_challenges {
+  id                 BigInt                        @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id            BigInt                        @db.UnsignedBigInt
+  method_id          BigInt?                       @db.UnsignedBigInt
+  method_generation  BigInt?                       @db.UnsignedBigInt
+  kind               user_mfa_challenges_kind
+  token_hash         Bytes                         @unique(map: "uq_mfa_challenge_hash") @db.Binary(32)
+  credential_binding Bytes?                        @db.Binary(32)
+  binding_key_id     String?                       @db.VarChar(64)
+  platform           user_mfa_challenges_platform?
+  device_name        String?                       @db.VarChar(150)
+  expires_at         DateTime
+  consumed_at        DateTime?
+  revoked_at         DateTime?
+  failed_attempts    Int                           @default(0) @db.UnsignedSmallInt
+  created_at         DateTime                      @default(now())
+  user_mfa_methods   user_mfa_methods?             @relation(fields: [method_id, user_id], references: [id, user_id], onUpdate: Restrict, map: "fk_mfa_challenge_method")
+  users              users                         @relation(fields: [user_id], references: [id], onUpdate: Restrict, map: "fk_mfa_challenge_user")
+
+  @@index([expires_at], map: "idx_mfa_challenge_expiry")
+  @@index([method_id, user_id], map: "idx_mfa_challenge_method_user")
+  @@index([user_id, kind, expires_at], map: "idx_mfa_challenge_user_kind")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model user_mfa_methods {
+  id                        BigInt                    @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id                   BigInt                    @unique(map: "uq_mfa_method_user") @db.UnsignedBigInt
+  generation                BigInt                    @default(1) @db.UnsignedBigInt
+  status                    user_mfa_methods_status   @default(PENDING)
+  secret_ciphertext         Bytes?                    @db.VarBinary(64)
+  secret_nonce              Bytes?                    @db.Binary(12)
+  secret_tag                Bytes?                    @db.Binary(16)
+  key_id                    String?                   @db.VarChar(64)
+  enrollment_expires_at     DateTime?
+  confirmed_at              DateTime?
+  revoked_at                DateTime?
+  last_used_step            BigInt?                   @db.UnsignedBigInt
+  failure_window_started_at DateTime?
+  failed_attempts           Int                       @default(0) @db.UnsignedSmallInt
+  locked_until              DateTime?
+  created_at                DateTime                  @default(now())
+  updated_at                DateTime                  @default(now())
+  user_mfa_challenges       user_mfa_challenges[]
+  users                     users                     @relation(fields: [user_id], references: [id], onUpdate: Restrict, map: "fk_mfa_method_user")
+  user_mfa_recovery_codes   user_mfa_recovery_codes[]
+
+  @@unique([id, user_id], map: "uq_mfa_method_id_user")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model user_mfa_recovery_codes {
+  id                BigInt           @id @default(autoincrement()) @db.UnsignedBigInt
+  method_id         BigInt           @db.UnsignedBigInt
+  method_generation BigInt           @db.UnsignedBigInt
+  code_hash         Bytes            @unique(map: "uq_mfa_recovery_hash") @db.Binary(32)
+  used_at           DateTime?
+  revoked_at        DateTime?
+  created_at        DateTime         @default(now())
+  user_mfa_methods  user_mfa_methods @relation(fields: [method_id], references: [id], onUpdate: Restrict, map: "fk_mfa_recovery_method")
+
+  @@index([method_id, method_generation], map: "idx_mfa_recovery_method_gen")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model community_groups {
+  id                                                  BigInt                       @id @default(autoincrement()) @db.UnsignedBigInt
+  owner_id                                            BigInt                       @db.UnsignedBigInt
+  category_id                                         BigInt                       @db.UnsignedBigInt
+  area_id                                             BigInt?                      @db.UnsignedBigInt
+  name                                                String                       @db.VarChar(200)
+  description                                         String?                      @db.Text
+  avatar_id                                           BigInt?                      @db.UnsignedBigInt
+  cover_id                                            BigInt?                      @db.UnsignedBigInt
+  visibility                                          community_groups_visibility  @default(PRIVATE)
+  join_policy                                         community_groups_join_policy @default(REVIEW_REQUIRED)
+  post_policy                                         community_groups_post_policy @default(REVIEW_REQUIRED)
+  status                                              community_groups_status      @default(ACTIVE)
+  deleted_at                                          DateTime?                    @db.DateTime(0)
+  created_at                                          DateTime                     @default(now()) @db.DateTime(0)
+  updated_at                                          DateTime                     @default(now()) @db.DateTime(0)
+  administrative_areas                                administrative_areas?        @relation(fields: [area_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "fk_cg_area")
+  media_files_community_groups_avatar_idTomedia_files media_files?                 @relation("community_groups_avatar_idTomedia_files", fields: [avatar_id], references: [id], onUpdate: NoAction, map: "fk_cg_avatar")
+  group_categories                                    group_categories             @relation(fields: [category_id], references: [id], onUpdate: NoAction, map: "fk_cg_category")
+  media_files_community_groups_cover_idTomedia_files  media_files?                 @relation("community_groups_cover_idTomedia_files", fields: [cover_id], references: [id], onUpdate: NoAction, map: "fk_cg_cover")
+  users                                               users                        @relation(fields: [owner_id], references: [id], onUpdate: NoAction, map: "fk_cg_owner")
+  group_content_reports                               group_content_reports[]
+  group_invitations                                   group_invitations[]
+  group_members                                       group_members[]
+  group_moderation_logs                               group_moderation_logs[]
+  group_post_controls                                 group_post_controls[]
+  group_role_permissions                              group_role_permissions[]
+  group_rules                                         group_rules[]
+  group_settings                                      group_settings?
+  posts                                               posts[]
+
+  @@index([avatar_id], map: "fk_cg_avatar")
+  @@index([cover_id], map: "fk_cg_cover")
+  @@index([area_id], map: "idx_cg_area")
+  @@index([category_id], map: "idx_cg_category")
+  @@index([status, visibility, id], map: "idx_cg_discovery")
+  @@index([owner_id], map: "idx_cg_owner")
+}
+
+model group_categories {
+  id               BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  name             String             @unique(map: "uq_gc_name") @db.VarChar(150)
+  description      String?            @db.Text
+  is_active        Boolean            @default(true)
+  created_at       DateTime           @default(now()) @db.DateTime(0)
+  community_groups community_groups[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model group_invitations {
+  id                                        BigInt                   @id @default(autoincrement()) @db.UnsignedBigInt
+  group_id                                  BigInt                   @db.UnsignedBigInt
+  inviter_id                                BigInt                   @db.UnsignedBigInt
+  invitee_id                                BigInt                   @db.UnsignedBigInt
+  status                                    group_invitations_status @default(PENDING)
+  expires_at                                DateTime                 @db.DateTime(0)
+  responded_at                              DateTime?                @db.DateTime(0)
+  created_at                                DateTime                 @default(now()) @db.DateTime(0)
+  updated_at                                DateTime                 @default(now()) @db.DateTime(0)
+  community_groups                          community_groups         @relation(fields: [group_id], references: [id], onUpdate: NoAction, map: "fk_gi_group")
+  users_group_invitations_invitee_idTousers users                    @relation("group_invitations_invitee_idTousers", fields: [invitee_id], references: [id], onUpdate: NoAction, map: "fk_gi_invitee")
+  users_group_invitations_inviter_idTousers users                    @relation("group_invitations_inviter_idTousers", fields: [inviter_id], references: [id], onUpdate: NoAction, map: "fk_gi_inviter")
+
+  @@unique([group_id, invitee_id], map: "uq_gi_invitee")
+  @@index([inviter_id], map: "fk_gi_inviter")
+  @@index([status, expires_at], map: "idx_gi_expiration")
+  @@index([invitee_id, status], map: "idx_gi_invitee_status")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model group_members {
+  id                                     BigInt                          @id @default(autoincrement()) @db.UnsignedBigInt
+  group_id                               BigInt                          @db.UnsignedBigInt
+  user_id                                BigInt                          @db.UnsignedBigInt
+  role                                   group_members_role              @default(MEMBER)
+  status                                 group_members_status            @default(PENDING)
+  requested_at                           DateTime                        @default(now()) @db.DateTime(0)
+  joined_at                              DateTime?                       @db.DateTime(0)
+  reviewed_by                            BigInt?                         @db.UnsignedBigInt
+  reviewed_at                            DateTime?                       @db.DateTime(0)
+  updated_at                             DateTime                        @default(now()) @db.DateTime(0)
+  group_member_restrictions              group_member_restrictions[]
+  community_groups                       community_groups                @relation(fields: [group_id], references: [id], onUpdate: NoAction, map: "fk_gm_group")
+  users_group_members_reviewed_byTousers users?                          @relation("group_members_reviewed_byTousers", fields: [reviewed_by], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "fk_gm_reviewer")
+  users_group_members_user_idTousers     users                           @relation("group_members_user_idTousers", fields: [user_id], references: [id], onUpdate: NoAction, map: "fk_gm_user")
+  group_notification_preferences         group_notification_preferences?
+
+  @@unique([group_id, user_id], map: "uq_gm_member")
+  @@index([reviewed_by], map: "fk_gm_reviewer")
+  @@index([group_id, role], map: "idx_gm_group_role")
+  @@index([group_id, status], map: "idx_gm_group_status")
+  @@index([user_id, status], map: "idx_gm_user_status")
+}
+
+model group_moderation_logs {
+  id               BigInt                            @id @default(autoincrement()) @db.UnsignedBigInt
+  group_id         BigInt                            @db.UnsignedBigInt
+  actor_id         BigInt                            @db.UnsignedBigInt
+  target_type      group_moderation_logs_target_type
+  target_id        BigInt                            @db.UnsignedBigInt
+  action           String                            @db.VarChar(50)
+  reason           String?                           @db.Text
+  details          Json?
+  created_at       DateTime                          @default(now()) @db.DateTime(0)
+  users            users                             @relation(fields: [actor_id], references: [id], onUpdate: NoAction, map: "fk_gml_actor")
+  community_groups community_groups                  @relation(fields: [group_id], references: [id], onUpdate: NoAction, map: "fk_gml_group")
+
+  @@index([actor_id], map: "idx_gml_actor")
+  @@index([group_id, created_at], map: "idx_gml_group_time")
+  @@index([target_type, target_id], map: "idx_gml_target")
+}
+
+model group_rules {
+  id               BigInt           @id @default(autoincrement()) @db.UnsignedBigInt
+  group_id         BigInt           @db.UnsignedBigInt
+  title            String           @db.VarChar(200)
+  content          String           @db.Text
+  sort_order       Int              @default(0) @db.UnsignedInt
+  created_at       DateTime         @default(now()) @db.DateTime(0)
+  updated_at       DateTime         @default(now()) @db.DateTime(0)
+  community_groups community_groups @relation(fields: [group_id], references: [id], onUpdate: NoAction, map: "fk_gr_group")
+
+  @@index([group_id, sort_order, id], map: "idx_gr_order")
+}
+
+model user_profile_details {
+  user_id                        BigInt                                              @id @db.UnsignedBigInt
+  birth_date                     DateTime?                                           @db.Date
+  birth_date_visibility          user_profile_details_nickname_visibility            @default(PRIVATE)
+  nickname                       String?                                             @db.VarChar(80)
+  nickname_visibility            user_profile_details_nickname_visibility            @default(PRIVATE)
+  gender                         String?                                             @db.VarChar(40)
+  gender_visibility              user_profile_details_gender_visibility              @default(PRIVATE)
+  occupation                     String?                                             @db.VarChar(120)
+  occupation_visibility          user_profile_details_occupation_visibility          @default(PRIVATE)
+  workplace                      String?                                             @db.VarChar(150)
+  workplace_visibility           user_profile_details_workplace_visibility           @default(PRIVATE)
+  job_title                      String?                                             @db.VarChar(120)
+  job_title_visibility           user_profile_details_job_title_visibility           @default(PRIVATE)
+  university                     String?                                             @db.VarChar(150)
+  university_visibility          user_profile_details_university_visibility          @default(PRIVATE)
+  major                          String?                                             @db.VarChar(120)
+  major_visibility               user_profile_details_major_visibility               @default(PRIVATE)
+  high_school                    String?                                             @db.VarChar(150)
+  high_school_visibility         user_profile_details_high_school_visibility         @default(PRIVATE)
+  current_city                   String?                                             @db.VarChar(120)
+  current_city_visibility        user_profile_details_current_city_visibility        @default(PRIVATE)
+  hometown                       String?                                             @db.VarChar(120)
+  hometown_visibility            user_profile_details_hometown_visibility            @default(PRIVATE)
+  languages                      Json?
+  languages_visibility           user_profile_details_languages_visibility           @default(PRIVATE)
+  interests                      Json?
+  interests_visibility           user_profile_details_interests_visibility           @default(PRIVATE)
+  community_interests            Json?
+  community_interests_visibility user_profile_details_community_interests_visibility @default(PRIVATE)
+  website_url                    String?                                             @db.VarChar(500)
+  website_url_visibility         user_profile_details_website_url_visibility         @default(PRIVATE)
+  github_url                     String?                                             @db.VarChar(500)
+  github_url_visibility          user_profile_details_github_url_visibility          @default(PRIVATE)
+  facebook_url                   String?                                             @db.VarChar(500)
+  facebook_url_visibility        user_profile_details_facebook_url_visibility        @default(PRIVATE)
+  linkedin_url                   String?                                             @db.VarChar(500)
+  linkedin_url_visibility        user_profile_details_linkedin_url_visibility        @default(PRIVATE)
+  created_at                     DateTime                                            @default(now())
+  updated_at                     DateTime                                            @default(now())
+  contact_phone                  String?                                             @db.VarChar(20)
+  user_profiles                  user_profiles                                       @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_profile_details_profile")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model group_content_reports {
+  id                                             BigInt                            @id @default(autoincrement()) @db.UnsignedBigInt
+  group_id                                       BigInt                            @db.UnsignedBigInt
+  reporter_id                                    BigInt?                           @db.UnsignedBigInt
+  target_type                                    group_content_reports_target_type
+  target_id                                      BigInt                            @db.UnsignedBigInt
+  post_id                                        BigInt?                           @db.UnsignedBigInt
+  comment_id                                     BigInt?                           @db.UnsignedBigInt
+  reason                                         String                            @db.VarChar(1000)
+  status                                         group_content_reports_status      @default(PENDING)
+  resolved_by                                    BigInt?                           @db.UnsignedBigInt
+  resolved_at                                    DateTime?                         @db.DateTime(0)
+  resolution_note                                String?                           @db.VarChar(1000)
+  created_at                                     DateTime                          @default(now()) @db.DateTime(0)
+  updated_at                                     DateTime                          @default(now()) @db.DateTime(0)
+  comments                                       comments?                         @relation(fields: [comment_id], references: [id], onUpdate: NoAction, map: "fk_gcr2_comment")
+  community_groups                               community_groups                  @relation(fields: [group_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_gcr2_group")
+  posts                                          posts?                            @relation(fields: [post_id], references: [id], onUpdate: NoAction, map: "fk_gcr2_post")
+  users_group_content_reports_reporter_idTousers users?                            @relation("group_content_reports_reporter_idTousers", fields: [reporter_id], references: [id], onUpdate: NoAction, map: "fk_gcr2_reporter")
+  users_group_content_reports_resolved_byTousers users?                            @relation("group_content_reports_resolved_byTousers", fields: [resolved_by], references: [id], onUpdate: NoAction, map: "fk_gcr2_resolver")
+
+  @@index([comment_id], map: "fk_gcr2_comment")
+  @@index([post_id], map: "fk_gcr2_post")
+  @@index([resolved_by], map: "fk_gcr2_resolver")
+  @@index([group_id, status, created_at, id], map: "idx_gcr2_queue")
+  @@index([reporter_id, group_id, created_at], map: "idx_gcr2_reporter")
+  @@index([group_id, target_type, target_id], map: "idx_gcr2_target")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model group_member_restrictions {
+  id                                                BigInt                                     @id @default(autoincrement()) @db.UnsignedBigInt
+  group_id                                          BigInt                                     @db.UnsignedBigInt
+  user_id                                           BigInt                                     @db.UnsignedBigInt
+  restriction_type                                  group_member_restrictions_restriction_type
+  reason                                            String                                     @db.VarChar(1000)
+  imposed_by                                        BigInt                                     @db.UnsignedBigInt
+  starts_at                                         DateTime                                   @default(now()) @db.DateTime(0)
+  expires_at                                        DateTime                                   @db.DateTime(0)
+  revoked_by                                        BigInt?                                    @db.UnsignedBigInt
+  revoked_at                                        DateTime?                                  @db.DateTime(0)
+  revoke_reason                                     String?                                    @db.VarChar(1000)
+  created_at                                        DateTime                                   @default(now()) @db.DateTime(0)
+  updated_at                                        DateTime                                   @default(now()) @db.DateTime(0)
+  users_group_member_restrictions_imposed_byTousers users                                      @relation("group_member_restrictions_imposed_byTousers", fields: [imposed_by], references: [id], onUpdate: NoAction, map: "fk_gmr2_actor")
+  group_members                                     group_members                              @relation(fields: [group_id, user_id], references: [group_id, user_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_gmr2_member")
+  users_group_member_restrictions_revoked_byTousers users?                                     @relation("group_member_restrictions_revoked_byTousers", fields: [revoked_by], references: [id], onUpdate: NoAction, map: "fk_gmr2_revoker")
+
+  @@index([imposed_by], map: "fk_gmr2_actor")
+  @@index([revoked_by], map: "fk_gmr2_revoker")
+  @@index([group_id, user_id, restriction_type, revoked_at, expires_at], map: "idx_gmr2_active")
+  @@index([group_id, expires_at], map: "idx_gmr2_expiry")
+}
+
+model group_notification_preferences {
+  group_id           BigInt                                            @db.UnsignedBigInt
+  user_id            BigInt                                            @db.UnsignedBigInt
+  notification_level group_notification_preferences_notification_level @default(INHERIT)
+  created_at         DateTime                                          @default(now()) @db.DateTime(0)
+  updated_at         DateTime                                          @default(now()) @db.DateTime(0)
+  group_members      group_members                                     @relation(fields: [group_id, user_id], references: [group_id, user_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_gnp2_member")
+
+  @@id([group_id, user_id])
+}
+
+model group_post_controls {
+  post_id          BigInt           @id @db.UnsignedBigInt
+  group_id         BigInt           @db.UnsignedBigInt
+  pinned_at        DateTime?        @db.DateTime(0)
+  featured_at      DateTime?        @db.DateTime(0)
+  comments_locked  Boolean          @default(false)
+  updated_by       BigInt?          @db.UnsignedBigInt
+  created_at       DateTime         @default(now()) @db.DateTime(0)
+  updated_at       DateTime         @default(now()) @db.DateTime(0)
+  users            users?           @relation(fields: [updated_by], references: [id], onUpdate: NoAction, map: "fk_gpc2_actor")
+  community_groups community_groups @relation(fields: [group_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_gpc2_group")
+  posts            posts            @relation(fields: [post_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_gpc2_post")
+
+  @@index([updated_by], map: "fk_gpc2_actor")
+  @@index([group_id, featured_at, post_id], map: "idx_gpc2_featured")
+  @@index([group_id, pinned_at, post_id], map: "idx_gpc2_pins")
+}
+
+model group_role_permissions {
+  group_id         BigInt                                 @db.UnsignedBigInt
+  role             group_role_permissions_role
+  permission_code  group_role_permissions_permission_code
+  decision         group_role_permissions_decision        @default(INHERIT)
+  updated_by       BigInt?                                @db.UnsignedBigInt
+  created_at       DateTime                               @default(now()) @db.DateTime(0)
+  updated_at       DateTime                               @default(now()) @db.DateTime(0)
+  users            users?                                 @relation(fields: [updated_by], references: [id], onUpdate: NoAction, map: "fk_grp2_actor")
+  community_groups community_groups                       @relation(fields: [group_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_grp2_group")
+
+  @@id([group_id, role, permission_code])
+  @@index([updated_by], map: "fk_grp2_actor")
+}
+
+model group_settings {
+  group_id              BigInt                          @id @db.UnsignedBigInt
+  post_audience         group_settings_post_audience    @default(INHERIT)
+  comment_audience      group_settings_comment_audience @default(INHERIT)
+  invite_audience       group_settings_invite_audience  @default(INHERIT)
+  allow_content_reports Boolean                         @default(true)
+  updated_by            BigInt?                         @db.UnsignedBigInt
+  created_at            DateTime                        @default(now()) @db.DateTime(0)
+  updated_at            DateTime                        @default(now()) @db.DateTime(0)
+  users                 users?                          @relation(fields: [updated_by], references: [id], onUpdate: NoAction, map: "fk_gs2_actor")
+  community_groups      community_groups                @relation(fields: [group_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_gs2_group")
+
+  @@index([updated_by], map: "fk_gs2_actor")
+}
+
+model conversation_member_preferences {
+  conversation_id         BigInt                  @db.UnsignedBigInt
+  user_id                 BigInt                  @db.UnsignedBigInt
+  archived_at             DateTime?
+  pinned_at               DateTime?
+  version                 BigInt                  @default(1) @db.UnsignedBigInt
+  updated_at              DateTime                @default(now())
+  conversation_members    conversation_members    @relation(fields: [conversation_id, user_id], references: [conversation_id, user_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_cmp_member")
+  messenger_conversations messenger_conversations @relation(fields: [conversation_id], references: [conversation_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_cmp_runtime")
+
+  @@id([conversation_id, user_id])
+  @@index([user_id, archived_at, pinned_at], map: "idx_cmp_user")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model direct_conversation_pairs {
+  user_low_id                                                                                       BigInt                                   @db.UnsignedBigInt
+  user_high_id                                                                                      BigInt                                   @db.UnsignedBigInt
+  conversation_id                                                                                   BigInt                                   @unique(map: "uq_dcp_conversation") @db.UnsignedBigInt
+  requested_by                                                                                      BigInt                                   @db.UnsignedBigInt
+  request_status                                                                                    direct_conversation_pairs_request_status
+  requested_at                                                                                      DateTime                                 @default(now())
+  responded_at                                                                                      DateTime?
+  version                                                                                           BigInt                                   @default(1) @db.UnsignedBigInt
+  updated_at                                                                                        DateTime                                 @default(now())
+  request_consent                                                                                   Boolean                                  @default(false)
+  aid_agreements                                                                                    aid_agreements[]
+  conversation_members_direct_conversation_pairs_conversation_id_user_high_idToconversation_members conversation_members                     @relation("direct_conversation_pairs_conversation_id_user_high_idToconversation_members", fields: [conversation_id, user_high_id], references: [conversation_id, user_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_dcp_high_member")
+  conversation_members_direct_conversation_pairs_conversation_id_user_low_idToconversation_members  conversation_members                     @relation("direct_conversation_pairs_conversation_id_user_low_idToconversation_members", fields: [conversation_id, user_low_id], references: [conversation_id, user_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_dcp_low_member")
+  users                                                                                             users                                    @relation(fields: [requested_by], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_dcp_requester")
+  messenger_conversations                                                                           messenger_conversations                  @relation(fields: [conversation_id], references: [conversation_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_dcp_runtime")
+
+  @@id([user_low_id, user_high_id])
+  @@unique([conversation_id, user_high_id], map: "uq_dcp_conversation_high")
+  @@unique([conversation_id, user_low_id], map: "uq_dcp_conversation_low")
+  @@index([user_high_id, request_status], map: "idx_dcp_high")
+  @@index([requested_by, request_status], map: "idx_dcp_requester")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model friendships {
+  user_low_id                           BigInt             @db.UnsignedBigInt
+  user_high_id                          BigInt             @db.UnsignedBigInt
+  requested_by                          BigInt             @db.UnsignedBigInt
+  status                                friendships_status @default(PENDING)
+  requested_at                          DateTime           @default(now())
+  responded_at                          DateTime?
+  version                               BigInt             @default(1) @db.UnsignedBigInt
+  created_at                            DateTime           @default(now())
+  updated_at                            DateTime           @default(now())
+  users_friendships_user_high_idTousers users              @relation("friendships_user_high_idTousers", fields: [user_high_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_fr_high")
+  users_friendships_user_low_idTousers  users              @relation("friendships_user_low_idTousers", fields: [user_low_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_fr_low")
+  users_friendships_requested_byTousers users              @relation("friendships_requested_byTousers", fields: [requested_by], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_fr_requester")
+
+  @@id([user_low_id, user_high_id])
+  @@index([user_high_id, status, updated_at], map: "idx_fr_high")
+  @@index([user_low_id, status, updated_at], map: "idx_fr_low")
+  @@index([requested_by, status, updated_at], map: "idx_fr_requester")
+}
+
+model message_reactions {
+  message_id              BigInt                     @db.UnsignedBigInt
+  conversation_id         BigInt                     @db.UnsignedBigInt
+  user_id                 BigInt                     @db.UnsignedBigInt
+  reaction                message_reactions_reaction
+  created_at              DateTime                   @default(now())
+  updated_at              DateTime                   @default(now())
+  conversation_members    conversation_members       @relation(fields: [conversation_id, user_id], references: [conversation_id, user_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_mr_member")
+  messages                messages                   @relation(fields: [message_id, conversation_id], references: [id, conversation_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_mr_message")
+  messenger_conversations messenger_conversations    @relation(fields: [conversation_id], references: [conversation_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_mr_runtime")
+
+  @@id([message_id, user_id])
+  @@index([message_id, conversation_id], map: "fk_mr_message")
+  @@index([conversation_id, message_id], map: "idx_mr_conversation")
+  @@index([conversation_id, user_id], map: "idx_mr_member")
+}
+
+model message_user_visibility {
+  message_id              BigInt                  @db.UnsignedBigInt
+  conversation_id         BigInt                  @db.UnsignedBigInt
+  user_id                 BigInt                  @db.UnsignedBigInt
+  hidden_at               DateTime                @default(now())
+  conversation_members    conversation_members    @relation(fields: [conversation_id, user_id], references: [conversation_id, user_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_muv_member")
+  messages                messages                @relation(fields: [message_id, conversation_id], references: [id, conversation_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_muv_message")
+  messenger_conversations messenger_conversations @relation(fields: [conversation_id], references: [conversation_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_muv_runtime")
+
+  @@id([message_id, user_id])
+  @@index([conversation_id, user_id, message_id], map: "idx_muv_member")
+  @@index([message_id, conversation_id], map: "idx_muv_message")
+}
+
+model messenger_conversations {
+  conversation_id                 BigInt                            @id @db.UnsignedBigInt
+  created_at                      DateTime                          @default(now())
+  conversation_member_preferences conversation_member_preferences[]
+  direct_conversation_pairs       direct_conversation_pairs?
+  message_reactions               message_reactions[]
+  message_user_visibility         message_user_visibility[]
+  conversations                   conversations                     @relation(fields: [conversation_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_mc_conversation")
+}
+
+model user_messaging_settings {
+  user_id                BigInt                                         @id @db.UnsignedBigInt
+  message_request_policy user_messaging_settings_message_request_policy @default(FRIENDS_ONLY)
+  active_status_visible  Boolean                                        @default(false)
+  version                BigInt                                         @default(1) @db.UnsignedBigInt
+  created_at             DateTime                                       @default(now())
+  updated_at             DateTime                                       @default(now())
+  users                  users                                          @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_ums_user")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model aid_agreements {
+  id                                                                                     BigInt                    @id @default(autoincrement()) @db.UnsignedBigInt
+  support_pledge_id                                                                      BigInt?                   @unique(map: "uq_aa_support") @db.UnsignedBigInt
+  resource_request_id                                                                    BigInt?                   @unique(map: "uq_aa_resource") @db.UnsignedBigInt
+  conversation_id                                                                        BigInt                    @db.UnsignedBigInt
+  owner_id                                                                               BigInt                    @db.UnsignedBigInt
+  applicant_id                                                                           BigInt                    @db.UnsignedBigInt
+  terms_snapshot                                                                         Json
+  terms_hash                                                                             String                    @db.Char(64)
+  owner_confirmed_at                                                                     DateTime?
+  applicant_confirmed_at                                                                 DateTime?
+  agreed_at                                                                              DateTime?
+  status                                                                                 aid_agreements_status     @default(WAITING)
+  version                                                                                Int                       @default(1) @db.UnsignedInt
+  created_at                                                                             DateTime                  @default(now())
+  updated_at                                                                             DateTime                  @default(now())
+  conversation_members_aid_agreements_conversation_id_applicant_idToconversation_members conversation_members      @relation("aid_agreements_conversation_id_applicant_idToconversation_members", fields: [conversation_id, applicant_id], references: [conversation_id, user_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_aa_applicant_member")
+  direct_conversation_pairs                                                              direct_conversation_pairs @relation(fields: [conversation_id], references: [conversation_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_aa_conversation")
+  conversation_members_aid_agreements_conversation_id_owner_idToconversation_members     conversation_members      @relation("aid_agreements_conversation_id_owner_idToconversation_members", fields: [conversation_id, owner_id], references: [conversation_id, user_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_aa_owner_member")
+  resource_requests                                                                      resource_requests?        @relation(fields: [resource_request_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_aa_resource")
+  support_pledges                                                                        support_pledges?          @relation(fields: [support_pledge_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_aa_support")
+  aid_completion_rounds                                                                  aid_completion_rounds[]
+
+  @@index([applicant_id, status], map: "idx_aa_applicant")
+  @@index([conversation_id, applicant_id], map: "idx_aa_applicant_member")
+  @@index([conversation_id, status, updated_at], map: "idx_aa_conversation")
+  @@index([owner_id, status], map: "idx_aa_owner")
+  @@index([conversation_id, owner_id], map: "idx_aa_owner_member")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model aid_social_interactions {
+  id                 BigInt                         @id @default(autoincrement()) @db.UnsignedBigInt
+  support_id         BigInt?                        @db.UnsignedBigInt
+  resource_id        BigInt?                        @db.UnsignedBigInt
+  user_id            BigInt                         @db.UnsignedBigInt
+  action             aid_social_interactions_action
+  created_at         DateTime                       @default(now()) @db.DateTime(0)
+  donation_resources donation_resources?            @relation(fields: [resource_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "aid_social_resource_fk")
+  support_requests   support_requests?              @relation(fields: [support_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "aid_social_support_fk")
+  users              users                          @relation(fields: [user_id], references: [id], onUpdate: NoAction, map: "aid_social_user_fk")
+
+  @@unique([resource_id, user_id, action], map: "aid_social_resource_uq")
+  @@unique([support_id, user_id, action], map: "aid_social_support_uq")
+  @@index([user_id, action], map: "aid_social_user_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model aid_completion_rounds {
+  id                    BigInt                       @id @default(autoincrement()) @db.UnsignedBigInt
+  agreement_id          BigInt                       @db.UnsignedBigInt
+  round_no              Int                          @db.UnsignedInt
+  agreement_terms_hash  String                       @db.Char(64)
+  expected_snapshot     Json
+  owner_report          Json?
+  applicant_report      Json?
+  owner_reported_at     DateTime?
+  applicant_reported_at DateTime?
+  status                aid_completion_rounds_status @default(WAITING)
+  version               Int                          @default(1) @db.UnsignedInt
+  applied_at            DateTime?
+  closed_at             DateTime?
+  created_at            DateTime                     @default(now())
+  updated_at            DateTime                     @default(now())
+  active_agreement_id   BigInt?                      @unique(map: "uq_acr_active") @db.UnsignedBigInt
+  aid_agreements        aid_agreements               @relation(fields: [agreement_id], references: [id], onUpdate: Restrict, map: "fk_acr_agreement")
+
+  @@unique([agreement_id, round_no], map: "uq_acr_round")
+  @@index([agreement_id, status, created_at], map: "idx_acr_history")
+}
+
+model campaign_contribution_config {
+  campaign_id       BigInt                                     @id @db.UnsignedBigInt
+  campaign_type     campaign_contribution_config_campaign_type
+  target_amount     Decimal?                                   @db.Decimal(18, 0)
+  target_volunteers Int?                                       @db.UnsignedInt
+  requirements      String?                                    @db.Text
+  created_at        DateTime                                   @default(now())
+  updated_at        DateTime                                   @default(now())
+  campaigns         campaigns                                  @relation(fields: [campaign_id], references: [id], onUpdate: Restrict, map: "fk_campaign_contribution_campaign")
+
+  @@index([campaign_type], map: "idx_campaign_contribution_type")
+}
+
+model campaign_media {
+  campaign_id BigInt      @db.UnsignedBigInt
+  media_id    BigInt      @unique(map: "uq_campaign_media_file") @db.UnsignedBigInt
+  sort_order  Int         @db.UnsignedSmallInt
+  created_at  DateTime    @default(now())
+  campaigns   campaigns   @relation(fields: [campaign_id], references: [id], onUpdate: Restrict, map: "fk_campaign_media_campaign")
+  media_files media_files @relation(fields: [media_id], references: [id], onUpdate: Restrict, map: "fk_campaign_media_file")
+
+  @@id([campaign_id, sort_order])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model campaign_demo_donations {
+  id                             BigInt                          @id @default(autoincrement()) @db.UnsignedBigInt
+  campaign_id                    BigInt                          @db.UnsignedBigInt
+  user_id                        BigInt                          @db.UnsignedBigInt
+  amount                         Int                             @db.UnsignedInt
+  request_id                     String                          @db.Char(36)
+  created_at                     DateTime                        @default(now())
+  campaigns                      campaigns                       @relation(fields: [campaign_id], references: [id], onUpdate: Restrict, map: "fk_demo_donation_campaign")
+  users                          users                           @relation(fields: [user_id], references: [id], onUpdate: Restrict, map: "fk_demo_donation_user")
+  campaign_demo_referral_credits campaign_demo_referral_credits?
+
+  @@unique([campaign_id, user_id, request_id], map: "uq_demo_donation_request")
+  @@index([campaign_id, id], map: "idx_demo_donation_campaign")
+  @@index([user_id], map: "idx_demo_donation_user")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model campaign_demo_expenses {
+  id          BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  campaign_id BigInt    @db.UnsignedBigInt
+  created_by  BigInt    @db.UnsignedBigInt
+  purpose     String    @db.VarChar(200)
+  amount      Int       @db.UnsignedInt
+  request_id  String    @db.Char(36)
+  created_at  DateTime  @default(now())
+  campaigns   campaigns @relation(fields: [campaign_id], references: [id], onUpdate: NoAction, map: "fk_demo_expense_campaign")
+  users       users     @relation(fields: [created_by], references: [id], onUpdate: NoAction, map: "fk_demo_expense_user")
+
+  @@unique([campaign_id, created_by, request_id], map: "uq_demo_expense_request")
+  @@index([campaign_id, id], map: "idx_demo_expense_campaign")
+  @@index([created_by], map: "idx_demo_expense_user")
+}
+
+model campaign_demo_referral_credits {
+  donation_id             BigInt                  @id @db.UnsignedBigInt
+  referral_id             BigInt                  @db.UnsignedBigInt
+  created_at              DateTime                @default(now())
+  campaign_demo_donations campaign_demo_donations @relation(fields: [donation_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_demo_credit_donation")
+  campaign_demo_referrals campaign_demo_referrals @relation(fields: [referral_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_demo_credit_referral")
+
+  @@index([referral_id], map: "idx_demo_credit_referral")
+}
+
+model campaign_demo_referrals {
+  id                             BigInt                           @id @default(autoincrement()) @db.UnsignedBigInt
+  campaign_id                    BigInt                           @db.UnsignedBigInt
+  user_id                        BigInt                           @db.UnsignedBigInt
+  code                           String                           @unique(map: "uq_demo_referral_code") @db.Char(36)
+  created_at                     DateTime                         @default(now())
+  campaign_demo_referral_credits campaign_demo_referral_credits[]
+  campaigns                      campaigns                        @relation(fields: [campaign_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_demo_referral_campaign")
+  users                          users                            @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_demo_referral_user")
+
+  @@unique([campaign_id, user_id], map: "uq_demo_referral_owner")
+  @@index([user_id], map: "fk_demo_referral_user")
+}
+
+model campaign_demo_volunteers {
+  campaign_id BigInt                          @db.UnsignedBigInt
+  user_id     BigInt                          @db.UnsignedBigInt
+  status      campaign_demo_volunteers_status @default(REGISTERED)
+  created_at  DateTime                        @default(now())
+  updated_at  DateTime                        @default(now())
+  campaigns   campaigns                       @relation(fields: [campaign_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_demo_volunteers_campaign")
+  users       users                           @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_demo_volunteers_user")
+
+  @@id([campaign_id, user_id])
+  @@index([campaign_id, status], map: "idx_demo_volunteers_status")
+  @@index([user_id], map: "idx_demo_volunteers_user")
+}
+
+model organization_followers {
+  organization_id BigInt        @db.UnsignedBigInt
+  user_id         BigInt        @db.UnsignedBigInt
+  created_at      DateTime      @default(now())
+  organizations   organizations @relation(fields: [organization_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_org_followers_organization")
+  users           users         @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_org_followers_user")
+
+  @@id([organization_id, user_id])
+  @@index([user_id, created_at], map: "idx_org_followers_user")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model resource_request_items {
+  id                     BigInt                 @id @default(autoincrement()) @db.UnsignedBigInt
+  request_id             BigInt                 @db.UnsignedBigInt
+  resource_id            BigInt                 @db.UnsignedBigInt
+  package_item_id        BigInt                 @db.UnsignedBigInt
+  quantity_requested     Decimal                @db.Decimal(12, 3)
+  quantity_completed     Decimal                @default(0.000) @db.Decimal(12, 3)
+  created_at             DateTime               @default(now())
+  updated_at             DateTime               @default(now())
+  resource_package_items resource_package_items @relation(fields: [package_item_id, resource_id], references: [id, resource_id], onUpdate: Restrict, map: "fk_rri_package_item")
+  resource_requests      resource_requests      @relation(fields: [request_id, resource_id], references: [id, resource_id], onUpdate: Restrict, map: "fk_rri_request")
+
+  @@unique([request_id, package_item_id], map: "uq_rri_request_item")
+  @@index([package_item_id, resource_id], map: "idx_rri_item_resource")
+  @@index([request_id, resource_id], map: "idx_rri_request_resource")
+}
+
+enum ai_messages_sender {
+  USER
+  ASSISTANT
+}
+
+enum conversation_members_member_role {
+  OWNER
+  MEMBER
+}
+
+enum conversations_type {
+  DIRECT
+  GROUP
+  COORDINATION
+}
+
+enum handover_media_purpose {
+  EVIDENCE
+  RECEIPT_PDF
+}
+
+enum appeal_reviews_action {
+  REQUEST_INFO
+  UPHOLD_APPEAL
+  REJECT_APPEAL
+  REOPEN
+}
+
+enum auth_tokens_token_type {
+  VERIFY_EMAIL
+  VERIFY_PHONE
+  RESET_PASSWORD
+}
+
+enum handover_confirmations_participant_role {
+  DONOR
+  RECEIVER
+  COORDINATOR
+}
+
+enum incident_confirmations_verdict {
+  CONFIRMED
+  DISPUTED
+  RESOLVED
+}
+
+enum messages_message_type {
+  TEXT
+  MEDIA
+  SYSTEM
+}
+
+enum organization_members_member_role {
+  OWNER
+  MANAGER
+  MEMBER
+}
+
+enum area_coordinators_status {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  REVOKED
+}
+
+enum handover_confirmations_decision {
+  CONFIRMED
+  DISPUTED
+}
+
+enum incident_updates_status_after {
+  PENDING
+  VERIFIED
+  REJECTED
+  RESOLVED
+  EXPIRED
+}
+
+enum user_sessions_platform {
+  WEB
+  ANDROID
+  IOS
+}
+
+enum users_status {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  LOCKED
+}
+
+enum appeals_status {
+  PENDING
+  IN_REVIEW
+  UPHELD
+  REJECTED
+  WITHDRAWN
+}
+
+enum message_reports_status {
+  PENDING
+  UPHELD
+  DISMISSED
+}
+
+enum support_requests_priority {
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum conversations_status {
+  ACTIVE
+  CLOSED
+}
+
+enum incidents_severity {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum media_files_visibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum user_profiles_profile_visibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum handover_appointments_status {
+  PROPOSED
+  CONFIRMED
+  SUPERSEDED
+  CANCELLED
+  COMPLETED
+}
+
+enum support_pledges_status {
+  PENDING
+  APPROVED
+  REJECTED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum incidents_status {
+  PENDING
+  VERIFIED
+  REJECTED
+  RESOLVED
+  EXPIRED
+}
+
+enum user_mfa_methods_status {
+  PENDING
+  ACTIVE
+  REVOKED
+}
+
+enum user_mfa_challenges_kind {
+  BOOTSTRAP
+  ENROLL
+  LOGIN
+  RECOVERY
+}
+
+enum user_mfa_challenges_platform {
+  WEB
+  ANDROID
+  IOS
+}
+
+enum group_members_role {
+  OWNER
+  ADMIN
+  MODERATOR
+  MEMBER
+}
+
+enum group_moderation_logs_target_type {
+  GROUP
+  MEMBER
+  POST
+  COMMENT
+  RULE
+  INVITATION
+}
+
+enum group_invitations_status {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+  EXPIRED
+}
+
+enum group_members_status {
+  PENDING
+  ACTIVE
+  REJECTED
+  BANNED
+  LEFT
+}
+
+enum community_groups_visibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum community_groups_join_policy {
+  DIRECT
+  REVIEW_REQUIRED
+}
+
+enum community_groups_post_policy {
+  DIRECT
+  REVIEW_REQUIRED
+}
+
+enum community_groups_status {
+  ACTIVE
+  SUSPENDED
+  ARCHIVED
+}
+
+enum user_profile_details_nickname_visibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum user_profile_details_gender_visibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum user_profile_details_occupation_visibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum user_profile_details_workplace_visibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum user_profile_details_job_title_visibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum user_profile_details_university_visibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum user_profile_details_major_visibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum user_profile_details_high_school_visibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum user_profile_details_current_city_visibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum user_profile_details_hometown_visibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum user_profile_details_languages_visibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum user_profile_details_interests_visibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum user_profile_details_community_interests_visibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum user_profile_details_website_url_visibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum user_profile_details_github_url_visibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum user_profile_details_facebook_url_visibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum user_profile_details_linkedin_url_visibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum group_role_permissions_role {
+  ADMIN
+  MODERATOR
+  MEMBER
+}
+
+enum group_settings_post_audience {
+  INHERIT
+  STAFF_ONLY
+  OWNER_ONLY
+}
+
+enum group_notification_preferences_notification_level {
+  INHERIT
+  ALL
+  IMPORTANT
+  OFF
+}
+
+enum group_role_permissions_permission_code {
+  POST_CREATE
+  COMMENT_CREATE
+  MEMBER_INVITE
+  MEMBER_REVIEW
+  POST_MODERATE
+  COMMENT_MODERATE
+  POST_PIN
+  POST_FEATURE
+  POST_LOCK_COMMENTS
+  MEMBER_RESTRICT
+  MEMBER_REMOVE
+  MEMBER_BAN
+  RULE_MANAGE
+  SETTINGS_MANAGE
+  AUDIT_READ
+  REPORT_REVIEW
+  BYPASS_POST_REVIEW
+}
+
+enum group_settings_comment_audience {
+  INHERIT
+  STAFF_ONLY
+  OWNER_ONLY
+}
+
+enum group_content_reports_target_type {
+  POST
+  COMMENT
+}
+
+enum group_member_restrictions_restriction_type {
+  POST_BLOCK
+  COMMENT_BLOCK
+  REQUIRE_POST_REVIEW
+}
+
+enum group_role_permissions_decision {
+  INHERIT
+  ALLOW
+  DENY
+}
+
+enum group_settings_invite_audience {
+  INHERIT
+  STAFF_ONLY
+  OWNER_ONLY
+}
+
+enum group_content_reports_status {
+  PENDING
+  IN_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+enum user_messaging_settings_message_request_policy {
+  FRIENDS_ONLY
+  ALLOW_REQUESTS
+}
+
+enum friendships_status {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+  REMOVED
+}
+
+enum message_reactions_reaction {
+  LIKE
+  LOVE
+  HAHA
+  WOW
+  SAD
+  ANGRY
+}
+
+enum direct_conversation_pairs_request_status {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+}
+
+enum aid_social_interactions_action {
+  LIKE
+  SAVE
+}
+
+enum aid_agreements_status {
+  WAITING
+  AGREED
+  CANCELLED
+}
+
+enum aid_completion_rounds_status {
+  WAITING
+  DISPUTED
+  NO_RECEIPT
+  APPLIED_PARTIAL
+  APPLIED_FULL
+  VOID
+}
+
+enum campaign_contribution_config_campaign_type {
+  FUNDRAISING
+  VOLUNTEER
+}
+
+enum campaign_demo_volunteers_status {
+  REGISTERED
+  CANCELLED
+}

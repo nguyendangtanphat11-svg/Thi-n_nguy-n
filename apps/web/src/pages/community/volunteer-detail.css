@@ -1,0 +1,8 @@
+.ccv-task-detail{display:grid;gap:.8rem;min-width:0}
+.ccv-task-detail h3,.ccv-task-detail p{margin:0;overflow-wrap:anywhere}
+.ccv-task-detail dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.55rem;margin:0}
+.ccv-task-detail dl div{padding:.6rem .7rem;border:1px solid #dce7e0;border-radius:.65rem;background:#f5faf7;min-width:0}
+.ccv-task-detail dt{font-size:.8rem;color:#50655c}
+.ccv-task-detail dd{margin:.2rem 0 0;font-weight:600;overflow-wrap:anywhere}
+.ccv-task-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.ccv-task-detail input{width:min(100%,27rem);min-width:0;font:inherit}

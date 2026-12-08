@@ -1,0 +1,10 @@
+.ccga{display:grid;gap:14px;min-width:0}
+.ccga-heading{display:grid;gap:10px;min-width:0}
+.ccga-heading h2,.ccga-heading p{margin:0}
+.ccga-note{font-size:.875rem;line-height:1.5;padding:10px;border:1px solid #cad8ce;border-radius:8px}
+.ccga-nav{display:flex;flex-wrap:wrap;gap:8px}
+.ccga-nav button{font:inherit;font-weight:600;min-height:42px;border:1px solid #cad8ce;border-radius:8px;padding:8px 12px;background:transparent;color:inherit;cursor:pointer}
+.ccga-nav button[aria-pressed=true]{background:#16654c;color:#fff;border-color:#16654c}
+.ccga-nav button:focus-visible{outline:2px solid #16835c;outline-offset:3px}
+.ccga-content{min-width:0;overflow-wrap:anywhere}
+@media(max-width:540px){.ccga-nav button{flex:1 1 130px}.ccga{gap:10px}}

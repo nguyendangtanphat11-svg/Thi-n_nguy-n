@@ -1,0 +1,83 @@
+@layer components {
+  .cc-button {
+    @apply inline-flex min-h-12 min-w-11 items-center justify-center gap-2 rounded-md px-6 font-semibold;
+    transition: background-color var(--duration-fast) var(--ease-community);
+    cursor: pointer;
+  }
+  .cc-button[data-size="sm"] { @apply min-h-11 px-3 text-caption; }
+  .cc-button[data-size="lg"] { @apply min-h-14 px-8; }
+  .cc-button[data-variant="primary"] { @apply bg-primary text-surface hover:bg-hover; }
+  .cc-button[data-variant="secondary"] { @apply bg-secondary text-primary hover:bg-secondary-hover; }
+  .cc-button[data-variant="danger"] { @apply bg-danger text-surface hover:bg-error-ink; }
+  .cc-button[data-variant="outline"] { @apply border border-border-control bg-surface text-primary-dark hover:bg-secondary; }
+  .cc-button[data-variant="ghost"] { @apply text-primary-dark hover:bg-secondary; }
+  .cc-button:active:enabled { @apply bg-active text-surface; }
+  .cc-button:disabled { @apply cursor-not-allowed bg-disabled text-disabled-text; }
+  .cc-icon-button { padding-inline: 0; width: 3rem; }
+  .cc-card, .cc-dialog { @apply rounded-lg border border-border bg-surface p-4 shadow-card tablet:p-6; }
+  .cc-spinner { @apply inline-block size-5 shrink-0 rounded-pill border-2; border-right-color: transparent; }
+  .cc-tone[data-tone="success"] { color: var(--color-success-ink); background: var(--color-success-bg); border-color: var(--color-success-border); }
+  .cc-tone[data-tone="warning"] { color: var(--color-warning-ink); background: var(--color-warning-bg); border-color: var(--color-warning-border); }
+  .cc-tone[data-tone="error"] { color: var(--color-error-ink); background: var(--color-error-bg); border-color: var(--color-error-border); }
+  .cc-tone[data-tone="info"] { color: var(--color-info-ink); background: var(--color-info-bg); border-color: var(--color-info-border); }
+  .cc-badge { @apply inline-flex min-h-7 items-center gap-1 rounded-pill border px-3 text-label; }
+  .cc-avatar { @apply inline-grid size-12 shrink-0 place-items-center overflow-hidden rounded-pill bg-secondary font-semibold text-primary-dark; }
+  .cc-avatar[data-size="sm"] { @apply size-8 text-caption; }
+  .cc-avatar[data-size="lg"] { @apply size-16 text-h4; }
+  .cc-avatar img { @apply size-full object-cover; }
+  .cc-dialog {
+    margin: auto; width: min(30rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem);
+    overflow: auto; overscroll-behavior: contain; box-shadow: var(--shadow-panel);
+  }
+  .cc-dialog::backdrop { background: color-mix(in srgb, var(--color-content) 45%, transparent); }
+  .cc-popup { position: relative; display: inline-block; max-width: 100%; }
+  .cc-menu, .cc-tooltip { position: absolute; top: 100%; inset-inline-start: 0; z-index: var(--z-overlay); width: max-content; max-width: min(16rem, 80vw); }
+  .cc-menu { @apply grid min-w-full rounded-base border border-border bg-surface p-1 shadow-panel; }
+  .cc-menu button { @apply min-h-11 rounded-sm px-3 text-start text-caption hover:bg-secondary focus-visible:bg-secondary disabled:text-disabled-text; }
+  .cc-tooltip { @apply rounded-base bg-content px-3 py-2 text-caption text-surface shadow-panel; width: min(14rem, 70vw); }
+  .cc-field { @apply grid min-w-0 gap-1; }
+  .cc-field > label { @apply text-caption font-semibold; }
+  .cc-control { @apply min-h-12 w-full min-w-0 rounded-base border border-border-control bg-surface px-3 py-2 text-body text-content placeholder:text-text-muted; }
+  textarea.cc-control { resize: vertical; }
+  .cc-control:disabled { @apply cursor-not-allowed bg-disabled text-disabled-text; }
+  .cc-control[aria-invalid="true"] { @apply border-error-ink; }
+  .cc-password { position: relative; }
+  .cc-password input { padding-inline-end: 3.5rem; }
+  .cc-password button { position: absolute; inset-inline-end: 2px; top: 50%; transform: translateY(-50%); min-height: 44px; }
+  .cc-choice { @apply inline-flex min-h-11 items-center gap-2; }
+  .cc-choice input { @apply size-5 accent-primary; }
+  .cc-drop { @apply grid min-w-0 justify-items-start gap-2 rounded-md border border-dashed border-border-control bg-background p-4; }
+  .cc-drop input { @apply min-h-11 w-full min-w-0 text-caption; }
+  .cc-drop input::file-selector-button { @apply me-2 min-h-11 rounded-base bg-secondary px-3 font-semibold text-primary-dark; }
+  .cc-state { @apply grid justify-items-center gap-3 rounded-md bg-background p-4 text-center; }
+  .cc-state .community-icon { @apply text-text-secondary; }
+  .cc-skeleton { @apply block h-3 rounded-pill bg-secondary last:w-2/3; }
+  .cc-alert { @apply flex items-start gap-2 rounded-md border p-3; overflow-wrap: anywhere; }
+  .cc-toast { @apply relative; }
+  .cc-toast .cc-alert { padding-inline-end: 3.5rem; min-height: 3.25rem; }
+  .cc-toast > button { position: absolute; inset-inline-end: 2px; top: 2px; }
+  .cc-nav-item { @apply inline-flex min-h-11 items-center gap-2 rounded-base px-3 text-caption hover:bg-secondary; }
+  .cc-nav-item[aria-current="page"] { @apply bg-secondary font-semibold text-primary-dark; }
+  .cc-link { @apply inline-flex min-h-11 items-center font-medium text-primary underline; }
+  .cc-tabs { @apply flex flex-wrap gap-1 border-b border-border; }
+  .cc-tabs button { @apply min-h-11 border-b-2 border-transparent px-3 text-caption; }
+  .cc-tabs [aria-selected="true"] { @apply border-primary font-semibold text-primary-dark; }
+  .cc-table-scroll { @apply max-w-full overflow-x-auto rounded-md border border-border; }
+  .cc-table { @apply w-full border-collapse text-start text-caption; }
+  .cc-table caption { @apply p-3 text-start font-semibold; }
+  .cc-table th, .cc-table td { @apply border-t border-border px-3 py-2 text-start; }
+  .cc-table th { @apply bg-background; }
+  .cc-table th button { @apply inline-flex min-h-11 items-center gap-2; }
+  .cc-progress { @apply h-2 w-full overflow-hidden rounded-pill bg-secondary; appearance: none; }
+  .cc-progress::-webkit-progress-bar { @apply bg-secondary; }
+  .cc-progress::-webkit-progress-value { @apply bg-primary; }
+  .cc-progress::-moz-progress-bar { @apply bg-primary; }
+  .cc-timeline { @apply ms-2 grid gap-4 border-s-2 border-secondary ps-4; }
+  .cc-timeline li { @apply relative; }
+  .cc-timeline li::before { content: ""; @apply absolute top-2 size-2 rounded-pill bg-primary; inset-inline-start: -1.3rem; }
+  .cc-list-item { @apply flex flex-wrap items-center gap-3 py-2; overflow-wrap: anywhere; }
+  .cc-search { @apply flex flex-wrap items-end gap-2; }
+  .cc-search .cc-field { flex: 1 1 12rem; }
+}
+
+.cc-avatar[data-size=xs]{width:24px;height:24px}.cc-avatar[data-size=xl]{width:96px;height:96px}.cc-avatar[data-size=xxl]{width:128px;height:128px}.cc-avatar{flex-shrink:0;overflow:hidden}.cc-avatar img{width:100%;height:100%;object-fit:cover}

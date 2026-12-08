@@ -1,0 +1,482 @@
+
+/* QA-MA-005.7 */
+
+.aidown2 {
+ display: grid;
+ gap: 16px;
+ min-width: 0;
+}
+
+.aidown2-heading,
+.aidown2-panel {
+ padding: 18px;
+ background: #fff;
+ border: 1px solid #dce6df;
+ border-radius: 14px;
+}
+
+.aidown2-heading {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 12px;
+}
+
+.aidown2-heading h2 {
+ margin: 6px 0 0;
+ font-size: 21px;
+ overflow-wrap: anywhere;
+}
+
+.aidown2-panel h3 {
+ margin: 0 0 14px;
+ font-size: 17px;
+}
+
+.aidown2-heading small,
+.aidown2-entry small {
+ color: #65786e;
+}
+
+.aidown2-inventory {
+ display: grid;
+ grid-template-columns: minmax(0,1fr) auto;
+ gap: 8px;
+ padding: 14px 0;
+ border-bottom: 1px solid #edf0ee;
+}
+
+.aidown2-inventory progress,
+.aidown2-inventory small {
+ grid-column: 1/-1;
+}
+
+.aidown2-inventory progress {
+ width: 100%;
+ height: 10px;
+ accent-color: #16654c;
+}
+
+.aidown2-inventory span {
+ color: #16654c;
+ font-weight: 600;
+}
+
+.aidown2-filter {
+ display: grid;
+ gap: 6px;
+ margin-bottom: 14px;
+}
+
+.aidown2-filter select,
+.aidown2-completion input:not([type=checkbox]) {
+ width: 100%;
+ padding: 10px;
+ border: 1px solid #cfded4;
+ border-radius: 8px;
+ background: #fff;
+ color: #263b31;
+ font: inherit;
+ box-sizing: border-box;
+}
+
+.aidown2-list,
+.aidown2-detail,
+.aidown2-entry {
+ display: grid;
+ gap: 12px;
+}
+
+.aidown2-entry {
+ border: 1px solid #dde7e0;
+ border-radius: 12px;
+ padding: 14px;
+}
+
+.aidown2-entry-head {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 10px;
+}
+
+.aidown2-entry-head > div {
+ display: grid;
+ gap: 5px;
+ min-width: 0;
+ overflow-wrap: anywhere;
+}
+
+.aidown2-status {
+ background: #eef4f0;
+ color: #16654c;
+ border-radius: 7px;
+ padding: 6px 9px;
+ font-size: 12px;
+}
+
+.aidown2-profile {
+ padding: 14px;
+ background: #f5f8f6;
+ border-radius: 10px;
+}
+
+.aidown2-profile p {
+ margin: 6px 0 12px;
+ white-space: pre-wrap;
+ overflow-wrap: anywhere;
+ line-height: 1.6;
+}
+
+.aidown2-item {
+ display: grid;
+ grid-template-columns: minmax(0,1fr) auto;
+ gap: 6px;
+ padding: 11px;
+ background: #f6f8f7;
+ border-radius: 8px;
+}
+
+.aidown2-item small {
+ grid-column: 1/-1;
+}
+
+.aidown2-actions {
+ display: flex;
+ gap: 10px;
+ flex-wrap: wrap;
+}
+
+.aidown2-actions .ccw-button {
+ flex: 1 1 130px;
+}
+
+.aidown2-completion {
+ display: grid;
+ gap: 12px;
+ padding: 14px;
+ border: 1px solid #cdded3;
+ border-radius: 10px;
+}
+
+.aidown2-completion label {
+ display: grid;
+ gap: 7px;
+ font-size: 14px;
+}
+
+.aidown2-completion h4 {
+ margin: 0;
+}
+
+.aidown2-completion .aidown2-check {
+ display: flex;
+ align-items: flex-start;
+ gap: 8px;
+}
+
+.aidown2-check input {
+ accent-color: #16654c;
+}
+
+.aidown2-success {
+ color: #16654c;
+ font-size: 14px;
+}
+
+.aidown2-error {
+ color: #a72d35;
+ font-size: 14px;
+}
+
+@media(max-width:600px) {
+
+ .aidown2-heading,
+ .aidown2-panel {
+  padding: 12px;
+ }
+
+ .aidown2-heading {
+  flex-wrap: wrap;
+ }
+
+ .aidown2-entry-head {
+  align-items: flex-start;
+ }
+
+ .aidown2-inventory {
+  grid-template-columns: 1fr;
+ }
+
+}
+
+
+/* QA-MA-006 */
+
+.aidui6-source {
+ display: flex;
+ align-items: center;
+ gap: 16px;
+ padding-bottom: 16px;
+ margin-bottom: 18px;
+ border-bottom: 1px solid #e3ebe5;
+}
+
+.aidui6-source > .aidui6-owner-image {
+ flex: 0 0 112px;
+ width: 112px;
+ height: 112px;
+}
+
+.aidui6-source-info {
+ display: grid;
+ gap: 6px;
+ flex: 1;
+ min-width: 0;
+}
+
+.aidui6-source-info h3 {
+ margin: 0;
+ font-size: 18px;
+ overflow-wrap: anywhere;
+}
+
+.aidui6-source-info small,
+.aidui6-source-info span {
+ font-size: 12px;
+ color: #687e71;
+}
+
+.aidui6-owner-image {
+ position: relative;
+ width: 100%;
+ height: 100%;
+ background: #edf3ef;
+ border-radius: 10px;
+ overflow: hidden;
+}
+
+.aidui6-owner-image img {
+ display: block;
+ width: 100%;
+ height: 100%;
+ object-fit: cover;
+}
+
+.aidui6-placeholder {
+ width: 100%;
+ height: 100%;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ flex-direction: column;
+ gap: 6px;
+ background: #edf3ef;
+ color: #729482;
+}
+
+.aidui6-placeholder svg {
+ width: 30px;
+ height: 30px;
+}
+
+.aidui6-placeholder small {
+ font-size: 10px;
+ text-align: center;
+}
+
+.aidown2-entry {
+ padding: 14px;
+ gap: 10px;
+ border-radius: 12px;
+}
+
+.aidui6-person {
+ display: flex;
+ align-items: center;
+ justify-content: flex-start;
+ gap: 12px;
+ flex-wrap: wrap;
+}
+
+.aidui6-person > .aidown2-status {
+ margin-left: auto;
+ white-space: nowrap;
+}
+
+.aidui6-profile-link {
+ color: #16654c;
+ font-size: 12px;
+ font-weight: 600;
+ text-decoration: none;
+}
+
+.aidui6-profile-link:hover {
+ text-decoration: underline;
+}
+
+.aidown2-profile {
+ padding: 12px 14px;
+ border-radius: 10px;
+}
+
+.aidown2-profile strong {
+ font-size: 13px;
+}
+
+.aidown2-profile p {
+ margin: 5px 0 10px;
+ font-size: 14px;
+ line-height: 1.5;
+}
+
+.aidui6-registration-product {
+ display: flex;
+ align-items: center;
+ gap: 12px;
+ padding: 10px;
+ background: #f4f7f5;
+ border-radius: 10px;
+}
+
+.aidui6-registration-product > .aidui6-owner-image {
+ flex: 0 0 82px;
+ width: 82px;
+ height: 82px;
+}
+
+.aidui6-registration-product > div:last-child {
+ display: grid;
+ gap: 5px;
+ min-width: 0;
+ overflow-wrap: anywhere;
+}
+
+.aidui6-registration-product small,
+.aidui6-registration-product span {
+ color: #687e71;
+ font-size: 12px;
+}
+
+.aidui6-card-cover {
+ position: relative;
+ flex: 0 0 100px;
+ width: 100px;
+ height: 100px;
+ border-radius: 10px;
+ overflow: hidden;
+ background: #edf3ef;
+}
+
+.aidui6-registration-cover {
+ width: 100%;
+ height: 220px;
+ overflow: hidden;
+ background: #edf3ef;
+ border-radius: 12px;
+}
+
+.aidui6-card-cover img,
+.aidui6-registration-cover img {
+ width: 100%;
+ height: 100%;
+ display: block;
+ object-fit: cover;
+}
+
+.aidui6-card-cover .ccma-catalog-cover,
+.aidui6-registration-cover .ccma-catalog-cover,
+.aidui6-owner-image .ccma-catalog-cover {
+ width: 100%;
+ height: 100%;
+ min-height: 0;
+ aspect-ratio: auto;
+ border-radius: inherit;
+}
+
+.aidui6-card-cover .ccma-catalog-placeholder,
+.aidui6-owner-image .ccma-catalog-placeholder {
+ min-height: 0;
+ height: 100%;
+}
+
+.aidui6-card-cover .ccma-catalog-placeholder small {
+ display: none;
+}
+
+.ccal-card-head:has(.aidui6-card-cover) {
+ display: flex;
+ align-items: flex-start;
+ gap: 14px;
+}
+
+.ccal-card-head .ccal-identity {
+ flex: 1;
+ min-width: 0;
+}
+
+.ccal-identity h3 {
+ overflow-wrap: anywhere;
+}
+
+.ccal-description {
+ display: -webkit-box;
+ -webkit-line-clamp: 2;
+ -webkit-box-orient: vertical;
+ overflow: hidden;
+}
+
+.aidown2-inventory progress {
+ appearance: none;
+ border: 0;
+ height: 9px;
+ background: #e2ebe5;
+ overflow: hidden;
+ border-radius: 20px;
+}
+
+.aidown2-inventory progress::-webkit-progress-bar {
+ background: #e2ebe5;
+ border-radius: 20px;
+}
+
+.aidown2-inventory progress::-webkit-progress-value {
+ background: #16654c;
+ border-radius: 20px;
+}
+
+.aidown2-inventory progress::-moz-progress-bar {
+ background: #16654c;
+ border-radius: 20px;
+}
+
+@media(max-width:600px) {
+
+ .aidui6-card-cover {
+  flex-basis: 78px;
+  width: 78px;
+  height: 78px;
+ }
+
+ .aidui6-source > .aidui6-owner-image {
+  flex-basis: 85px;
+  width: 85px;
+  height: 85px;
+ }
+
+ .aidui6-person {
+  gap: 8px;
+ }
+
+ .aidui6-registration-cover {
+  height: 175px;
+ }
+
+ .aidui6-registration-product >
+ .aidui6-owner-image {
+  flex-basis: 65px;
+  width: 65px;
+  height: 65px;
+ }
+
+}

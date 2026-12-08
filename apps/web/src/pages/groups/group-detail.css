@@ -1,0 +1,5 @@
+/* Scoped to group detail, shared workspace colors and buttons remain intact. */
+.cc-group-detail-page{min-width:0;max-width:960px;width:100%;margin-inline:auto}
+.ccgd-back{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;align-items:center}
+.cc-group-detail-page .ccw-panel{overflow-wrap:anywhere}
+@media(max-width:520px){.ccgd-back .ccw-button{flex:1}.cc-group-detail-page{gap:10px}}

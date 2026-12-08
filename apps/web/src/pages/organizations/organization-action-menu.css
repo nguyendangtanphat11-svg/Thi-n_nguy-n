@@ -1,0 +1,436 @@
+/* ORG-SIMPLE.03.1-FIX-V2 */
+
+.orgv5-actions:has(.org-owner-menu) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 8px;
+    overflow: visible;
+}
+
+.orgv2-profile:has(.org-owner-dropdown) {
+    overflow: visible;
+}
+
+.org-owner-menu {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.org-owner-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid #d9e4dd;
+    border-radius: 8px;
+    background: #eaf1ec;
+    color: #203b30;
+    cursor: pointer;
+}
+
+.org-owner-more:hover {
+    background: #dceae0;
+}
+
+.org-owner-more:focus-visible {
+    outline: 2px solid #176b53;
+    outline-offset: 2px;
+}
+
+.org-owner-dropdown {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    z-index: 80;
+    width: min(250px,80vw);
+    box-sizing: border-box;
+    display: grid;
+    gap: 4px;
+    padding: 6px;
+    background: white;
+    border: 1px solid #dce5df;
+    border-radius: 10px;
+    box-shadow: 0 8px 25px #0000001a;
+}
+
+.org-owner-dropdown > button,
+.org-owner-manage a,
+.org-owner-manage button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    width: 100%;
+    min-height: 40px;
+    padding: 10px;
+    box-sizing: border-box;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #203b30;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.org-owner-manage,
+.org-owner-manage > div,
+.org-owner-manage > section {
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.org-owner-dropdown button:hover,
+.org-owner-manage a:hover {
+    background: #edf4ef;
+}
+
+.org-owner-dropdown svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.org-owner-dropdown hr {
+    width: 100%;
+    border: 0;
+    border-top: 1px solid #e2e8e4;
+    margin: 3px 0;
+}
+
+.org-owner-dropdown .org-owner-danger {
+    color: #b42318;
+}
+
+.org-owner-action-panel {
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 14px;
+    margin-top: 10px;
+    background: white;
+    border: 1px solid #dce5df;
+    border-radius: 10px;
+    text-align: left;
+}
+
+.org-owner-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.org-owner-panel-heading button {
+    border: 0;
+    background: #edf2ee;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+@media(max-width:600px) {
+    .orgv5-actions:has(.org-owner-menu) {
+        gap: 6px;
+    }
+
+    .org-owner-more {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+/* ORG-SIMPLE.03.1-FIX-V3 */
+
+.org-owner-dropdown.org-owner-portal {
+    position: fixed !important;
+    right: auto !important;
+    z-index: 10000 !important;
+
+    display: grid !important;
+    align-content: start;
+    gap: 3px;
+
+    padding: 6px;
+    margin: 0;
+
+    box-sizing: border-box;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+
+    background: #ffffff;
+    color: #203b30;
+
+    border: 1px solid #dce5df;
+    border-radius: 10px;
+
+    box-shadow: 0 10px 32px rgba(0,0,0,.15);
+
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: left;
+}
+
+/* Normalize existing management component */
+
+.org-owner-portal .org-owner-manage,
+.org-owner-portal .org-owner-manage > div,
+.org-owner-portal .org-owner-manage > section {
+    display: block;
+    padding: 0 !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    width: 100%;
+}
+
+.org-owner-portal .org-owner-manage:empty {
+    display: none;
+}
+
+/* All action rows use the same style */
+
+.org-owner-portal > button,
+.org-owner-portal .org-owner-manage button,
+.org-owner-portal .org-owner-manage a {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    gap: 10px;
+    width: 100%;
+    min-height: 42px;
+
+    padding: 10px 12px !important;
+    margin: 0 !important;
+    box-sizing: border-box;
+
+    background: transparent !important;
+    color: #203b30 !important;
+
+    border: 0 !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+
+    text-align: left;
+    text-decoration: none !important;
+
+    cursor: pointer;
+}
+
+.org-owner-portal .org-owner-manage a::before,
+.org-owner-portal .org-owner-manage button::before {
+    content: "\2699";
+    font-size: 20px;
+    line-height: 20px;
+    width: 20px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.org-owner-portal > button:hover,
+.org-owner-portal .org-owner-manage a:hover,
+.org-owner-portal .org-owner-manage button:hover {
+    background: #edf4ef !important;
+}
+
+.org-owner-portal .org-owner-danger {
+    color: #b42318 !important;
+}
+
+.org-owner-portal svg {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+}
+
+.org-owner-portal hr {
+    margin: 4px 6px;
+    width: auto;
+    border: 0;
+    border-top: 1px solid #e2e8e4;
+}
+
+.org-owner-portal button:focus-visible,
+.org-owner-portal a:focus-visible {
+    outline: 2px solid #176b53;
+    outline-offset: -2px;
+}
+
+/* ORG-SIMPLE.03.2 */
+
+.orgv2-profile-grid.org-management-mode {
+    display: block !important;
+    width: 100%;
+}
+
+.org-management-mode > .orgv2-sidebar {
+    display: none !important;
+}
+
+.org-management-mode > .orgv2-main {
+    width: 100%;
+    min-width: 0;
+}
+
+.org-management-page {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 0;
+    margin: 0;
+    text-align: left;
+}
+
+.org-management-page > div,
+.org-management-page > section {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.org-management-page input,
+.org-management-page textarea,
+.org-management-page select {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.orgv2-profile .orgv2-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.orgv2-profile .orgv2-tabs > button {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+/* ORG-SIMPLE.04.1-FIX-V2 */
+
+.org-unified-management {
+    width: 100%;
+    min-width: 0;
+}
+
+.org-unified-management .ccorg-hub-top,
+.org-unified-management .ccorg-hub-cover,
+.org-unified-management .ccorg-hub-identity,
+.org-unified-management .ccorg-hub-description,
+.org-unified-management .ccorg-hub-stats {
+    display: none !important;
+}
+
+.org-unified-management .ccorg-hub {
+    display: grid;
+    gap: 14px;
+    width: 100%;
+    min-width: 0;
+}
+
+.org-unified-management .ccorg-hub-header {
+    padding: 0 !important;
+    margin: 0;
+    background: white;
+    border: 1px solid #dce5df;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.org-unified-management .ccorg-hub-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 8px;
+}
+
+.org-unified-management .ccorg-hub-tabs button {
+    flex: 1 1 auto;
+    min-height: 40px;
+    padding: 10px 12px;
+    border-radius: 7px;
+    font-size: 13px;
+}
+
+.org-unified-management
+.ccorg-hub-tabs button[aria-pressed="true"] {
+    background: #e0eee5;
+    color: #176b53;
+    font-weight: 600;
+}
+
+.org-unified-management .ccorg-hub-content {
+    width: 100%;
+    min-width: 0;
+}
+
+.org-unified-management .cco-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.org-unified-management .cco-heading h1 {
+    font-size: 22px;
+}
+
+.org-unified-management .cco-kicker {
+    display: none;
+}
+
+.org-unified-management .cco-grid {
+    grid-template-columns:
+        repeat(auto-fit,minmax(min(240px,100%),1fr));
+}
+
+.org-unified-management .cco-panel {
+    border-radius: 10px;
+    box-shadow: none;
+}
+
+.org-unified-management .cco-back {
+    margin-bottom: 8px;
+}
+
+.org-unified-management input,
+.org-unified-management select,
+.org-unified-management textarea {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+@media(max-width:650px) {
+
+    .org-unified-management .ccorg-hub-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+    }
+
+    .org-unified-management .ccorg-hub-tabs button {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+}

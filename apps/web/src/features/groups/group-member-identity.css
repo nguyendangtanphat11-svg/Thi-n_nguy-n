@@ -1,0 +1,14 @@
+/* Shared identity row, scoped to group screens. */
+.cc-group-identity{display:flex;align-items:center;gap:10px;min-width:0;max-width:100%;text-align:left}
+.cc-group-identity-avatar{flex:0 0 auto;display:inline-flex;align-items:center}
+.cc-group-identity-body{flex:1;min-width:0;display:grid;gap:3px}
+.cc-group-identity-name{font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.cc-group-identity-name .cc-profile-link{font:inherit;text-decoration:none}
+.cc-group-identity-name .cc-profile-link:hover{text-decoration:underline}
+.cc-group-identity-name .cc-profile-link:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:3px}
+.cc-group-identity-self,.cc-group-identity-meta{font-size:.8rem;font-weight:400;color:inherit;opacity:.8;overflow-wrap:anywhere}
+.cc-group-identity-meta p{margin:0}
+.cc-gmr-member>.cc-group-identity{display:flex;gap:10px;flex:1}
+.ccgm-heading>.cc-group-identity,.ccgr-head>.cc-group-identity{flex:1;min-width:0}
+.cc-invite-row .cc-group-identity{margin-top:8px}
+@media(max-width:520px){.cc-group-identity{gap:8px}.cc-gmr-member>.cc-group-identity{flex-basis:70%}.cc-gmr-member>.cc-gmr-role{margin-left:0}}

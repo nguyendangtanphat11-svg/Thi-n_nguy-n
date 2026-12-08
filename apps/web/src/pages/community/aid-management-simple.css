@@ -1,0 +1,236 @@
+/* MA08.4 - Simple Charity Management */
+
+.ccma-shell .aid-simple-detail {
+    display: grid;
+    gap: 18px;
+    padding: 18px;
+    border: 1px solid #dce6df;
+    border-radius: 14px;
+    box-shadow: none;
+    min-width: 0;
+}
+
+.aid-simple-summary {
+    display: grid;
+    gap: 7px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e4ebe6;
+}
+
+.aid-simple-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.aid-simple-top > div {
+    min-width: 0;
+}
+
+.aid-simple-top small {
+    color: #718078;
+    font-size: 12px;
+}
+
+.aid-simple-top h2 {
+    margin: 6px 0 0;
+    font-size: 21px;
+    line-height: 1.4;
+    color: #263a30;
+    overflow-wrap: anywhere;
+}
+
+.aid-simple-state {
+    padding: 6px 10px;
+    border-radius: 7px;
+    background: #e8f2eb;
+    color: #16654c;
+    font-size: 12px;
+    font-weight: 650;
+    flex-shrink: 0;
+}
+
+.aid-simple-state[data-status=CANCELLED],
+.aid-simple-state[data-status=REJECTED] {
+    background: #edf0ee;
+    color: #64726b;
+}
+
+.aid-simple-location {
+    color: #687d71;
+    font-size: 13px;
+    margin: 0;
+}
+
+.aid-simple-closed {
+    margin: 4px 0 0;
+    color: #68766e;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.aid-simple-detail .aid-simple-item-title {
+    font-size: 15px;
+    margin: 0 0 8px;
+}
+
+.aid-simple-detail .ccma-registration-section {
+    display: grid;
+    gap: 12px;
+    padding-top: 15px;
+    border-top: 1px solid #e1e9e3;
+}
+
+.aid-simple-detail .ccma-registration-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.aid-simple-detail .ccma-registration-heading h3 {
+    font-size: 17px;
+    margin: 0;
+    flex: 1;
+}
+
+.aid-simple-detail .ccma-registration-heading button {
+    width: auto;
+    min-height: 34px;
+    padding: 6px 10px;
+    font-size: 12px;
+}
+
+.aid-simple-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.aid-simple-filters button {
+    padding: 8px 11px;
+    min-height: 35px;
+    border: 0;
+    background: #f0f4f1;
+    color: #52695d;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.aid-simple-filters button[aria-pressed=true] {
+    background: #16654c;
+    color: #fff;
+}
+
+.ccma-shell .aid-simple-person {
+    padding: 14px;
+    display: grid;
+    gap: 10px;
+    border-radius: 10px;
+    box-shadow: none;
+}
+
+.aid-simple-person h4 {
+    font-size: 15px;
+}
+
+.aid-simple-person .ccma-registration-privacy {
+    font-size: 11px;
+}
+
+.aid-simple-person .ccw-muted {
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.aid-simple-person .ccma-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.aid-simple-person .ccma-actions button {
+    flex: 1;
+    min-height: 40px;
+    border-radius: 8px;
+}
+
+.aid-simple-proposal-quantity {
+    background: #f4f8f5;
+    padding: 10px;
+    border-radius: 7px;
+    color: #426451;
+    font-size: 13px;
+}
+
+.aid-simple-proposal-quantity:empty {
+    display: none;
+}
+
+.aid-simple-proposal-quantity ul {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.aid-simple-proposal-quantity li {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 5px 0;
+}
+
+.aid-simple-empty {
+    color: #748279;
+    text-align: center;
+    font-size: 13px;
+    padding: 24px 10px;
+}
+
+.aid-simple-advanced {
+    border: 1px solid #e0e8e2;
+    border-radius: 9px;
+    background: #fff;
+    padding: 12px;
+}
+
+.aid-simple-advanced summary {
+    cursor: pointer;
+    color: #536c5e;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.aid-simple-advanced-body {
+    display: grid;
+    gap: 12px;
+    padding-top: 15px;
+}
+
+.aid-simple-extra p {
+    margin: 5px 0;
+    font-size: 12px;
+    color: #687c70;
+}
+
+.aid-simple-detail :focus-visible {
+    outline: 2px solid #16654c;
+    outline-offset: 2px;
+}
+
+@media(max-width:600px) {
+    .ccma-shell .aid-simple-detail {
+        padding: 12px;
+        gap: 14px;
+    }
+
+    .aid-simple-top h2 {
+        font-size: 18px;
+    }
+
+    .ccma-shell .aid-simple-person {
+        padding: 12px;
+    }
+}

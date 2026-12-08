@@ -1,0 +1,13 @@
+@reference "../../styles/index.css";
+
+.lp-showcase { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.lp-showcase > .ly-shell, .lp-showcase > .ly-auth { height: 100%; }
+.lp-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem;
+  padding: .25rem var(--spacing-space-md); background: var(--color-secondary); color: var(--color-primary-dark); }
+.lp-toolbar > nav:first-child { display: flex; flex-wrap: wrap; gap: .25rem; }
+.lp-toolbar > nav:first-child a { @apply inline-flex min-h-11 items-center rounded-base px-2 text-caption font-medium; }
+.lp-toolbar > nav:first-child a[aria-current] { @apply bg-primary-dark text-surface; }
+.lp-heading { margin-block: .5rem var(--spacing-space-lg); }
+.lp-heading h1 { @apply text-h2; }
+.lp-heading p { @apply mt-2 text-text-secondary; }
+.lp-stats { @apply mb-4 grid gap-4 tablet:grid-cols-2; }

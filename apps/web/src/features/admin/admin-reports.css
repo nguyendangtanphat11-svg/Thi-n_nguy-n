@@ -1,0 +1,7 @@
+/* Standalone report management only. */
+.cca-report-filters{display:grid;grid-template-columns:minmax(12rem,2fr) repeat(2,minmax(8rem,1fr)) auto auto;align-items:end;gap:10px}
+.cca-report-filters label,.cca-report-filters input,.cca-report-filters select{min-width:0;width:100%}
+.cca-report-row{display:grid;gap:10px;border-bottom:1px solid var(--ccw-border,#dce6e0);padding:16px 0;min-width:0;overflow-wrap:anywhere}
+.cca-report-row p,.cca-report-row h3{margin:0}.cca-report-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.cca-report-head small,.cca-report-history small{display:block;opacity:.75;margin-top:4px}
+.cca-report-text{white-space:pre-wrap;overflow-wrap:anywhere}.cca-report-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.cca-report-inline{display:grid;gap:12px;background:var(--ccw-surface-muted,#f4f7f5);border:1px solid var(--ccw-border,#dce6e0);border-radius:10px;padding:14px;min-width:0}.cca-report-inline a{color:#16654c;text-decoration:underline}.cca-report-history{border-left:3px solid #b0c6b9;padding-left:10px}
+@media(max-width:1100px){.cca-report-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.cca-report-filters{grid-template-columns:minmax(0,1fr)}}

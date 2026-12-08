@@ -1,0 +1,101 @@
+/* Community Connect - Global Dialog */
+
+.cc-site-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    padding: 0;
+    width: min(420px,calc(100% - 32px));
+    max-height: calc(100dvh - 40px);
+    overflow: auto;
+    border: 1px solid #dce5df;
+    border-radius: 16px;
+    background: #fff;
+    color: #203b30;
+    box-shadow: 0 20px 70px #0003;
+}
+
+.cc-site-dialog::backdrop {
+    background: rgba(15,30,24,.48);
+}
+
+.cc-dialog-panel {
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+    padding: 28px;
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+.cc-dialog-symbol {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #e2efe7;
+    color: #176b53;
+    font-size: 28px;
+    font-weight: 600;
+}
+
+.cc-site-dialog[data-kind=error] .cc-dialog-symbol {
+    background: #fdeae7;
+    color: #b42318;
+}
+
+.cc-dialog-panel h2 {
+    margin: 0;
+    font-size: 21px;
+    text-align: center;
+}
+
+.cc-dialog-panel p {
+    margin: 0;
+    color: #607267;
+    font-size: 14px;
+    text-align: center;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.cc-dialog-footer {
+    display: flex;
+    width: 100%;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.cc-dialog-footer button {
+    flex: 1;
+    min-height: 42px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.cc-dialog-confirm {
+    border: 1px solid #176b53;
+    background: #176b53;
+    color: white;
+}
+
+.cc-dialog-confirm:hover {
+    background: #105440;
+}
+
+.cc-dialog-cancel {
+    border: 1px solid #d6e0da;
+    background: #f1f5f2;
+    color: #40594a;
+}
+
+.cc-dialog-footer button:focus-visible {
+    outline: 2px solid #176b53;
+    outline-offset: 3px;
+}

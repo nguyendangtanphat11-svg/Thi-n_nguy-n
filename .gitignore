@@ -1,0 +1,66 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+.env
+.env.*
+!.env.example
+
+apps/backend/src/generated/
+.expo/
+.expo-shared/
+.vite/
+
+*.log
+.DS_Store
+Thumbs.db
+
+
+# COMMUNITY CONNECT - DEPLOY PROTECTION
+
+# Dependencies
+node_modules/
+
+# Generated builds
+dist/
+build/
+.vite/
+.vercel/
+.expo/
+coverage/
+
+/apps/backend/src/generated/prisma/
+
+# Environment and credentials
+.env*
+.npmrc
+*.pem
+*.key
+*.pfx
+*.p12
+*.jks
+
+# Private user data
+/storage/
+/apps/backend/storage/
+*.sql
+*.sqlite
+*.sqlite3
+*.dump
+
+# Temporary and backup files
+*.log
+*.bak
+*.bak-*
+*.backup
+*.tmp
+*.zip
+*.7z
+*.rar
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

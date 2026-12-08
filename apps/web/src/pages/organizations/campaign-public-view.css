@@ -1,0 +1,459 @@
+.cccp {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+    color: #203b30;
+}
+
+.cccp h1,.cccp h2,.cccp h3,.cccp p {
+    margin: 0;
+}
+
+.cccp h1 {
+    font-size: 25px;
+    line-height: 1.35;
+}
+
+.cccp h2 {
+    font-size: 16px;
+}
+
+.cccp button {
+    font: inherit;
+    cursor: pointer;
+}
+
+.cccp-search {
+    display: flex;
+    gap: 8px;
+}
+
+.cccp-search input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #d6e2d9;
+    border-radius: 8px;
+    font: inherit;
+    background: white;
+}
+
+.cccp-search button,.cccp-primary {
+    background: #176b53;
+    color: white;
+    border: 0;
+    border-radius: 8px;
+    padding: 11px 14px;
+}
+
+.cccp-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.cccp-filters button {
+    padding: 9px 15px;
+    border: 1px solid #d9e3dc;
+    border-radius: 22px;
+    background: white;
+    color: #486258;
+}
+
+.cccp-filters button[aria-pressed=true] {
+    border-color: #176b53;
+    background: #e0eee5;
+    color: #176b53;
+    font-weight: 600;
+}
+
+.cccp-grid {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 18px;
+}
+
+.cccp-card {
+    display: block;
+    min-width: 0;
+    text-decoration: none;
+    color: inherit;
+}
+
+.cccp-card-picture {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.cccp-cover {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #e0ebe3;
+}
+
+.cccp-cover-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    color: #779786;
+}
+
+.cccp-cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cccp-demo {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 10px;
+    background: white;
+    color: #176b53;
+    padding: 5px 8px;
+    border-radius: 12px;
+}
+
+.cccp-org-mark,.cccp-avatar {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #e1eee5;
+    color: #176b53;
+    font-weight: 700;
+}
+
+.cccp-org-mark {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    background: white;
+}
+
+.cccp-progress-overlay {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 10px;
+    background: #163e33dc;
+    color: white;
+}
+
+.cccp-progress-overlay div {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+}
+
+.cccp-progress-overlay small {
+    font-size: 10px;
+    opacity: .8;
+}
+
+.cccp-progress-overlay strong {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.cccp-progress-overlay > span {
+    display: grid;
+    place-items: center;
+    background: white;
+    color: #176b53;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    font-size: 21px;
+}
+
+.cccp-card-content {
+    display: grid;
+    gap: 6px;
+    padding: 12px 3px;
+}
+
+.cccp-card-content h3 {
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.cccp-card-content small,
+.cccp-card-content p {
+    font-size: 12px;
+    color: #78877e;
+}
+
+.cccp-card:hover h3 {
+    color: #176b53;
+}
+
+.cccp-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.cccp-top a {
+    color: #176b53;
+    text-decoration: none;
+}
+
+.cccp-detail-title {
+    text-align: center;
+    padding: 8px;
+}
+
+.cccp-detail-title span {
+    display: inline-block;
+    margin: 8px 4px 0;
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: white;
+    font-size: 12px;
+}
+
+.cccp-detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0,3fr) minmax(0,2fr);
+    gap: 16px;
+    align-items: start;
+}
+
+.cccp-detail-main,.cccp-detail-side {
+    min-width: 0;
+    display: grid;
+    gap: 14px;
+}
+
+.cccp-detail-main .cccp-cover img {
+    object-fit: contain;
+}
+
+.cccp-panel {
+    background: white;
+    border: 1px solid #dde6df;
+    border-radius: 12px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.cccp-tabs {
+    display: flex;
+    overflow-x: auto;
+    border-bottom: 1px solid #e0e6e2;
+}
+
+.cccp-tabs button {
+    flex-shrink: 0;
+    padding: 14px 12px;
+    border: 0;
+    background: transparent;
+    color: #718278;
+    font-size: 12px;
+}
+
+.cccp-tabs button[aria-pressed=true] {
+    color: #176b53;
+    border-bottom: 2px solid #176b53;
+    font-weight: 600;
+}
+
+.cccp-tab-content {
+    display: grid;
+    gap: 14px;
+    padding: 16px;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.cccp-description {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.cccp-funding,.cccp-recipient,.cccp-expenses {
+    padding: 15px;
+    display: grid;
+    gap: 13px;
+}
+
+.cccp-organizer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.cccp-organizer div,.cccp-metrics div,.cccp-total {
+    display: grid;
+    gap: 5px;
+}
+
+.cccp-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.cccp-panel small {
+    font-size: 11px;
+    color: #78877e;
+}
+
+.cccp-panel strong {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.cccp-total strong {
+    font-size: 19px;
+    color: #176b53;
+}
+
+.cccp-panel hr {
+    width: 100%;
+    border: 0;
+    border-top: 1px solid #e0e7e2;
+    margin: 0;
+}
+
+.cccp-outline,.cccp-soft {
+    border-radius: 8px;
+    border: 1px solid #dce6df;
+    padding: 11px;
+    background: white;
+    color: #176b53;
+}
+
+.cccp-soft {
+    background: #e1f0e6;
+}
+
+.cccp button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.cccp-recipient a {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 10px 0;
+    text-decoration: none;
+    color: inherit;
+}
+
+.cccp-expense-ring {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    width: min(150px,100%);
+    height: 75px;
+    box-sizing: border-box;
+    margin: 8px auto;
+    border: 15px solid #e2e8e4;
+    border-bottom: 0;
+    border-radius: 150px 150px 0 0;
+    gap: 4px;
+}
+
+.cccp-empty {
+    padding: 32px 14px;
+    border-radius: 12px;
+    background: white;
+    text-align: center;
+    color: #718278;
+}
+
+.cccp-empty p {
+    margin: 10px 0;
+}
+
+@media(max-width:900px) {
+    .cccp-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+
+@media(max-width:650px) {
+    .cccp-detail-grid {
+        grid-template-columns: minmax(0,1fr);
+    }
+}
+
+@media(max-width:420px) {
+    .cccp-grid {
+        grid-template-columns: minmax(0,1fr);
+    }
+}
+
+/* ORG-SIMPLE.04.2.13E-FIX.03 */
+
+.cccp-volunteer-participants {
+    width: 100%;
+    min-width: 0;
+    display: grid;
+    gap: 12px;
+}
+
+.cccp-volunteer-participants .ccvol-summary {
+    display: none !important;
+}
+
+.cccp-volunteer-participants > section {
+    margin: 0;
+    min-width: 0;
+}
+
+.cccp-volunteer-participants-list {
+    display: grid;
+    gap: 8px;
+    width: 100%;
+}
+
+.cccp-volunteer-participant {
+    display: grid;
+    grid-template-columns: 42px minmax(0,1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e1e9e4;
+}
+
+.cccp-volunteer-participant strong {
+    display: block;
+    overflow-wrap: break-word;
+}
+
+.cccp-volunteer-participant small {
+    display: block;
+    color: #687b71;
+    margin-top: 4px;
+}
+
+@media (max-width: 600px) {
+    .cccp-volunteer-participant {
+        grid-template-columns: 36px minmax(0,1fr);
+    }
+}

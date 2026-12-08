@@ -1,0 +1,14 @@
+/* FE06.17 — scoped ADMIN account settings */
+.cca-header{position:relative;z-index:10}
+.cca-account{position:relative;min-width:0}
+.cca-account-trigger{display:flex;align-items:center;gap:10px;padding:6px 10px;border:1px solid #dce7e1;border-radius:10px;background:#fff;color:#18362e;text-align:left;cursor:pointer;min-width:0}
+.cca-account-trigger:hover,.cca-account-trigger[aria-expanded=true]{background:#edf5f0;border-color:#a6c9bc}
+.cca-account-panel{position:absolute;right:0;top:calc(100% + 8px);width:min(290px,calc(100vw - 24px));padding:12px;display:grid;gap:6px;border:1px solid #dce7e1;border-radius:12px;background:#fff;box-shadow:0 12px 32px #142d2826;z-index:30}
+.cca-account-panel>strong{padding:8px;font-size:.9rem}
+.cca-account-panel>a,.cca-account-panel>button{display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;color:#18362e;text-decoration:none;text-align:left;font:inherit;font-size:.86rem;cursor:pointer}
+.cca-account-panel>a:hover,.cca-account-panel>button:hover{background:#edf5f0}
+.cca-account-logout{border-top:1px solid #dce7e1;padding-top:10px}.cca-account-logout button{width:100%}
+.cca-account-summary{display:flex;align-items:center;gap:14px}.cca-account-summary>div{display:grid;gap:4px}
+.cca-account-form{display:grid;gap:14px}.cca-account-form input[readonly]{background:#f0f4f2;color:#536b62}
+.cca-account-form .cca-account-check{display:flex;align-items:center;gap:8px}.cca-account-check input{width:18px;min-height:18px}
+.cca-account-trigger:focus-visible,.cca-account-panel a:focus-visible,.cca-account-panel button:focus-visible{outline:2px solid #16654c;outline-offset:2px}

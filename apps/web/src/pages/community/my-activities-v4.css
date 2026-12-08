@@ -1,0 +1,263 @@
+/* MA06 - My Activities V4 */
+
+.ccad-hero.ccav4-hero {
+ padding:18px 20px!important;
+ border-radius:12px!important;
+ margin-bottom:12px;
+ background:#16654c;
+}
+
+.ccav4-hero h1 {
+ font-size:25px;
+}
+
+.ccav4-navigation {
+ display:grid;
+ gap:12px;
+ margin-bottom:14px;
+ min-width:0;
+ padding:12px;
+ border:1px solid #dfe8e2;
+ border-radius:12px;
+ background:#fff;
+}
+
+.ccav4-groups {
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:8px;
+}
+
+.ccav4-groups button {
+ display:flex;
+ align-items:center;
+ justify-content:flex-start;
+ gap:9px;
+ min-width:0;
+ min-height:48px;
+ padding:10px 12px;
+ border:1px solid #e0e8e3;
+ border-radius:9px;
+ background:#f7f9f7;
+ color:#486256;
+ font:inherit;
+ font-size:13px;
+ font-weight:600;
+ text-align:left;
+ cursor:pointer;
+}
+
+.ccav4-groups button svg {
+ width:21px;
+ height:21px;
+ flex:none;
+}
+
+.ccav4-groups button span {
+ overflow-wrap:anywhere;
+}
+
+.ccav4-groups button[aria-pressed=true] {
+ background:#e0efe6;
+ border-color:#a8cdb7;
+ color:#16654c;
+ font-weight:700;
+}
+
+.ccav4-subnav {
+ display:flex;
+ flex-wrap:wrap;
+ gap:7px;
+ padding-top:11px;
+ border-top:1px solid #e4ebe6;
+}
+
+.ccav4-subnav button {
+ background:transparent;
+ border:1px solid #dfe8e2;
+ border-radius:7px;
+ color:#60756a;
+ padding:8px 12px;
+ min-height:35px;
+ font:inherit;
+ font-size:12px;
+ cursor:pointer;
+}
+
+.ccav4-subnav button[aria-pressed=true] {
+ background:#16654c;
+ border-color:#16654c;
+ color:#fff;
+ font-weight:600;
+}
+
+.ccav4-dashboard {
+ display:grid;
+ gap:13px;
+ min-width:0;
+}
+
+.ccav4-dashboard-title h2 {
+ margin:0 0 5px;
+ font-size:19px;
+ color:#253d31;
+}
+
+.ccav4-dashboard-title p {
+ margin:0;
+ color:#6f8076;
+ font-size:12px;
+}
+
+.ccav4-dashboard-group {
+ padding:15px;
+ background:#fff;
+ border:1px solid #dfe8e2;
+ border-radius:12px;
+ min-width:0;
+}
+
+.ccav4-group-title {
+ display:flex;
+ align-items:center;
+ gap:10px;
+ margin-bottom:14px;
+}
+
+.ccav4-group-title>span {
+ display:grid;
+ place-items:center;
+ flex:0 0 34px;
+ width:34px;
+ height:34px;
+ border-radius:9px;
+ background:#e5f1e8;
+ color:#16654c;
+ font-size:12px;
+ font-weight:750;
+}
+
+.ccav4-group-title h3 {
+ margin:0 0 4px;
+ color:#263d32;
+ font-size:15px;
+ font-weight:700;
+}
+
+.ccav4-group-title p {
+ margin:0;
+ color:#6f8076;
+ font-size:11px;
+ line-height:1.5;
+}
+
+.ccav4-shortcuts {
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:9px;
+}
+
+.ccav4-shortcuts>button,
+.ccav4-shortcuts>a {
+ display:flex;
+ flex-direction:column;
+ align-items:flex-start;
+ min-width:0;
+ min-height:110px;
+ gap:7px;
+ padding:12px;
+ background:#f6f9f7;
+ border:1px solid #e0e9e3;
+ border-radius:9px;
+ text-align:left;
+ text-decoration:none;
+ box-sizing:border-box;
+ color:#284737;
+ font:inherit;
+ cursor:pointer;
+}
+
+.ccav4-shortcuts svg {
+ width:25px;
+ height:25px;
+ color:#16654c;
+}
+
+.ccav4-shortcuts strong {
+ font-size:13px;
+ font-weight:650;
+ line-height:1.4;
+ overflow-wrap:anywhere;
+}
+
+.ccav4-shortcuts small {
+ color:#6a8073;
+ font-size:11px;
+ line-height:1.5;
+}
+
+.ccav4-shortcuts>button:hover,
+.ccav4-shortcuts>a:hover {
+ background:#eaf4ed;
+ border-color:#b6d4c1;
+}
+
+.ccav4-dashboard-note {
+ padding:15px;
+ border-radius:10px;
+ background:#eaf3ed;
+ color:#16654c;
+}
+
+.ccav4-dashboard-note strong {
+ font-size:13px;
+}
+
+.ccav4-dashboard-note p {
+ margin:6px 0 0;
+ color:#527365;
+ font-size:12px;
+ line-height:1.6;
+}
+
+.ccav4-navigation button:focus-visible,
+.ccav4-shortcuts button:focus-visible,
+.ccav4-shortcuts a:focus-visible {
+ outline:2px solid #16654c;
+ outline-offset:2px;
+}
+
+@media(min-width:1100px) {
+ .ccav4-groups {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+ }
+
+ .ccav4-groups button {
+  padding:10px 8px;
+  font-size:12px;
+ }
+}
+
+@media(max-width:480px) {
+ .ccav4-navigation {
+  padding:9px;
+ }
+
+ .ccav4-groups button {
+  font-size:12px;
+  padding:9px;
+ }
+
+ .ccav4-dashboard-group {
+  padding:12px;
+ }
+
+ .ccav4-shortcuts {
+  grid-template-columns:minmax(0,1fr);
+ }
+
+ .ccav4-shortcuts>button,
+ .ccav4-shortcuts>a {
+  min-height:90px;
+ }
+}

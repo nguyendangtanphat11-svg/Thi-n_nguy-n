@@ -1,0 +1,4 @@
+// COMMUNITY CONNECT V1.2 — D08.2
+export const INTERACTION_ACTION = Object.freeze({
+  LIKE: "LIKE", UNLIKE: "UNLIKE", SAVE: "SAVE", UNSAVE: "UNSAVE", SHARE: "SHARE",
+} as const);

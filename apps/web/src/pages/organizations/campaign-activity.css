@@ -1,0 +1,292 @@
+.ccca-workspace {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+}
+
+.ccca-composer,
+.ccca-entry {
+    display: grid;
+    gap: 14px;
+    padding: 18px;
+    border-radius: 10px;
+    background: white;
+}
+
+.ccca-composer header,
+.ccca-composer footer,
+.ccca-entry header,
+.ccca-heading,
+.ccca-pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.ccca-workspace h2 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.ccca-types {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 4px;
+    background: #edf3ef;
+    border-radius: 8px;
+}
+
+.ccca-types button {
+    flex: 1;
+    min-height: 38px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #425a4e;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.ccca-types button[aria-pressed=true] {
+    background: white;
+    color: #176b53;
+    font-weight: 600;
+    box-shadow: 0 1px 4px #00000010;
+}
+
+.ccca-composer input,
+.ccca-composer textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #d0ded5;
+    border-radius: 8px;
+    font: inherit;
+    color: #203b30;
+}
+
+.ccca-composer textarea {
+    resize: vertical;
+    line-height: 1.7;
+}
+
+.ccca-entry h3 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.ccca-entry p {
+    margin: 0;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.ccca-workspace small {
+    color: #71877a;
+    font-size: 12px;
+}
+
+.ccca-type {
+    padding: 5px 10px;
+    background: #e2eee5;
+    border-radius: 20px;
+    color: #176b53;
+    font-size: 12px;
+}
+
+.ccca-workspace [role=alert] {
+    color: #b42318;
+}
+
+.ccca-workspace [role=status] {
+    color: #176b53;
+}
+
+/* ORG-SIMPLE.04.2.13D */
+
+.ccactivity-publish {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+    background: #edf4ef;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.ccactivity-publish input[type=checkbox] {
+    width: 17px;
+    height: 17px;
+    margin: 3px 0 0;
+    accent-color: #176b53;
+    flex-shrink: 0;
+}
+
+.ccactivity-publish span {
+    display: grid;
+    gap: 5px;
+}
+
+.ccactivity-feed {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+}
+
+.ccactivity-heading,
+.ccactivity-post header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.ccactivity-heading {
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.ccactivity-heading h2 {
+    font-size: 17px;
+    margin: 0;
+}
+
+.ccactivity-post {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #dce5df;
+    border-radius: 10px;
+    background: white;
+}
+
+.ccactivity-post header > div {
+    display: grid;
+    gap: 5px;
+}
+
+.ccactivity-avatar {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #e1eee5;
+    color: #176b53;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.ccactivity-type {
+    justify-self: start;
+    padding: 5px 9px;
+    border-radius: 16px;
+    background: #e1eee5;
+    color: #176b53;
+    font-size: 12px;
+}
+
+.ccactivity-post h3 {
+    font-size: 16px;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.ccactivity-post p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.ccactivity-feed small {
+    font-size: 12px;
+    color: #65796c;
+}
+
+.ccactivity-empty {
+    padding: 20px;
+    background: #f3f7f4;
+    border-radius: 8px;
+    text-align: center;
+    color: #65796c;
+    font-size: 13px;
+}
+
+.ccactivity-feed [role=alert] {
+    color: #b42318;
+}
+
+/* ORG-SIMPLE.04.2.13E-FIX.02 */
+
+.ccca-workspace,
+.ccca-workspace form {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.ccca-workspace label:has(input[type="checkbox"]) {
+    display: grid !important;
+    grid-template-columns: 18px minmax(0, 1fr) !important;
+    align-items: start !important;
+    gap: 12px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    box-sizing: border-box;
+    padding: 14px !important;
+    margin: 10px 0 !important;
+    border-radius: 8px;
+    background: #eaf2ed;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word;
+}
+
+.ccca-workspace input[type="checkbox"] {
+    appearance: auto !important;
+    display: inline-block !important;
+    width: 18px !important;
+    min-width: 18px !important;
+    max-width: 18px !important;
+    height: 18px !important;
+    min-height: 18px !important;
+    max-height: 18px !important;
+    padding: 0 !important;
+    margin: 2px 0 0 !important;
+    flex: 0 0 18px !important;
+    accent-color: #16664f;
+    cursor: pointer;
+}
+
+.ccca-workspace label:has(input[type="checkbox"]) > :not(input) {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+}
+
+.ccca-workspace label:has(input[type="checkbox"]) strong {
+    display: block;
+    margin-bottom: 4px;
+    line-height: 1.5;
+}
+
+.ccca-workspace label:has(input[type="checkbox"]) small {
+    display: block;
+    line-height: 1.5;
+}
+
+.ccca-workspace textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 120px;
+    resize: vertical;
+}

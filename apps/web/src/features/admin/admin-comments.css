@@ -1,0 +1,258 @@
+/* Scoped to the standalone comment directory. */
+.cca-comment-filters{grid-template-columns:minmax(12rem,2fr) minmax(8rem,1fr) minmax(7rem,1fr) auto auto;align-items:end}
+.cca-comment-row{display:grid;gap:.7rem;border-bottom:1px solid #d8e4dd;padding:.9rem 0;min-width:0;overflow-wrap:anywhere}
+.cca-comment-head{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}.cca-comment-head>div{min-width:0;flex:1}.cca-comment-head small{display:block;color:#53675d;font-size:.8rem}
+.cca-comment-status{padding:.3rem .65rem;border-radius:1rem;background:#e3eee7;color:#18543e;font-size:.85rem}
+.cca-comment-content{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.cca-comment-actions{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}.cca-comment-inline{padding:1rem;border:1px solid #d8e4dd;background:#f4f7f5;border-radius:.65rem;min-width:0;overflow-wrap:anywhere}.cca-comment-inline a{color:#16654c;text-decoration:underline}.cca-comment-inline blockquote{border-left:3px solid #b0c6b9;padding-left:.7rem;margin:.35rem 0}
+@media(max-width:1050px){.cca-comment-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.cca-comment-filters{grid-template-columns:minmax(0,1fr)}}
+
+
+/* BEGIN FIX-ADMIN-008 */
+
+.cca-shell .cca-comment-manager {
+  width: 100%;
+  min-width: 0;
+}
+
+.cca-comment-manager .cca-comment-filters {
+  display: grid;
+  grid-template-columns:
+    minmax(180px,2fr)
+    minmax(120px,1fr)
+    minmax(100px,1fr)
+    auto;
+  align-items: end;
+  gap: 12px;
+}
+
+.cca-comment-manager .cca-comments-table {
+  min-width: 740px;
+}
+
+.cca-comments-table th:first-child {
+  width: 38%;
+}
+
+.cca-comment-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cca-comment-person > div {
+  min-width: 0;
+}
+
+.cca-comment-person strong {
+  display: block;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.cca-comment-person small {
+  display: block;
+  margin-top: 4px;
+  color: #62766e;
+  font-size: 11px;
+}
+
+.cca-comment-person > .ccw-status {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.cca-comment-excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.cca-comment-empty {
+  padding: 40px 16px;
+  text-align: center;
+  color: #62766e;
+}
+
+/* Detail dialog */
+
+.cca-shell .cca-comment-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
+  width: min(620px,calc(100vw - 28px));
+  max-width: calc(100vw - 28px);
+  max-height: 92dvh;
+  padding: 0;
+  border: 1px solid #dce7e1;
+  border-radius: 15px;
+  background: #fff;
+  color: #18362e;
+  overflow: hidden;
+  box-shadow: 0 24px 80px rgba(15,40,32,.2);
+}
+
+.cca-shell .cca-comment-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.cca-comment-dialog::backdrop {
+  background: rgba(12,30,25,.48);
+}
+
+.cca-comment-dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px;
+  border-bottom: 1px solid #e4ebe6;
+  flex-shrink: 0;
+}
+
+.cca-comment-dialog-head h2 {
+  margin: 5px 0 0;
+  font-size: 22px;
+  line-height: 1.4;
+}
+
+.cca-comment-close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid #dce7e1;
+  border-radius: 8px;
+  background: #f6f8f7;
+  color: #536b62;
+  font-size: 24px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.cca-comment-dialog-body {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: 20px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.cca-comment-fulltext {
+  padding: 14px;
+  border-radius: 10px;
+  background: #f2f6f3;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cca-comment-context {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid #e0e8e3;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.cca-comment-context strong {
+  font-size: 14px;
+}
+
+.cca-comment-context small {
+  color: #62766e;
+  font-size: 12px;
+}
+
+.cca-comment-context a {
+  font-size: 13px;
+  color: #086348;
+  text-decoration: underline;
+}
+
+.cca-comment-context p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.cca-comment-delete-warning {
+  display: grid;
+  gap: 7px;
+  padding: 14px;
+  border: 1px solid #efc7c4;
+  border-radius: 9px;
+  background: #fff5f4;
+  color: #a32c25;
+}
+
+.cca-comment-delete-warning p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.cca-comment-dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 15px 20px;
+  border-top: 1px solid #e4ebe6;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.cca-comment-footer-right {
+  display: flex;
+  flex: 1;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width:900px) {
+
+  .cca-comment-manager .cca-comment-filters {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+
+@media (max-width:600px) {
+
+  .cca-comment-manager .cca-comment-filters {
+    grid-template-columns: minmax(0,1fr);
+  }
+
+  .cca-comment-dialog-head,
+  .cca-comment-dialog-body,
+  .cca-comment-dialog-footer {
+    padding: 14px;
+  }
+
+  .cca-comment-dialog-head h2 {
+    font-size: 19px;
+  }
+
+  .cca-comment-footer-right {
+    flex-basis: 100%;
+  }
+
+  .cca-comment-dialog-footer button {
+    min-height: 44px;
+  }
+}
+
+/* END FIX-ADMIN-008 */

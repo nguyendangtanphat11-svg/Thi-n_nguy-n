@@ -1,0 +1,73 @@
+.ccmap5-filters form {
+ display:grid;
+ gap:11px;
+}
+
+.ccmap5-filters select,
+.ccmap5-filters input {
+ width:100%;
+ min-width:0;
+}
+
+.ccmap5-filter-actions {
+ display:flex;
+ flex-wrap:wrap;
+ gap:7px;
+}
+
+.ccmap5-filter-actions button {
+ flex:1;
+ min-height:36px;
+ font-size:12px;
+}
+
+.ccmap5-results .ccmap2-empty {
+ display:grid;
+ justify-items:center;
+ gap:8px;
+ padding:18px 10px;
+ border:0;
+}
+
+.ccmap5-results .ccmap2-empty > span {
+ font-size:38px;
+ line-height:1.2;
+ color:#799d88;
+}
+
+.ccmap5-results .ccmap2-empty p {
+ font-size:12px;
+ line-height:1.5;
+ margin:0;
+}
+
+.ccmap5-note {
+ font-size:11px;
+ color:inherit;
+ opacity:.75;
+ line-height:1.6;
+}
+
+.ccmap5-independent-list {
+ display:grid;
+ gap:10px;
+ border-top:1px solid #dce5df;
+ padding-top:12px;
+}
+
+.ccmap5-independent-list > small {
+ font-size:11px;
+ opacity:.75;
+}
+
+.ccmap5-results .ccmap2-result {
+ padding:12px 0;
+}
+
+.ccmap5-results .ccmap2-result-body h3 {
+ font-size:14px;
+}
+
+.ccmap5-results .ccmap2-result-heading {
+ padding-bottom:3px;
+}

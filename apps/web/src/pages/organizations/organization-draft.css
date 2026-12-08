@@ -1,0 +1,101 @@
+.cco-heading{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px}.cco-draft{display:grid;gap:14px}.cco-draft h2{font-size:22px}.cco-draft form,.cco-draft fieldset{display:grid;gap:15px;min-width:0}.cco-draft fieldset{border:0;margin:0;padding:0}.cco-draft label{display:grid;gap:6px;font-size:14px;font-weight:600}.cco-draft input,.cco-draft textarea,.cco-draft select{width:100%;min-width:0;box-sizing:border-box;font:inherit;color:inherit;background:transparent;border:1px solid #9baea3;border-radius:9px;padding:11px}.cco-draft textarea{resize:vertical}.cco-draft-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}.cco-draft [role=alert]{color:#a03728;overflow-wrap:anywhere}.cco-draft small{font-weight:400;opacity:.75}@media(max-width:560px){.cco-heading>button,.cco-draft-actions>button{width:100%}}
+
+/* ORG-03.3 */
+
+.org-preview-v3 {
+    border:1px solid #dce7e1;
+    border-radius:14px;
+    overflow:hidden;
+    margin:16px 0;
+    overflow-wrap:anywhere;
+}
+
+.org-preview-v3 > summary {
+    padding:15px 18px;
+    cursor:pointer;
+    font-weight:600;
+}
+
+.org-preview-banner {
+    min-height:140px;
+    display:grid;
+    place-items:center;
+    padding:20px;
+    text-align:center;
+    background:linear-gradient(125deg,#11543e,#489b7d);
+    color:white;
+    font-size:12px;
+    letter-spacing:.15em;
+    font-weight:700;
+}
+
+.org-preview-identity {
+    display:flex;
+    align-items:center;
+    gap:16px;
+    padding:18px;
+}
+
+.org-preview-avatar {
+    display:grid;
+    place-items:center;
+    flex-shrink:0;
+    width:64px;
+    height:64px;
+    border-radius:50%;
+    background:#e1f0e8;
+    color:#176b53;
+    font-size:28px;
+    font-weight:700;
+}
+
+.org-preview-content {
+    display:grid;
+    gap:10px;
+    padding:20px;
+}
+
+.org-preview-v3 h3 {
+    margin:0;
+    font-size:20px;
+}
+
+.org-preview-v3 h4 {
+    margin:8px 0 0;
+    font-size:15px;
+}
+
+.org-preview-v3 p {
+    margin:0;
+    line-height:1.7;
+    white-space:pre-wrap;
+}
+
+.org-preview-v3 small {
+    opacity:.75;
+}
+
+.org-preview-v3 hr {
+    width:100%;
+    border:0;
+    border-top:1px solid #dce7e1;
+}
+
+.orgv2 .orgv2-category {
+    display:inline-flex;
+    width:fit-content;
+    padding:5px 10px;
+    border-radius:6px;
+    background:#e7f2ec;
+    color:#176b53;
+    font-size:12px;
+}
+
+@media(max-width:600px) {
+    .org-preview-content {
+        padding:15px;
+    }
+    .org-preview-banner {
+        min-height:100px;
+    }
+}

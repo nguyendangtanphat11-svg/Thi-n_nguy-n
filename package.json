@@ -1,0 +1,40 @@
+{
+  "name": "community-connect",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "npm@11.13.0",
+  "engines": {
+    "node": "^22.21.0 || ^24.10.0",
+    "npm": ">=10"
+  },
+  "workspaces": [
+    "apps/web",
+    "apps/backend",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently --kill-others --names web,backend \"npm run dev:web\" \"npm run dev:backend\"",
+    "dev:web": "npm run dev --workspace @community-connect/web",
+    "dev:backend": "npm run dev --workspace @community-connect/backend",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "start:backend": "npm run start --workspace @community-connect/backend",
+    "preview:web": "npm run preview --workspace @community-connect/web",
+    "db:check": "npm run db:check --workspace @community-connect/backend",
+    "db:pull:preview": "npm run db:pull:preview --workspace @community-connect/backend",
+    "db:pull": "npm run db:pull --workspace @community-connect/backend",
+    "db:generate": "npm run db:generate --workspace @community-connect/backend",
+    "db:validate": "npm run db:validate --workspace @community-connect/backend"
+  },
+  "devDependencies": {
+    "concurrently": "10.0.7",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "@prisma/config@7.10.1": {
+      "effect": "3.22.5"
+    },
+    "cross-spawn": "7.1.2",
+    "ws": "8.23.1"
+  }
+}

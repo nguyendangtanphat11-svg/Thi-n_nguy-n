@@ -1,0 +1,14 @@
+/* Keep the existing Header footprint, with a floating suggestion panel. */
+.ccf-search-wrap{position:relative;flex:1;min-width:0;max-width:310px}
+.ccf-search-wrap .ccf-search{width:100%;max-width:none;box-sizing:border-box}
+.ccf-search-panel{position:absolute;top:calc(100% + 8px);left:0;width:min(360px,calc(100vw - 24px));max-height:min(65dvh,480px);overflow:auto;z-index:50;background:#fff;color:#19372f;border:1px solid #dce7e0;border-radius:12px;box-shadow:0 10px 32px #123e3426;padding:7px}
+.ccf-search-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 8px;font-size:.85rem}
+.ccf-search-heading button{color:#16654c;background:none;border:0;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.ccf-search-status:not(:empty){padding:7px 8px;color:#526e60;font-size:.78rem;line-height:1.5}
+.ccf-search-option{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:8px;cursor:pointer;min-height:44px;font-size:.84rem}
+.ccf-search-option:hover,.ccf-search-option[aria-selected=true]{background:#e0f0e7}
+.ccf-search-option>span:nth-child(2){flex:1;min-width:0;display:grid;gap:3px}
+.ccf-search-option strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.84rem}
+.ccf-search-option small{font-size:.72rem;color:#526e60}
+.ccf-search-option>.community-icon{flex:none;color:#16654c}
+@media(max-width:760px){.ccf-search-wrap{max-width:none}.ccf-search-panel{position:fixed;top:53px;left:8px;right:8px;width:auto;max-height:65dvh}}

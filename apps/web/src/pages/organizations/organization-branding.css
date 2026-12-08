@@ -1,0 +1,110 @@
+.org-branding{
+    display:grid;
+    gap:16px;
+    padding:20px;
+    min-width:0;
+}
+.org-branding-heading{
+    display:grid;
+    gap:4px;
+}
+.org-branding h2,
+.org-branding h3{
+    margin:0;
+}
+.org-branding small{
+    display:block;
+    opacity:.75;
+    font-size:12px;
+}
+.org-branding-cover{
+    height:230px;
+    display:grid;
+    place-items:center;
+    overflow:hidden;
+    border-radius:14px;
+    background:linear-gradient(135deg,#11583f,#70b297);
+    color:white;
+    font-size:13px;
+    letter-spacing:.14em;
+    font-weight:700;
+}
+.org-branding-cover img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    min-height:0;
+}
+.org-branding-identity{
+    display:flex;
+    align-items:center;
+    gap:18px;
+    padding:0 18px;
+}
+.org-branding-logo{
+    position:relative;
+    margin-top:-45px;
+    display:grid;
+    place-items:center;
+    width:100px;
+    height:100px;
+    flex-shrink:0;
+    overflow:hidden;
+    background:#e1f0e8;
+    color:#176b53;
+    border:4px solid white;
+    border-radius:50%;
+    font-size:38px;
+    font-weight:700;
+}
+.org-branding-logo img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+.org-branding-actions{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    padding:13px 0;
+    border-top:1px solid #dce7e1;
+}
+.org-branding-actions>div{
+    flex:1;
+    min-width:130px;
+}
+.org-branding-upload{
+    position:relative;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:10px 16px;
+    border-radius:8px;
+    background:#176b53;
+    color:white;
+    font-weight:600;
+    cursor:pointer;
+    overflow:hidden;
+}
+.org-branding-upload input{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    opacity:0;
+    cursor:pointer;
+}
+.org-branding-upload:focus-within{
+    outline:2px solid #176b53;
+    outline-offset:3px;
+}
+.org-branding-upload:has(input:disabled){
+    opacity:.5;
+    cursor:not-allowed;
+}
+@media(max-width:600px){
+    .org-branding{padding:14px}
+    .org-branding-cover{height:160px}
+    .org-branding-logo{width:76px;height:76px}
+}

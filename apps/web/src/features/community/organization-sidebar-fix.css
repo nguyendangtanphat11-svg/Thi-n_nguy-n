@@ -1,0 +1,133 @@
+/* ORG-SIMPLE.01.2 - Sidebar alignment */
+
+.ccf-left .ccf-org-direct {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 3px !important;
+    width: 100%;
+    padding: 0 !important;
+    margin: 4px 0 12px !important;
+    border: none !important;
+}
+
+.ccf-left .ccf-org-direct > a {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 8px !important;
+
+    border: 0;
+    border-radius: 8px;
+    box-sizing: border-box;
+
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    text-decoration: none !important;
+    color: #203b30;
+}
+
+.ccf-left .ccf-org-direct-icon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    width: 32px !important;
+    height: 32px !important;
+    flex: 0 0 32px !important;
+
+    border-radius: 50%;
+    background: #dcece1;
+    color: #176b53;
+}
+
+.ccf-left .ccf-org-direct-icon svg {
+    display: block !important;
+    width: 20px;
+    height: 20px;
+}
+
+.ccf-left .ccf-org-direct > a > span:last-child {
+    display: inline-block !important;
+    white-space: nowrap;
+}
+
+.ccf-left .ccf-org-direct > a:hover {
+    background: #e3eae5;
+}
+
+.ccf-left .ccf-org-direct > a[aria-current="page"] {
+    background: #deece2;
+    color: #176b53;
+    font-weight: 600;
+}
+
+.ccf-left .ccf-org-direct > a:focus-visible {
+    outline: 2px solid #176b53;
+    outline-offset: -2px;
+}
+
+/* ORG-SIMPLE.01.3 */
+
+/* Separate organizations from personal navigation */
+
+.ccf-left .ccf-org-direct {
+    border-top: 1px solid #d3dfd7 !important;
+    padding-top: 14px !important;
+    margin-top: 14px !important;
+    margin-bottom: 12px !important;
+    gap: 3px !important;
+}
+
+/* Hide messaging and notification shortcuts
+   only in the default user sidebar. */
+
+.ccf-left .ccu-navigation a[href="/messages"],
+.ccf-left .ccu-navigation a[href="/notifications"] {
+    display: none !important;
+}
+
+/* Hide connection group if it only contains
+   messaging and notification links. */
+
+.ccf-left .ccu-navigation
+:is(section,div,nav,ul)
+:has(a[href="/messages"],a[href="/notifications"])
+:not(:has(a:not(
+    [href="/messages"],
+    [href="/notifications"]
+))) {
+    display: none !important;
+}
+
+/* Hide adjacent connection heading */
+
+.ccf-left .ccu-navigation
+:is(h2,h3):has(
+    + a[href="/messages"],
+    + a[href="/notifications"],
+    + :is(div,section,ul):has(
+        a[href="/messages"],
+        a[href="/notifications"]
+    ):not(:has(a:not(
+        [href="/messages"],
+        [href="/notifications"]
+    )))
+) {
+    display: none !important;
+}
+
+/* ORG-SIMPLE.01.4 */
+
+@media(min-width:1200px) {
+    .ccf-shell:has(
+        .ccf-left .ccu-navigation a[href="/organizations"]
+    ) .ccorg-main-navigation {
+        display: none;
+    }
+}

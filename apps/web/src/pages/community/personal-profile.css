@@ -1,0 +1,62 @@
+.ccp-profile{--ccp-primary:#16654c;--ccp-dark:#113e32;--ccp-active:#e0f0e7;min-width:0;color:var(--ccp-dark);container-type:inline-size}
+.ccp-header{background:var(--color-surface);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:var(--spacing-space-lg);box-shadow:var(--shadow-card)}
+.ccp-cover{height:clamp(140px,18vw,240px);background:var(--ccp-active)}
+.ccp-cover img{width:100%;height:100%;object-fit:cover}
+.ccp-identity{padding:0 24px 24px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.ccp-identity h1{font-size:clamp(24px,3vw,32px);font-weight:700;line-height:1.3}
+.ccp-identity>div:nth-child(2){flex:1;min-width:180px;padding-top:16px;overflow-wrap:anywhere}
+.ccp-identity p{color:var(--color-text-secondary);margin-top:8px;white-space:pre-line;line-height:1.6}
+.ccp-identity>button{margin-top:16px}
+.ccp-avatar{width:128px;height:128px;flex:none;margin-top:-32px;border:5px solid var(--color-surface);border-radius:50%;background:var(--ccp-primary);color:var(--color-surface);display:grid;place-items:center;overflow:hidden;position:relative;font-size:32px}
+.ccp-avatar img{width:100%;height:100%;object-fit:cover}
+.ccp-tabs{display:flex;flex-wrap:wrap;border-top:1px solid var(--color-border);padding:4px 12px;gap:2px}
+.ccp-tabs button{flex:1 0 auto;white-space:nowrap;padding:12px 10px;min-height:44px;border-bottom:3px solid transparent;border-radius:var(--radius-base);font-size:.875rem;font-weight:600}
+.ccp-tabs button:hover{background:var(--ccp-active)}
+.ccp-tabs button[aria-current]{border-bottom-color:var(--ccp-primary);color:var(--ccp-primary);background:var(--ccp-active)}
+.ccp-columns{display:grid;grid-template-columns:minmax(260px,2fr) minmax(0,3fr);gap:20px;align-items:start}
+.ccp-columns>aside{min-width:0}
+.ccp-profile .ccw-panel{padding:20px}
+.ccp-columns h2{font-size:20px;font-weight:600;margin-bottom:16px;line-height:1.4}
+.ccp-timeline{min-width:0;display:grid;gap:16px;align-content:start}
+.ccp-bio{white-space:pre-line;overflow-wrap:anywhere;line-height:1.7}
+.ccp-intro>.ccp-hint{margin-block:12px}
+.ccp-intro>button{width:100%;margin-top:20px}
+.ccp-details{display:grid;gap:20px;min-width:0}
+.ccp-details>section+section{border-top:1px solid var(--color-border);padding-top:20px}
+.ccp-details h3{font-size:.9375rem;font-weight:600;margin:0}
+.ccp-section-title{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ccp-private-label{font-size:.75rem;color:var(--color-text-secondary);background:var(--ccp-active);padding:4px 8px;border-radius:var(--radius-pill)}
+.ccp-facts{display:grid;gap:14px;margin-top:16px}
+.ccp-facts>div{display:grid;gap:4px;min-width:0}
+.ccp-facts dt,.ccp-hint{color:var(--color-text-muted);font-size:.8125rem;line-height:1.65}
+.ccp-facts dd{margin:0;font-size:.9375rem;line-height:1.6;overflow-wrap:anywhere}
+.ccp-details .ccp-hint{margin-top:14px}
+.ccp-privacy>p+p{margin-top:8px}
+.ccp-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin-top:20px}
+.ccp-actions a{color:var(--ccp-primary);font-size:.875rem;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.ccp-profile li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:12px 0;overflow-wrap:anywhere}
+.ccp-edit-form{margin-top:20px;gap:20px}
+.ccp-contact-fields{display:grid;gap:14px;min-width:0;border:1px solid var(--color-border);border-radius:var(--radius-md);padding:16px}
+.ccp-contact-fields legend{padding-inline:6px;font-size:.875rem;font-weight:600}
+.ccp-edit-form input[readonly]{background:var(--color-disabled);color:var(--color-text-secondary)}
+.ccp-image-field{display:grid;gap:12px;min-width:0}
+.ccp-edit-form .ccp-check{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:400;cursor:pointer}
+.ccp-edit-form .ccp-check input{width:18px;height:18px;min-height:18px;flex:none;margin:0;padding:0;accent-color:var(--ccp-primary)}
+.ccp-edit-form input[type=file]{font-size:.8125rem;overflow:hidden}
+.ccp-edit-form input[type=file]::file-selector-button{margin-right:10px;border:0;border-radius:var(--radius-sm);background:var(--ccp-active);color:var(--ccp-dark);padding:8px;cursor:pointer}
+.ccp-edit-actions{justify-content:flex-end;margin-top:0;padding-top:16px;border-top:1px solid var(--color-border)}
+@container(max-width:720px){.ccp-columns{grid-template-columns:1fr}.ccp-identity{padding:0 16px 20px;gap:12px}.ccp-avatar{width:104px;height:104px}.ccp-profile .ccw-panel{padding:16px}.ccp-tabs button{font-size:.8125rem;padding-inline:8px}}
+@media(max-width:480px){.ccp-cover{height:140px}.ccp-identity>button{width:100%;margin-top:0}.ccp-identity>div:nth-child(2){min-width:140px}.ccp-edit-actions>button{flex:1}.ccp-actions>button{max-width:100%;white-space:normal}.ccp-tabs{padding-inline:6px}.ccp-tabs button{flex-basis:30%}}
+@media(prefers-reduced-motion:reduce){.ccp-profile *{scroll-behavior:auto;transition:none}}
+
+/* FE04.13: relationship controls inherit existing profile theme. */
+.ccp-connection-counts{display:flex;gap:10px 18px;flex-wrap:wrap;margin-top:9px;font-size:.85rem;color:var(--ccp-dark)}
+.ccp-connection-counts a:hover{text-decoration:underline}.ccp-connection-counts button{font:inherit;color:var(--ccp-primary);text-decoration:underline;background:transparent;border:0;cursor:pointer}
+.ccp-relationship-actions{display:grid;gap:8px;max-width:100%;padding-top:12px}.ccp-relationship-buttons{display:flex;flex-wrap:wrap;gap:8px}.ccp-relationship-actions button{white-space:normal}.ccp-connections label{margin-bottom:12px}.ccp-connections li{justify-content:flex-start;gap:12px;border-bottom:1px solid #e0e9e3}.ccp-connections li>a:last-child{flex:1;min-width:0}
+@container(max-width:480px){.ccp-relationship-actions{width:100%;padding-top:0}.ccp-relationship-buttons>button{flex:1}}
+
+/* FE04.16: optional crop, matching source rectangle to object position. */
+.ccp-crop-preview{width:100%;overflow:hidden;border-radius:8px;background:#eef3ef;display:grid;place-items:center}
+.ccp-crop-preview[data-cropped=true]{display:block}.ccp-crop-preview img{display:block;min-width:0;max-width:100%}
+.ccp-crop-controls{display:grid;gap:8px}.ccp-edit-form .ccp-crop-controls input[type=range]{padding:0;min-height:28px;border:0;accent-color:#16654c;background:transparent}
+.ccp-timeline .ccw-post-footer{gap:8px}.ccp-timeline .ccf-composer-row{flex-wrap:wrap}.ccp-timeline .ccw-compose-trigger{flex:1;min-width:120px}

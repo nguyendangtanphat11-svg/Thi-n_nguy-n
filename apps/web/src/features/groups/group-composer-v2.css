@@ -1,0 +1,31 @@
+/* Group V2 composer: native modal, independent of the outer workspace columns. */
+.ccgd-feed-column .ccgc-entry.ccw-panel{padding:12px 16px;background:#fff;border:1px solid #e4e6eb;border-radius:9px;box-shadow:0 1px 2px #0000000c;gap:10px}
+.ccgc-entry .ccgc-entry-trigger{background:#f0f2f5;border:0;color:#65676b;font-size:15px;min-height:42px;padding:10px 15px}
+.ccgc-entry .ccgc-entry-trigger:hover{background:#e4e6eb}
+.ccgc-quick-actions{border-top:1px solid #e4e6eb;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-top:7px;gap:3px}
+.ccgc-quick-actions button,.ccgc-media-actions button{border:0;background:transparent;border-radius:7px;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 4px;font:inherit;font-size:13px;font-weight:600;color:#65676b;cursor:pointer;min-width:0}
+.ccgc-quick-actions button:hover,.ccgc-media-actions button:hover{background:#f0f2f5}
+.ccgc-quick-actions button:nth-child(1) svg,.ccgc-media-actions button:nth-child(1) svg{color:#259650}
+.ccgc-quick-actions button:nth-child(2) svg,.ccgc-media-actions button:nth-child(2) svg{color:#e34361}
+.ccgc-quick-actions button:nth-child(3) svg{color:#1877f2}
+.ccgc-dialog{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);border:0;border-radius:12px;background:#fff;color:#1c1e21;box-shadow:0 12px 40px #0003;padding:0;overflow:auto;overscroll-behavior:contain}
+.ccgc-dialog::backdrop{background:#18271f77}
+.ccgc-dialog-header{position:sticky;top:0;background:#fff;z-index:2;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #e4e6eb;min-height:60px;padding:12px 54px}
+.ccgc-dialog-header h2{font-size:20px;font-weight:700;line-height:1.35;text-align:center;margin:0}
+.ccgc-dialog-header .ccgc-close{position:absolute;right:14px;background:#e4e6eb;border:0;color:#65676b;width:34px;height:34px}
+.ccgc-dialog .ccgc-composer{display:grid;gap:14px;padding:16px;background:#fff;min-width:0}
+.ccgc-dialog .ccgc-heading-text strong{display:block;font-size:15px;overflow-wrap:anywhere}
+.ccgc-dialog .ccgc-policy{display:inline-flex;align-items:center;gap:4px;background:#f0f2f5;border-radius:5px;padding:3px 6px;color:#444950;margin:4px 0 0;font-size:12px}
+.ccgc-policy svg{width:14px;height:14px}
+.ccgc-dialog .ccgc-composer :is(.ccgc-title-label,.ccgc-content-label,.ccgc-category){display:grid;gap:6px;font-size:13px;font-weight:600;color:#444950}
+.ccgc-dialog .ccgc-composer :is(input:not([type=file]),textarea,select){box-sizing:border-box;width:100%;border:1px solid #d8dbe0;border-radius:7px;padding:10px 12px;background:#fff;color:#1c1e21;font:inherit;font-weight:400;font-size:14px}
+.ccgc-dialog .ccgc-composer textarea{min-height:112px;resize:vertical;line-height:1.5}
+.ccgc-dialog .ccgc-attachment-bar{border:1px solid #d8dbe0;border-radius:8px;padding:10px 12px;gap:6px}
+.ccgc-dialog .ccgc-attachment-bar strong{display:block;font-size:14px}.ccgc-dialog .ccgc-attachment-bar small{display:block;font-size:11px;margin-top:2px}
+.ccgc-media-actions{display:flex;gap:4px}.ccgc-media-actions button{width:36px;height:36px;padding:4px}.ccgc-media-actions svg{width:24px;height:24px}
+.ccgc-dialog .ccgc-previews{grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:8px}
+.ccgc-dialog .ccgc-previews :is(img,video){object-fit:contain;background:#f0f2f5;height:126px}
+.ccgc-dialog .ccgc-footer{display:grid;gap:10px;border-top:1px solid #e4e6eb;padding-top:12px}
+.ccgc-dialog .ccgc-buttons{display:flex;gap:8px;width:100%}.ccgc-dialog .ccgc-buttons button{min-height:40px;border-radius:7px}.ccgc-dialog .ccgc-buttons button[type=submit]{flex:1;background:#16654c;color:white;border-color:#16654c;font-weight:600}
+.ccgc-dialog button:disabled{opacity:.5;cursor:not-allowed}.ccgc-dialog :is(button,input,textarea,select):focus-visible,.ccgc-quick-actions button:focus-visible{outline:2px solid #16654c;outline-offset:2px}
+@media(max-width:480px){.ccgc-quick-actions button{font-size:12px;gap:4px}.ccgc-dialog .ccgc-composer{padding:12px;gap:12px}.ccgc-dialog-header h2{font-size:18px}.ccgc-dialog .ccgc-previews{grid-template-columns:repeat(2,minmax(0,1fr))}}

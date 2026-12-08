@@ -1,0 +1,32 @@
+﻿.cc-floating-nova {
+ position:fixed;
+ inset-inline-start:max(1rem,env(safe-area-inset-left));
+ inset-block-end:max(1rem,env(safe-area-inset-bottom));
+ z-index:35;
+}
+@media (max-width:48rem) {
+ .cc-floating-nova {inset-block-end:calc(4.5rem + env(safe-area-inset-bottom))}
+}
+
+.cc-floating-nova-panel {
+ position:fixed;
+ inset-inline-start:max(1rem,env(safe-area-inset-left));
+ inset-block-end:max(1rem,env(safe-area-inset-bottom));
+ z-index:36;
+ width:min(28rem,calc(100vw - 2rem));
+ max-height:min(42rem,75dvh);
+ overflow:auto;
+ border:1px solid var(--color-outline,#bec9c2);
+ border-radius:1rem;
+ background:var(--color-surface,#fff);
+ box-shadow:0 12px 30px #111c2d26;
+}
+.cc-floating-nova-header {
+ position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:.5rem;padding:.6rem;
+ background:var(--color-surface,#fff);
+}
+.cc-floating-nova-header > strong {margin-inline-end:auto}
+.cc-floating-nova-panel .ccnova-layout {grid-template-columns:minmax(0,1fr);gap:.25rem}
+@media (max-width:48rem) {
+ .cc-floating-nova-panel {inset-block-end:calc(4.5rem + env(safe-area-inset-bottom))}
+}

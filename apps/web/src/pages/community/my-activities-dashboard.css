@@ -1,0 +1,201 @@
+.ccad-hero {
+ display:grid;
+ gap:7px;
+ padding:25px;
+ background:linear-gradient(120deg,#104d3e,#21765c);
+ color:#fff;
+ border-radius:16px;
+ margin-bottom:14px;
+}
+
+.ccad-hero small {
+ font-size:10px;
+ font-weight:700;
+ letter-spacing:.12em;
+ color:#c4e5d6;
+}
+
+.ccad-hero h1 {
+ margin:0;
+ color:#fff;
+ font-size:clamp(23px,3vw,30px);
+ letter-spacing:-.025em;
+}
+
+.ccad-hero p {
+ margin:0;
+ color:#dceee4;
+ font-size:13px;
+ line-height:1.6;
+}
+
+.ccad-legacy-header {
+ display:none;
+}
+
+.ccad-navigation {
+ display:flex;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:8px;
+ padding:12px;
+ background:#fff;
+ border:1px solid #dce7e0;
+ border-radius:12px;
+ margin-bottom:14px;
+}
+
+.ccad-navigation button {
+ border:1px solid transparent!important;
+ background:#f1f5f3!important;
+ color:#455f52!important;
+ border-radius:8px!important;
+ min-height:38px;
+ padding:9px 12px!important;
+ font-size:13px;
+ font-weight:600;
+ cursor:pointer;
+}
+
+.ccad-navigation button[aria-pressed=true] {
+ background:#dceee4!important;
+ color:#09634e!important;
+ border-color:#b9d7c6!important;
+}
+
+.ccad-dashboard {
+ display:grid;
+ gap:15px;
+ min-width:0;
+}
+
+.ccad-dashboard-heading h2 {
+ margin:0 0 5px;
+ font-size:19px;
+ color:#19372f;
+}
+
+.ccad-dashboard-heading p {
+ margin:0;
+ font-size:13px;
+ color:#65776e;
+}
+
+.ccad-shortcuts {
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;
+}
+
+.ccad-shortcut {
+ display:flex;
+ flex-direction:column;
+ align-items:flex-start;
+ text-align:left;
+ min-width:0;
+ min-height:150px;
+ gap:8px;
+ padding:17px;
+ border:1px solid #dfe8e2;
+ border-radius:13px;
+ background:#fff;
+ color:#19372f;
+ box-sizing:border-box;
+ font:inherit;
+ cursor:pointer;
+ text-decoration:none;
+ transition:background .15s,border-color .15s;
+}
+
+.ccad-shortcut:hover {
+ background:#f5faf7;
+ border-color:#9fc7b2;
+ text-decoration:none;
+}
+
+.ccad-icon {
+ display:grid;
+ place-items:center;
+ width:40px;
+ height:40px;
+ border-radius:11px;
+ background:#e3f0e8;
+ color:#16654c;
+ font-size:26px;
+ line-height:1;
+}
+
+.ccad-shortcut strong {
+ font-size:15px;
+ line-height:1.4;
+ overflow-wrap:anywhere;
+}
+
+.ccad-shortcut small {
+ color:#65776e;
+ font-size:12px;
+ line-height:1.5;
+}
+
+.ccad-shortcut-link {
+ color:#16654c;
+ font-size:12px;
+ font-weight:700;
+ margin-top:auto;
+ padding-top:4px;
+}
+
+.ccad-discover {
+ background:#eff7f2;
+ border-color:#c6dfd0;
+}
+
+.ccad-information {
+ padding:18px;
+ background:#fff;
+ border:1px solid #dfe8e2;
+ border-radius:13px;
+}
+
+.ccad-information p {
+ font-size:13px;
+ color:#65776e;
+ line-height:1.6;
+}
+
+.ccad-information a {
+ color:#16654c;
+ font-size:13px;
+ font-weight:650;
+}
+
+.ccad-navigation button:focus-visible,
+.ccad-shortcut:focus-visible {
+ outline:2px solid #16654c;
+ outline-offset:2px;
+}
+
+@media(min-width:1450px) {
+ .ccad-shortcuts {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+ }
+}
+
+@media(max-width:480px) {
+ .ccad-hero {
+  padding:18px;
+ }
+
+ .ccad-shortcuts {
+  grid-template-columns:minmax(0,1fr);
+ }
+
+ .ccad-shortcut {
+  min-height:120px;
+ }
+
+ .ccad-navigation {
+  gap:5px;
+  padding:8px;
+ }
+}

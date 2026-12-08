@@ -1,0 +1,11 @@
+import {useEffect,useState,type FormEvent} from 'react';
+import {readingApi} from './reading-api';
+import type {ChatHistory} from './message-api';
+export function ConversationSearch({scope,id,revision}:{scope:string;id:string;revision:number}){
+ const [draft,setDraft]=useState(''),[q,setQ]=useState(''),[cursor,setCursor]=useState<string|null>(null),[data,setData]=useState<ChatHistory|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[retry,setRetry]=useState(0),[open,setOpen]=useState(false);
+ useEffect(()=>{if(!q||!open)return;const c=new AbortController();setBusy(true);setError('');if(!cursor)setData(null);void readingApi.search(scope,id,q,cursor,c.signal).then(v=>{if(!c.signal.aborted)setData(old=>({items:cursor&&old?[...old.items,...v.items.filter(x=>!old.items.some(y=>y.id===x.id))]:v.items,nextCursor:v.nextCursor}));}).catch(()=>{if(!c.signal.aborted){setData(null);setError('Không thể tìm tin nhắn. Kiểm tra quyền truy cập hoặc thử lại.');}}).finally(()=>{if(!c.signal.aborted)setBusy(false);});return()=>c.abort();},[scope,id,q,cursor,retry,open]);
+ // Invalidate results on changes instead of continuing to display a recalled/hidden message.
+ useEffect(()=>{setData(null);setCursor(null);setRetry(v=>v+1);},[revision]);
+ function submit(e:FormEvent){e.preventDefault();setData(null);setCursor(null);setQ(draft.trim());setRetry(v=>v+1);}
+ return <details className="ccmsg-search-panel" onToggle={e=>{setOpen(e.currentTarget.open);if(!e.currentTarget.open){setData(null);setCursor(null);setBusy(false);}}}><summary>Tìm kiếm trong đoạn chat</summary><form onSubmit={submit}><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Nhập từ khóa" aria-label="Tìm nội dung tin nhắn" maxLength={100}/><button disabled={busy||draft.trim().length<2}>Tìm</button></form>{busy&&<p role="status">Đang tìm…</p>}{error&&<p role="alert">{error}</p>}{data&&<><div className="ccmsg-search-results">{data.items.map(m=><article key={m.id}><small>{m.isMine?'Bạn':'Người trò chuyện'} · {new Date(m.createdAt).toLocaleString('vi-VN')}</small><p>{m.content}</p></article>)}{!data.items.length&&<p>Không tìm thấy tin nhắn.</p>}</div>{data.nextCursor&&<button type="button" disabled={busy} onClick={()=>setCursor(data.nextCursor)}>Xem thêm</button>}</>}</details>;
+}

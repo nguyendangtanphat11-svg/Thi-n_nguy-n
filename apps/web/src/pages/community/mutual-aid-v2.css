@@ -1,0 +1,68 @@
+/* Scoped overrides for Mutual Aid; no changes to shared header or chat. */
+.ccma-shell{width:100%;max-width:1120px;margin-inline:auto;min-width:0;padding:0 4px 24px;box-sizing:border-box}
+.ccma-center .ccma-v2-hero{background:#e0efe7;border:1px solid #cfe1d6;border-radius:16px;padding:24px;color:#143e30;gap:16px}
+.ccma-center .ccma-v2-hero h1{font-size:clamp(1.5rem,2.5vw,2rem);line-height:1.22;margin-bottom:7px}
+.ccma-center .ccma-center-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border:0}
+.ccma-center .ccma-center-tabs button{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;min-width:0;min-height:66px;padding:10px 6px;background:#fff;border:1px solid #dce7e0;border-radius:12px;text-align:center;overflow-wrap:break-word}
+.ccma-center .ccma-center-tabs button svg{width:26px;height:26px;flex:none}
+.ccma-center .ccma-center-tabs button[aria-pressed=true]{background:#16654c;color:white;border-color:#16654c}
+.ccma-center .ccma-personal-nav{padding:12px 16px;background:#fff;border:1px solid #dce7e0;border-radius:12px;gap:18px}
+.ccma-v2-note{margin:0;font-size:.83rem;color:#405b50;line-height:1.6}
+.ccma-center .ccma-search{padding:14px;background:#fff;border:1px solid #dce7e0;border-radius:12px;box-sizing:border-box}
+.ccma-center .ccma-discovery-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.ccma-center .ccma-card-cover{aspect-ratio:auto;min-height:70px;justify-items:start;padding:0 16px;background:#eaf3ed}
+.ccma-center .ccma-card-cover svg{width:34px;height:34px}
+.ccma-center .ccma-discovery-card{min-width:0;background:#fff;box-shadow:0 2px 8px #1d4d3910}
+.ccma-center .ccma-card-footer{padding:12px 14px}
+.ccma-center .ccma-empty{min-height:180px;border:1px dashed #c8d9cf;background:#fff;padding:28px 16px;align-content:center}
+.ccma-v2-rail{background:#fff;border:1px solid #dce7e0;border-radius:14px;padding:16px;display:grid;gap:12px;min-width:0;overflow-wrap:break-word}
+.ccma-v2-rail h2,.ccma-v2-rail h3,.ccma-v2-rail p{margin:0}.ccma-v2-rail h2{font-size:1.1rem}.ccma-v2-rail h3{font-size:.95rem}.ccma-v2-rail a{padding:9px 10px;background:#edf4ef;border-radius:8px;color:#16654c;text-decoration:none;font-weight:600;font-size:.86rem}.ccma-v2-rail p{font-size:.82rem;line-height:1.6;color:#50655c}.ccma-v2-rail hr{border:0;border-top:1px solid #dce7e0;width:100%}
+.ccma-contact{display:grid;gap:6px;min-width:0;margin-block:8px}.ccma-contact p{margin:0;overflow-wrap:break-word;font-size:.84rem}.ccma-contact button{width:fit-content;max-width:100%;white-space:normal;min-height:40px}
+.ccma-shell .ccma-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));align-items:start}.ccma-shell .ccw-queue-row{flex-wrap:wrap;gap:8px;min-width:0}.ccma-shell .ccw-queue-row>span{min-width:0;overflow-wrap:break-word}
+@media(max-width:640px){.ccma-shell{padding-inline:0}.ccma-center .ccma-v2-hero{padding:16px}.ccma-center .ccma-center-tabs{gap:5px}.ccma-center .ccma-center-tabs button{font-size:.76rem;flex-direction:column;min-height:76px}.ccma-center .ccma-search{padding:8px}.ccma-center .ccma-discovery-grid{grid-template-columns:minmax(0,1fr)}}
+
+.ccma-need-preview{display:grid;gap:4px;padding:9px 10px;border:1px solid #dce7e0;border-radius:8px;background:#f5faf7;min-width:0;overflow-wrap:break-word}.ccma-need-preview strong{font-size:.83rem}.ccma-need-preview small{font-size:.78rem;color:#405b50}
+
+.ccma-center .ccma-discovery-grid {grid-template-columns:minmax(0,1fr)}
+.ccma-feed-symbol {display:inline-grid;place-items:center;width:2rem;height:2rem;color:var(--color-primary,#176b50)}
+.ccma-feed-symbol svg {width:1.25rem;height:1.25rem}
+.ccma-feed-actions {display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;padding:0 1rem .8rem}
+.ccma-need-preview progress {width:100%;accent-color:var(--color-primary,#176b50)}
+.ccma-card-body time {font-size:.8rem;color:var(--color-text-muted,#50655c)}
+
+.ccma-newsfeed {display:grid;gap:.75rem}
+.ccma-feed-header,.ccma-feed-controls {padding:.85rem;min-width:0}
+.ccma-feed-header {display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}
+.ccma-feed-header h1 {margin:0;font-size:clamp(1.25rem,2.5vw,1.65rem);overflow-wrap:anywhere}
+.ccma-feed-tabs {display:flex;flex-wrap:wrap;gap:.35rem;margin-block-end:.65rem}
+.ccma-feed-tabs [aria-pressed=true] {background:var(--color-secondary,#dcece3);color:var(--color-primary-dark,#00513b)}
+.ccma-feed-filters {grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));align-items:end}
+.ccma-feed-filters > *, .ccma-newsfeed .ccma-card-body {min-width:0}
+.ccma-feed-filters :is(input,select) {width:100%}
+.ccma-newsfeed .ccma-card-link:hover {transform:none}
+.ccma-newsfeed .ccma-card-body :is(h3,p,small) {overflow-wrap:anywhere}
+.ccma-newsfeed .ccma-card-description {display:block;white-space:pre-wrap}
+.ccma-publish {position:relative}
+.ccma-publish-options {position:absolute;inset-inline-end:0;z-index:5;display:grid;gap:.5rem;width:min(14rem,calc(100vw - 2rem));padding:.75rem}
+.ccma-feed-actions details {max-width:100%;flex:1 0 10rem}
+
+.ccma-shell .ccma-registration-section{display:grid;gap:.75rem;min-width:0;margin-block:1rem}
+.ccma-shell .ccma-registration-heading{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap;min-width:0}
+.ccma-shell .ccma-registration-heading :is(h2,h3){margin:0;overflow-wrap:anywhere}
+.ccma-shell .ccma-registration-heading>span:not(.ccma-status){font-size:.82rem;color:#50655c}
+.ccma-shell .ccma-registration-list{display:grid;gap:.7rem;min-width:0}
+.ccma-shell .ccma-registration-entry{display:grid;gap:.6rem;min-width:0;padding:.85rem;border:1px solid #dce7e0;border-radius:12px;background:#fff}
+.ccma-shell .ccma-registration-entry[data-status=APPROVED]{border-color:#98c7ae;background:#f5faf7}
+.ccma-shell .ccma-registration-entry-head{display:flex;align-items:start;justify-content:space-between;gap:.65rem;flex-wrap:wrap;min-width:0}
+.ccma-shell .ccma-registration-entry-head>div{min-width:0}
+.ccma-shell .ccma-registration-entry h4{margin:0;font-size:1rem;overflow-wrap:anywhere}
+.ccma-shell .ccma-registration-entry small{color:#50655c;overflow-wrap:anywhere}
+.ccma-shell .ccma-registration-entry .ccma-registration-privacy{display:block;margin-top:.2rem}
+.ccma-shell .ccma-registration-entry p{margin:0;line-height:1.5;overflow-wrap:break-word}
+.ccma-shell .ccma-registration-entry .ccma-actions button{white-space:normal;min-height:40px}
+.ccma-shell .ccma-my-registration{display:grid;gap:.5rem;min-width:0}
+.ccma-shell .ccma-my-registration h2{margin:0;font-size:1.06rem;overflow-wrap:anywhere}
+.ccma-shell .ccma-my-registration p{margin:0;line-height:1.5}
+.ccma-shell .ccma-status[data-status=APPROVED]{background:#e1f2e8;color:#145637}
+.ccma-shell .ccma-status[data-status=REJECTED],.ccma-shell .ccma-status[data-status=CANCELLED]{background:#edf0ee;color:#42554b}
+@media(max-width:640px){.ccma-shell .ccma-registration-entry{padding:.75rem}.ccma-shell .ccma-registration-entry .ccma-actions{display:grid;grid-template-columns:minmax(0,1fr)}.ccma-shell .ccma-registration-entry .ccma-actions button{width:100%}}

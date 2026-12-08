@@ -1,0 +1,327 @@
+/* MA.04 - Social Charity Composer V6 */
+
+.aidv6-composer {
+ --aid-green:#16654c;
+ --aid-text:#20382f;
+ --aid-border:#dce6df;
+ --aid-muted:#6d8075;
+ width:100%;
+ min-width:0;
+ color:var(--aid-text);
+ box-sizing:border-box;
+}
+
+.aidv6-composer .aidv5-form {
+ display:flex!important;
+ flex-direction:column;
+ gap:15px!important;
+ min-width:0;
+ padding:2px 0 6px!important;
+}
+
+.aidv6-composer .aidv5-author {
+ display:flex;
+ align-items:center;
+ gap:11px;
+ padding:3px 0;
+}
+
+.aidv6-composer .aidv5-author strong {
+ font-size:15px;
+ font-weight:700;
+}
+
+.aidv6-composer .aidv5-author small {
+ display:block;
+ margin-top:3px;
+ font-size:12px;
+ color:var(--aid-muted);
+}
+
+.aidv6-composer .aidv5-tabs {
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:8px;
+ padding:0!important;
+ background:transparent!important;
+ border:0!important;
+}
+
+.aidv6-composer .aidv5-tabs a {
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:12px 8px;
+ border:1px solid var(--aid-border);
+ border-radius:10px;
+ background:#f5f8f6;
+ color:#496557;
+ font-size:14px;
+ font-weight:650;
+ text-decoration:none;
+}
+
+.aidv6-composer .aidv5-tabs a[aria-current=page] {
+ background:#e0eee5;
+ border-color:#a8cbbb;
+ color:var(--aid-green);
+}
+
+.aidv6-composer fieldset {
+ display:grid;
+ gap:11px;
+ padding:0;
+ margin:0;
+ min-width:0;
+ border:0;
+}
+
+.aidv6-composer legend {
+ padding:0;
+ margin-bottom:10px;
+ font-size:14px;
+ font-weight:700;
+ color:var(--aid-text);
+}
+
+.aidv6-composer label {
+ display:flex;
+ flex-direction:column;
+ gap:6px;
+ font-size:12px;
+ font-weight:600;
+ min-width:0;
+ color:#3c5649;
+}
+
+.aidv6-composer input:not([type=checkbox]):not([type=file]):not([type=hidden]),
+.aidv6-composer select,
+.aidv6-composer textarea {
+ box-sizing:border-box;
+ width:100%;
+ min-width:0;
+ min-height:40px;
+ border:1px solid var(--aid-border)!important;
+ border-radius:9px!important;
+ padding:10px 12px!important;
+ background:#fff;
+ color:var(--aid-text);
+ font-family:inherit;
+ font-size:13px;
+ box-shadow:none!important;
+}
+
+.aidv6-composer .aidv6-title-input {
+ font-size:16px!important;
+ font-weight:600;
+ min-height:44px!important;
+}
+
+.aidv6-composer textarea {
+ min-height:105px;
+ resize:vertical;
+ line-height:1.6;
+ font-weight:400;
+}
+
+.aidv6-composer input:focus,
+.aidv6-composer select:focus,
+.aidv6-composer textarea:focus {
+ outline:none;
+ border-color:#82b29b!important;
+ box-shadow:0 0 0 3px #16654c12!important;
+}
+
+.aidv6-meta-grid {
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;
+ align-items:start;
+}
+
+.aidv6-composer .aidv5-item.aidv6-item {
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ gap:9px!important;
+ background:#f5f8f6!important;
+ border:1px solid #e0e9e3!important;
+ border-radius:11px!important;
+ padding:12px!important;
+}
+
+.aidv6-item-heading {
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ color:var(--aid-muted);
+ font-size:11px;
+ font-weight:700;
+}
+
+.aidv6-remove {
+ display:grid;
+ place-items:center;
+ width:28px;
+ height:28px;
+ padding:0;
+ border:0;
+ border-radius:7px;
+ background:transparent;
+ color:#9b5149;
+ cursor:pointer;
+}
+
+.aidv6-remove:hover {
+ background:#f7e6e3;
+}
+
+.aidv6-quantity-grid {
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+ gap:10px;
+ align-items:start;
+}
+
+.aidv6-composer .aidv5-add {
+ width:100%;
+ padding:10px;
+ border:1px dashed #afcdbd!important;
+ border-radius:9px!important;
+ background:#f3f8f5!important;
+ color:var(--aid-green)!important;
+ font-size:13px;
+ font-weight:650;
+}
+
+.aidv6-composer .aidv5-advanced {
+ border:1px solid var(--aid-border);
+ border-radius:10px;
+ padding:12px;
+ background:#fff;
+}
+
+.aidv6-composer .aidv5-advanced summary {
+ cursor:pointer;
+ color:#456253;
+ font-size:13px;
+ font-weight:650;
+}
+
+.aidv6-composer .aidv5-advanced[open] fieldset {
+ margin-top:12px;
+}
+
+.aidv6-composer .aidv6-media {
+ display:flex;
+ flex-direction:column-reverse;
+ gap:10px;
+ border:1px solid var(--aid-border);
+ border-radius:12px;
+ padding:12px;
+ background:#fff;
+}
+
+.aidv6-composer .aidv5-public-media {
+ display:flex!important;
+ flex-direction:row!important;
+ align-items:center;
+ gap:8px;
+ padding:8px 0 0;
+ border-top:1px solid #e6ede8;
+ font-size:12px;
+ font-weight:500;
+}
+
+.aidv6-composer .ccma-media-chooser {
+ display:flex;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:8px;
+}
+
+.aidv6-composer .ccma-media-button {
+ display:inline-flex!important;
+ flex-direction:row!important;
+ align-items:center;
+ justify-content:center;
+ gap:7px;
+ background:#eef5f0!important;
+ border:1px solid #dce9e0;
+ color:var(--aid-green);
+ border-radius:8px;
+ padding:9px 12px;
+ font-size:12px;
+ cursor:pointer;
+}
+
+.aidv6-composer .ccma-media-button svg {
+ width:20px;
+ height:20px;
+}
+
+.aidv6-composer .ccma-media-grid {
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:8px;
+}
+
+.aidv6-composer .ccma-media-grid img,
+.aidv6-composer .ccma-media-grid video {
+ width:100%;
+ max-height:180px;
+ aspect-ratio:4/3;
+ object-fit:contain;
+ background:#edf1ee;
+ border-radius:8px;
+}
+
+.aidv6-composer .ccma-count,
+.aidv6-composer .ccw-muted {
+ font-size:11px;
+ font-weight:400;
+ line-height:1.5;
+ color:var(--aid-muted);
+}
+
+.aidv6-composer .aidv5-submit {
+ width:100%;
+ min-height:44px;
+ border-radius:10px!important;
+ background:var(--aid-green)!important;
+ border:0!important;
+ font-size:14px;
+ font-weight:700;
+ color:#fff!important;
+}
+
+.aidv6-composer .aidv5-submit:disabled {
+ opacity:.55;
+ cursor:not-allowed;
+}
+
+.aidv6-composer .aidv5-success {
+ border:1px solid #c7dfd0;
+ border-radius:10px;
+ padding:12px;
+ background:#edf7f0;
+ color:#16654c;
+}
+
+.aidv6-composer :focus-visible {
+ outline:2px solid #16654c;
+ outline-offset:2px;
+}
+
+@media(max-width:480px) {
+ .aidv6-meta-grid {
+  grid-template-columns:minmax(0,1fr);
+ }
+
+ .aidv6-composer .aidv5-form {
+  gap:12px!important;
+ }
+
+ .aidv6-composer .aidv5-item.aidv6-item {
+  padding:9px!important;
+ }
+}

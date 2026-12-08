@@ -1,0 +1,96 @@
+/* MY ACTIVITIES V3 */
+
+.ccma-activities-nav {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px !important;
+    padding: 16px !important;
+    border-radius: 16px !important;
+    background: #ffffff;
+}
+
+.ccma-activities-nav button {
+    min-height: 48px;
+    padding: 12px 14px !important;
+    border: 1px solid #e0e9e3 !important;
+    border-radius: 10px !important;
+    background: #f7faf8 !important;
+    color: #435b50 !important;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+    white-space: normal;
+    transition: background .15s, border-color .15s;
+}
+
+.ccma-activities-nav button:hover {
+    background: #e8f3ed !important;
+    border-color: #a6c9b7 !important;
+}
+
+.ccma-activities-nav button[aria-pressed="true"] {
+    background: #dceee4 !important;
+    border-color: #16654c !important;
+    color: #16654c !important;
+    font-weight: 700;
+}
+
+.ccma-activities-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 240px;
+    padding: 32px 20px;
+    background: #fff;
+    border: 1px solid #e2e9e5;
+    border-radius: 16px;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.ccma-activities-empty > span {
+    display: grid;
+    place-items: center;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: #e7f2eb;
+    color: #16654c;
+    font-size: 36px;
+}
+
+.ccma-activities-empty h3 {
+    margin: 16px 0 8px;
+    font-size: 18px;
+    color: #19372f;
+}
+
+.ccma-activities-empty p {
+    margin: 0 0 18px;
+    color: #65776e;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.ccma-activities-empty a {
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: #16654c;
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+@media (max-width: 520px) {
+    .ccma-activities-nav {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 12px !important;
+        gap: 8px !important;
+    }
+
+    .ccma-activities-empty {
+        min-height: 200px;
+        padding: 24px 14px;
+    }
+}

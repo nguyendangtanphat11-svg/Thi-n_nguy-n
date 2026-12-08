@@ -1,0 +1,202 @@
+import {listResourceOwnerV2} from '../mutual-aid/aid-read-v2.service.js';
+import {resourceContact} from '../mutual-aid/aid-contact.service.js';
+import {createCommunityRouter} from '../community/community-router.js';
+import {communityReadMiddleware,communityWriteMiddleware} from '../../middlewares/community-http.middleware.js';
+import {action,actor,id} from './controller.js';
+import {readResourceImage} from './image.service.js';
+import * as s from './service.js';
+
+// QA-MA-005.6B
+
+import {aidV2WriteRoutesEnabled}
+  from '../mutual-aid/aid-workflow-v2.guard.js';
+
+import {createResourceRegistrationV2}
+  from '../mutual-aid/aid-registration-v2.service.js';
+
+import {reviewResourceV2}
+  from '../mutual-aid/aid-review-v2.service.js';
+
+import {completeResourceV2}
+  from '../mutual-aid/aid-completion-v2.service.js';
+
+// QA-MA-005.6A
+import {
+  aidV2ReadRoutesEnabled,
+  aidV2NoStore,
+  readResourceItemsV2,
+  readResourceRegistrationV2
+} from '../mutual-aid/aid-read-v2.service.js';
+
+export function createResourceRouter(){
+  return createCommunityRouter(router=>{
+    const open=communityReadMiddleware('read','optional'),auth=communityReadMiddleware('read','required');
+    const write=communityWriteMiddleware('postWrite','json'),review=communityWriteMiddleware('moderation','json');
+    const empty=communityWriteMiddleware('postWrite','none'),page={query:true},created={created:true};
+    const r='/resources/:resourceId', request='/resource-requests/:requestId';
+
+    if(aidV2WriteRoutesEnabled()){
+
+      router.post(
+
+        r+'/v2/registrations',
+
+        ...write,
+
+        aidV2NoStore,
+
+        action(req=>
+
+          createResourceRegistrationV2(
+
+            actor(req),
+
+            id(req),
+
+            req.body
+
+          ),
+
+          created
+
+        )
+
+      );
+
+      router.post(
+
+        request+'/v2/review',
+
+        ...write,
+
+        aidV2NoStore,
+
+        action(req=>
+
+          reviewResourceV2(
+
+            actor(req),
+
+            id(req,'requestId'),
+
+            req.body
+
+          )
+
+        )
+
+      );
+
+      router.post(
+
+        request+'/v2/complete',
+
+        ...write,
+
+        aidV2NoStore,
+
+        action(req=>
+
+          completeResourceV2(
+
+            actor(req),
+
+            id(req,'requestId'),
+
+            req.body
+
+          )
+
+        )
+
+      );
+
+    }
+
+    // Isolated test routes only.
+
+    if(aidV2ReadRoutesEnabled()){
+
+      router.get(
+
+        r+'/v2/registrations',
+
+        ...auth,
+
+        aidV2NoStore,
+
+        action(req=>
+
+          listResourceOwnerV2(
+
+            actor(req),
+
+            id(req),
+
+            req.query
+
+          ),
+
+          page
+
+        )
+
+      );
+
+      router.get(
+        r+'/v2/items',
+        ...auth,
+        aidV2NoStore,
+        action(req=>
+          readResourceItemsV2(
+            actor(req),id(req)
+          )
+        )
+      );
+
+      router.get(
+        request+'/v2/detail',
+        ...auth,
+        aidV2NoStore,
+        action(req=>
+          readResourceRegistrationV2(
+            actor(req),id(req,'requestId')
+          )
+        )
+      );
+
+    }
+    router.get('/resources/categories',...open,action(()=>s.categories()));
+    router.get('/resources',...open,action(req=>s.browse(req.query),page));
+    router.get('/resources/review/queue',...auth,action(req=>s.ownList(actor(req),req.query,true),page));
+    router.get('/resources/review/registrations',...auth,action(req=>s.registrations(actor(req),req.query,undefined,true),page));
+    router.get('/resources/review/:resourceId',...auth,action(req=>s.detail(actor(req),id(req),true)));
+    router.get(r,...open,action(req=>s.publicDetail(id(req),actor(req))));
+    router.get('/me/resources',...auth,action(req=>s.ownList(actor(req),req.query),page));
+    router.get('/me'+r,...auth,action(req=>s.detail(actor(req),id(req))));
+    router.get(
+      '/me'+r+'/active-registration',
+      ...auth,
+      action(req=>s.myActiveRegistration(
+        actor(req),
+        id(req)
+      ))
+    );
+
+    router.get('/me'+r+'/images/:mediaId',...auth,action(req=>readResourceImage(actor(req),id(req),id(req,'mediaId'))));
+    router.post('/resources',...write,action(req=>s.save(actor(req),req.body),created));
+    router.patch(r,...write,action(req=>s.save(actor(req),req.body,id(req))));
+    router.post(r+'/publish',...empty,action(req=>s.publishResource(actor(req),id(req))));
+    router.post(r+'/cancel',...empty,action(req=>s.change(actor(req),id(req))));
+    router.post(r+'/reviews',...review,action(req=>s.change(actor(req),id(req),req.body)));
+    router.put(r+'/media',...write,action(req=>s.linkImage(actor(req),id(req),req.body)));
+    router.get(r+'/history',...auth,action(req=>s.history(actor(req),id(req),req.query),page));
+    router.get(r+'/requests',...auth,action(req=>s.registrations(actor(req),req.query,id(req)),page));
+    router.post(r+'/requests',...write,action(req=>s.register(actor(req),id(req),req.body),created));
+    router.get('/me/resource-requests',...auth,action(req=>s.registrations(actor(req),req.query),page));
+    router.get(request+'/contact',...auth,action(req=>resourceContact(actor(req),id(req,'requestId'))));
+    router.get(request,...auth,action(req=>s.registrationDetail(actor(req),id(req,'requestId'))));
+    router.post(request+'/reviews',...write,action(req=>s.decideRegistration(actor(req),id(req,'requestId'),req.body)));
+    router.post(request+'/cancel',...empty,action(req=>s.decideRegistration(actor(req),id(req,'requestId'))));
+  });
+}

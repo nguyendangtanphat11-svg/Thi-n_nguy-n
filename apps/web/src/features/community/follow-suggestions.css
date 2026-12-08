@@ -1,0 +1,14 @@
+/* Scoped to the feed suggestion card. */
+.cc-follow-suggestions{gap:10px}
+.cc-suggestions-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.cc-suggestions-heading h2{margin:0}
+.cc-suggestions-heading button{font:inherit;font-size:.72rem;color:#16654c;background:transparent;border:0;cursor:pointer;text-decoration:underline}
+.cc-suggestions-heading button:disabled{opacity:.5;cursor:default}
+.cc-suggestions-row{display:flex;align-items:flex-start;gap:9px;min-width:0;border-top:1px solid #e1e9e4;padding-top:10px}
+.cc-suggestions-row>.cc-profile-link{flex:none}
+.cc-suggestions-person{flex:1;min-width:0;display:grid;justify-items:start;gap:4px}
+.cc-suggestions-person strong{font-size:.85rem;overflow-wrap:anywhere;line-height:1.4}
+.cc-suggestions-person small{font-size:.72rem;color:#60746a}
+.cc-suggestions-person .cc-button{min-height:32px;max-width:100%;font-size:.75rem}
+.cc-suggestions-all{border-top:1px solid #e1e9e4;padding-top:10px;font-size:.83rem}
+.cc-follow-suggestions .ccw-error,.cc-follow-suggestions .ccw-success{padding:8px;font-size:.78rem}

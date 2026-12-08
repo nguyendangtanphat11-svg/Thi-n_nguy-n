@@ -1,0 +1,13 @@
+import {useEffect,useRef,useState} from 'react';
+import {groupAdminApi,type NotificationLevel} from './group-admin-api';
+import {getApiErrorMessage} from '../../services/api-error';
+import './group-invitations-v2.css';
+const options:readonly {id:NotificationLevel;label:string}[]=[{id:'INHERIT',label:'Mặc định (tất cả)'},{id:'ALL',label:'Tất cả thông báo'},{id:'IMPORTANT',label:'Thông báo quan trọng'},{id:'OFF',label:'Tắt thông báo không thiết yếu'}];
+export function GroupNotificationPreference({scope,gid}:{scope:string;gid:string}){
+ const [current,setCurrent]=useState<NotificationLevel|null>(null),[choice,setChoice]=useState<NotificationLevel>('INHERIT');
+ const [revision,reload]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');const live=useRef(false),lock=useRef(false);
+ useEffect(()=>{live.current=true;return()=>{live.current=false;};},[]);
+ useEffect(()=>{const a=new AbortController();setCurrent(null);setError('');void groupAdminApi.notificationPreference(scope,gid,a.signal).then(v=>{if(!a.signal.aborted){setCurrent(v);setChoice(v);}}).catch(e=>{if(!a.signal.aborted)setError(getApiErrorMessage(e));});return()=>a.abort();},[scope,gid,revision]);
+ async function save(){if(lock.current||current===null||choice===current)return;lock.current=true;setBusy(true);setError('');setNotice('');try{const result=await groupAdminApi.saveNotificationPreference(scope,gid,choice,current);if(live.current){setCurrent(result);setChoice(result);setNotice('Đã lưu tùy chọn thông báo.');}}catch(e){if(live.current){setError(getApiErrorMessage(e));setCurrent(null);}}finally{lock.current=false;if(live.current)setBusy(false);}}
+ return <div className="cc-invite-v2-preference" aria-busy={busy}><strong>Thông báo nhóm</strong>{current===null&&!error&&<p role="status">Đang tải…</p>}{error&&<p role="alert" className="ccw-error">{error}</p>}{notice&&<p role="status" className="ccw-success">{notice}</p>}{current!==null?<><label>Chế độ nhận thông báo<select value={choice} disabled={busy} onChange={e=>{const next=options.find(o=>o.id===e.target.value);if(next){setChoice(next.id);setNotice('');}}}>{options.map(o=><option key={o.id} value={o.id}>{o.label}</option>)}</select></label><small>Thông báo về tư cách thành viên, kiểm duyệt và công việc quản trị vẫn được gửi.</small><button type="button" className="ccw-button ccw-primary" disabled={busy||choice===current} onClick={()=>void save()}>Lưu</button></>:error?<button type="button" className="ccw-button ccw-outline" disabled={busy} onClick={()=>reload(n=>n+1)}>Tải lại</button>:null}</div>;
+}

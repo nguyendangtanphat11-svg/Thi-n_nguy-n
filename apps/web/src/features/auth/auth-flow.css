@@ -1,0 +1,72 @@
+/* Local authentication presentation. Existing design-system controls remain intact. */
+.cc-auth-flow {
+  --flow-accent: #21734d;
+  width: 100%;
+  max-width: 31rem;
+  margin-inline: auto;
+  display: grid;
+  gap: 1.4rem;
+  min-width: 0;
+}
+.cc-auth-flow__steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .45rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: .75rem;
+  text-align: center;
+}
+.cc-auth-flow__steps li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: .5rem;
+  border-top: 3px solid color-mix(in srgb, currentColor 16%, transparent);
+  padding-top: .65rem;
+}
+.cc-auth-flow__steps li[aria-current='step'] {
+  border-color: var(--flow-accent);
+  font-weight: 700;
+}
+.cc-auth-flow__steps li[data-complete='true'] { border-color: var(--flow-accent); }
+.cc-auth-flow__steps span {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 50%;
+  font-weight: 700;
+}
+.cc-auth-flow__steps li[aria-current='step'] span,
+.cc-auth-flow__steps li[data-complete='true'] span {
+  background: var(--flow-accent);
+  border-color: var(--flow-accent);
+  color: white;
+}
+.cc-auth-flow__header { display: grid; gap: .5rem; }
+.cc-auth-flow__eyebrow { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.cc-auth-flow__header h1 { margin: 0; }
+.cc-auth-flow__header p { line-height: 1.6; }
+.cc-auth-flow__panel {
+  display: grid;
+  gap: .65rem;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  border-radius: .9rem;
+  background: color-mix(in srgb, currentColor 3%, transparent);
+  min-width: 0;
+}
+.cc-auth-flow__panel strong { overflow-wrap: anywhere; }
+.cc-auth-flow__footer { text-align: center; font-size: .875rem; line-height: 1.7; }
+.cc-auth-flow__link { text-decoration: underline; text-underline-offset: .2em; font-weight: 600; }
+.cc-auth-flow__link:focus-visible { outline: 2px solid var(--flow-accent); outline-offset: 3px; }
+.cc-auth-flow__form { display: grid; gap: 1rem; min-width: 0; }
+.cc-auth-flow__form fieldset { display: grid; gap: 1rem; border: 0; padding: 0; margin: 0; min-width: 0; }
+.cc-auth-flow__token { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+@media (max-width: 420px) {
+  .cc-auth-flow { gap: 1.1rem; }
+  .cc-auth-flow__steps { font-size: .7rem; }
+}

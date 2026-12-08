@@ -1,0 +1,31 @@
+import { createCommunityRouter } from '../community/community-router.js';
+import { communityReadMiddleware, communityWriteMiddleware } from '../../middlewares/community-http.middleware.js';
+import { CommunityError } from '../../errors/community.error.js';
+import { actor, id, action } from '../organizations/organization.controller.js';
+import { campaignRegistrationHttpEnabled } from './campaign-registration-http.config.js';
+import { campaignRegistrationDecisionSchema } from './campaign-registration.validator.js';
+import { listOwnCampaignRegistrations, ownCampaignRegistrationDetail, cancelCampaignRegistration } from './campaign-registration.service.js';
+import { listManagedCampaignRegistrations, managedCampaignRegistrationDetail, reviewCampaignRegistration } from './campaign-registration-review.service.js';
+
+export function createCampaignRegistrationRouter() {
+  return createCommunityRouter(router => {
+    if (!campaignRegistrationHttpEnabled(process.env)) return;
+    const read = communityReadMiddleware('read', 'required');
+    const write = communityWriteMiddleware('profileWrite', 'json');
+    const own = '/me/campaign-registrations';
+    const ownDetail = own + '/:campaignId';
+    const managed = '/me/organizations/:organizationId/campaigns/:campaignId/registrations';
+    const detail = managed + '/:registrationId';
+    router.get(own, ...read, action(req => listOwnCampaignRegistrations(actor(req), req.query), {query: true}));
+    router.get(ownDetail, ...read, action(req => ownCampaignRegistrationDetail(actor(req), id(req, 'campaignId'))));
+    router.post(ownDetail + '/cancel', ...write, action(req => cancelCampaignRegistration(actor(req), id(req, 'campaignId'), req.body)));
+    router.get(managed, ...read, action(req => listManagedCampaignRegistrations(actor(req), id(req), id(req, 'campaignId'), req.query), {query: true}));
+    router.get(detail, ...read, action(req => managedCampaignRegistrationDetail(actor(req), id(req), id(req, 'campaignId'), id(req, 'registrationId'))));
+    router.post(detail + '/decision', ...write, action(async req => {
+      const body = campaignRegistrationDecisionSchema.parse(req.body);
+      if (body.action !== 'REJECT' && body.action !== 'REMOVE') throw new CommunityError('FORBIDDEN');
+      return reviewCampaignRegistration(actor(req), id(req), id(req, 'campaignId'), id(req, 'registrationId'), body);
+    }));
+    // No enrollment or approval route; service and repository also deny approval.
+  });
+}

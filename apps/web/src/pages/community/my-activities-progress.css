@@ -1,0 +1,119 @@
+.ccap5-progress {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #dce7df;
+  border-radius: 12px;
+  min-width: 0;
+  margin: 10px 0;
+}
+
+.ccap5-header,
+.ccap5-item-heading,
+.ccap5-item-meta,
+.ccap5-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ccap5-header {
+  font-size: 13px;
+}
+
+.ccap5-state {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ccap5-state[data-state="AGREED"],
+.ccap5-state[data-state="PARTIAL_RECEIVED"],
+.ccap5-state[data-state="COMPLETED"] {
+  color: #16803d;
+}
+
+.ccap5-state[data-state="WAITING_REPORT"] {
+  color: #b7791f;
+}
+
+.ccap5-state[data-state="DISPUTED"] {
+  color: #dc2626;
+}
+
+.ccap5-item {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.ccap5-item-heading {
+  font-size: 13px;
+}
+
+.ccap5-item-heading strong {
+  overflow-wrap: anywhere;
+}
+
+.ccap5-item-heading span {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ccap5-item progress {
+  display: block;
+  width: 100%;
+  height: 7px;
+  border: 0;
+  border-radius: 20px;
+  accent-color: #16a34a;
+  overflow: hidden;
+}
+
+.ccap5-item progress::-webkit-progress-bar {
+  background: #dce7df;
+  border-radius: 20px;
+}
+
+.ccap5-item progress::-webkit-progress-value {
+  background: #16a34a;
+  border-radius: 20px;
+}
+
+.ccap5-item-meta,
+.ccap5-footer,
+.ccap5-note {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.ccap5-item-meta,
+.ccap5-note {
+  opacity: .82;
+}
+
+.ccap5-footer {
+  padding-top: 10px;
+  border-top: 1px solid #dce7df;
+}
+
+.ccap5-note {
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .ccap5-progress {
+    padding: 10px;
+  }
+
+  .ccap5-header {
+    align-items: flex-start;
+  }
+
+  .ccap5-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+}

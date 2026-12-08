@@ -1,0 +1,192 @@
+.ccaid-panel {
+  flex: 0 0 auto;
+  margin: 6px 10px;
+  border: 1px solid rgba(24,119,242,.18);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+  color: #20242a;
+  overflow: hidden;
+}
+
+.ccaid-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  background: #f2f7ff;
+  color: #1c2430;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ccaid-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #e0edff;
+  font-size: 18px;
+}
+
+.ccaid-heading {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ccaid-heading strong {
+  font-size: 13px;
+}
+
+.ccaid-heading small {
+  color: #656b73;
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ccaid-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: min(290px, 40vh);
+  overflow-y: auto;
+  padding: 12px;
+  font-size: 12px;
+}
+
+.ccaid-title {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.ccaid-items {
+  background: #f5f6f8;
+  border-radius: 9px;
+  padding: 6px 10px;
+}
+
+.ccaid-item,
+.ccaid-person {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.ccaid-item {
+  padding: 7px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.ccaid-item:last-child {
+  border-bottom: 0;
+}
+
+.ccaid-item span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ccaid-item strong {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.ccaid-confirmed {
+  color: #15803d;
+  font-weight: 600;
+}
+
+.ccaid-waiting {
+  color: #656b73;
+}
+
+.ccaid-progress {
+  width: 100%;
+  height: 6px;
+  accent-color: #1877f2;
+}
+
+.ccaid-primary,
+.ccaid-secondary {
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ccaid-primary {
+  background: #1877f2;
+  color: #fff;
+}
+
+.ccaid-primary:disabled {
+  background: #dce1e7;
+  color: #6b7280;
+  cursor: not-allowed;
+}
+
+.ccaid-secondary,
+.ccaid-muted {
+  background: #f0f2f5;
+  color: #656b73;
+}
+
+.ccaid-success,
+.ccaid-muted {
+  padding: 9px;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.ccaid-success {
+  background: #e8f5ec;
+  color: #15803d;
+}
+
+.ccaid-note {
+  color: #656b73;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.ccaid-error {
+  color: #b42318;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.ccaid-select {
+  display: block;
+  width: calc(100% - 24px);
+  margin: 10px 12px 0;
+  padding: 7px;
+  border: 1px solid #dbe0e6;
+  border-radius: 6px;
+  background: #fff;
+  color: #20242a;
+}
+
+.ccmsg-floating .ccaid-panel {
+  margin: 4px 7px;
+}
+
+.ccmsg-floating .ccaid-detail {
+  max-height: 190px;
+}
+
+.ccaid-panel button:focus-visible,
+.ccaid-panel select:focus-visible {
+  outline: 2px solid #1877f2;
+  outline-offset: -2px;
+}

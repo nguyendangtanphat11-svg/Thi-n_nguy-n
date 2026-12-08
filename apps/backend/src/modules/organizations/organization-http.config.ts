@@ -1,0 +1,80 @@
+// Disabled by default; isolated development/test only.
+export function organizationHttpEnabled(env: Record<string, string | undefined>): boolean {
+  return (env.NODE_ENV === 'development' || env.NODE_ENV === 'test') &&
+    env.ORGANIZATION_MANAGEMENT_ENABLED === 'true';
+}
+
+// Test-only approval. The service must also check SELECT DATABASE() inside its transaction.
+export const ORGANIZATION_APPROVAL_TEST_DATABASE = 'community_connect_phase10_review_test';
+export function organizationTestApprovalEnabled(env: Record<string,string|undefined>): boolean {
+  return env.NODE_ENV==='test' && organizationHttpEnabled(env) &&
+    env.ORGANIZATION_EVIDENCE_SUBMISSION_ENABLED==='true' &&
+    env.ORGANIZATION_EVIDENCE_INSPECTION_ENABLED==='true' &&
+    env.ORGANIZATION_APPROVAL_TEST_ENABLED==='true';
+}
+
+// Evidence endpoints are limited to the same isolated test environment as approval.
+export function organizationEvidenceTestEnabled(env: Record<string,string|undefined>, mode:'submission'|'inspection'): boolean {
+  return env.NODE_ENV==='test' && organizationHttpEnabled(env) &&
+    env[mode==='submission'?'ORGANIZATION_EVIDENCE_SUBMISSION_ENABLED':'ORGANIZATION_EVIDENCE_INSPECTION_ENABLED']==='true';
+}
+
+
+// ORG-008.3
+
+export function organizationEvidenceDevelopmentEnabled(
+ env:Record<string,string|undefined>
+):boolean{
+
+ if(
+  env.NODE_ENV!=='development'||
+  !organizationHttpEnabled(env)||
+  env.ORGANIZATION_EVIDENCE_DEVELOPMENT_ENABLED!=='true'
+ )return false;
+
+ try{
+
+  const url=new URL(env.DATABASE_URL??'');
+
+  return url.protocol==='mysql:'&&
+   ['localhost','127.0.0.1','[::1]'].includes(url.hostname)&&
+   url.pathname==='/community_connect';
+
+ }catch{
+
+  return false;
+
+ }
+
+}
+
+export function organizationEvidenceEnabled(
+ env:Record<string,string|undefined>,
+ mode:'submission'|'inspection'
+):boolean{
+
+ return organizationEvidenceTestEnabled(env,mode)||
+  (
+   organizationEvidenceDevelopmentEnabled(env)&&
+   env[
+    mode==='submission'
+     ?'ORGANIZATION_EVIDENCE_SUBMISSION_ENABLED'
+     :'ORGANIZATION_EVIDENCE_INSPECTION_ENABLED'
+   ]==='true'
+  );
+
+}
+
+
+// ORG-008.4A
+
+export function organizationDevelopmentApprovalEnabled(
+ env:Record<string,string|undefined>
+):boolean{
+
+ return organizationEvidenceDevelopmentEnabled(env)&&
+  env.ORGANIZATION_EVIDENCE_SUBMISSION_ENABLED==='true'&&
+  env.ORGANIZATION_EVIDENCE_INSPECTION_ENABLED==='true'&&
+  env.ORGANIZATION_APPROVAL_DEVELOPMENT_ENABLED==='true';
+
+}

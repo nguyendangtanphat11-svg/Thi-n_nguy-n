@@ -1,0 +1,18 @@
+.cc-like-people-trigger,.cc-like-people-static{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font:inherit;color:inherit}
+.cc-live-counts .cc-like-people-trigger,.ccgi-counts .cc-like-people-trigger{border:0;padding:0;background:transparent;color:inherit;cursor:pointer;margin:0}
+.cc-live-counts .cc-like-people-trigger,.cc-live-counts .cc-like-people-static{margin-right:auto}
+.cc-like-people-trigger:hover{text-decoration:underline}
+.cc-like-people-icon{display:inline-grid;place-items:center;flex:none;width:19px;height:19px;border-radius:50%;background:#1877f2;color:white;box-sizing:border-box}
+.cc-like-people-icon svg{width:13px;height:13px;display:block;color:white}
+.cc-like-people-dialog{position:fixed;inset:0;margin:auto;padding:0;border:0;border-radius:12px;width:min(440px,calc(100% - 24px));max-height:calc(100dvh - 32px);background:#fff;color:#1c1e21;box-shadow:0 12px 45px #0003;overflow:hidden;box-sizing:border-box}
+.cc-like-people-dialog::backdrop{background:rgba(0,0,0,.45)}
+.cc-like-people-panel{display:flex;flex-direction:column;max-height:calc(100dvh - 32px);min-height:0;font-family:inherit}
+.cc-like-people-panel header{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid #e4e6eb;gap:10px}
+.cc-like-people-panel h2{margin:0;font-size:18px;line-height:1.4}
+.cc-like-people-panel header button{border:0;background:#e4e6eb;border-radius:50%;width:32px;height:32px;font:inherit;font-size:23px;line-height:1;cursor:pointer;flex:none;color:#333}
+.cc-like-people-summary{display:flex;gap:7px;align-items:center;padding:11px 16px;border-bottom:1px solid #e4e6eb;font-size:14px;color:#16654c}
+.cc-like-people-list{overflow:auto;min-height:70px;max-height:410px;padding:4px 16px 12px;overscroll-behavior:contain;font-size:14px}
+.cc-like-person{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid #f0f2f5;min-width:0}
+.cc-like-person .cc-profile-link{color:#1c1e21;font-weight:600;overflow-wrap:anywhere}.cc-like-person>a:nth-child(2){flex:1;min-width:0}.cc-like-person>.cc-like-people-icon{margin-left:auto}
+.cc-like-people-list p{color:#65676b;margin:12px 0}.cc-like-people-list button{font:inherit;border:0;border-radius:6px;background:#e4e6eb;color:#1c1e21;padding:9px 12px;cursor:pointer}.cc-like-more{width:100%;margin-top:8px}
+.cc-like-people-panel footer{padding:12px 16px;border-top:1px solid #e4e6eb;color:#65676b;font-size:12px}.cc-like-people-panel button:focus-visible,.cc-like-people-trigger:focus-visible{outline:2px solid #16654c;outline-offset:2px}

@@ -1,0 +1,75 @@
+.cc-org-card-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.cc-org-card-heading h2 {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.cc-org-card-actions {
+    flex-shrink: 0;
+    position: relative;
+}
+
+.cc-org-more {
+    border: 0;
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    background: #edf2ee;
+    color: #263b30;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.cc-org-action-menu {
+    position: absolute;
+    right: 0;
+    top: 40px;
+    z-index: 20;
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    width: min(280px,75vw);
+    background: #fff;
+    border: 1px solid #dae4de;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px #00000015;
+    color: #263b30;
+}
+
+.cc-org-open {
+    text-align: left;
+    padding: 10px;
+    background: #eef5ef;
+    color: #176b53;
+    border: 0;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.cc-org-action-menu .cc-management-action {
+    margin: 0;
+    padding: 8px;
+    border: none;
+}
+
+.cc-org-action-menu .cc-management-action button {
+    width: 100%;
+}
+
+.cc-org-action-menu small {
+    font-size: 12px;
+    color: #718278;
+}
+
+.cco-card:has(.cc-org-action-menu) {
+    position: relative;
+    z-index: 5;
+    overflow: visible;
+}

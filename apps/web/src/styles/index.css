@@ -1,0 +1,60 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./fonts.css";
+@import "./shared-components.css";
+
+@layer base {
+  html {
+    font-family: var(--font-community);
+    color: var(--color-text-primary);
+    background: var(--color-background);
+    scrollbar-color: var(--color-border-control) var(--color-background);
+  }
+
+  body { @apply text-body; }
+  h1 { @apply text-h1; }
+  h2 { @apply text-h2; }
+  h3 { @apply text-h3; }
+  h4 { @apply text-h4; }
+  h5 { @apply text-h5; }
+  h6 { @apply text-h6; }
+
+  ::selection { background: var(--color-secondary); color: var(--color-primary-dark); }
+
+  :focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
+  }
+}
+
+@utility community-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  font: 400 var(--icon-lg)/1 "Material Symbols Outlined";
+  font-feature-settings: "liga";
+  letter-spacing: normal;
+  white-space: nowrap;
+  direction: ltr;
+  color: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.home {
+  background:
+    radial-gradient(ellipse at 94% 16%, #e3f1de 0%, transparent 56%),
+    radial-gradient(ellipse at 8% 100%, #eeeedb 0%, transparent 40%),
+    #f8f8ef;
+}
+
+.home-title {
+  font-size: clamp(2.75rem, 10vw, 8rem);
+  line-height: 0.95;
+}

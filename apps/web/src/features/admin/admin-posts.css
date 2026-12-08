@@ -1,0 +1,12 @@
+.cca-shell .cca-post-directory{min-width:0;display:grid;gap:16px}
+.cca-shell .cca-post-filters{display:grid;grid-template-columns:minmax(160px,2fr) minmax(130px,1fr) minmax(130px,1fr) auto;align-items:end;gap:12px}
+.cca-shell .cca-post-filters select{min-height:44px;border:1px solid #c7d8d0;border-radius:8px;padding:8px 10px;background:#fff;color:#18362e;min-width:0;width:100%}
+.cca-shell .cca-post-table-wrap{overflow-x:auto;max-width:100%}
+.cca-shell .cca-post-table{width:100%;border-collapse:collapse;text-align:left;min-width:720px;font-size:.85rem}
+.cca-shell .cca-post-table th{background:#edf4f0;padding:12px;color:#18362e;white-space:nowrap}
+.cca-shell .cca-post-table td{padding:12px;border-bottom:1px solid #e2e9e5;vertical-align:top;overflow-wrap:anywhere;max-width:260px}
+.cca-shell .cca-post-table td small{display:block;color:#536b62;margin-top:5px}
+.cca-shell .cca-post-paging{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.cca-shell .cca-post-paging>span{margin-right:auto}
+@media(max-width:1100px){.cca-shell .cca-post-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.cca-shell .cca-post-filters{grid-template-columns:1fr}.cca-shell .cca-post-paging{justify-content:flex-start}}

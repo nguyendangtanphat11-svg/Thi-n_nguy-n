@@ -1,0 +1,75 @@
+.cc-campaign-card-wrapper {
+    position: relative;
+    min-width: 0;
+    display: grid;
+}
+
+.cc-campaign-card-wrapper:has(
+    .cc-campaign-action-menu
+) {
+    z-index: 20;
+}
+
+.cc-campaign-card-actions {
+    position: relative;
+    justify-self: end;
+    margin-top: 6px;
+    margin-right: 8px;
+}
+
+.cc-campaign-more {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 0;
+    background: #edf3ef;
+    color: #263c30;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.cc-campaign-action-menu {
+    position: absolute;
+    right: 0;
+    top: 42px;
+    width: min(280px,75vw);
+    display: grid;
+    gap: 8px;
+    background: white;
+    padding: 10px;
+    border: 1px solid #dce6df;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px #00000018;
+    color: #263c30;
+    z-index: 30;
+}
+
+.cc-campaign-open {
+    border: 0;
+    padding: 11px;
+    border-radius: 7px;
+    background: #e8f1eb;
+    color: #176b53;
+    cursor: pointer;
+    text-align: left;
+}
+
+.cc-campaign-action-menu .cc-management-action {
+    margin: 0;
+    padding: 5px;
+    border: 0;
+}
+
+.cc-campaign-action-menu button {
+    max-width: 100%;
+}
+
+.cc-campaign-delete .ccw-outline {
+    color: #b42318;
+}
+
+.cc-campaign-action-menu small {
+    font-size: 12px;
+    line-height: 1.5;
+    color: #718278;
+}

@@ -1,0 +1,215 @@
+.ccorg-nav{display:grid;gap:8px;min-width:0;padding:8px 0;color:inherit}.ccorg-nav-title{font-size:12px;font-weight:700;opacity:.8}.ccorg-nav-items{display:flex;flex-wrap:wrap;gap:6px;min-width:0}.ccorg-nav-items button{font:inherit;text-align:left;color:inherit;background:transparent;border:1px solid transparent;border-radius:8px;min-width:0;max-width:100%;padding:8px 10px;cursor:pointer;overflow-wrap:anywhere}.ccorg-nav-items button:hover{background:#16654c12}.ccorg-nav-items button[aria-current=page]{border-color:#16654c;background:#16654c18;font-weight:600}.ccorg-nav-items button:focus-visible{outline:2px solid #187d55;outline-offset:2px}.cco-shell .cco-card-link::after{content:none}.cco-shell,.ccar-shell{min-width:0;max-width:100%;overflow-wrap:anywhere}.cco-shell select,.cco-shell input,.ccar-shell select,.ccar-shell input{max-width:100%;box-sizing:border-box}.cco-shell .cco-panel,.ccar-shell .ccar-panel{box-sizing:border-box;min-width:0}.cco-shell .cco-card>.cco-content>.cco-card-link::after{content:""}@media(max-width:560px){.ccorg-nav-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}.ccorg-nav-items button{min-height:44px}.cco-shell .cco-panel,.ccar-shell .ccar-panel{padding:14px}.cco-shell .cco-card,.cco-shell .cco-profile{padding:0}.cco-shell .cco-pagination{justify-content:space-between;flex-wrap:wrap}}
+
+.ccorg-main-navigation{min-width:0;margin-bottom:16px;padding:0 8px}.ccorg-main-navigation .ccorg-nav-items{gap:4px}.ccf-left .ccorg-nav-items{display:grid;grid-template-columns:minmax(0,1fr)}.ccf-left .ccorg-nav-items button{width:100%}
+
+
+/* ORG-UI.02 - Compact organization workspace */
+
+.ccorg-compact {
+    gap: 8px;
+    padding: 8px;
+    background: #fff;
+    border: 1px solid #dce5df;
+    border-radius: 12px;
+}
+
+.ccorg-compact-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+}
+
+.ccorg-compact button {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    padding: 10px 13px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: #344b40;
+    cursor: pointer;
+    text-align: left;
+    min-height: 40px;
+}
+
+.ccorg-compact button:hover {
+    background: #f0f5f1;
+}
+
+.ccorg-compact button[aria-current="page"],
+.ccorg-compact button[data-active="true"] {
+    background: #e2f0e7;
+    color: #176b53;
+    font-weight: 700;
+}
+
+.ccorg-compact-more {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 4px;
+    border-top: 1px solid #e5ece7;
+    padding-top: 8px;
+}
+
+.ccf-left .ccorg-compact {
+    padding: 0;
+    background: transparent;
+    border: 0;
+}
+
+.ccf-left .ccorg-compact-main,
+.ccf-left .ccorg-compact-more {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+}
+
+.ccorg-review {
+    display: grid;
+    gap: 12px;
+}
+
+.ccorg-review-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.ccorg-review-heading h3 {
+    margin: 0 0 5px;
+    font-size: 15px;
+}
+
+.ccorg-review-heading p {
+    margin: 0;
+    font-size: 12px;
+    color: #687c70;
+}
+
+.ccorg-review-heading button {
+    width: auto;
+    flex-shrink: 0;
+}
+
+.ccorg-review-confirm {
+    border-top: 1px solid #e5ece7;
+    padding-top: 12px;
+}
+
+.ccorg-review-confirm p {
+    color: #53675b;
+    line-height: 1.6;
+    font-size: 13px;
+}
+
+.ccorg-review-confirm .ccorg-review-error {
+    color: #b42318;
+}
+
+.ccorg-review-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ccorg-review-actions button {
+    width: auto;
+}
+
+@media(max-width:600px){
+
+    .ccorg-compact-main {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .ccorg-compact button {
+        padding: 10px;
+        font-size: 12px;
+    }
+
+    .ccorg-review-heading > button {
+        width: 100%;
+    }
+
+}
+
+
+/* ORG-SIMPLE.01-FIX */
+
+.ccorg-simple {
+    padding: 4px;
+    min-width: 0;
+}
+
+.ccorg-simple .ccorg-compact-main {
+    display: grid;
+    grid-template-columns:
+        repeat(2,minmax(0,1fr));
+    gap: 6px;
+}
+
+.ccorg-simple .ccorg-compact-main button {
+    width: 100%;
+    text-align: center;
+    min-height: 38px;
+}
+
+.ccf-left .ccorg-simple .ccorg-compact-main {
+    grid-template-columns: minmax(0,1fr);
+}
+
+.ccf-left .ccorg-simple .ccorg-compact-main button {
+    text-align: left;
+}
+
+.org-simple-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 14px;
+    min-width: 0;
+}
+
+.org-simple-header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0;
+    color: #203b30;
+}
+
+.org-simple-tools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.org-simple-tools select {
+    min-height: 38px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #d8e4db;
+    background: white;
+    font: inherit;
+    color: #176b53;
+    max-width: 100%;
+}
+
+@media(max-width:600px) {
+
+    .org-simple-tools {
+        width: 100%;
+    }
+
+    .org-simple-tools select {
+        flex: 1;
+        min-width: 0;
+    }
+}

@@ -1,0 +1,47 @@
+.ccgf-feed .ccw-section-head{justify-content:space-between;flex-wrap:wrap}.ccgf-post{display:grid;gap:12px;min-width:0}.ccgf-post header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ccgf-post h2,.ccgf-post p{margin:0}.ccgf-content{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}.ccgf-status{margin-left:auto;border-radius:999px;padding:4px 10px;background:#edf4ef;color:#16654c;font-size:.75rem}.ccgf-status[data-state=PENDING]{background:#fff3d6;color:#805500}.ccgf-status[data-state=REJECTED]{background:#fceced;color:#9c2f32}.ccgf-status[data-state=HIDDEN]{background:#eee;color:#555}.ccgf-media{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px}.ccgf-media-item{min-width:0;background:#edf4ef;border-radius:10px;overflow:hidden;display:grid;place-items:center}.ccgf-media-item img,.ccgf-media-item video{display:block;width:100%;max-height:540px;object-fit:contain}.ccgf-media-item p{padding:12px}@media(max-width:520px){.ccgf-media{grid-template-columns:1fr}.ccgf-status{margin-left:0}}
+
+/* Compact group feed; leave the surrounding group header and administration layout intact. */
+.ccgf-feed.ccw-stack{width:100%;max-width:640px;margin-inline:auto;gap:12px}
+.ccgf-feed .ccw-section-head{gap:8px;margin:0 0 2px;padding:0 2px}
+.ccgf-feed .ccw-section-head h2{font-size:19px;line-height:1.35;font-weight:700;color:#1c1e21}
+.ccgf-feed .ccw-section-head button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 10px;border:0;background:#e4e6eb;color:#444950;font-size:13px;border-radius:6px}
+.ccgf-icon{flex:none;vertical-align:middle}
+.ccgf-feed .ccgf-post.ccw-panel{position:relative;display:grid;gap:9px;padding:12px 16px;border:1px solid #e4e6eb;border-radius:9px;box-shadow:0 1px 2px #0000000c;background:#fff;color:#1c1e21;overflow:visible}
+.ccgf-post .ccgf-post-head{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding-right:35px;min-width:0}
+.ccgf-post .ccgf-post-head .cc-group-identity{flex:1;min-width:0;gap:9px}
+.ccgf-post .ccgf-post-head .cc-group-identity-name{font-size:15px;line-height:1.3}
+.ccgf-post .ccgf-post-head .cc-group-identity-meta{font-size:12px;color:#65676b;opacity:1}
+.ccgf-post .ccgf-status{font-size:11px;white-space:nowrap;margin-left:0;padding:4px 8px;flex:none}
+.ccgf-post h2.ccgf-title{font-size:15px;line-height:1.45;margin:0;font-weight:650}
+.ccgf-post .ccgf-content{font-size:14px;line-height:1.55;color:#1c1e21}
+.ccgf-feed .ccgf-media{margin-inline:-16px;gap:3px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.ccgf-feed .ccgf-media-item{border-radius:0;background:#f0f2f5;min-width:0}
+.ccgf-feed .ccgf-media-item :is(img,video){width:100%;height:auto;max-height:440px;object-fit:contain;display:block}
+.ccgf-feed .ccgf-media-item video{background:#111}
+.ccgf-post .ccgc-owner{border:0;padding:0;gap:0;min-height:0}
+.ccgf-owner-menu{position:absolute;top:12px;right:12px;z-index:3}
+.ccgf-owner-menu>summary{list-style:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:#65676b;cursor:pointer}
+.ccgf-owner-menu>summary::-webkit-details-marker{display:none}
+.ccgf-owner-menu>summary:hover,.ccgf-owner-menu[open]>summary{background:#f0f2f5}
+.ccgf-owner-options{position:absolute;right:0;top:38px;width:min(220px,75vw);display:grid;padding:5px;border:1px solid #e4e6eb;background:#fff;border-radius:8px;box-shadow:0 5px 18px #0002}
+.ccgf-owner-options button{display:flex;align-items:center;gap:10px;padding:10px;border:0;background:none;color:#1c1e21;text-align:left;font:inherit;font-size:14px;border-radius:5px;cursor:pointer}
+.ccgf-owner-options button:hover{background:#f0f2f5}
+.ccgf-owner-menu :is(summary,button):focus-visible{outline:2px solid #16654c;outline-offset:2px}
+@media(max-width:520px){.ccgf-feed .ccgf-post.ccw-panel{padding:12px}.ccgf-feed .ccgf-media{margin-inline:-12px;grid-template-columns:1fr}.ccgf-post .ccgf-post-head{flex-wrap:wrap}.ccgf-post .ccgf-status{font-size:10px}.ccgf-feed .ccw-section-head h2{font-size:17px}}
+
+/* GROUP.06: one image keeps its natural ratio; albums use a compact grid.
+   Videos span the full card, with no branded banner or third-party thumbnail. */
+.ccgf-feed .ccgf-media.ccgf-media-v2{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;align-items:start}
+.ccgf-media-v2[data-images="0"] .ccgf-media-item,.ccgf-media-v2[data-images="1"] .ccgf-media-item,.ccgf-media-v2 .ccgf-media-item[data-kind="video"]{grid-column:1/-1}
+.ccgf-media-v2 .ccgf-media-item{width:100%;display:block;min-width:0;background:transparent}
+.ccgf-image,.ccgf-video{position:relative;width:100%;min-width:0;overflow:hidden}
+.ccgf-feed .ccgf-media-v2 .ccgf-image img{display:block;width:100%;height:auto;max-height:440px;object-fit:contain}
+.ccgf-feed .ccgf-media-v2[data-images="2"] .ccgf-image img,.ccgf-feed .ccgf-media-v2[data-images="3"] .ccgf-image img{aspect-ratio:4/3;height:auto;object-fit:cover}
+.ccgf-feed .ccgf-media-v2 .ccgf-video video{display:block;width:100%;max-height:min(440px,65vh);height:auto;object-fit:contain;background:#111}
+.ccgf-media-skeleton{display:grid;place-items:center;aspect-ratio:16/9;background:#eef0f2;color:#65676b;font-size:12px;min-height:80px}
+.ccgf-media-v2[data-images="2"] .ccgf-image .ccgf-media-skeleton,.ccgf-media-v2[data-images="3"] .ccgf-image .ccgf-media-skeleton{aspect-ratio:4/3}
+.ccgf-media-state{min-height:80px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:12px;font-size:13px;color:#65676b;background:#f0f2f5;text-align:center}
+.ccgf-media-state button,.ccgf-media-skeleton button,.ccgf-play-fallback{border:0;border-radius:6px;background:#fff;color:#16654c;font:inherit;font-weight:600;padding:8px 12px;cursor:pointer}
+.ccgf-video-loading,.ccgf-play-fallback{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fff;color:#444950;border-radius:6px;padding:5px 9px;font-size:12px}
+.ccgf-media-v2 button:focus-visible{outline:2px solid #16654c;outline-offset:2px}
+@media(max-width:420px){.ccgf-feed .ccgf-media-v2 .ccgf-video video{max-height:60vh}}

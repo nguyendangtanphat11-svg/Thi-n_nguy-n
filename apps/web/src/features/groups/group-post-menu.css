@@ -1,0 +1,158 @@
+/* GROUP.14B: one menu in the post header, not under media. */
+.ccgf-post .ccgf-post-head{padding-right:0;flex-wrap:nowrap}
+.ccgpm{position:relative;flex:0 0 auto;align-self:flex-start;margin-left:auto;min-width:0}
+.ccgpm-trigger{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:transparent;color:#65676b;cursor:pointer}
+.ccgpm-trigger:hover,.ccgpm-trigger[aria-expanded=true]{background:#f0f2f5}
+.ccgpm-popover{position:absolute;right:0;top:calc(100% + 4px);z-index:12;width:min(240px,75vw);box-sizing:border-box;display:grid;gap:2px;padding:6px;border:1px solid #e4e6eb;border-radius:9px;background:#fff;box-shadow:0 5px 18px #0002;color:#242526}
+.ccgpm-popover button{display:flex;align-items:center;gap:8px;width:100%;border:0;border-radius:5px;background:transparent;color:inherit;text-align:left;font:inherit;font-size:13px;font-weight:500;line-height:1.4;padding:9px;cursor:pointer}
+.ccgpm-popover button:hover{background:#f0f2f5}.ccgpm-popover button:disabled,.ccgpm-trigger:disabled{opacity:.55;cursor:wait}
+.ccgpm-popover hr{border:0;border-top:1px solid #e4e6eb;margin:4px 3px}.ccgpm-popover .ccgpm-danger{color:#b42332}.ccgpm-confirm{padding:5px;display:grid;gap:8px;font-size:13px}.ccgpm-confirm>div{display:flex;gap:5px}.ccgpm-confirm button{justify-content:center}.ccgpm-popover .ccw-error{font-size:12px;overflow-wrap:anywhere}
+.ccgpm :is(button):focus-visible{outline:2px solid #16654c;outline-offset:2px}
+
+
+/* QA-GROUP-005-FIX.02 */
+
+.ccgpm-popover {
+    width: 290px;
+    max-width: calc(100vw - 28px);
+    max-height: min(620px, 75dvh);
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+.ccgpm-quick {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+}
+
+.ccgpm-quick hr {
+    width: 100%;
+    border: 0;
+    border-top: 1px solid #e2e8e4;
+    margin: 5px 0;
+}
+
+.ccgpm-quick-label {
+    display: block;
+    padding: 6px 10px;
+    color: #66776e;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.ccgpm-quick > button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 42px;
+    border: 0;
+    border-radius: 7px;
+    padding: 10px;
+    background: transparent;
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.ccgpm-quick > button:hover {
+    background: #edf2ef;
+}
+
+.ccgpm-quick > .ccgpm-danger {
+    color: #b42318;
+}
+
+.ccgpm-quick > .ccgpm-danger:hover {
+    background: #fff0ef;
+}
+
+.ccgpm-action-icon {
+    flex: none;
+    width: 20px;
+    text-align: center;
+    font-size: 22px;
+    line-height: 20px;
+}
+
+.ccgpm-quick-confirm {
+    display: grid;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 9px;
+    background: #f4f7f5;
+}
+
+.ccgpm-quick-confirm strong {
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.ccgpm-quick-confirm p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: normal;
+}
+
+.ccgpm-quick-confirm label {
+    display: grid;
+    gap: 6px;
+    font-size: 13px;
+}
+
+.ccgpm-quick-confirm textarea,
+.ccgpm-quick-confirm select {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    border: 1px solid #cad7cf;
+    border-radius: 7px;
+    padding: 9px;
+    background: white;
+    color: #20372e;
+    font: inherit;
+}
+
+.ccgpm-quick-confirm textarea {
+    resize: vertical;
+    min-height: 75px;
+}
+
+.ccgpm-quick-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.ccgpm-quick-buttons button {
+    min-height: 38px;
+    justify-content: center;
+    border-radius: 7px;
+    font-weight: 600;
+}
+
+.ccgpm-popover .ccgpm-quick-submit {
+    justify-content: center;
+    background: #b42318;
+    color: white;
+}
+
+.ccgpm-popover .ccgpm-quick-submit:hover {
+    background: #982018;
+}
+
+.ccgpm-quick button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.ccgpm-quick .ccw-error {
+    display: block;
+    padding: 8px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}

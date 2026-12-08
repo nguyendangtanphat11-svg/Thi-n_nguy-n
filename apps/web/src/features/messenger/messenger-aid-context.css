@@ -1,0 +1,126 @@
+/* MA08.5 - Compact Messenger Aid Context */
+
+.ccmsg-aid-context {
+    flex-shrink: 0;
+    min-width: 0;
+    margin: 8px 10px;
+    border: 1px solid #dfe9e2;
+    border-radius: 10px;
+    background: #f4f8f5;
+    overflow: hidden;
+}
+
+.ccmsg-aid-primary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px;
+    color: #263e31;
+    text-decoration: none;
+}
+
+.ccmsg-aid-symbol {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    border-radius: 50%;
+    color: #16654c;
+    background: #deeee4;
+    font-size: 25px;
+}
+
+.ccmsg-aid-primary > div,
+.ccmsg-aid-list a > div {
+    flex: 1;
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.ccmsg-aid-primary small,
+.ccmsg-aid-list small {
+    color: #708276;
+    font-size: 11px;
+}
+
+.ccmsg-aid-primary strong,
+.ccmsg-aid-list strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    color: #263e31;
+}
+
+.ccmsg-aid-primary div > span,
+.ccmsg-aid-list div > span {
+    color: #16654c;
+    font-size: 11px;
+}
+
+.ccmsg-aid-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px;
+    border: 0;
+    background: transparent;
+    color: #16654c;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.ccmsg-aid-list {
+    display: grid;
+    max-height: 180px;
+    overflow-y: auto;
+    border-top: 1px solid #dfe9e2;
+}
+
+.ccmsg-aid-list a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px;
+    color: #16654c;
+    text-decoration: none;
+    border-bottom: 1px solid #e4ebe6;
+}
+
+.ccmsg-aid-list a:last-child {
+    border-bottom: 0;
+}
+
+.ccmsg-aid-primary:hover,
+.ccmsg-aid-list a:hover {
+    background: #e5f1e9;
+}
+
+.ccmsg-aid-context-error {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    font-size: 11px;
+    color: #65776d;
+}
+
+.ccmsg-aid-context-error button {
+    border: 0;
+    background: transparent;
+    color: #16654c;
+    font: inherit;
+    cursor: pointer;
+}
+
+.ccmsg-aid-context :focus-visible {
+    outline: 2px solid #16654c;
+    outline-offset: -2px;
+}

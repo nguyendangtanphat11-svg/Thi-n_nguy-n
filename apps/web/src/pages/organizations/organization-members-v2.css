@@ -1,0 +1,243 @@
+/* ORG-UI.04 - Member management V2 */
+
+.ccmv2 {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+    border-radius: 12px;
+}
+
+.ccmv2-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.ccmv2-heading h2 {
+    margin: 0 0 5px;
+    font-size: 20px;
+}
+
+.ccmv2-heading p {
+    margin: 0;
+    color: #728178;
+    font-size: 13px;
+}
+
+.ccmv2-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e3eae5;
+}
+
+.ccmv2-tabs button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 0;
+    border-radius: 8px;
+    padding: 10px 13px;
+    background: transparent;
+    color: #617368;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.ccmv2-tabs button[aria-pressed=true] {
+    background: #e4f0e7;
+    color: #176b53;
+    font-weight: 600;
+}
+
+.ccmv2-tabs small {
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.ccmv2-list {
+    display: grid;
+    gap: 4px;
+}
+
+.ccmv2-entry {
+    display: grid;
+    gap: 10px;
+    padding: 14px 0;
+    border-bottom: 1px solid #edf0ed;
+}
+
+.ccmv2-person {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.ccmv2-avatar {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    background: #e0eee5;
+    color: #176b53;
+    border-radius: 50%;
+    font-size: 24px;
+}
+
+.ccmv2-identity {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 5px;
+}
+
+.ccmv2-identity strong {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.ccmv2-identity small {
+    color: #728178;
+    font-size: 11px;
+}
+
+.ccmv2-actions {
+    display: flex;
+    justify-content: flex-end;
+    min-width: 0;
+}
+
+.ccmv2-request-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ccmv2-primary,
+.ccmv2-secondary {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 8px 15px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ccmv2-primary {
+    color: white;
+    background: #176b53;
+}
+
+.ccmv2-secondary {
+    color: #405548;
+    background: #f0f4f1;
+    border-color: #e1e8e2;
+}
+
+.ccmv2 button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.ccmv2-menu {
+    position: relative;
+}
+
+.ccmv2-menu summary {
+    list-style: none;
+    border-radius: 8px;
+    padding: 5px 12px;
+    background: #f1f5f2;
+    cursor: pointer;
+    color: #405548;
+}
+
+.ccmv2-menu summary::-webkit-details-marker {
+    display: none;
+}
+
+.ccmv2-menu-items {
+    display: grid;
+    gap: 4px;
+    margin-top: 8px;
+    padding: 7px;
+    border: 1px solid #e1e8e2;
+    border-radius: 9px;
+    background: white;
+}
+
+.ccmv2-menu-items button {
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    padding: 10px;
+    text-align: left;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.ccmv2-menu-items button:hover {
+    background: #f1f5f2;
+}
+
+.ccmv2-menu-items button[data-danger=true] {
+    color: #b42318;
+}
+
+.ccmv2-confirm {
+    width: 100%;
+    display: grid;
+    gap: 12px;
+    padding: 14px;
+    background: #f5f7f5;
+    border-radius: 9px;
+}
+
+.ccmv2-confirm strong {
+    font-size: 13px;
+}
+
+.ccmv2-empty {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 32px 12px;
+    color: #718278;
+    text-align: center;
+}
+
+.ccmv2-empty > div {
+    font-size: 35px;
+    color: #a4b6a8;
+}
+
+.ccmv2-note {
+    font-size: 11px;
+    color: #839086;
+}
+
+@media(max-width:600px) {
+
+    .ccmv2-person {
+        flex-wrap: wrap;
+    }
+
+    .ccmv2-tabs button {
+        padding: 8px;
+        font-size: 12px;
+    }
+
+    .ccmv2-avatar {
+        width: 40px;
+        height: 40px;
+    }
+
+}

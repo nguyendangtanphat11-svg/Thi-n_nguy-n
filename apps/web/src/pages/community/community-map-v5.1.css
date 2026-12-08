@@ -1,0 +1,376 @@
+/* COMMUNITY CONNECT V1.2 - MAP05.1 */
+
+/* Only the map workspace uses the expanded layout. */
+
+.ccma-shell.ccma-map-shell {
+ width:100%;
+ max-width:none!important;
+ margin-inline:0;
+ padding:0 8px 18px;
+ box-sizing:border-box;
+}
+
+div:has(> .ccma-map-shell),
+section:has(> .ccma-map-shell),
+main:has(> .ccma-map-shell) {
+ width:100%;
+ max-width:none!important;
+ min-width:0;
+ box-sizing:border-box;
+}
+
+.ccma-map-shell .ccmap2 {
+ width:100%;
+ max-width:none!important;
+ display:grid;
+ gap:12px;
+ min-width:0;
+}
+
+.ccma-map-shell .ccmap2-header {
+ padding:8px 2px;
+ gap:12px;
+}
+
+.ccma-map-shell .ccmap2-header h1 {
+ font-size:clamp(22px,2vw,28px);
+ margin:3px 0;
+ letter-spacing:-.025em;
+}
+
+.ccma-map-shell .ccmap2-header p {
+ font-size:13px;
+ margin:5px 0;
+}
+
+.ccma-map-shell .ccmap2-tabs {
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ gap:7px;
+}
+
+.ccma-map-shell .ccmap2-tabs button {
+ min-height:36px;
+ padding:8px 15px;
+ border-radius:999px;
+ font-size:12px;
+}
+
+/* Main two-column workspace. */
+
+.ccma-map-shell .ccmap2-layout {
+ display:grid;
+ grid-template-columns:
+  minmax(250px,26%) minmax(0,1fr);
+ gap:12px;
+ align-items:start;
+ min-width:0;
+}
+
+.ccma-map-shell .ccmap2-sidebar {
+ display:grid;
+ gap:10px;
+ min-width:0;
+}
+
+.ccma-map-shell .ccmap2-area-picker {
+ padding:12px;
+ border-radius:11px;
+ gap:9px;
+}
+
+.ccma-map-shell .ccmap2-area-picker h2 {
+ font-size:14px;
+ margin:0 0 4px;
+}
+
+.ccma-map-shell .ccmap2-area-picker label {
+ font-size:12px;
+}
+
+.ccma-map-shell .ccmap2-area-picker input,
+.ccma-map-shell .ccmap2-area-picker select {
+ min-height:36px;
+ font-size:12px;
+}
+
+.ccma-map-shell .ccmap5-filters form {
+ gap:9px;
+}
+
+/* Compact statistics. */
+
+.ccma-map-shell .ccmap4-statistics {
+ padding:10px 12px;
+ gap:8px;
+}
+
+.ccma-map-shell .ccmap4-statistics-top {
+ gap:6px;
+}
+
+.ccma-map-shell .ccmap4-statistics-top strong {
+ font-size:13px;
+}
+
+.ccma-map-shell .ccmap4-statistics-grid {
+ grid-template-columns:
+  repeat(auto-fit,minmax(min(100%,120px),1fr));
+ gap:6px;
+}
+
+.ccma-map-shell .ccmap4-statistic {
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto;
+ align-items:center;
+ padding:8px 10px;
+ gap:3px 8px;
+}
+
+.ccma-map-shell .ccmap4-statistic strong {
+ font-size:20px;
+}
+
+.ccma-map-shell .ccmap4-statistic small {
+ grid-column:1/-1;
+ font-size:10px;
+}
+
+.ccma-map-shell .ccmap4-statistics-note {
+ font-size:10px;
+}
+
+/* Compact result cards. */
+
+.ccma-map-shell .ccmap2-results {
+ padding:12px;
+ min-width:0;
+ max-height:58vh;
+ overflow:auto;
+ scrollbar-width:thin;
+ overscroll-behavior:contain;
+}
+
+.ccma-map-shell .ccmap2-result-heading {
+ display:grid;
+ gap:4px;
+ padding-bottom:8px;
+}
+
+.ccma-map-shell .ccmap2-result {
+ display:flex;
+ align-items:flex-start;
+ gap:10px;
+ padding:12px 0;
+ border-bottom:1px solid #e3eae5;
+ min-width:0;
+}
+
+.ccma-map-shell .ccmap2-result-body {
+ display:grid;
+ flex:1;
+ gap:5px;
+ min-width:0;
+ overflow-wrap:anywhere;
+}
+
+.ccma-map-shell .ccmap2-result-body h3 {
+ font-size:14px;
+ line-height:1.4;
+ margin:0;
+}
+
+.ccma-map-shell .ccmap2-result-body small {
+ font-size:11px;
+}
+
+.ccma-map-shell .ccmap2-result-icon {
+ width:36px;
+ height:36px;
+ flex:0 0 36px;
+ border-radius:9px;
+ display:grid;
+ place-items:center;
+}
+
+.ccma-map-shell .ccmap2-result-icon svg {
+ width:21px;
+ height:21px;
+}
+
+.ccma-map-shell .ccmap2-detail {
+ font-size:12px;
+}
+
+/* Larger map canvas. */
+
+.ccma-map-shell .ccmap2-map {
+ padding:10px;
+ min-width:0;
+ border-radius:12px;
+}
+
+.ccma-map-shell .ccmap2-map-heading {
+ padding:2px 4px 10px;
+}
+
+.ccma-map-shell .ccmap2-map-heading h2 {
+ font-size:16px;
+ margin:3px 0;
+}
+
+.ccma-map-shell .ccmap3-national {
+ padding:5px;
+ gap:7px;
+}
+
+.ccma-map-shell .ccmap3-canvas {
+ height:clamp(480px,74vh,1050px);
+ width:100%;
+ border-radius:9px;
+}
+
+.ccmap51-map-stage {
+ position:relative;
+ min-width:0;
+ isolation:isolate;
+}
+
+/* Location button overlays the canvas. */
+
+.ccmap51-map-stage .ccmap4-location-toolbar {
+ position:absolute;
+ z-index:2;
+ top:52px;
+ right:10px;
+ display:flex;
+ align-items:flex-end;
+ flex-direction:column;
+ gap:5px;
+ padding:0;
+ max-width:calc(100% - 20px);
+}
+
+.ccmap51-map-stage .ccmap4-locate,
+.ccmap51-map-stage .ccmap4-clear-location {
+ background:#fff;
+ color:#166c50;
+ border:1px solid #dbe5de;
+ box-shadow:0 2px 8px #0002;
+ min-height:38px;
+ border-radius:8px;
+}
+
+/* Inactive markers remain selectable. */
+
+.ccma-map-shell .ccmap3-pin:not([data-count-kind]) {
+ background:#889b91;
+ color:#fff;
+ width:23px;
+ height:23px;
+ font-size:8px;
+ font-weight:650;
+ border-width:1.5px;
+ box-shadow:0 1px 3px #0002;
+}
+
+.ccma-map-shell .ccmap3-pin:not([data-count-kind])[data-selected=true] {
+ background:#de762a;
+ width:32px;
+ height:32px;
+ font-size:10px;
+}
+
+.ccma-map-shell .ccmap3-pin[data-count-kind] {
+ width:38px;
+ height:38px;
+ font-size:13px;
+ font-weight:750;
+}
+
+.ccma-map-shell .ccmap3-pin[data-count-kind][data-selected=true] {
+ width:44px;
+ height:44px;
+}
+
+/* Marker display options. */
+
+.ccmap51-marker-option {
+ display:flex;
+ align-items:center;
+ gap:7px;
+ font-size:12px;
+ cursor:pointer;
+ padding:3px 4px;
+}
+
+.ccmap51-marker-option input {
+ accent-color:#166c50;
+ width:15px;
+ height:15px;
+ flex:none;
+}
+
+.ccmap51-marker-note {
+ font-size:10px;
+ opacity:.75;
+ padding:0 4px;
+ line-height:1.5;
+}
+
+.ccma-map-shell .ccmap3-attribution {
+ font-size:10px;
+ line-height:1.4;
+}
+
+/* Medium screens. */
+
+@media(min-width:1000px) {
+
+ .ccma-map-shell .ccmap2-layout {
+  grid-template-columns:
+   minmax(280px,25%) minmax(0,1fr);
+ }
+
+}
+
+/* Small screens: map first, filters below. */
+
+@media(max-width:760px) {
+
+ .ccma-shell.ccma-map-shell {
+  padding-inline:0;
+ }
+
+ .ccma-map-shell .ccmap2-layout {
+  grid-template-columns:minmax(0,1fr);
+ }
+
+ .ccma-map-shell .ccmap2-map {
+  grid-row:1;
+ }
+
+ .ccma-map-shell .ccmap3-canvas {
+  height:clamp(380px,60vh,540px);
+ }
+
+ .ccma-map-shell .ccmap2-results {
+  max-height:none;
+  overflow:visible;
+ }
+
+ .ccma-map-shell .ccmap4-statistic {
+  padding:7px;
+ }
+
+ .ccmap51-map-stage .ccmap4-location-toolbar {
+  right:8px;
+  top:48px;
+ }
+
+ .ccma-map-shell .ccmap2-header {
+  flex-wrap:wrap;
+ }
+
+}

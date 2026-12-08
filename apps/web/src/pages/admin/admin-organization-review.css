@@ -1,0 +1,292 @@
+.ccar-shell{display:grid;gap:18px;min-width:0;max-width:1100px;margin:auto;padding:clamp(12px,3vw,24px);overflow-wrap:anywhere}.ccar-heading,.ccar-panel{display:grid;gap:12px;min-width:0}.ccar-shell h1,.ccar-shell h2,.ccar-shell h3,.ccar-shell p{margin:0}.ccar-shell h1{font-size:clamp(22px,4vw,30px)}.ccar-kicker{color:inherit;font-size:12px;font-weight:700;letter-spacing:.06em}.ccar-panel{padding:clamp(12px,3vw,20px);border:1px solid #90a49a66;border-radius:12px}.ccar-tabs,.ccar-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ccar-actions h2{flex:1}.ccar-shell button{font:inherit;color:inherit;background:transparent;border:1px solid #90a49a99;border-radius:8px;padding:9px 14px;cursor:pointer}.ccar-shell button[aria-pressed=true]{background:#16654c;color:#fff;border-color:#16654c}.ccar-shell button:disabled{opacity:.45;cursor:default}.ccar-shell button:focus-visible{outline:2px solid #287b57;outline-offset:2px}.ccar-list{display:grid;gap:10px}.ccar-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-top:1px solid #90a49a55}.ccar-row>div{display:grid;gap:6px;min-width:0}.ccar-row>button{flex-shrink:0}.ccar-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:0}.ccar-facts dt{font-size:13px}.ccar-facts dd{margin:4px 0;font-weight:600}.ccar-content{white-space:pre-wrap}.ccar-panel ul{margin:0;padding-inline-start:22px}.ccar-panel li{margin-block:5px}@media(max-width:560px){.ccar-row{align-items:flex-start;flex-direction:column}.ccar-row>button{align-self:flex-start}}
+
+
+/* BEGIN FIX-ADMIN-013 */
+
+.cca-main .ccar-shell {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1500px;
+  padding: 0;
+  margin: 0 auto;
+  min-width: 0;
+}
+
+.cca-verification-manager {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 18px;
+}
+
+.cca-verification-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.cca-verification-heading > div {
+  display: grid;
+  gap: 8px;
+}
+
+.ccar-shell .cca-verification-heading h1 {
+  font-size: clamp(24px,2.4vw,32px);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.cca-verification-heading .ccar-kicker {
+  color: #28644f;
+  font-size: 11px;
+  letter-spacing: .06em;
+}
+
+.cca-verification-muted {
+  color: #62766e;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.cca-verification-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  min-width: 0;
+  border: 1px solid #dce7e1;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.cca-verification-symbol {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 11px;
+  background: #e2eee8;
+  color: #28644f;
+  flex-shrink: 0;
+}
+
+.cca-verification-summary strong {
+  display: block;
+  margin-top: 5px;
+  font-size: 30px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.ccar-shell .ccar-panel {
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid #dce7e1;
+  border-radius: 12px;
+  padding: 20px;
+  gap: 16px;
+}
+
+.ccar-shell .ccar-panel h2 {
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.ccar-shell .ccar-panel h3 {
+  font-size: 16px;
+}
+
+.ccar-shell .cca-verification-table {
+  min-width: 680px;
+}
+
+.cca-verification-table th:first-child {
+  width: 34%;
+}
+
+.cca-verification-org {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cca-verification-org-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: #e2eee8;
+  color: #28644f;
+}
+
+.cca-verification-org strong {
+  display: block;
+  font-size: 13px;
+}
+
+.cca-verification-org small {
+  display: block;
+  font-size: 11px;
+  margin-top: 4px;
+  color: #62766e;
+}
+
+.cca-verification-pending {
+  display: inline-flex;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: #fff2db;
+  color: #956018;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Empty queue */
+
+.cca-verification-empty {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  text-align: center;
+  gap: 12px;
+  min-height: 270px;
+  padding: 30px 15px;
+  border-top: 1px solid #e7ece9;
+}
+
+.cca-verification-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: #e5f0e9;
+  color: #28745b;
+  margin-bottom: 5px;
+}
+
+.ccar-shell .cca-verification-empty h3 {
+  font-size: 18px;
+}
+
+.cca-verification-empty p {
+  max-width: 420px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #62766e;
+}
+
+/* Pagination */
+
+.cca-verification-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-top: 1px solid #e7ece9;
+  padding-top: 15px;
+}
+
+.cca-verification-pagination > span {
+  margin-right: auto;
+}
+
+.ccar-shell .cca-verification-manager button {
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 7px;
+  min-height: 36px;
+}
+
+.ccar-shell .cca-verification-manager button:hover:not(:disabled) {
+  border-color: #28745b;
+}
+
+/* Existing evidence and decision workflow */
+
+.cca-verification-detail {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1.25fr);
+  align-items: start;
+  gap: 18px;
+  min-width: 0;
+}
+
+.cca-verification-detail > .ccar-actions {
+  grid-column: 1 / -1;
+}
+
+.cca-verification-detail > .ccar-panel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cca-verification-detail:has(> .ccar-panel:only-of-type) {
+  grid-template-columns: minmax(0,1fr);
+}
+
+.cca-verification-detail .ccar-facts {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+}
+
+.cca-verification-detail .ccar-facts > div {
+  padding: 12px;
+  background: #f5f8f6;
+  border-radius: 8px;
+}
+
+.cca-verification-detail .ccar-facts dt {
+  font-size: 12px;
+  color: #62766e;
+}
+
+.cca-verification-detail :is(img,video,iframe) {
+  max-width: 100%;
+}
+
+@media(max-width:1000px) {
+  .cca-verification-detail {
+    grid-template-columns: minmax(0,1fr);
+  }
+}
+
+@media(max-width:600px) {
+
+  .ccar-shell .ccar-panel {
+    padding: 14px;
+  }
+
+  .cca-verification-heading {
+    align-items: flex-start;
+  }
+
+  .cca-verification-summary {
+    padding: 14px;
+  }
+
+  .cca-verification-empty {
+    min-height: 230px;
+  }
+
+  .cca-verification-pagination > span {
+    flex-basis: 100%;
+  }
+
+  .cca-verification-detail .ccar-facts {
+    grid-template-columns: minmax(0,1fr);
+  }
+
+  .ccar-shell .cca-verification-manager button {
+    min-height: 44px;
+  }
+}
+
+/* END FIX-ADMIN-013 */

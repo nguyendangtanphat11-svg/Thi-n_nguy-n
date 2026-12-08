@@ -1,0 +1,53 @@
+.aidv8-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.aidv8-state[data-state="OPEN"] {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.aidv8-state[data-state="WAITING_AGREEMENT"] {
+  background: #fff7e6;
+  color: #946200;
+}
+
+.aidv8-state[data-state="PARTIALLY_SUPPORTED"] {
+  background: #eaf2ff;
+  color: #2458b0;
+}
+
+.aidv8-state[data-state="FULLY_SUPPORTED"],
+.aidv8-state[data-state="COMPLETED"] {
+  background: #e8f6ed;
+  color: #18733a;
+}
+
+.aidv8-state[data-state="CANCELLED"],
+.aidv8-state[data-state="REJECTED"],
+.aidv8-state[data-state="UNKNOWN"] {
+  background: #f1f3f5;
+  color: #64748b;
+}
+
+.aidv7-feed-card .aidv7-progress {
+  margin: 10px 0;
+}
+
+.aidv7-feed-card .aidv7-progress-values {
+  flex-wrap: wrap;
+  row-gap: 5px;
+}
+
+@media (max-width: 600px) {
+  .aidv8-state {
+    white-space: normal;
+  }
+}

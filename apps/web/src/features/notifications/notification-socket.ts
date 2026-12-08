@@ -1,0 +1,47 @@
+import { useEffect } from 'react';
+import { io, type Socket } from 'socket.io-client';
+import { sessionManager } from '../auth/session-manager';
+
+// Only a single bell per workspace owns the connection. REST remains authoritative.
+export function useNotificationSocket(scope: string): void {
+  useEffect(() => {
+    let disposed = false;
+    let generation = 0;
+    let socket: Socket | undefined;
+    let currentToken: string | undefined;
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    const active = () => {
+      const auth = sessionManager.getSnapshot().auth;
+      return auth.status === 'authenticated' && auth.sessionId === scope;
+    };
+    const close = () => { socket?.removeAllListeners(); socket?.disconnect(); socket = undefined; currentToken = undefined; };
+    const schedule = () => {
+      if (disposed || !active() || retry !== undefined) return;
+      retry = setTimeout(() => { retry = undefined; void connect(); }, 10000);
+    };
+    async function connect(): Promise<void> {
+      const g = ++generation;
+      if (!active()) { close(); return; }
+      try {
+        const token = await sessionManager.getAccessToken();
+        if (disposed || g !== generation || !active()) return;
+        if (socket && currentToken === token && (socket.connected || socket.active)) return;
+        close();
+        currentToken = token;
+        const connection = io('/notifications', { auth: {token}, autoConnect:false, reconnection:false });
+        socket = connection;
+        const changed = () => {
+          if (!disposed && socket === connection && active()) window.dispatchEvent(new Event('cc-notifications-realtime'));
+        };
+        connection.on('connect', changed);
+        connection.on('notifications:changed', changed);
+        connection.on('connect_error', schedule);
+        connection.on('disconnect', schedule);
+        connection.connect();
+      } catch { schedule(); }
+    }
+    const unsubscribe = sessionManager.subscribe(() => { void connect(); });
+    void connect();
+    return () => { disposed = true; generation++; unsubscribe(); if (retry !== undefined) clearTimeout(retry); close(); };
+  }, [scope]);
+}

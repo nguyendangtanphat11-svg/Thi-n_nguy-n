@@ -1,0 +1,86 @@
+.cccg-gallery {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+}
+
+.cccg-cover,
+.cccg-main {
+    position: relative;
+    aspect-ratio: 1;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #e0ebe3;
+}
+
+.cccg-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cccg-main .cccg-image {
+    object-fit: contain;
+}
+
+.cccg-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: #779786;
+}
+
+.cccg-placeholder small {
+    font-size: 12px;
+}
+
+.cccg-counter {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: rgba(0,0,0,.65);
+    color: white;
+    font-size: 12px;
+}
+
+.cccg-thumbnails {
+    display: grid;
+    grid-template-columns: repeat(5,minmax(0,1fr));
+    gap: 7px;
+}
+
+.cccg-thumbnails button {
+    position: relative;
+    aspect-ratio: 1;
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    background: #e0ebe3;
+    cursor: pointer;
+}
+
+.cccg-thumbnails button[aria-pressed=true] {
+    border-color: #176b53;
+}
+
+.cccg-thumbnails button:focus-visible {
+    outline: 2px solid #176b53;
+    outline-offset: 2px;
+}
+
+@media(max-width:500px) {
+    .cccg-thumbnails {
+        grid-template-columns:
+            repeat(4,minmax(0,1fr));
+    }
+}
