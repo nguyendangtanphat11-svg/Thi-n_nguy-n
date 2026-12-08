@@ -1,3 +1,5 @@
+// PROD-02.9B
+import { writeSupportPublication } from "./repository.js";
 // PROD-02.9A
 import { readSupport } from "./repository.js";
 
@@ -137,7 +139,7 @@ export function ownDetail(actor:CommunityActor,id:bigint) {
 }
 export function saveRequest(actor:CommunityActor,input:unknown,id?:bigint) {
   const v=schema.requestBody.parse(input);
-  return writeSupport(actor,async(tx,user)=>{
+  return writeSupportPublication(actor,async(tx,user)=>{
     await activeCategory(tx,BigInt(v.categoryId));
     if(!await tx.administrative_areas.findFirst({where:{id:BigInt(v.areaId),is_active:true},select:{id:true}}))throw new CommunityError('NOT_FOUND');
     const data={title:v.title,description:v.description,category_id:BigInt(v.categoryId),area_id:BigInt(v.areaId),priority:v.priority};
@@ -170,7 +172,7 @@ export function saveRequest(actor:CommunityActor,input:unknown,id?:bigint) {
 // AID.02: one transaction for the request and every item. Files remain a separate private upload step.
 export function createCompleteRequest(actor:CommunityActor,input:unknown){
   const v=schema.completeRequestBody.parse(input);
-  return writeSupport(actor,async(tx,user)=>{
+  return writeSupportPublication(actor,async(tx,user)=>{
     if(user.principal.user.roles.includes('ADMIN'))throw new CommunityError('FORBIDDEN');
     const direct=directPublishEnabled();
     if(v.publish&&!direct)throw new CommunityError('CONFLICT');
@@ -216,7 +218,7 @@ export function createCompleteRequest(actor:CommunityActor,input:unknown){
 // Direct publication of a complete owner draft. Existing moderation routes remain available.
 export function publishRequest(actor:CommunityActor,id:bigint){
   if(!directPublishEnabled())throw new CommunityError('NOT_FOUND');
-  return writeSupport(actor,async(tx,user)=>{
+  return writeSupportPublication(actor,async(tx,user)=>{
     if(!directPublishEnabled())throw new CommunityError('NOT_FOUND');
     await assertLegacyAidV1(tx,'SUPPORT',id);
     const row=await getRequest(tx,id);assertOwner(user.userId,row.requester_id);assertStatus(row.status,['PENDING']);
@@ -491,7 +493,7 @@ export function decideRequest(actor:CommunityActor,id:bigint,input:unknown,cance
 }
 export function saveItem(actor:CommunityActor,id:bigint,input:unknown,itemId?:bigint) {
   const v=schema.itemBody.parse(input);
-  return writeSupport(actor,async(tx,user)=>{
+  return writeSupportPublication(actor,async(tx,user)=>{
     await assertLegacyAidV1(tx,'SUPPORT',id);
     const row=await getRequest(tx,id);assertOwner(user.userId,row.requester_id);assertStatus(row.status,['PENDING']);
     const category=v.categoryId?BigInt(v.categoryId):null;

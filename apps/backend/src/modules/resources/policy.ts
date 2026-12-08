@@ -15,8 +15,23 @@ export const RESOURCE_NEW_LIMIT=5;
 export const RESOURCE_OPEN_LIMIT=3;
 export const RESOURCE_WINDOW_MS=24*60*60*1000;
 
-export function resourceDirectPublishEnabled(){
-  return ['development','test'].includes(process.env.NODE_ENV??'') &&
-    process.env.RESOURCE_MANAGEMENT_ENABLED==='true' &&
-    process.env.RESOURCE_DIRECT_PUBLISH_ENABLED==='true';
+// PROD-02.9B
+export function resourceDirectPublishEnabled() {
+
+  if (process.env.NODE_ENV === "production") {
+    return (
+      process.env.RESOURCE_MANAGEMENT_ENABLED === "true" &&
+      process.env.RESOURCE_DIRECT_PUBLISH_ENABLED === "true" &&
+      process.env.PROD_RESOURCE_READ_ENABLED === "true" &&
+      process.env.PROD_RESOURCE_PUBLICATION_ENABLED === "true"
+    );
+  }
+
+  return (
+    ["development", "test"].includes(
+      process.env.NODE_ENV ?? ""
+    ) &&
+    process.env.RESOURCE_MANAGEMENT_ENABLED === "true" &&
+    process.env.RESOURCE_DIRECT_PUBLISH_ENABLED === "true"
+  );
 }

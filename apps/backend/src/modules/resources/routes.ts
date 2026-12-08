@@ -140,7 +140,50 @@ export function createResourceRouter(){
         )
       );
 
-      // Write and legacy review routes stay locked.
+      // PROD-02.9B
+      if (
+        process.env.PROD_RESOURCE_PUBLICATION_ENABLED === "true" &&
+        process.env.RESOURCE_DIRECT_PUBLISH_ENABLED === "true"
+      ) {
+
+        const write =
+          communityWriteMiddleware("postWrite", "json");
+
+        const empty =
+          communityWriteMiddleware("postWrite", "none");
+
+        router.post(
+          "/resources",
+          ...write,
+          noStore,
+          action(
+            req => s.save(actor(req), req.body),
+            { created: true }
+          )
+        );
+
+        router.patch(
+          r,
+          ...write,
+          noStore,
+          action(req =>
+            s.save(actor(req), req.body, id(req))
+          )
+        );
+
+        router.post(
+          r + "/publish",
+          ...empty,
+          noStore,
+          action(req =>
+            s.publishResource(actor(req), id(req))
+          )
+        );
+
+      }
+
+      // Registration, quantity and legacy review
+      // routes remain independently locked.
       return;
     }
 

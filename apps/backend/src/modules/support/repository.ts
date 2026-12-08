@@ -64,3 +64,69 @@ export async function readSupport<T>(
     throw mapInteractionDatabaseError(error);
   }
 }
+
+
+// PROD-02.9B
+export async function writeSupportPublication<T>(
+  actor: CommunityActor,
+  run: (
+    tx: Prisma.TransactionClient,
+    identity: ReturnType<typeof requireCommunityActionIdentity>
+  ) => Promise<T>
+): Promise<T> {
+
+  if (process.env.NODE_ENV !== "production") {
+    return writeSupport(actor, run);
+  }
+
+  function requireEnabled() {
+
+    if (
+      process.env.SUPPORT_MANAGEMENT_ENABLED !== "true" ||
+      process.env.SUPPORT_DIRECT_PUBLISH_ENABLED !== "true" ||
+      process.env.PROD_SUPPORT_PUBLICATION_ENABLED !== "true"
+    ) {
+      throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
+    }
+  }
+
+  requireEnabled();
+
+  try {
+
+    return await supportDb().$transaction(
+      async tx => {
+
+        requireEnabled();
+
+        const fresh =
+          await requireCommunityActionSession(tx, actor);
+
+        const identity =
+          requireCommunityActionIdentity(fresh);
+
+        if (
+          identity.principal.user.roles.includes("ADMIN")
+        ) {
+          throw new CommunityError("FORBIDDEN");
+        }
+
+        const result = await run(tx, identity);
+
+        await requireCommunityActionSession(tx, fresh);
+
+        requireEnabled();
+
+        return result;
+
+      },
+      {
+        isolationLevel: "ReadCommitted"
+      }
+    );
+
+  } catch (error) {
+
+    throw mapInteractionDatabaseError(error);
+  }
+}

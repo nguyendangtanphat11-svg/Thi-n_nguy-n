@@ -1,3 +1,5 @@
+// PROD-02.9B
+import { writeResourcePublication } from "./repository.js";
 // PROD-02.9A
 import { readResource } from "./repository.js";
 
@@ -144,7 +146,7 @@ export function save(actor:CommunityActor,input:unknown,id?:bigint){
     throw new CommunityError('COMMUNITY_SERVICE_UNAVAILABLE');
   const lines:PackageLine[]=multi?x.items:[{name:x.name,quantity:x.quantity,unit:x.unit}];
   const quantity=multi?'1.000':x.quantity,unit=multi?'gÃ³i':x.unit;
-  return transaction(actor,async(tx,u)=>{
+  return writeResourcePublication(actor,async(tx,u)=>{
     if(multi&&!await resourceItemsTableExists(tx))throw new CommunityError('COMMUNITY_SERVICE_UNAVAILABLE');
     const now=new Date(),until=x.availableUntil?new Date(x.availableUntil):null;
     if(until&&until<=now)throw new CommunityError('INVALID_REQUEST_BODY');
@@ -201,7 +203,7 @@ export function publishResource(actor:CommunityActor,id:bigint){
   if(!resourceDirectPublishEnabled())
     throw new CommunityError('NOT_FOUND');
 
-  return transaction(actor,async(tx,u)=>{
+  return writeResourcePublication(actor,async(tx,u)=>{
     if(!resourceDirectPublishEnabled())
       throw new CommunityError('NOT_FOUND');
 
