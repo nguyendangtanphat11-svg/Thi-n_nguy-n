@@ -20,8 +20,24 @@ const reportBody=z.strictObject({
  reason:z.enum(['FRAUD','SPAM','UNSAFE_CONTENT','MISLEADING','OTHER']),
 });
 
-export function aidReportsEnabled(){
- return process.env.MUTUAL_AID_REPORTS_ENABLED==='true'&&['development','test'].includes(process.env.NODE_ENV??'development');
+// FIX-PROD-02.9E.2
+export function aidReportsEnabled() {
+
+  if (process.env.NODE_ENV === "production") {
+
+    return (
+      process.env.MUTUAL_AID_REPORTS_ENABLED === "true" &&
+      process.env.PROD_AID_REPORT_ENABLED === "true" &&
+      process.env.PROD_COMMUNITY_READ_ENABLED === "true"
+    );
+  }
+
+  return (
+    process.env.MUTUAL_AID_REPORTS_ENABLED === "true" &&
+    ["development", "test"].includes(
+      process.env.NODE_ENV ?? "development"
+    )
+  );
 }
 
 type Identity=ReturnType<typeof requireCommunityActionIdentity>;
@@ -61,6 +77,43 @@ export const mutualAidReportRouter=createCommunityRouter(router=>{
    return await getPrismaClient().$transaction(async tx=>{
     const {userId,principal}=requireCommunityActionIdentity(await requireCommunityActionSession(tx,actor(req)));
     if(principal.user.roles.includes('ADMIN'))throw new CommunityError('FORBIDDEN');
+    if (process.env.NODE_ENV === "production") {
+
+      if (!aidReportsEnabled()) {
+
+        throw new CommunityError(
+          "COMMUNITY_SERVICE_UNAVAILABLE"
+        );
+      }
+
+      const locked = await tx.$queryRaw<{id:bigint}[]>`
+        SELECT id
+        FROM users
+        WHERE id=${userId}
+          AND status='ACTIVE'
+          AND deleted_at IS NULL
+          AND email_verified_at IS NOT NULL
+        FOR UPDATE
+      `;
+
+      if (locked.length !== 1) {
+
+        throw new CommunityError(
+          "FORBIDDEN"
+        );
+      }
+
+      if (
+        input.kind === "RESOURCE" &&
+        process.env.PROD_RESOURCE_READ_ENABLED !== "true"
+      ) {
+
+        throw new CommunityError(
+          "NOT_FOUND"
+        );
+      }
+    }
+
     let owner:bigint|undefined;
     if(input.kind==='SUPPORT'&&process.env.SUPPORT_MANAGEMENT_ENABLED==='true'){
      const row=await tx.support_requests.findFirst({where:{id,status:'APPROVED',support_categories:{is_active:true},
@@ -91,11 +144,37 @@ export const mutualAidReportRouter=createCommunityRouter(router=>{
     const existing=await tx.reports.findMany({where,take:2,select:{id:true}});
     if(existing.length>1)throw new CommunityError('CONFLICT');
     if(!existing.length)await tx.reports.create({data:{reporter_id:userId,reason:input.reason,...(input.kind==='SUPPORT'?{support_request_id:id}:{resource_id:id})},select:{id:true}});
+    if (process.env.NODE_ENV === "production") {
+
+      const fresh =
+        requireCommunityActionIdentity(
+          await requireCommunityActionSession(
+            tx,
+            actor(req)
+          )
+        );
+
+      if (
+        fresh.userId !== userId ||
+        !aidReportsEnabled()
+      ) {
+
+        throw new CommunityError(
+          "FORBIDDEN"
+        );
+      }
+    }
+
     return {received:true};
-   },{isolationLevel:'Serializable'});
+   },{isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "ReadCommitted"
+        : "Serializable"});
   }catch(error){throw mapInteractionDatabaseError(error);}
  }));
- const adminPath='/admin/mutual-aid/reports';
+
+if (process.env.NODE_ENV === 'production') return;
+const adminPath='/admin/mutual-aid/reports';
  router.get(adminPath,...communityReadMiddleware('read','required'),action(async req=>{
   const query=reviewQuery.parse(req.query),window=buildCommunityPageWindow(query);
   return getPrismaClient().$transaction(async tx=>{

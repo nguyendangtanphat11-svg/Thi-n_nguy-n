@@ -29,9 +29,60 @@ import {isWholePackage} from './whole-package.js';
 
 type Kind='support'|'resource';
 const mimes=['image/jpeg','image/png','video/mp4'];
-function enabled(){return ['development','test'].includes(process.env.NODE_ENV??'')&&process.env.MUTUAL_AID_MEDIA_ENABLED==='true';}
-function kindEnabled(kind:Kind){return enabled()&&(kind==='support'?process.env.SUPPORT_MANAGEMENT_ENABLED==='true':process.env.RESOURCE_MANAGEMENT_ENABLED==='true');}
-function uploadEnabled(){try{requireMediaUploadEnabled();return enabled();}catch{return false;}}
+// FIX-PROD-02.9E.2
+function enabled() {
+
+  if (process.env.NODE_ENV === "production") {
+    return (
+      process.env.MUTUAL_AID_MEDIA_ENABLED === "true" &&
+      process.env.PROD_AID_MEDIA_READ_ENABLED === "true" &&
+      process.env.PROD_R2_READ_ENABLED === "true" &&
+      process.env.PROD_COMMUNITY_READ_ENABLED === "true"
+    );
+  }
+
+  return (
+    ["development", "test"].includes(
+      process.env.NODE_ENV ?? ""
+    ) &&
+    process.env.MUTUAL_AID_MEDIA_ENABLED === "true"
+  );
+}
+function kindEnabled(kind: Kind) {
+
+  if (!enabled()) {
+    return false;
+  }
+
+  if (kind === "support") {
+    return process.env.SUPPORT_MANAGEMENT_ENABLED === "true";
+  }
+
+  return (
+    process.env.RESOURCE_MANAGEMENT_ENABLED === "true" &&
+    (
+      process.env.NODE_ENV !== "production" ||
+      process.env.PROD_RESOURCE_READ_ENABLED === "true"
+    )
+  );
+}
+function uploadEnabled() {
+
+  if (process.env.NODE_ENV === "production") {
+    return false;
+  }
+
+  try {
+
+    requireMediaUploadEnabled();
+
+    return enabled();
+
+  } catch {
+
+    return false;
+  }
+}
 function directMediaEnabled(){return uploadEnabled()&&process.env.MUTUAL_AID_DIRECT_MEDIA_ENABLED==='true';}
 function route(req:Request){
  const kind=req.params.kind;
@@ -53,7 +104,12 @@ async function authorized<T>(actor:CommunityActor,kind:Kind,id:bigint,write:bool
   if(!kindEnabled(kind))throw new CommunityError('NOT_FOUND');
   if(write)requireMediaUploadEnabled();
   return result;
- },{isolationLevel:'Serializable'});
+ },{
+  isolationLevel:
+    process.env.NODE_ENV === "production"
+      ? "RepeatableRead"
+      : "Serializable"
+ });
 }
 const selection={id:true,uploaded_by:true,deleted_at:true,visibility:true,status:true,mime_type:true,file_size:true,original_name:true,created_at:true,storage_key:true,storage_provider:true} as const;
 async function links(tx:Prisma.TransactionClient,kind:Kind,id:bigint){
@@ -79,6 +135,17 @@ function dto(row:Awaited<ReturnType<typeof links>>[number]['media']){
 }
 const uploadBoundary:RequestHandler=(_req,res,next)=>{res.setHeader('Cache-Control','no-store');res.vary('Authorization');res.setHeader('Connection','close');next();};
 const upload=(publish=false):RequestHandler=>async(req,res,next)=>{
+
+ if (process.env.NODE_ENV === "production") {
+
+   next(
+     new CommunityError(
+       "COMMUNITY_SERVICE_UNAVAILABLE"
+     )
+   );
+
+   return;
+ }
  const abort=new AbortController();
  const close=()=>{if(!res.writableFinished)abort.abort();};const cancel=()=>abort.abort();
  req.once('aborted',cancel);res.once('close',close);
@@ -153,6 +220,7 @@ async function bytes(actor:CommunityActor,kind:Kind,id:bigint,mid:bigint,video:b
 }
 type MediaRow=Prisma.media_filesGetPayload<{select:typeof selection}>;
 const noOtherLinks:Prisma.media_filesWhereInput={
+ campaign_media:{is:null},
  campaign_reports:{none:{}},campaign_updates:{none:{}},
  handover_media:{none:{}},incident_media:{none:{}},incident_updates:{none:{}},
  locations:{none:{}},message_attachments:{none:{}},
@@ -259,7 +327,25 @@ const decisionBody=z.strictObject({decision:z.enum(['APPROVED','REJECTED']),reas
 function mediaId(req:Request){return BigInt(mutualAidIdSchema.parse(req.params.mediaId));}
 export const mutualAidAttachmentsRouter=createCommunityRouter(router=>{
  mountAidSocialInteractions(router);
- const read=communityReadMiddleware('read','required');
+ const noStore: RequestHandler = (_req,res,next) => {
+
+   res.setHeader(
+     "Cache-Control",
+     "private, no-store"
+   );
+
+   res.vary("Authorization");
+
+   next();
+ };
+
+ const read = [
+   ...communityReadMiddleware(
+     "read",
+     "required"
+   ),
+   noStore
+ ];
  router.get('/mutual-aid/attachments/availability',...read,(req,res,next)=>{try{if(Object.keys(req.query).length)throw new CommunityError('INVALID_REQUEST_BODY');res.json({enabled:uploadEnabled(),video:uploadEnabled()&&videoUploadEnabled(),readable:enabled(),resourceDirectPublish:resourceDirectPublishEnabled(),directPublish:directMediaEnabled()});}catch(e){next(e);}});
  const path='/mutual-aid/:kind/:recordId/attachments';
  router.post(path,uploadBoundary,communityRateLimits.mediaUpload.ip,requireAuthentication,communityRateLimits.mediaUpload.account,upload());
@@ -267,6 +353,8 @@ export const mutualAidAttachmentsRouter=createCommunityRouter(router=>{
  router.get(path,...read,async(req,res,next)=>{try{const {kind,id}=route(req);res.json(await authorized(getCommunityActor(req),kind,id,false,async(tx,owner)=>(await links(tx,kind,id)).filter(x=>visible(x.media,owner)).map(x=>dto(x.media))));}catch(e){next(e);}});
  router.get(path+'/:mediaId/image',...read,async(req,res,next)=>{try{const {kind,id}=route(req);const mid=BigInt(mutualAidIdSchema.parse(req.params.mediaId));const r=await bytes(getCommunityActor(req),kind,id,mid,false);res.json({mimeType:r.mime,imageBase64:r.content.toString('base64')});}catch(e){next(e);}});
  router.get(path+'/:mediaId/video',...read,async(req,res,next)=>{try{const {kind,id}=route(req);const mid=BigInt(mutualAidIdSchema.parse(req.params.mediaId));await sendCommunityVideo(req,res,async()=>(await bytes(getCommunityActor(req),kind,id,mid,true)).content);}catch(e){next(e);}});
+ if (process.env.NODE_ENV !== "production") {
+
  const intentPath=path+'/:mediaId/publication-intent';
  router.post(intentPath,...communityWriteMiddleware('postWrite','json'),async(req,res,next)=>{try{
   intentBody.parse(req.body);const {kind,id}=route(req),mid=mediaId(req);
@@ -291,8 +379,16 @@ export const mutualAidAttachmentsRouter=createCommunityRouter(router=>{
    return dto({...m,visibility:'PRIVATE'});
   });res.json(result);
  }catch(e){next(e);}});
+ }
+
  const publicPath='/mutual-aid/:kind/:recordId/public-media';
- const publicRead=communityReadMiddleware('read','optional');
+ const publicRead = [
+   ...communityReadMiddleware(
+     "read",
+     "optional"
+   ),
+   noStore
+ ];
  router.get(publicPath,...publicRead,async(req,res,next)=>{try{
   const {kind,id}=route(req);
   const items=await getPrismaClient().$transaction(async tx=>{
@@ -312,6 +408,10 @@ export const mutualAidAttachmentsRouter=createCommunityRouter(router=>{
   const {kind,id}=route(req),mid=mediaId(req);
   await sendCommunityVideo(req,res,async()=>(await publicBytes(kind,id,mid,true)).content);
  }catch(e){next(e);}});
+ if (process.env.NODE_ENV === "production") {
+   return;
+ }
+
  const adminPath='/admin/mutual-aid/media';
  router.get(adminPath,...read,async(req,res,next)=>{try{
   if(!enabled())throw new CommunityError('NOT_FOUND');
