@@ -30,6 +30,120 @@ import {
 
 export function createResourceRouter(){
   return createCommunityRouter(router=>{
+
+    // PROD-02.9A
+    if (process.env.NODE_ENV === "production") {
+
+      if (
+        process.env.RESOURCE_MANAGEMENT_ENABLED !== "true" ||
+        process.env.PROD_RESOURCE_READ_ENABLED !== "true" ||
+        process.env.PROD_COMMUNITY_READ_ENABLED !== "true"
+      ) return;
+
+      const open =
+        communityReadMiddleware("read", "optional");
+
+      const auth =
+        communityReadMiddleware("read", "required");
+
+      const noStore: import("express").RequestHandler =
+        (_req, res, next) => {
+          res.setHeader("Cache-Control", "private, no-store");
+          res.vary("Authorization");
+          next();
+        };
+
+      const page = { query: true };
+      const r = "/resources/:resourceId";
+      const request = "/resource-requests/:requestId";
+
+      router.get(
+        "/resources/categories",
+        ...open,
+        action(() => s.categories())
+      );
+
+      router.get(
+        "/resources",
+        ...open,
+        noStore,
+        action(req => s.browse(req.query), page)
+      );
+
+      router.get(
+        r,
+        ...open,
+        noStore,
+        action(req =>
+          s.publicDetail(id(req), actor(req))
+        )
+      );
+
+      router.get(
+        "/me/resources",
+        ...auth,
+        noStore,
+        action(req =>
+          s.ownList(actor(req), req.query),
+          page
+        )
+      );
+
+      router.get(
+        "/me" + r,
+        ...auth,
+        noStore,
+        action(req =>
+          s.detail(actor(req), id(req))
+        )
+      );
+
+      router.get(
+        "/me" + r + "/active-registration",
+        ...auth,
+        noStore,
+        action(req =>
+          s.myActiveRegistration(actor(req), id(req))
+        )
+      );
+
+      router.get(
+        "/me/resource-requests",
+        ...auth,
+        noStore,
+        action(req =>
+          s.registrations(actor(req), req.query),
+          page
+        )
+      );
+
+      router.get(
+        r + "/requests",
+        ...auth,
+        noStore,
+        action(req =>
+          s.registrations(
+            actor(req), req.query, id(req)
+          ),
+          page
+        )
+      );
+
+      router.get(
+        request,
+        ...auth,
+        noStore,
+        action(req =>
+          s.registrationDetail(
+            actor(req), id(req, "requestId")
+          )
+        )
+      );
+
+      // Write and legacy review routes stay locked.
+      return;
+    }
+
     const open=communityReadMiddleware('read','optional'),auth=communityReadMiddleware('read','required');
     const write=communityWriteMiddleware('postWrite','json'),review=communityWriteMiddleware('moderation','json');
     const empty=communityWriteMiddleware('postWrite','none'),page={query:true},created={created:true};

@@ -65,3 +65,44 @@ export async function record(tx:Prisma.TransactionClient,actor:bigint,id:bigint,
   await tx.resource_history.create({data:{resource_id:id,actor_id:actor,action,quantity_delta:quantityDelta,details},select:{id:true}});
   await tx.audit_logs.create({data:{actor_id:actor,entity_type:'RESOURCE',entity_id:id,action:'RESOURCE_'+action,details},select:{id:true}});
 }
+
+
+// PROD-02.9A
+export async function readResource<T>(
+  actor: CommunityActor,
+  run: (
+    tx: Prisma.TransactionClient,
+    user: Identity
+  ) => Promise<T>
+): Promise<T> {
+
+  if (process.env.NODE_ENV !== "production") {
+    return transaction(actor, run);
+  }
+
+  try {
+
+    return await db().$transaction(
+      async tx => {
+
+        const fresh =
+          await requireCommunityActionSession(tx, actor);
+
+        const result = await run(
+          tx,
+          requireCommunityActionIdentity(fresh)
+        );
+
+        await requireCommunityActionSession(tx, fresh);
+
+        return result;
+
+      },
+      { isolationLevel: "ReadCommitted" }
+    );
+
+  } catch (error) {
+
+    throw mapInteractionDatabaseError(error);
+  }
+}

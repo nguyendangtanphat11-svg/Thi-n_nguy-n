@@ -23,3 +23,44 @@ export async function writeSupport<T>(actor:CommunityActor, run:(tx:Prisma.Trans
 export async function audit(tx:Prisma.TransactionClient,actor:bigint,id:bigint,action:string,type='SUPPORT_REQUEST') {
   await tx.audit_logs.create({data:{actor_id:actor,entity_id:id,entity_type:type,action:'SUPPORT_'+action},select:{id:true}});
 }
+
+
+// PROD-02.9A
+export async function readSupport<T>(
+  actor: CommunityActor,
+  run: (
+    tx: Prisma.TransactionClient,
+    identity: ReturnType<typeof requireCommunityActionIdentity>
+  ) => Promise<T>
+): Promise<T> {
+
+  if (process.env.NODE_ENV !== "production") {
+    return writeSupport(actor, run);
+  }
+
+  try {
+
+    return await supportDb().$transaction(
+      async tx => {
+
+        const fresh =
+          await requireCommunityActionSession(tx, actor);
+
+        const result = await run(
+          tx,
+          requireCommunityActionIdentity(fresh)
+        );
+
+        await requireCommunityActionSession(tx, fresh);
+
+        return result;
+
+      },
+      { isolationLevel: "ReadCommitted" }
+    );
+
+  } catch (error) {
+
+    throw mapInteractionDatabaseError(error);
+  }
+}

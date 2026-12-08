@@ -160,7 +160,19 @@ apiV1Router.use(groupModerationHistoryRouter);
 // Default closed until the configured database has been accepted.
 if (process.env.SUPPORT_MANAGEMENT_ENABLED === 'true') apiV1Router.use(createSupportRouter());
 
-if (process.env.NODE_ENV !== 'production' && process.env.RESOURCE_MANAGEMENT_ENABLED === 'true') apiV1Router.use(createResourceRouter());
+// PROD-02.9A
+if (
+  process.env.RESOURCE_MANAGEMENT_ENABLED === "true" &&
+  (
+    process.env.NODE_ENV !== "production" ||
+    (
+      process.env.PROD_RESOURCE_READ_ENABLED === "true" &&
+      process.env.PROD_COMMUNITY_READ_ENABLED === "true"
+    )
+  )
+) {
+  apiV1Router.use(createResourceRouter());
+}
 
 if (['development','test'].includes(process.env.NODE_ENV??'development') && process.env.VOLUNTEER_MANAGEMENT_ENABLED==='true') apiV1Router.use(createVolunteerRouter());
 

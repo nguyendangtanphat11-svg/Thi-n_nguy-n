@@ -1,3 +1,5 @@
+// PROD-02.9A
+import { readResource } from "./repository.js";
 
 import {aidV2DevelopmentEnabled}
   from '../mutual-aid/aid-workflow-v2.guard.js';
@@ -108,7 +110,7 @@ export async function publicDetail(id:bigint,actor?:CommunityActor){
 }
 export function ownList(actor:CommunityActor,input:unknown,review=false){
   const q=v.personalResourceFilters.parse(input), w=buildCommunityPageWindow(q);
-  return transaction(actor,async(tx,user)=>{
+  return readResource(actor,async(tx,user)=>{
     const rows=await tx.donation_resources.findMany({where:{...personal,
       ...(review?{status:'PENDING',donor_id:{not:user.userId},area_id:{in:await reviewerAreas(tx,user),...(q.areaId&&{equals:BigInt(q.areaId)})}}:
         {donor_id:user.userId,...(q.status&&{status:q.status}),...(q.areaId&&{area_id:BigInt(q.areaId)})}),
@@ -126,7 +128,7 @@ async function scopeReview(tx:Prisma.TransactionClient,u:Parameters<typeof revie
   if(r.donor_id===u.userId||r.area_id===null||!areas.includes(r.area_id))throw new CommunityError('FORBIDDEN');
 }
 export function detail(actor:CommunityActor,id:bigint,review=false){
-  return transaction(actor,async(tx,u)=>{
+  return readResource(actor,async(tx,u)=>{
     const r=await resource(tx,id);
     if(review)await scopeReview(tx,u,r);else owner(u.userId,r.donor_id);
     const images=review?[]:await tx.resource_images.findMany({where:{resource_id:id,media_files:{uploaded_by:u.userId,deleted_at:null,status:'APPROVED',visibility:'PRIVATE'}},
@@ -355,7 +357,7 @@ const registrationDto=(r:Registration,includeMessage:boolean,wholePackage:boolea
   ...(applicantDisplayName&&{applicantDisplayName,applicantUserId:String(r.requester_id)}),...(canContact&&{canContact:true})});
 export function registrations(actor:CommunityActor,input:unknown,id?:bigint,review=false){
   const q=v.registrationQuery.parse(input),w=buildCommunityPageWindow(q);
-  return transaction(actor,async(tx,u)=>{
+  return readResource(actor,async(tx,u)=>{
     const ownerListing=id===undefined?null:await resource(tx,id);
     if(ownerListing){
 
@@ -426,7 +428,7 @@ export function registrations(actor:CommunityActor,input:unknown,id?:bigint,revi
   });
 }
 export function registrationDetail(actor:CommunityActor,id:bigint){
-  return transaction(actor,async(tx,u)=>{
+  return readResource(actor,async(tx,u)=>{
     const p=await tx.resource_requests.findUnique({where:{id},select:requestSelect});
     if(!p)throw new CommunityError('NOT_FOUND');
     const r=await resource(tx,p.resource_id);
@@ -566,7 +568,7 @@ export function myActiveRegistration(
  actor:CommunityActor,
  resourceId:bigint
 ){
- return transaction(actor,async(tx,user)=>{
+ return readResource(actor,async(tx,user)=>{
 
   if(user.principal.user.roles.includes('ADMIN')){
    throw new CommunityError('FORBIDDEN');

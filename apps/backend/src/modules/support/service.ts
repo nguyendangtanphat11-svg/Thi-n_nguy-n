@@ -1,3 +1,5 @@
+// PROD-02.9A
+import { readSupport } from "./repository.js";
 
 import {aidV2DevelopmentEnabled}
   from '../mutual-aid/aid-workflow-v2.guard.js';
@@ -78,7 +80,7 @@ async function list(db:Prisma.TransactionClient, input:unknown, owner?:bigint) {
   return {...result,items:result.items.map(row=>({...requestDto(row,owner!==undefined),aidCoverage:coverage.get(row.id)??'UNKNOWN',wholePackage:packages.has(row.id),...(owner===undefined&&{items:row.support_request_items.map(itemDto)})}))};
 }
 export const browse=(input:unknown)=>supportDb().$transaction(tx=>list(tx,input),{isolationLevel:'RepeatableRead'});
-export const mine=(actor:CommunityActor,input:unknown)=>writeSupport(actor,(tx,user)=>list(tx,input,user.userId));
+export const mine=(actor:CommunityActor,input:unknown)=>readSupport(actor,(tx,user)=>list(tx,input,user.userId));
 export async function publicDetail(
   id:bigint,
   actor?:CommunityActor,
@@ -124,7 +126,7 @@ export async function publicDetail(
 }
 
 export function ownDetail(actor:CommunityActor,id:bigint) {
-  return writeSupport(actor,async(tx,user)=>{
+  return readSupport(actor,async(tx,user)=>{
     const row=await getRequest(tx,id);assertOwner(user.userId,row.requester_id);
     const items=await tx.support_request_items.findMany({where:{support_request_id:id},orderBy:{id:'asc'}});
     const images=await tx.support_request_media.findMany({where:{support_request_id:id,media_files:{uploaded_by:user.userId,deleted_at:null,status:'APPROVED'}},select:{media_id:true,sort_order:true},orderBy:[{sort_order:'asc'},{media_id:'asc'}]});
@@ -606,7 +608,7 @@ export function createPledge(actor:CommunityActor,id:bigint,input:unknown) {
 }
 export function listPledges(actor:CommunityActor,input:unknown,requestId?:bigint) {
   const query=schema.personalPledgeQuery.parse(input), w=buildCommunityPageWindow(query);
-  return writeSupport(actor,async(tx,user)=>{
+  return readSupport(actor,async(tx,user)=>{
     let ownerOfRequest=false,sourceActive=false;
     if(requestId!==undefined){
       const row=await getRequest(tx,requestId);
@@ -840,7 +842,7 @@ export function reviewDetail(actor:CommunityActor,id:bigint) {
   });
 }
 export function pledgeDetail(actor:CommunityActor,id:bigint) {
-  return writeSupport(actor,async(tx,user)=>{
+  return readSupport(actor,async(tx,user)=>{
     const pledge=await tx.support_pledges.findFirst({where:{id,organization_id:null},select:{id:true,pledger_id:true,
       support_request_id:true,status:true,reviewed_at:true,support_pledge_items:{select:{request_item_id:true,quantity_pledged:true}}}});
     if(!pledge)throw new CommunityError('NOT_FOUND');
@@ -931,7 +933,7 @@ export function myActivePledge(
  actor:CommunityActor,
  requestId:bigint
 ){
- return writeSupport(actor,async(tx,user)=>{
+ return readSupport(actor,async(tx,user)=>{
 
   if(user.principal.user.roles.includes('ADMIN')){
    throw new CommunityError('FORBIDDEN');

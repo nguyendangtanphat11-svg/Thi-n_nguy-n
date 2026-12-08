@@ -37,7 +37,16 @@ export const mutualAidDirectoryRouter=createCommunityRouter(router=>{
   const nonProduction=process.env.NODE_ENV!=='production';
   const developmentOrTest=['development','test'].includes(process.env.NODE_ENV??'development');
   const support=process.env.SUPPORT_MANAGEMENT_ENABLED==='true';
-  const resource=nonProduction&&process.env.RESOURCE_MANAGEMENT_ENABLED==='true';
+  // PROD-02.9A
+  const resource =
+    process.env.RESOURCE_MANAGEMENT_ENABLED === "true" &&
+    (
+      nonProduction ||
+      (
+        process.env.PROD_RESOURCE_READ_ENABLED === "true" &&
+        process.env.PROD_COMMUNITY_READ_ENABLED === "true"
+      )
+    );
   const resourceMultiItem=resource&&process.env.RESOURCE_MULTI_ITEM_ENABLED==='true'&&await resourceItemsTableExists(getPrismaClient());
   return {support,publicLocationCategories:locationCategoriesEnabled(),wholePackageForNewPosts:process.env.MUTUAL_AID_WHOLE_PACKAGE_ENABLED==='true',resourceMultiItem,publicOrganizations:process.env.ORGANIZATION_PUBLIC_DIRECTORY_ENABLED==='true',aidReports:aidReportsEnabled(),supportDirectPublish:support&&directPublishEnabled(),
    resource,
