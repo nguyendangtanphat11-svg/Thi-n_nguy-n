@@ -600,7 +600,10 @@ export function withMediaAuthorizedRead<T>(actor: CommunityActor,
     const result = await work(createMediaReadRepository(tx), freshActor);
     await requireCommunityActionSession(tx, freshActor);
     return result;
-  }, { isolationLevel: "Serializable" });
+  }, { isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "RepeatableRead"
+        : "Serializable" });
 }
 
 export function withMediaWrite<T>(actor: CommunityActor,

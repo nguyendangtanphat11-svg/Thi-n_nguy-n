@@ -38,6 +38,9 @@ export async function discoverMembers(actor: CommunityActor, input: unknown, sug
       const followed = new Set(follows.map(row => row.followed_id));
       await requireCommunityActionSession(tx, fresh);
       return { items: page.items.map(row => ({ userId: row.user_id.toString(), displayName: row.display_name, following: followed.has(row.user_id) })), nextCursor: page.nextCursor };
-    }, { isolationLevel: 'Serializable' });
+    }, { isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "RepeatableRead"
+        : "Serializable" });
   } catch (error) { throw mapInteractionDatabaseError(error); }
 }
