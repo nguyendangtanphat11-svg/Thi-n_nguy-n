@@ -215,6 +215,9 @@ export function publishProductionCampaign(
 
     if (
       process.env.NODE_ENV !== "production" ||
+      process.env.PROD_ORGANIZATION_TRANSACTION_ENABLED !== "true" ||
+      process.env.PROD_ORGANIZATION_API_ENABLED !== "true" ||
+      process.env.CAMPAIGN_MANAGEMENT_ENABLED !== "true" ||
       process.env.PROD_CAMPAIGN_API_ENABLED !== "true" ||
       process.env.PROD_CAMPAIGN_PUBLISH_ENABLED !== "true"
     ) {

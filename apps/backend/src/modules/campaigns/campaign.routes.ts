@@ -210,6 +210,143 @@ export function createCampaignRouter() {
         );
       }
 
+      // PROD-03.2C.3
+      // Keep the existing production router and reuse
+      // authorized campaign services.
+
+      const managementWriteGate:RequestHandler=(_req,_res,next)=>{
+
+        if(
+          process.env.NODE_ENV!=="production" ||
+          process.env.PROD_ORGANIZATION_TRANSACTION_ENABLED!=="true" ||
+          process.env.PROD_ORGANIZATION_API_ENABLED!=="true" ||
+          process.env.CAMPAIGN_MANAGEMENT_ENABLED!=="true" ||
+          process.env.PROD_CAMPAIGN_API_ENABLED!=="true"
+        ){
+          next(new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE"));
+          return;
+        }
+
+        next();
+      };
+
+      // Existing management UI needs official history
+      // when determining available draft actions.
+
+      router.get(
+        detail + "/verifications",
+        ...read,
+        noStore,
+        action(
+          req=>verification.managedCampaignVerificationHistory(
+            actor(req),
+            id(req),
+            id(req,"campaignId"),
+            req.query
+          ),
+          {query:true}
+        )
+      );
+
+      // Hard delete only unsubmitted drafts.
+      // Existing dependency and FK safeguards remain.
+
+      if(process.env.PROD_CAMPAIGN_DRAFT_DELETE_ENABLED==="true"){
+
+        router.post(
+          detail + "/delete-draft",
+          ...write,
+          noStore,
+          managementWriteGate,
+          action(req=>{
+
+            if(process.env.PROD_CAMPAIGN_DRAFT_DELETE_ENABLED!=="true"){
+              throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
+            }
+
+            return deleteCampaignDraft(
+              actor(req),
+              id(req),
+              id(req,"campaignId"),
+              req.body
+            );
+          })
+        );
+      }
+
+      // Lifecycle remains independently controlled until
+      // contribution and enrollment dependencies are reviewed.
+
+      if(process.env.PROD_CAMPAIGN_LIFECYCLE_ENABLED==="true"){
+
+        router.post(
+          detail + "/lifecycle",
+          ...write,
+          noStore,
+          managementWriteGate,
+          action(async req=>{
+
+            if(process.env.PROD_CAMPAIGN_LIFECYCLE_ENABLED!=="true"){
+              throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
+            }
+
+            const body=campaignLifecycleSchema.parse(req.body);
+
+            if(body.action!=="CANCEL"&&body.action!=="COMPLETE"){
+              throw new CommunityError("FORBIDDEN");
+            }
+
+            return changeCampaignLifecycle(
+              actor(req),
+              id(req),
+              id(req,"campaignId"),
+              body
+            );
+          })
+        );
+      }
+
+      // Suspension is violation handling, not mandatory
+      // campaign approval. Existing ADMIN MFA and
+      // verification.review policy remain enforced.
+
+      if(process.env.PROD_CAMPAIGN_ADMIN_SUSPEND_ENABLED==="true"){
+
+        const moderate=communityWriteMiddleware(
+          "moderation",
+          "json"
+        );
+
+        router.post(
+          "/admin/campaigns/review/:organizationId/:campaignId/suspend",
+          ...moderate,
+          noStore,
+          managementWriteGate,
+          action(async req=>{
+
+            if(process.env.PROD_CAMPAIGN_ADMIN_SUSPEND_ENABLED!=="true"){
+              throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
+            }
+
+            const body=campaignLifecycleSchema.parse(req.body);
+
+            if(body.action!=="SUSPEND"){
+              throw new CommunityError("FORBIDDEN");
+            }
+
+            return changeCampaignLifecycle(
+              actor(req),
+              id(req),
+              id(req,"campaignId"),
+              body
+            );
+          })
+        );
+      }
+
+      // Never expose development-only demo publication,
+      // test evidence, or simulated approval here.
+
       return;
     }
 
