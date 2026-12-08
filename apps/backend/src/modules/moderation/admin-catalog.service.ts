@@ -1384,7 +1384,11 @@ async function run(
 
   const write=operation.action!=='LIST';
 
-  gate(write);
+  if (process.env.NODE_ENV === "production" && !write) {
+    requireProd032Admin();
+  } else {
+    gate(write);
+  }
 
   try{
 
@@ -1403,12 +1407,19 @@ async function run(
         tx,actor
       );
 
-      gate(write);
+      if (process.env.NODE_ENV === "production" && !write) {
+    requireProd032Admin();
+  } else {
+    gate(write);
+  }
 
       return result;
 
     },{
-      isolationLevel:'Serializable',
+      isolationLevel:
+        process.env.NODE_ENV === "production" && !write
+          ? "ReadCommitted"
+          : "Serializable",
       timeout:15000
     });
 
@@ -1452,4 +1463,23 @@ export function manageAdminCatalog(
     kinds.parse(kindInput),
     manageSchema.parse(input)
   );
+}
+
+// PROD-03.2A
+function requireProd032Admin(write = false): void {
+
+  if (
+    process.env.NODE_ENV !== "production" ||
+    process.env.PROD_COMMUNITY_READ_ENABLED !== "true" ||
+    process.env.PROD_ADMIN_DASHBOARD_ENABLED !== "true" ||
+    process.env.MODERATION_REVIEW_ENABLED !== "true" ||
+    (
+      write &&
+      process.env.MODERATION_WRITE_ENABLED !== "true"
+    )
+  ) {
+    throw new CommunityError(
+      "COMMUNITY_SERVICE_UNAVAILABLE"
+    );
+  }
 }

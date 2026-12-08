@@ -245,11 +245,24 @@ export async function manageAdminAid(
   input:unknown
 ){
 
-  gate(true);
+  if (process.env.NODE_ENV === "production") {
+    requireProd032Admin(true);
+  } else {
+    gate(true);
+  }
 
   const kind=kinds.parse(kindInput);
   const id=BigInt(communityIdSchema.parse(idInput));
   const body=manageSchema.parse(input);
+
+  if (
+    process.env.NODE_ENV === "production" &&
+    body.action !== "EDIT"
+  ) {
+    throw new CommunityError(
+      "COMMUNITY_SERVICE_UNAVAILABLE"
+    );
+  }
 
   if(
     body.action==='DELETE'&&
@@ -710,7 +723,11 @@ export async function manageAdminAid(
 
       await requireModerationTransactionAuthorization(tx,actor);
 
-      gate(true);
+      if (process.env.NODE_ENV === "production") {
+    requireProd032Admin(true);
+  } else {
+    gate(true);
+  }
 
       return {
         id:String(id),
@@ -720,7 +737,10 @@ export async function manageAdminAid(
       };
 
     },{
-      isolationLevel:'Serializable',
+      isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "ReadCommitted"
+        : "Serializable",
       timeout:30000
     });
 
@@ -741,5 +761,24 @@ export async function manageAdminAid(
     }
 
     throw mapInteractionDatabaseError(e);
+  }
+}
+
+// PROD-03.2A
+function requireProd032Admin(write = false): void {
+
+  if (
+    process.env.NODE_ENV !== "production" ||
+    process.env.PROD_COMMUNITY_READ_ENABLED !== "true" ||
+    process.env.PROD_ADMIN_DASHBOARD_ENABLED !== "true" ||
+    process.env.MODERATION_REVIEW_ENABLED !== "true" ||
+    (
+      write &&
+      process.env.MODERATION_WRITE_ENABLED !== "true"
+    )
+  ) {
+    throw new CommunityError(
+      "COMMUNITY_SERVICE_UNAVAILABLE"
+    );
   }
 }

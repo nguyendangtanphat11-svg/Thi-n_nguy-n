@@ -47,11 +47,15 @@ export async function listAdminAidMonitor(
   input:unknown
 ){
 
-  if(
-    process.env.MODERATION_REVIEW_ENABLED!=='true'||
-    !['development','test'].includes(process.env.NODE_ENV??'')
-  ){
-    throw new CommunityError('COMMUNITY_SERVICE_UNAVAILABLE');
+  if (process.env.NODE_ENV === "production") {
+    requireProd032Admin();
+  } else {
+    if (
+      process.env.MODERATION_REVIEW_ENABLED !== "true" ||
+      !["development","test"].includes(process.env.NODE_ENV ?? "")
+    ) {
+      throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
+    }
   }
 
   const kind=kinds.parse(kindInput);
@@ -375,13 +379,39 @@ export async function listAdminAidMonitor(
 
       await requireModerationTransactionAuthorization(tx,actor);
 
+      if (process.env.NODE_ENV === "production") {
+        requireProd032Admin();
+      }
+
       return finish(rows);
 
     },{
-      isolationLevel:'Serializable'
+      isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "ReadCommitted"
+        : "Serializable"
     });
 
   }catch(e){
     throw mapInteractionDatabaseError(e);
+  }
+}
+
+// PROD-03.2A
+function requireProd032Admin(write = false): void {
+
+  if (
+    process.env.NODE_ENV !== "production" ||
+    process.env.PROD_COMMUNITY_READ_ENABLED !== "true" ||
+    process.env.PROD_ADMIN_DASHBOARD_ENABLED !== "true" ||
+    process.env.MODERATION_REVIEW_ENABLED !== "true" ||
+    (
+      write &&
+      process.env.MODERATION_WRITE_ENABLED !== "true"
+    )
+  ) {
+    throw new CommunityError(
+      "COMMUNITY_SERVICE_UNAVAILABLE"
+    );
   }
 }

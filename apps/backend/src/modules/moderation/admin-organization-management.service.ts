@@ -328,11 +328,24 @@ export async function manageAdminOrganizationRecord(
   input:unknown
 ){
 
-  gate(true);
+  if (process.env.NODE_ENV === "production") {
+    requireProd032Admin(true);
+  } else {
+    gate(true);
+  }
 
   const kind=kindSchema.parse(kindInput);
   const id=BigInt(communityIdSchema.parse(idInput));
   const body=manageSchema.parse(input);
+
+  if (
+    process.env.NODE_ENV === "production" &&
+    body.action !== "EDIT"
+  ) {
+    throw new CommunityError(
+      "COMMUNITY_SERVICE_UNAVAILABLE"
+    );
+  }
 
   if(body.action==='DELETE'&&BigInt(body.confirmId)!==id){
     throw new CommunityError('INVALID_REQUEST_BODY');
@@ -358,6 +371,8 @@ export async function manageAdminOrganizationRecord(
         const row=await tx.organizations.findUnique({
           where:{id},
           select:{
+            name:true,
+            status:true,
             updated_at:true,
             _count:{select:organizationCounts}
           }
@@ -370,6 +385,14 @@ export async function manageAdminOrganizationRecord(
         }
 
         if(body.action==='EDIT'){
+
+          if (
+            process.env.NODE_ENV === "production" &&
+            row.status === "APPROVED" &&
+            row.name !== body.name
+          ) {
+            throw new CommunityError("CONFLICT");
+          }
 
           await tx.organizations.update({
             where:{id},
@@ -536,14 +559,21 @@ export async function manageAdminOrganizationRecord(
       });
 
       await requireModerationTransactionAuthorization(tx,actor);
-      gate(true);
+      if (process.env.NODE_ENV === "production") {
+    requireProd032Admin(true);
+  } else {
+    gate(true);
+  }
 
       return {
         id:String(id),
         status:body.action==='DELETE'?'DELETED':'UPDATED'
       };
 
-    },{isolationLevel:'Serializable',timeout:15000});
+    },{isolationLevel:
+      process.env.NODE_ENV === "production"
+        ? "ReadCommitted"
+        : "Serializable",timeout:15000});
 
   }catch(e){
     throw mapInteractionDatabaseError(e);
@@ -827,5 +857,24 @@ export async function removeAdminOrganizationMember(
 
   }catch(e){
     throw mapInteractionDatabaseError(e);
+  }
+}
+
+// PROD-03.2A
+function requireProd032Admin(write = false): void {
+
+  if (
+    process.env.NODE_ENV !== "production" ||
+    process.env.PROD_COMMUNITY_READ_ENABLED !== "true" ||
+    process.env.PROD_ADMIN_DASHBOARD_ENABLED !== "true" ||
+    process.env.MODERATION_REVIEW_ENABLED !== "true" ||
+    (
+      write &&
+      process.env.MODERATION_WRITE_ENABLED !== "true"
+    )
+  ) {
+    throw new CommunityError(
+      "COMMUNITY_SERVICE_UNAVAILABLE"
+    );
   }
 }
