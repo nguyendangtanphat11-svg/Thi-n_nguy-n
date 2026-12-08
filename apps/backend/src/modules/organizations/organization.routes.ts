@@ -37,7 +37,7 @@ const rejection = z.strictObject({
 export function createOrganizationRouter() {
   return createCommunityRouter(router => {
     // PROD-02.8B
-    if (!organizationHttpEnabled(process.env)) {
+    if (process.env.NODE_ENV === "production" || !organizationHttpEnabled(process.env)) {
 
       if (
         process.env.NODE_ENV !== "production" ||
@@ -110,6 +110,121 @@ export function createOrganizationRouter() {
           noStore,
           action(req =>
             unfollowOrganization(actor(req), id(req))
+          )
+        );
+      }
+
+      // PROD-02.8C
+      const organizationRoot = "/me/organizations";
+      const organizationDetail =
+        organizationRoot + "/:organizationId";
+
+      const verificationPath =
+        organizationDetail + "/verifications";
+
+      const reviewRoot =
+        "/admin/organizations/review";
+
+      const productionJson =
+        communityWriteMiddleware("profileWrite", "json");
+
+      // Organization draft management.
+      if (
+        process.env.PROD_ORGANIZATION_DRAFT_ENABLED === "true"
+      ) {
+
+        router.post(
+          organizationRoot,
+          ...productionJson,
+          noStore,
+          action(
+            req => profile.createDraft(
+              actor(req),
+              req.body
+            ),
+            { created: true }
+          )
+        );
+
+        router.patch(
+          organizationDetail,
+          ...productionJson,
+          noStore,
+          action(req =>
+            profile.editDraft(
+              actor(req),
+              id(req),
+              req.body
+            )
+          )
+        );
+      }
+
+      // Owner verification history.
+      router.get(
+        verificationPath,
+        ...productionRead,
+        noStore,
+        action(req =>
+          verification.ownOrganizationVerificationHistory(
+            actor(req),
+            id(req)
+          )
+        )
+      );
+
+      // Submission remains independently gated.
+      if (
+        process.env.PROD_ORGANIZATION_SUBMIT_ENABLED === "true" &&
+        process.env.PROD_ORGANIZATION_DRAFT_ENABLED === "true"
+      ) {
+
+        router.post(
+          verificationPath,
+          ...productionJson,
+          noStore,
+          action(
+            req =>
+              verification.submitOrganizationVerification(
+                actor(req),
+                id(req),
+                req.body
+              ),
+            { created: true }
+          )
+        );
+      }
+
+      // Administrative queue: existing service must
+      // enforce reviewer permission and MFA.
+      if (
+        process.env.PROD_ORGANIZATION_REVIEW_READ_ENABLED === "true"
+      ) {
+
+        router.get(
+          reviewRoot + "/queue",
+          ...productionRead,
+          noStore,
+          action(
+            req =>
+              review.pendingOrganizationReviewQueue(
+                actor(req),
+                req.query
+              ),
+            { query: true }
+          )
+        );
+
+        router.get(
+          reviewRoot + "/:organizationId/:verificationId",
+          ...productionRead,
+          noStore,
+          action(req =>
+            review.pendingOrganizationReviewDetail(
+              actor(req),
+              id(req),
+              id(req, "verificationId")
+            )
           )
         );
       }
