@@ -325,9 +325,10 @@ export function change(actor:CommunityActor,id:bigint,input?:unknown){
     return {id:String(id),status:next};
   });
 }
+// FIX-PROD-03.2C.1
 export function history(actor:CommunityActor,id:bigint,input:unknown){
   const q=v.filters.pick({limit:true,cursor:true}).parse(input),w=buildCommunityPageWindow(q);
-  return transaction(actor,async(tx,u)=>{
+  return readResource(actor,async(tx,u)=>{
     const r=await resource(tx,id);owner(u.userId,r.donor_id);
     const rows=await tx.resource_history.findMany({where:{resource_id:id,...(w.beforeId!==null&&{id:{lt:w.beforeId}})},
       select:{id:true,action:true,quantity_delta:true,created_at:true},orderBy:{id:'desc'},take:w.take});
