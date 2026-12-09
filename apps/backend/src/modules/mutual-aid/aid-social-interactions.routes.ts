@@ -14,8 +14,17 @@ import {isWholePackage} from './whole-package.js';
 type Kind='support'|'resource';
 type Change={action:'LIKE'|'SAVE';active:boolean};
 const body=z.strictObject({action:z.enum(['LIKE','SAVE']),active:z.boolean()});
+// FIX-PROD-06.03A
+function interactionRuntimeEnabled() {
+  if (process.env.NODE_ENV === "production") {
+    return process.env.PROD_COMMUNITY_READ_ENABLED === "true" &&
+      process.env.PROD_AID_INTERACTION_ENABLED === "true";
+  }
+  return ["development", "test"].includes(process.env.NODE_ENV ?? "");
+}
+
 function enabled(kind:Kind){
- if(!['development','test'].includes(process.env.NODE_ENV??'')||
+ if(!interactionRuntimeEnabled()||
     process.env.MUTUAL_AID_INTERACTIONS_ENABLED!=='true'||
     process.env[kind==='support'?'SUPPORT_MANAGEMENT_ENABLED':'RESOURCE_MANAGEMENT_ENABLED']!=='true')throw new CommunityError('NOT_FOUND');
 }
@@ -70,7 +79,13 @@ async function execute(actor:CommunityActor,kind:Kind,id:bigint,change?:Change){
   await requireCommunityActionSession(tx,fresh);
   enabled(kind);
   return {liked:own.some(x=>x.action==='LIKE'),saved:own.some(x=>x.action==='SAVE'),likeCount};
- },{isolationLevel:'Serializable'});}catch(e){throw mapInteractionDatabaseError(e);}
+ },{
+      isolationLevel: process.env.NODE_ENV === "production"
+        ? "ReadCommitted"
+        : "Serializable",
+      timeout: 15000,
+      maxWait: 5000
+    });}catch(e){throw mapInteractionDatabaseError(e);}
 }
 async function listSavedAid(
  actor:CommunityActor,
@@ -82,7 +97,7 @@ async function listSavedAid(
  }).parse(input);
 
  if(
-  !['development','test'].includes(process.env.NODE_ENV??'')||
+  !interactionRuntimeEnabled()||
   process.env.MUTUAL_AID_INTERACTIONS_ENABLED!=='true'
  ){
   throw new CommunityError('NOT_FOUND');
@@ -205,7 +220,13 @@ async function listSavedAid(
     };
 
    },
-   {isolationLevel:'Serializable'}
+   {
+      isolationLevel: process.env.NODE_ENV === "production"
+        ? "ReadCommitted"
+        : "Serializable",
+      timeout: 15000,
+      maxWait: 5000
+    }
   );
 
  }catch(error){

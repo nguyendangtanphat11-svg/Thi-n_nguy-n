@@ -68,9 +68,10 @@ function kindEnabled(kind: Kind) {
 }
 function uploadEnabled() {
 
-  if (process.env.NODE_ENV === "production") {
-    return false;
-  }
+  if (
+      process.env.NODE_ENV === "production" &&
+      process.env.PROD_AID_MEDIA_WRITE_ENABLED !== "true"
+    ) return false;
 
   try {
 
@@ -93,21 +94,44 @@ function route(req:Request){
 }
 async function authorized<T>(actor:CommunityActor,kind:Kind,id:bigint,write:boolean,run:(tx:Prisma.TransactionClient,ownerId:bigint)=>Promise<T>){
  if(!kindEnabled(kind))throw new CommunityError('NOT_FOUND');
- if(write)requireMediaUploadEnabled();
+ if(write && !uploadEnabled())
+      throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
  return getPrismaClient().$transaction(async tx=>{
   const fresh=await requireCommunityActionSession(tx,actor), user=requireCommunityActionIdentity(fresh);
+  // FIX-PROD-06.03A
+  if (write && process.env.NODE_ENV === "production") {
+    const locked = kind === "support"
+      ? await tx.$queryRaw`
+          SELECT id FROM support_requests
+          WHERE id=${id} AND requester_id=${user.userId}
+          FOR UPDATE
+        `
+      : await tx.$queryRaw`
+          SELECT id FROM donation_resources
+          WHERE id=${id} AND donor_id=${user.userId}
+            AND organization_id IS NULL
+            AND sponsor_id IS NULL
+          FOR UPDATE
+        `;
+
+    if (!Array.isArray(locked) || locked.length !== 1) {
+      throw new CommunityError("NOT_FOUND");
+    }
+  }
+
   const parent=kind==='support'?await tx.support_requests.findFirst({where:{id,requester_id:user.userId},select:{status:true}}):await tx.donation_resources.findFirst({where:{id,donor_id:user.userId,organization_id:null,sponsor_id:null},select:{status:true}});
   if(!parent)throw new CommunityError('NOT_FOUND');
   if(write&&parent.status!=='PENDING')throw new CommunityError('CONFLICT');
   const result=await run(tx,user.userId);
   await requireCommunityActionSession(tx,fresh);
   if(!kindEnabled(kind))throw new CommunityError('NOT_FOUND');
-  if(write)requireMediaUploadEnabled();
+  if(write && !uploadEnabled())
+      throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
   return result;
  },{
   isolationLevel:
     process.env.NODE_ENV === "production"
-      ? "RepeatableRead"
+      ? (write ? "ReadCommitted" : "RepeatableRead")
       : "Serializable"
  });
 }
@@ -136,16 +160,10 @@ function dto(row:Awaited<ReturnType<typeof links>>[number]['media']){
 const uploadBoundary:RequestHandler=(_req,res,next)=>{res.setHeader('Cache-Control','no-store');res.vary('Authorization');res.setHeader('Connection','close');next();};
 const upload=(publish=false):RequestHandler=>async(req,res,next)=>{
 
- if (process.env.NODE_ENV === "production") {
-
-   next(
-     new CommunityError(
-       "COMMUNITY_SERVICE_UNAVAILABLE"
-     )
-   );
-
-   return;
- }
+ if (!uploadEnabled()) {
+      next(new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE"));
+      return;
+    }
  const abort=new AbortController();
  const close=()=>{if(!res.writableFinished)abort.abort();};const cancel=()=>abort.abort();
  req.once('aborted',cancel);res.once('close',close);

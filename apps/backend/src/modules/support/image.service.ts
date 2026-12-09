@@ -1,10 +1,10 @@
-﻿import {CommunityError} from '../../errors/community.error.js';
+import {CommunityError} from '../../errors/community.error.js';
 import type {CommunityActor} from '../community/community.types.js';
 import type {MediaRepositoryCandidate} from '../media/media-repository.types.js';
 import {getCommunityStoragePurpose} from '../media/media-storage-key.js';
 import {readVerifiedCommunityBytes} from '../media/media-storage.service.js';
 import {sameMediaAccessSnapshot} from '../media/media-access.policy.js';
-import {getRequest,writeSupport} from './repository.js';
+import {getRequest,readSupport as writeSupport} from './repository.js';
 import {assertOwner} from './policy.js';
 
 function candidate(actor:CommunityActor,requestId:bigint,mediaId:bigint) {

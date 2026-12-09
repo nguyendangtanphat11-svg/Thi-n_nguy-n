@@ -4,7 +4,7 @@ import type {MediaRepositoryCandidate} from '../media/media-repository.types.js'
 import {getCommunityStoragePurpose} from '../media/media-storage-key.js';
 import {readVerifiedCommunityBytes} from '../media/media-storage.service.js';
 import {sameMediaAccessSnapshot} from '../media/media-access.policy.js';
-import {resource,transaction} from './repository.js';
+import {resource,readResource as transaction} from './repository.js';
 import {owner} from './policy.js';
 
 function candidate(actor:CommunityActor,requestId:bigint,mediaId:bigint) {

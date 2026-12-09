@@ -78,7 +78,43 @@ export function aidV2DevelopmentEnabled(){
 
 }
 
+// FIX-PROD-06.03A
+export function aidV2ProductionEnabled() {
+  return process.env.NODE_ENV === "production" &&
+    process.env.PROD_AID_V2_ENABLED === "true" &&
+    process.env.PROD_AID_REGISTRATION_ENABLED === "true" &&
+    process.env.PROD_COMMUNITY_READ_ENABLED === "true" &&
+    process.env.SUPPORT_MANAGEMENT_ENABLED === "true" &&
+    process.env.RESOURCE_MANAGEMENT_ENABLED === "true" &&
+    process.env.PROD_RESOURCE_READ_ENABLED === "true";
+}
+
+export async function requireRuntimeAidV2(tx: Tx): Promise<void> {
+  if (process.env.NODE_ENV !== "production") {
+    return requireIsolatedAidV2(tx);
+  }
+
+  if (!aidV2ProductionEnabled()) {
+    throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
+  }
+
+  const rows = await tx.$queryRaw<{dbName:string|null}[]>`
+    SELECT DATABASE() AS dbName
+  `;
+
+  if (rows[0]?.dbName !== "community_connect") {
+    throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
+  }
+}
+
+// FIX-PROD-06.03D
+export function aidV2PublicationEnabled():boolean {
+  return aidV2DevelopmentEnabled() ||
+    aidV2ProductionEnabled();
+}
+
 export function aidV2WriteRoutesEnabled(){
+  if(aidV2ProductionEnabled())return true;
 
   if(aidV2DevelopmentEnabled())return true;
 

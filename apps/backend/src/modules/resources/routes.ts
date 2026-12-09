@@ -140,6 +140,13 @@ export function createResourceRouter(){
         )
       );
 
+      router.get(
+        r + "/history",
+        ...auth,
+        noStore,
+        action(req => s.history(actor(req), id(req), req.query), page)
+      );
+
       // PROD-02.9B
       if (
         process.env.PROD_RESOURCE_PUBLICATION_ENABLED === "true" &&
@@ -231,8 +238,146 @@ export function createResourceRouter(){
         );
       }
 
-      // Agreement, completion and legacy review
-      // routes remain independently controlled.
+      // FIX-PROD-06.03A
+      {
+        const write = communityWriteMiddleware("postWrite","json");
+        const created = {created:true};
+
+        if(aidV2WriteRoutesEnabled()){
+
+      router.post(
+
+        r+'/v2/registrations',
+
+        ...write,
+
+        aidV2NoStore,
+
+        action(req=>
+
+          createResourceRegistrationV2(
+
+            actor(req),
+
+            id(req),
+
+            req.body
+
+          ),
+
+          created
+
+        )
+
+      );
+
+      router.post(
+
+        request+'/v2/review',
+
+        ...write,
+
+        aidV2NoStore,
+
+        action(req=>
+
+          reviewResourceV2(
+
+            actor(req),
+
+            id(req,'requestId'),
+
+            req.body
+
+          )
+
+        )
+
+      );
+
+      router.post(
+
+        request+'/v2/complete',
+
+        ...write,
+
+        aidV2NoStore,
+
+        action(req=>
+
+          completeResourceV2(
+
+            actor(req),
+
+            id(req,'requestId'),
+
+            req.body
+
+          )
+
+        )
+
+      );
+
+    }
+
+    // Isolated test routes only.
+
+    if(aidV2ReadRoutesEnabled()){
+
+      router.get(
+
+        r+'/v2/registrations',
+
+        ...auth,
+
+        aidV2NoStore,
+
+        action(req=>
+
+          listResourceOwnerV2(
+
+            actor(req),
+
+            id(req),
+
+            req.query
+
+          ),
+
+          page
+
+        )
+
+      );
+
+      router.get(
+        r+'/v2/items',
+        ...auth,
+        aidV2NoStore,
+        action(req=>
+          readResourceItemsV2(
+            actor(req),id(req)
+          )
+        )
+      );
+
+      router.get(
+        request+'/v2/detail',
+        ...auth,
+        aidV2NoStore,
+        action(req=>
+          readResourceRegistrationV2(
+            actor(req),id(req,'requestId')
+          )
+        )
+      );
+
+    }
+
+      }
+
+      // Legacy agreement routes remain independently controlled.
       return;
     }
 

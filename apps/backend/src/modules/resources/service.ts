@@ -5,7 +5,7 @@ import { writeResourcePublication } from "./repository.js";
 // PROD-02.9A
 import { readResource } from "./repository.js";
 
-import {aidV2DevelopmentEnabled}
+import {aidV2PublicationEnabled}
   from '../mutual-aid/aid-workflow-v2.guard.js';
 
 
@@ -290,7 +290,7 @@ export function publishResource(actor:CommunityActor,id:bigint){
       data:{
         status:'AVAILABLE',
 
-        ...(aidV2DevelopmentEnabled()&&{
+        ...(aidV2PublicationEnabled()&&{
           workflow_version:2
         }),
         updated_at:new Date()

@@ -1,4 +1,4 @@
-import {aidV2DevelopmentEnabled} from './aid-workflow-v2.guard.js';
+import {aidV2DevelopmentEnabled,aidV2ProductionEnabled} from './aid-workflow-v2.guard.js';
 
 // QA-MA-005.7
 import {z} from 'zod';
@@ -31,10 +31,10 @@ import type {CommunityActor}
 import {CommunityError}
   from '../../errors/community.error.js';
 
-import {writeSupport}
+import {readSupport as writeSupport}
   from '../support/repository.js';
 
-import {transaction}
+import {readResource as transaction}
   from '../resources/repository.js';
 
 import {
@@ -65,6 +65,7 @@ function forbidden():never{
 }
 
 export function aidV2ReadRoutesEnabled(){
+      if(aidV2ProductionEnabled())return true;
 
   if(aidV2DevelopmentEnabled())return true;
 

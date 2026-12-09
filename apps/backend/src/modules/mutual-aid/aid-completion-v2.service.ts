@@ -1,6 +1,6 @@
 
 // QA-MA-005.6B
-import {requireIsolatedAidV2}
+import {requireRuntimeAidV2,aidV2ProductionEnabled}
   from './aid-workflow-v2.guard.js';
 
 
@@ -18,12 +18,12 @@ import {CommunityError}
   from '../../errors/community.error.js';
 
 import {
-  writeSupport,
+  writeSupportRegistration as writeSupport,
   audit
 } from '../support/repository.js';
 
 import {
-  transaction,
+  writeResourceRegistration as transaction,
   record
 } from '../resources/repository.js';
 
@@ -80,6 +80,12 @@ function one(count:number){
 }
 
 function requireRuntime(kind:Kind){
+          if (process.env.NODE_ENV === "production") {
+            if (!aidV2ProductionEnabled()) {
+              throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
+            }
+            return;
+          }
 
   const enabled=kind==='SUPPORT'
 
@@ -222,7 +228,7 @@ export function completeSupportV2(
 
   return writeSupport(actor,async(tx,user)=>{
 
-    await requireIsolatedAidV2(tx);
+    await requireRuntimeAidV2(tx);
 
     if(user.principal.user.roles.includes('ADMIN'))
       forbidden();
@@ -703,7 +709,7 @@ export function completeResourceV2(
 
   return transaction(actor,async(tx,user)=>{
 
-    await requireIsolatedAidV2(tx);
+    await requireRuntimeAidV2(tx);
 
     if(user.principal.user.roles.includes('ADMIN'))
       forbidden();

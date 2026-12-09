@@ -5,7 +5,7 @@ import { writeSupportPublication } from "./repository.js";
 // PROD-02.9A
 import { readSupport } from "./repository.js";
 
-import {aidV2DevelopmentEnabled}
+import {aidV2PublicationEnabled}
   from '../mutual-aid/aid-workflow-v2.guard.js';
 
 
@@ -206,7 +206,7 @@ export function createCompleteRequest(actor:CommunityActor,input:unknown){
     if(v.publish){
       const changed=await tx.support_requests.updateMany({where:{id,requester_id:user.userId,status:'PENDING'},data:{
         status:'APPROVED',
-        ...(aidV2DevelopmentEnabled()&&{
+        ...(aidV2PublicationEnabled()&&{
           workflow_version:2
         }),
         updated_at:new Date()
@@ -232,7 +232,7 @@ export function publishRequest(actor:CommunityActor,id:bigint){
     if(!mayPublishSupport(row.status,open,items))throw new CommunityError('CONFLICT');
     const changed=await tx.support_requests.updateMany({where:{id,requester_id:user.userId,status:'PENDING'},data:{
         status:'APPROVED',
-        ...(aidV2DevelopmentEnabled()&&{
+        ...(aidV2PublicationEnabled()&&{
           workflow_version:2
         }),
         updated_at:new Date()
