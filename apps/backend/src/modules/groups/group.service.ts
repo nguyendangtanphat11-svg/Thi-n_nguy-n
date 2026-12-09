@@ -64,7 +64,7 @@ function requireProductionGroupCreate(): void {
   }
 }
 
-async function runCreate<T>(
+async function runGroupWrite<T>(
   actor: CommunityActor,
   work: (
     tx: Prisma.TransactionClient,
@@ -112,7 +112,7 @@ async function runCreate<T>(
 
   } catch (error) {
 
-    console.error("[PROD GROUP CREATE ERROR]", {
+    console.error("[PROD GROUP WRITE ERROR]", {
       type: error instanceof Error
         ? error.name
         : "UNKNOWN",
@@ -132,9 +132,10 @@ export const groupService = {
 
   // QA-GROUP-002
 
+  // FIX-PROD-06.02
   removePermanently(actor:CommunityActor,id:bigint) {
 
-    return run(actor,async(tx,uid)=>{
+    return runGroupWrite(actor,async(tx,uid)=>{
 
       const access=await groupAccess(tx,id,uid);
 
@@ -365,7 +366,7 @@ export const groupService = {
 
   categories(actor:CommunityActor) { return runRead(actor,async tx=>(await tx.group_categories.findMany({where:{is_active:true},select:{id:true,name:true,description:true},orderBy:{id:"asc"},take:100})).map(c=>({...c,id:String(c.id)}))); },
   list(actor:CommunityActor,limit:number,cursor:string|null,mine:boolean) {return runRead(actor,async(tx,uid)=>{const rows=await listGroups(tx,uid,limit,cursor,mine);const items=rows.slice(0,limit).map(g=>groupDto(g,true));return {items,nextCursor:rows.length>limit?items[items.length-1]!.id:null};});},
-  create(actor:CommunityActor,input:CreateGroup) {return runCreate(actor,async(tx,uid)=>{
+  create(actor:CommunityActor,input:CreateGroup) {return runGroupWrite(actor,async(tx,uid)=>{
     await validateReferences(tx,input.categoryId,input.areaId);
     const g=await tx.community_groups.create({data:{owner_id:uid,category_id:BigInt(input.categoryId),name:input.name,description:input.description??null,area_id:input.areaId?BigInt(input.areaId):null,visibility:input.visibility??"PRIVATE",join_policy:input.joinPolicy??"REVIEW_REQUIRED",post_policy:input.postPolicy??"REVIEW_REQUIRED"},select:groupSelect});
     await tx.group_members.create({data:{group_id:g.id,user_id:uid,role:"OWNER",status:"ACTIVE",joined_at:new Date()},select:{id:true}});
