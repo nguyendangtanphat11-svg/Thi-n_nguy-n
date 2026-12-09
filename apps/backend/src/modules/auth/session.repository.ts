@@ -361,7 +361,12 @@ export async function findActiveSession(
   // Read-only consistent snapshot.
   return prisma.$transaction(
     (tx) => findActiveSessionInTransaction(tx, userId, sessionId),
-    { isolationLevel: "RepeatableRead" },
+    {
+      isolationLevel: "RepeatableRead",
+      ...(process.env.NODE_ENV === "production"
+        ? {maxWait:5000,timeout:12000}
+        : {})
+    },
   );
 }
 

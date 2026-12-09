@@ -393,9 +393,12 @@ export async function withMfaTransaction<T>(userId: bigint,
     const result = await work(repository, tx);
     repository.assertReadyToCommit();
     return result;
-  }, { isolationLevel:
-      // FIX-PROD-AUTH-01
-      process.env.NODE_ENV === "production"
-        ? "ReadCommitted"
-        : "Serializable" });
+  }, {
+    isolationLevel: process.env.NODE_ENV === "production"
+      ? "ReadCommitted"
+      : "Serializable",
+    ...(process.env.NODE_ENV === "production"
+      ? {maxWait:5000,timeout:20000}
+      : {})
+  });
 }
