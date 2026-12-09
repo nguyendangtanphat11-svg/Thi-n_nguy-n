@@ -63,6 +63,38 @@ function current(row:Verification|undefined,now:Date){
  if(isLocalTest(row)&&process.env.NODE_ENV!=='development')return false;
  return isCurrentVerification(row?{status:row.status,reviewedAt:row.reviewed_at,expiresAt:row.expires_at}:null,now);
 }
+
+function directoryOrganizationCurrent(
+    row:Verification|undefined,
+    organizationId:bigint,
+    now:Date
+){
+    if(
+        process.env.NODE_ENV==='production' &&
+        process.env.PROD_DEMO_ORGANIZATION_ID===String(organizationId) &&
+        isLocalTest(row) &&
+        row
+    ){
+        return isCurrentVerification({
+            status:row.status,
+            reviewedAt:row.reviewed_at,
+            expiresAt:row.expires_at
+        },now);
+    }
+
+    return current(row,now);
+}
+
+function directoryOrganizationName(
+    name:string,
+    row:Verification|undefined
+){
+    return process.env.NODE_ENV==='production' &&
+        isLocalTest(row)
+        ? '[Thử nghiệm] '+name
+        : name;
+}
+
 const brandingSelect={
  status:true,
  visibility:true,
@@ -799,7 +831,7 @@ export const publicOrganizationRouter=createCommunityRouter(router=>{
   action(req=>directCampaignPublication(req,true))
  );
 
- 
+
 // ORG-SIMPLE.04.2.13B-FIX-V2
 
 
@@ -1244,7 +1276,7 @@ async function demoVolunteer(
         throw new CommunityError('CONFLICT');
       }
 
-      
+
 // ORG-SIMPLE.04.2.13E-FINAL
 
 if(participants){
@@ -2328,13 +2360,13 @@ const donationInput=z.strictObject({
          throw new CommunityError('NOT_FOUND');
        }
 
-       
+
        // ORG-SIMPLE.04.2.8
 
-       
+
        // ORG-SIMPLE.04.2.9
 
-       
+
        // ORG-SIMPLE.04.2.11
 
        if(ledger){
@@ -2891,7 +2923,7 @@ isOwn:row.donor_id===p.userId,
            }
 
 
-           
+
            await notifyDemoCampaignOwner(
              tx,
              campaignId,
@@ -3070,7 +3102,7 @@ isOwn:row.donor_id===p.userId,
 
  );
 
- 
+
  router.get(
 
    donationPath+'/history',
@@ -3097,7 +3129,7 @@ isOwn:row.donor_id===p.userId,
 
  );
 
- 
+
  router.get(
 
    donationPath+'/referral',
@@ -3130,7 +3162,7 @@ isOwn:row.donor_id===p.userId,
 
  );
 
- 
+
  router.get(
    donationPath+'/ledger',
    ...donationRead,
@@ -3343,8 +3375,8 @@ isOwn:row.donor_id===p.userId,
    where:{...organizationVisibility,...(areaId&&{area_id:BigInt(areaId)}),...(q&&{name:{contains:q.replace(/[\\%_]/g,char=>'\\'+char)}})},
    select:organizationFields,orderBy:{id:'desc'},take:60,
   });
-  return {items:rows.filter(row=>current(row.organization_verifications[0],now)).slice(0,20)
-   .map(row=>({id:String(row.id),name:row.name,isTest:isLocalTest(row.organization_verifications[0]),
+  return {items:rows.filter(row=>directoryOrganizationCurrent(row.organization_verifications[0],row.id,now)).slice(0,20)
+   .map(row=>({id:String(row.id),name:directoryOrganizationName(row.name,row.organization_verifications[0]),isTest:isLocalTest(row.organization_verifications[0]),
 hasLogo:publicImage(row.media_files_organizations_logo_idTomedia_files),
 hasCover:publicImage(row.media_files_organizations_cover_idTomedia_files),
 areaId:row.area_id?.toString()??null}))};
@@ -3353,8 +3385,16 @@ areaId:row.area_id?.toString()??null}))};
   const organizationId=id(req,'organizationId'),now=new Date();
   const row=await getPrismaClient().organizations.findFirst({where:{id:organizationId,...organizationVisibility},
    select:{...organizationFields,campaigns:{where:await visibleCampaign(now,localCampaignPreview(req.socket.remoteAddress,req.hostname)),select:campaignFields,orderBy:{id:'desc'},take:30}}});
-  if(!row||!current(row.organization_verifications[0],now))throw new CommunityError('NOT_FOUND');
-  return {id:String(row.id),name:row.name,description:isLocalTest(row.organization_verifications[0])?row.description:null,createdAt:row.created_at.toISOString(),isTest:isLocalTest(row.organization_verifications[0]),
+  if(!row||!directoryOrganizationCurrent(
+      row.organization_verifications[0],row.id,now
+    ))throw new CommunityError('NOT_FOUND');
+
+    return {
+      id:String(row.id),
+      name:directoryOrganizationName(
+        row.name,row.organization_verifications[0]
+      ),
+      description:isLocalTest(row.organization_verifications[0])?row.description:null,createdAt:row.created_at.toISOString(),isTest:isLocalTest(row.organization_verifications[0]),
 hasLogo:publicImage(row.media_files_organizations_logo_idTomedia_files),
 hasCover:publicImage(row.media_files_organizations_cover_idTomedia_files),
 areaId:row.area_id?.toString()??null,
