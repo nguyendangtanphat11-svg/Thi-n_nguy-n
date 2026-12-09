@@ -86,6 +86,28 @@ export function registerMessengerRoutes(router: Router): void {
       requirePermission("message.use")
     ];
 
+        // FIX-PROD-06.01-HISTORY
+    router.get(
+      "/messenger/conversations/:conversationId/aid-completion-history",
+      ...productionRead(),
+      async (req, res, next) => {
+        try {
+          communityEmptyBodySchema.parse(req.query);
+
+          const {listAidCompletionHistory} = await import(
+            "../mutual-aid/aid-completion.history.js"
+          );
+
+          res.json(await listAidCompletionHistory(
+            getCommunityActor(req),
+            req.params
+          ));
+        } catch (error) {
+          next(error);
+        }
+      }
+    );
+
     router.get(
       "/messenger/inbox",
       ...productionRead(),

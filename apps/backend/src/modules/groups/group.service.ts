@@ -48,6 +48,86 @@ function runRead<T>(
   );
 }
 
+/* FIX-PROD-06.01B-GROUP */
+
+function requireProductionGroupCreate(): void {
+
+  if (
+    process.env.GROUP_MANAGEMENT_ENABLED !== "true" ||
+    process.env.PROD_COMMUNITY_READ_ENABLED !== "true" ||
+    process.env.PROD_GROUP_ADMIN_ENABLED !== "true" ||
+    process.env.PROD_GROUP_MEMBERSHIP_ENABLED !== "true"
+  ) {
+    throw new CommunityError(
+      "COMMUNITY_SERVICE_UNAVAILABLE"
+    );
+  }
+}
+
+async function runCreate<T>(
+  actor: CommunityActor,
+  work: (
+    tx: Prisma.TransactionClient,
+    userId: bigint
+  ) => Promise<T>
+): Promise<T> {
+
+  if (process.env.NODE_ENV !== "production") {
+    return run(actor, work);
+  }
+
+  requireProductionGroupCreate();
+
+  const expectedUserId = requireGroupActor(actor);
+
+  try {
+
+    return await getPrismaClient().$transaction(
+      async tx => {
+
+        const userId = await groupSession(tx, actor);
+
+        if (userId !== expectedUserId) {
+          throw new CommunityError("FORBIDDEN");
+        }
+
+        const result = await work(tx, userId);
+
+        const currentUserId = await groupSession(tx, actor);
+
+        if (currentUserId !== userId) {
+          throw new CommunityError("FORBIDDEN");
+        }
+
+        requireProductionGroupCreate();
+
+        return result;
+      },
+      {
+        isolationLevel: "ReadCommitted",
+        timeout: 20000,
+        maxWait: 5000
+      }
+    );
+
+  } catch (error) {
+
+    console.error("[PROD GROUP CREATE ERROR]", {
+      type: error instanceof Error
+        ? error.name
+        : "UNKNOWN",
+      code: error instanceof Error &&
+        "code" in error &&
+        typeof error.code === "string"
+          ? error.code
+          : "UNKNOWN"
+    });
+
+    throw error;
+  }
+}
+
+
 export const groupService = {
 
   // QA-GROUP-002
@@ -285,7 +365,7 @@ export const groupService = {
 
   categories(actor:CommunityActor) { return runRead(actor,async tx=>(await tx.group_categories.findMany({where:{is_active:true},select:{id:true,name:true,description:true},orderBy:{id:"asc"},take:100})).map(c=>({...c,id:String(c.id)}))); },
   list(actor:CommunityActor,limit:number,cursor:string|null,mine:boolean) {return runRead(actor,async(tx,uid)=>{const rows=await listGroups(tx,uid,limit,cursor,mine);const items=rows.slice(0,limit).map(g=>groupDto(g,true));return {items,nextCursor:rows.length>limit?items[items.length-1]!.id:null};});},
-  create(actor:CommunityActor,input:CreateGroup) {return run(actor,async(tx,uid)=>{
+  create(actor:CommunityActor,input:CreateGroup) {return runCreate(actor,async(tx,uid)=>{
     await validateReferences(tx,input.categoryId,input.areaId);
     const g=await tx.community_groups.create({data:{owner_id:uid,category_id:BigInt(input.categoryId),name:input.name,description:input.description??null,area_id:input.areaId?BigInt(input.areaId):null,visibility:input.visibility??"PRIVATE",join_policy:input.joinPolicy??"REVIEW_REQUIRED",post_policy:input.postPolicy??"REVIEW_REQUIRED"},select:groupSelect});
     await tx.group_members.create({data:{group_id:g.id,user_id:uid,role:"OWNER",status:"ACTIVE",joined_at:new Date()},select:{id:true}});

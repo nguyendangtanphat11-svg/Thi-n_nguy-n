@@ -118,6 +118,7 @@ export async function updateOwnProfileDetails(actor: CommunityActor, input: unkn
 
 // QA-PROFILE-004-FIX.02
 
+// FIX-PROD-06.01-PHONE
 export async function getProfileContactPhone(
   actor:CommunityActor
 ){
@@ -147,7 +148,13 @@ export async function getProfileContactPhone(
         };
 
       },
-      {isolationLevel:'Serializable'}
+      {
+        isolationLevel: process.env.NODE_ENV === "production"
+          ? "RepeatableRead"
+          : "Serializable",
+        timeout: 15000,
+        maxWait: 5000
+      }
     );
 
   }catch(error:unknown){
@@ -250,7 +257,13 @@ export async function updateProfileContactPhone(
         return {phone};
 
       },
-      {isolationLevel:'Serializable'}
+      {
+        isolationLevel: process.env.NODE_ENV === "production"
+          ? "ReadCommitted"
+          : "Serializable",
+        timeout: 15000,
+        maxWait: 5000
+      }
     );
 
   }catch(error:unknown){
