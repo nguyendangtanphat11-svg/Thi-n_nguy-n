@@ -3,7 +3,8 @@ import { requireEnabledMfaConfig } from "../../../config/mfa.js";
 import type { MfaConfig } from "../../../config/mfa.js";
 import { loginSchema } from "../auth.validator.js";
 import { withAccountLoginLimit } from "../account-rate-limit.service.js";
-import { generateMfaSecret, encryptMfaSecret, hashMfaChallengeToken } from "./mfa-crypto.service.js";
+import { timingSafeEqual } from "node:crypto";
+import { generateMfaSecret, encryptMfaSecret, decryptMfaSecret, hashMfaChallengeToken } from "./mfa-crypto.service.js";
 import { createMfaEnrollmentUri, encodeMfaSecretBase32 } from "./mfa-totp.service.js";
 import { MFA_CONSTANTS as C } from "./mfa.constants.js";
 import { withMfaTransaction, findMfaChallengeOwner, MfaRepositoryError } from "./mfa.repository.js";
@@ -37,9 +38,68 @@ export async function startAuthorizedMfaEnrollment(repository: LockedRepository,
   const secret = generateMfaSecret();
   try {
     const encrypted = encryptMfaSecret(config, { userId: repository.userId, generation }, secret);
-    const authenticatorUri = createMfaEnrollmentUri(secret, config.issuer, accountEmail);
-    const manualSecret = encodeMfaSecretBase32(secret);
+    // FIX-PROD-05.19
+    // Verify persisted MFA material before issuing enrollment data.
     await repository.beginEnrollment(generation, encrypted);
+
+    const persisted = await repository.findMethod();
+
+    if (
+      !persisted ||
+      persisted.generation !== generation ||
+      persisted.status !== "PENDING" ||
+      !persisted.secret_ciphertext ||
+      !persisted.secret_nonce ||
+      !persisted.secret_tag ||
+      !persisted.key_id
+    ) {
+      console.error("[MFA ENROLLMENT] READBACK_INVALID");
+      throw new Error("MFA enrollment integrity check failed");
+    }
+
+    let verifiedSecret: Buffer | undefined;
+    let authenticatorUri: string;
+    let manualSecret: string;
+
+    try {
+      verifiedSecret = decryptMfaSecret(
+        config,
+        { userId: repository.userId, generation },
+        {
+          secret_ciphertext: persisted.secret_ciphertext,
+          secret_nonce: persisted.secret_nonce,
+          secret_tag: persisted.secret_tag,
+          key_id: persisted.key_id
+        }
+      );
+
+      if (
+        verifiedSecret.byteLength !== secret.byteLength ||
+        !timingSafeEqual(verifiedSecret, secret)
+      ) {
+        throw new Error("MFA secret mismatch");
+      }
+
+      manualSecret = encodeMfaSecretBase32(verifiedSecret);
+      authenticatorUri = createMfaEnrollmentUri(
+        verifiedSecret,
+        config.issuer,
+        accountEmail
+      );
+
+      if (new URL(authenticatorUri).searchParams.get("secret") !== manualSecret) {
+        throw new Error("MFA URI mismatch");
+      }
+
+    } catch {
+      console.error("[MFA ENROLLMENT] INTEGRITY_FAILED");
+      throw new Error("MFA enrollment integrity check failed");
+    } finally {
+      verifiedSecret?.fill(0);
+    }
+
+    console.info("[MFA ENROLLMENT] INTEGRITY_PASS");
+
     const challenge = await repository.issueBoundChallenge("ENROLL");
     if (!challenge) throw new MfaRepositoryError();
     return { enrollmentToken: challenge.token, expiresAt: challenge.expiresAt.toISOString(),
