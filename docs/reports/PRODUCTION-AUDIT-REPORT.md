@@ -12,3 +12,10 @@
 | Tích hợp | Không gửi yêu cầu tới provider Nova, không thử giao dịch tài chính thật. Google Maps chưa được xác nhận với cấu hình Production. |
 
 [Kiểm thử](PRODUCTION-TEST-REPORT.md) · [Triển khai](PRODUCTION-DEPLOYMENT-REPORT.md)
+
+
+## Kiểm kê lại sau e81b11f
+
+GitHub, Render và Vercel khớp mốc bắt đầu. Không tìm thấy CLI Render, Vercel, Cloudflare hoặc GitHub đã cài trong PATH, hay tên cấu hình QA hoặc TiDB/R2 riêng trong các nguồn cấu hình được kiểm tra. Kết nối MySQL hiện có là Local. Thiếu hộp thư QA có thể nhận thư xác minh và phiên ADMIN hợp lệ để cấp quyền.
+
+Local có một tổ chức APPROVED, không có lượt xác minh độc lập Production còn hiệu lực, và có hai chiến dịch ở trạng thái PENDING và CANCELLED. Production trả HTTP 200 với hai danh mục rỗng và cờ danh mục tổ chức đang bật. Lọc xác minh và hết hạn được kiểm tra qua fixture. Các API công khai không cho biết số hồ sơ TiDB chưa đủ điều kiện, nên nguyên nhân dữ liệu ở TiDB vẫn cần quyền đọc.

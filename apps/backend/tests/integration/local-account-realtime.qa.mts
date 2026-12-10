@@ -231,9 +231,41 @@ async function main() {
   await request(resourcePath, 404, bob);
   console.log('PASS V2 resource publish, registration review, owner-only cancellation and public visibility');
 
-  await request('/auth/logout', 204, { body: {}, cookie: alice.cookie, token: alice.token });
-  await request('/auth/me', 401, alice);
-  console.log('PASS logout invalidates the USER session');
+  const categories = await request('/post-categories', 200);
+  const categoryId = categories.data.items[0]?.id;
+  assert.ok(categoryId);
+  const post = await request('/posts', 201, {
+    token: alice.token, body: { categoryId, title: 'Local QA feed', content: 'Local acceptance fixture' },
+  });
+  const postPath = `/posts/${post.data.id}`;
+  const ownPostPath = `/me${postPath}`;
+  await request(postPath, 200, bob);
+  await request(ownPostPath, 404, { token: bob.token, method: 'PATCH', body: { title: 'Unauthorized edit' } });
+  await request(ownPostPath, 404, { token: bob.token, method: 'DELETE' });
+  const edited = await request(ownPostPath, 200, {
+    token: alice.token, method: 'PATCH', body: { title: 'Local QA feed updated' },
+  });
+  assert.equal(edited.data.title, 'Local QA feed updated');
+  const comment = await request(postPath + '/comments', 201, {
+    token: bob.token, body: { content: 'Local QA comment' },
+  });
+  const commentPath = `${postPath}/comments/${comment.data.id}`;
+  await request(commentPath, 404, { token: alice.token, method: 'PATCH', body: { content: 'Unauthorized edit' } });
+  await request(commentPath, 204, { token: bob.token, method: 'DELETE' });
+  await request(ownPostPath, 204, { token: alice.token, method: 'DELETE' });
+  await request(postPath, 404, bob);
+  console.log('PASS feed publication, cross-account ownership, comment and post removal');
+
+  const refresh = await request('/auth/refresh', 200, { body: {}, cookie: alice.cookie });
+  const refreshedCookie = refresh.headers.get('set-cookie');
+  assert.ok(refreshedCookie?.includes('HttpOnly'));
+  const nextCookie = refreshedCookie.split(';')[0];
+  assert.ok(nextCookie && nextCookie !== alice.cookie, 'Refresh must rotate the session cookie');
+  assert.ok(typeof refresh.data.accessToken === 'string');
+  await request('/auth/me', 200, { token: refresh.data.accessToken });
+  await request('/auth/logout', 204, { body: {}, cookie: nextCookie, token: refresh.data.accessToken });
+  await request('/auth/me', 401, { token: refresh.data.accessToken });
+  console.log('PASS refresh rotates the HttpOnly cookie and logout invalidates the refreshed session');
 }
 
 async function cleanup() {
@@ -250,6 +282,7 @@ async function cleanup() {
     db.user_profiles.updateMany({ where: { user_id: accounts }, data: { profile_visibility: 'PRIVATE' } }),
   ]);
   await db.$transaction(async tx => {
+    await tx.posts.updateMany({ where: { author_id: accounts, deleted_at: null }, data: { deleted_at: now } });
     const aid = { requester_id: accounts, title: 'Local QA · Test item' };
     const resources = { donor_id: accounts, name: 'Local QA · Test item' };
     await tx.support_pledges.updateMany({

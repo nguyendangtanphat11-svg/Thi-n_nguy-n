@@ -19,3 +19,14 @@ Mỗi dòng đại diện một giai đoạn, với điều kiện đóng trong 
 | PROD-12 | Test toàn hệ thống | IN PROGRESS | 34/34 test Node, QA API có xác thực, browser E2E USER trên Local và 24/24 trang/viewport ở chế độ khách. Còn browser E2E có xác thực trên Production và ma trận vai trò. |
 | PROD-13 | Deployment | IN PROGRESS | PRODUCTION VERIFIED cho SHA `bcc4cb5` và `b31e7ac`, health, TiDB và API công khai. Chưa chạy nghiệm thu có xác thực trên Production. |
 | PROD-14 | Tài liệu | HOÀN THÀNH | Đã lưu tám tài liệu nghiệm thu, bằng chứng kiểm thử và các blocker còn lại. |
+
+
+## Tiêu chí có bằng chứng bổ sung sau e81b11f
+
+| Task | Triển khai chức năng | Rà mã | QA Local | QA Production | Rollout | Nghiệm thu còn lại |
+| --- | --- | --- | --- | --- | --- | --- |
+| PROD-02-03 Xoay refresh cookie | Luồng hiện có | Controller phiên | TEST PASS cho xoay cookie HttpOnly, đọc phiên và đăng xuất | Chờ QA xác minh email | Hành vi giữ nguyên | Kiểm thử USER và ADMIN Production |
+| PROD-04-01 Quyền sở hữu nội dung | Luồng hiện có | Route và chính sách chủ sở hữu | TEST PASS cho đăng, đọc, sửa, xóa và quyền giữa hai tài khoản | Chờ QA xác minh email | Hành vi giữ nguyên | Like, chia sẻ, media và CRUD Production |
+| PROD-07-02 Hiển thị chiến dịch | Điều kiện hiện có | Trạng thái và dấu xác minh | Hồi quy HTTP có fixture đủ điều kiện, thử nghiệm và hết hạn | HTTP 200, danh mục rỗng | Hành vi giữ nguyên | Dữ liệu thật đủ điều kiện và quyền đọc TiDB |
+| PROD-09-01 Media | Đọc công khai hiện có | Kiểm tra cấu hình quyền theo bucket | Chưa thêm ca upload | Ảnh trả 200 và MIME khớp | Hành vi giữ nguyên | Private media, upload, xóa object QA và video Range |
+| PROD-10-01 Maps và Nova | Route hiện có | Cờ địa điểm và route Nova | Giữ bằng chứng trước | Trang Maps 200, API địa điểm 404, Nova status 401 cho khách | Hành vi giữ nguyên | Kiểm tra cấu hình Maps và xác thực Nova |

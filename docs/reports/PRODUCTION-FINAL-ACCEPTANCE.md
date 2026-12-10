@@ -7,3 +7,8 @@
 Điều kiện còn lại gồm toàn bộ ma trận ADMIN và người dùng, kiểm thử ghi Production bằng dữ liệu QA cách ly, đối chiếu schema TiDB, xác minh các quyền và dữ liệu R2, cùng các luồng Google Maps/Nova theo cấu hình được cấp. Việc nghiệm thu của chủ hệ thống chưa được ghi nhận.
 
 Checkpoint để tiếp tục từ commit `b31e7ac`. Chạy bộ hồi quy `npm test` và QA Local qua lệnh opt-in ghi trong [báo cáo kiểm thử](PRODUCTION-TEST-REPORT.md). Các bước cần quyền hệ thống gồm lấy log triển khai, truy cập TiDB chỉ đọc, kiểm tra bucket R2 và cấp tài khoản QA Production bằng quy trình xác thực hiện có.
+
+
+## Checkpoint bổ sung sau e81b11f
+
+Giữ mốc lịch sử ở trên. Bằng chứng mới gồm refresh, sở hữu bài viết, CRUD bình luận trên Local, hồi quy hiển thị chiến dịch và đọc ảnh công khai Production. [Ma trận theo tiêu chí](WEB-ACCEPTANCE-CHECKLIST.md) tách riêng sáu loại tiến độ. Trạng thái toàn bộ vẫn chưa sẵn sàng nghiệm thu. Các blocker đã được kiểm tra lại bằng các nguồn quyền hiện có.

@@ -21,3 +21,8 @@ Mốc bàn giao là `5604bb5` ngày 10/12/2026. Local là chuẩn giao diện v�
 | PROD-14 | Báo cáo và bàn giao | Ghi chứng cứ từng hạng mục và cập nhật tiêu chí nghiệm thu |
 
 [Checklist](WEB-ACCEPTANCE-CHECKLIST.md) ghi trạng thái thực tế. [Báo cáo lỗi](PRODUCTION-DEFECT-REPORT.md) ghi lỗi cần xử lý tiếp. [Báo cáo Production ở mốc bàn giao](../PRODUCTION-STATUS.md) lưu bằng chứng của phiên trước.
+
+
+## Cách theo dõi từ e81b11f
+
+Theo dõi riêng triển khai chức năng, rà mã, kiểm thử Local, kiểm thử Production, rollout và nghiệm thu trong checklist. Các điều kiện đóng giai đoạn ở bảng trên tiếp tục áp dụng.

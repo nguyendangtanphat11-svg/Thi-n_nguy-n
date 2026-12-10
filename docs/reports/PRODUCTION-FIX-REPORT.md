@@ -8,3 +8,8 @@
 | PROD-12-01 | Kiểm tra khách ở mốc bàn giao chưa xác minh thao tác của USER và sự kiện gửi/nhận. | `apps/backend/tests/integration/local-account-realtime.qa.mts`. Tái sử dụng đăng ký, xác minh, phiên và socket của ứng dụng trong QA Local. | Kịch bản chạy opt-in và dọn các phiên, tài khoản cùng dữ liệu riêng do kịch bản tạo. | Bổ sung ma trận ADMIN, COORDINATOR, SPONSOR, VOLUNTEER và browser Production khi có quyền phù hợp. |
 
 [Kết quả kiểm thử](PRODUCTION-TEST-REPORT.md) · [Commit và rollout](PRODUCTION-DEPLOYMENT-REPORT.md)
+
+
+## Bổ sung sau e81b11f
+
+PROD-02-03, PROD-04-01 và PROD-07-02 bổ sung kiểm thử, không đổi hành vi ứng dụng. Tệp kiểm thử là `local-account-realtime.qa.mts` và `public-organization-directory.test.mts` trong `apps/backend/tests/integration/`. Kết quả và giới hạn theo môi trường nằm trong [báo cáo kiểm thử](PRODUCTION-TEST-REPORT.md).

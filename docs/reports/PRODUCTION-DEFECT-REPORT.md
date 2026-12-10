@@ -11,3 +11,10 @@
 | PROD-09-01 | Chưa xác minh bucket, upload, Range và riêng tư từng loại media. | BLOCKED. Cần quyền bucket và người dùng QA Production. |
 | PROD-10-01 | Các route địa điểm hiện giới hạn ở development. | BLOCKED cho rollout. Cần dữ liệu địa điểm đã xác minh và quyền kiểm tra cấu hình. |
 | PROD-12-02 | Chưa có browser E2E Production đa kích thước và đủ vai trò. | BLOCKED với các ca có xác thực. Phân biệt kết quả QA Local và smoke Production trong checklist. |
+
+
+## Kiểm tra lại quyền và dữ liệu sau e81b11f
+
+- PROD-02-02 cần hộp thư QA kiểm soát được và quy trình cấp ADMIN đã xác thực MFA. Các ca USER Production cũng cần xác minh email hợp lệ.
+- PROD-01-01 và PROD-07-02 cần kết nối TiDB chỉ đọc có quyền đọc metadata schema và trạng thái tổ chức/chiến dịch. MySQL Local không có chiến dịch ACTIVE để dùng làm bản ghi tham chiếu Production.
+- PROD-09-01 có bằng chứng ảnh công khai. Video Range, truy cập object, quyền upload/xóa và dữ liệu riêng vẫn chờ fixture và quyền thích hợp.

@@ -12,3 +12,10 @@
 | PROD-08 | Bắt tay công khai Render | Engine.IO qua polling và WebSocket trực tiếp | PRODUCTION VERIFIED cho tầng truyền tải. Chưa xác minh giao nhận với tài khoản Production. |
 
 Bộ QA chạy opt-in bằng `npm run test:qa:local -- --allow-test-data --confirm-local-development-db`. Cấu hình MFA giả lập chỉ tồn tại trong tiến trình QA Local và chặn HTTP ngoài loopback, để ca từ chối ADMIN chạy đến bước xác minh vai trò mà không gửi mail. Đã vô hiệu hóa 17 tài khoản Local có ID 258–274. Không còn phiên, tin nhắn, thông báo chưa đọc, bài tương trợ hoặc đăng ký QA đang hoạt động. Audit xác thực được giữ lại. Không tạo dữ liệu QA trong Production, gọi Nova AI hoặc thực hiện giao dịch tài chính.
+
+
+## Bổ sung sau e81b11f
+
+- QA Local tài khoản 275 và 276 đã kiểm tra tạo và đọc bài công khai, quyền sửa và xóa giữa hai tài khoản, tạo và xóa bình luận, xóa bài khỏi luồng công khai, xoay cookie HttpOnly, đọc phiên mới và đăng xuất. Kịch bản pass và xác minh hai tài khoản đã bị vô hiệu hóa, không còn phiên hiệu lực.
+- Fixture HTTP chỉ hiển thị chiến dịch ACTIVE có tổ chức được xác minh độc lập và dấu xuất bản Production còn hiệu lực. Hồ sơ thử nghiệm và xác minh hết hạn bị loại.
+- API ảnh bài viết Production trả 200, MIME khớp metadata và có dữ liệu ảnh. Mẫu 20 bài công khai không có video để kiểm tra Range. Trang Maps trả 200, hai API địa điểm trả 404 và Nova status trả 401 cho khách. Không gọi provider AI.
