@@ -1,4 +1,4 @@
-import {availableLocalModel} from './nova-local-auto.js';
+import {novaChatStatus,NOVA_LOCAL_SELECTIONS} from './nova-chat-selection.js';
 import {createNovaRuntime} from './providers/provider.runtime.js';
 import {NovaProviderError} from './providers/provider.types.js';
 import {NovaRoutingError} from './providers/provider.router.js';
@@ -18,10 +18,6 @@ import {readBearerToken} from '../auth/session-http.middleware.js';
 import {authenticateSession} from '../auth/session.service.js';
 
 
-const NOVA_LOCAL_SELECTIONS = [
-  'AUTO',
-  'OLLAMA'
-] as const;
 const body=z.strictObject({conversationId:mutualAidIdSchema.optional(),externalConsent:z.boolean().default(false),provider:z.enum(NOVA_LOCAL_SELECTIONS).default('AUTO'),messages:z.array(z.strictObject({
  role:z.enum(['user','assistant']),content:z.string().trim().min(1).max(12000),
 })).min(1).max(12).refine(rows=>rows.at(-1)?.role==='user' && rows.every(item=>item.role==='assistant'||item.content.length<=3000))});
@@ -44,28 +40,7 @@ export const novaChatRouter=createCommunityRouter(router=>{
   res.setHeader('Cache-Control','no-store');
   try{
    const runtime=createNovaRuntime();
-   const actual=process.env.NODE_ENV==='production'
-     ?null
-     :await availableLocalModel().catch(()=>null);
-
-   const providers=runtime.registry.list().map(item=>({
-     id:item.id,
-     model:item.id==='OLLAMA'?actual:item.model,
-     available:item.ready&&(item.id!=='OLLAMA'||Boolean(actual))
-   }));
-
-   res.json({
-     available:providers.some(item=>item.available),
-     history:novaHistoryEnabled(),
-     providers:[
-       {
-         id:'AUTO',
-         model:null,
-         available:providers.some(item=>item.available)
-       },
-       ...providers
-     ]
-   });
+   res.json(await novaChatStatus(runtime.registry.list(),novaHistoryEnabled()));
    }catch{
      res.json({
        available:false,

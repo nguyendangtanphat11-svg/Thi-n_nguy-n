@@ -30,3 +30,13 @@ Mỗi dòng đại diện một giai đoạn, với điều kiện đóng trong 
 | PROD-07-02 Hiển thị chiến dịch | Điều kiện hiện có | Trạng thái và dấu xác minh | Hồi quy HTTP có fixture đủ điều kiện, thử nghiệm và hết hạn | HTTP 200, danh mục rỗng | Hành vi giữ nguyên | Dữ liệu thật đủ điều kiện và quyền đọc TiDB |
 | PROD-09-01 Media | Đọc công khai hiện có | Kiểm tra cấu hình quyền theo bucket | Chưa thêm ca upload | Ảnh trả 200 và MIME khớp | Hành vi giữ nguyên | Private media, upload, xóa object QA và video Range |
 | PROD-10-01 Maps và Nova | Route hiện có | Cờ địa điểm và route Nova | Giữ bằng chứng trước | Trang Maps 200, API địa điểm 404, Nova status 401 cho khách | Hành vi giữ nguyên | Kiểm tra cấu hình Maps và xác thực Nova |
+
+## Tiến độ từ `86cecb4` · 11/12/2026
+
+| Hạng mục | Thay đổi đã kiểm thử | Nghiệm thu Production |
+| --- | --- | --- |
+| Maps | Route đọc theo cờ Production; hồi quy HTTP kiểm tra hồ sơ đủ điều kiện, thiếu chấp thuận và ẩn vị trí chính xác | Kiểm tra HTTP sau rollout. Cần địa điểm thực có quyền công bố để xác minh kết quả hiển thị |
+| Nova | AUTO dựa trên thứ tự provider; mock fallback và kiểm tra chấp thuận | Cần phiên QA đã xác minh để kiểm tra chat và lịch sử. Gọi provider thật cần quyền và cấu hình phù hợp |
+| Media | Local qua API cho avatar, cover, ảnh và MP4, quyền riêng tư, Range 206/416 và dọn fixture | Ảnh công khai có bằng chứng. Upload, video và xóa object QA cần tài khoản Production |
+| Auth, Admin, Messenger và các luồng thành viên | Giữ bằng chứng của các đợt Local trước | Cần hai tài khoản QA xác minh email, thêm ADMIN đã MFA cho chức năng quản trị |
+| Tổ chức, chiến dịch và TiDB | Hồi quy lọc hồ sơ đủ điều kiện có bằng chứng | Danh mục rỗng tại mốc bắt đầu. Cần đọc TiDB để xác định trạng thái hồ sơ và đối chiếu schema |

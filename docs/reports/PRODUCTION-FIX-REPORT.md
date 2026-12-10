@@ -13,3 +13,8 @@
 ## Bổ sung sau e81b11f
 
 PROD-02-03, PROD-04-01 và PROD-07-02 bổ sung kiểm thử, không đổi hành vi ứng dụng. Tệp kiểm thử là `local-account-realtime.qa.mts` và `public-organization-directory.test.mts` trong `apps/backend/tests/integration/`. Kết quả và giới hạn theo môi trường nằm trong [báo cáo kiểm thử](PRODUCTION-TEST-REPORT.md).
+
+## Bản sửa chức năng từ `86cecb4` · 11/12/2026
+
+- Maps dùng cờ đọc công khai Production cho danh mục, danh sách và chi tiết. Service kiểm tra tổ chức xác minh độc lập đang còn hiệu lực, chứng cứ kiểm duyệt và chấp thuận. Dữ liệu API dừng ở khu vực hành chính. Frontend dùng cờ ghi riêng để quyết định hiển thị nút đề xuất và báo cáo.
+- Nova lấy danh sách provider runtime và áp dụng `NOVA_PROVIDER_ORDER` khi tính khả dụng của AUTO. Trên Local, kiểm tra model Ollama đã cấu hình qua metadata loopback. Hồi quy bao gồm fallback provider giả lập và từ chối gọi provider ngoài khi thiếu chấp thuận.

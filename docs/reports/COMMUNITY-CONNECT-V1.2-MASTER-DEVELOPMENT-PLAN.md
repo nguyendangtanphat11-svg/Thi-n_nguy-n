@@ -26,3 +26,7 @@ Mốc bàn giao là `5604bb5` ngày 10/12/2026. Local là chuẩn giao diện v�
 ## Cách theo dõi từ e81b11f
 
 Theo dõi riêng triển khai chức năng, rà mã, kiểm thử Local, kiểm thử Production, rollout và nghiệm thu trong checklist. Các điều kiện đóng giai đoạn ở bảng trên tiếp tục áp dụng.
+
+### Tiến độ tiếp nối từ `86cecb4` · 11/12/2026
+
+Đợt này sửa hai hành vi. Maps đăng ký route đọc danh mục và địa điểm theo cờ đọc công khai hiện có của Production. Nova tính trạng thái AUTO theo tập provider mà router thực sự có thể chọn. Ghi nhận kết quả theo từng môi trường trong [checklist](WEB-ACCEPTANCE-CHECKLIST.md) và [báo cáo kiểm thử](PRODUCTION-TEST-REPORT.md). Các điều kiện nghiệm thu có xác thực và đối chiếu dữ liệu TiDB vẫn áp dụng.

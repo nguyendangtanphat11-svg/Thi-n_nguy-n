@@ -5,7 +5,7 @@ import {
  communityWriteMiddleware
 } from '../../middlewares/community-http.middleware.js';
 import {action} from '../organizations/organization.controller.js';
-import {locationCategoriesEnabled} from './location-foundation.service.js';
+import {locationCategoriesEnabled,publicLocationDirectoryEnabled} from './location-foundation.service.js';
 
 import {
  listPublicationQueue,
@@ -28,38 +28,22 @@ export function mountLocationPublication(
  router:Router
 ){
 
- if(!locationCategoriesEnabled())return;
+ if(locationCategoriesEnabled()){
+  router.get(
+   '/admin/locations/publication-queue',
+   noStore,
+   ...communityReadMiddleware('read','required'),
+   action(req=>listPublicationQueue(getCommunityActor(req),req.query),{query:true})
+  );
+  router.post(
+   '/admin/locations/:locationId/publish',
+   noStore,
+   ...communityWriteMiddleware('moderation','json'),
+   action(req=>publishVerifiedLocation(getCommunityActor(req),req.params.locationId,req.body))
+  );
+ }
 
- router.get(
-
-  '/admin/locations/publication-queue',
-
-  noStore,
-
-  ...communityReadMiddleware('read','required'),
-
-  action(req=>listPublicationQueue(
-   getCommunityActor(req),
-   req.query
-  ),{query:true})
-
- );
-
- router.post(
-
-  '/admin/locations/:locationId/publish',
-
-  noStore,
-
-  ...communityWriteMiddleware('moderation','json'),
-
-  action(req=>publishVerifiedLocation(
-   getCommunityActor(req),
-   req.params.locationId,
-   req.body
-  ))
-
- );
+ if(!publicLocationDirectoryEnabled())return;
 
  router.get(
 

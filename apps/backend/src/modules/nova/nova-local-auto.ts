@@ -101,6 +101,13 @@ export async function availableLocalModel(
   return null;
 }
 
+export async function isLocalModelAvailable(
+  model: string,
+  transport: typeof fetch = fetch
+): Promise<boolean> {
+  return (await probe(model, AbortSignal.timeout(3000), transport)) === 200;
+}
+
 type ChatInit = RequestInit & {
   signal:AbortSignal;
   body:string;

@@ -6,7 +6,7 @@ import type {Prisma} from '../../generated/prisma/client.js';
 import type {CommunityActor} from '../community/community.types.js';
 import {mutualAidIdSchema} from '../mutual-aid/validator.js';
 import {isCurrentVerification} from '../organizations/foundation.policy.js';
-import {locationCategoriesEnabled} from './location-foundation.service.js';
+import {locationCategoriesEnabled,publicLocationDirectoryEnabled} from './location-foundation.service.js';
 import {reviewTransaction} from './location-moderation.service.js';
 
 const pageSchema=z.strictObject({
@@ -90,7 +90,9 @@ const selection={
 
      reviewed_at:true,
 
-     expires_at:true
+     expires_at:true,
+
+     review_note:true
 
     }
 
@@ -274,6 +276,8 @@ async function eligibility(
   org.area_id!==row.area_id||
 
   !ov||
+
+  (process.env.NODE_ENV==='production'&&ov.review_note!=='PRODUCTION_INDEPENDENT_REVIEW')||
 
   ov.reviewed_by===null||
 
@@ -524,7 +528,7 @@ export function listPublicLocations(
  input:unknown
 ){
 
- enabled();
+ if(!publicLocationDirectoryEnabled())throw new CommunityError('NOT_FOUND');
 
  const q=publicQuerySchema.parse(input);
 
@@ -552,7 +556,7 @@ export function listPublicLocations(
      }),
 
      ...(q.q&&{
-      name:{contains:q.q}
+      name:{contains:q.q.replace(/[\\%_]/g,char=>'\\'+char)}
      }),
 
      ...(q.cursor&&{
@@ -594,7 +598,7 @@ export function listPublicLocations(
    };
 
   },
-  {isolationLevel:'Serializable'}
+  {isolationLevel:process.env.NODE_ENV==='production'?'RepeatableRead':'Serializable'}
  );
 
 }
@@ -603,7 +607,7 @@ export function getPublicLocation(
  rawId:unknown
 ){
 
- enabled();
+ if(!publicLocationDirectoryEnabled())throw new CommunityError('NOT_FOUND');
 
  const id=BigInt(
   mutualAidIdSchema.parse(rawId)
@@ -639,7 +643,7 @@ export function getPublicLocation(
    return item;
 
   },
-  {isolationLevel:'Serializable'}
+  {isolationLevel:process.env.NODE_ENV==='production'?'RepeatableRead':'Serializable'}
  );
 
 }

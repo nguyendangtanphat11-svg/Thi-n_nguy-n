@@ -12,3 +12,7 @@ Lịch sử rollout nội bộ phụ thuộc quyền dashboard. Xác minh công 
 ## Kiểm tra lại sau e81b11f
 
 Mốc bắt đầu khớp GitHub `main` và header Production. Thay đổi trong đợt bổ sung chỉ gồm test và tài liệu, không thay đổi bundle nghiệp vụ hay schema. SHA đang phục vụ được xác minh sau push.
+
+## Bản sửa từ `86cecb4` · 11/12/2026
+
+Render trực tiếp và health qua Vercel cùng trả SHA `86cecb4e5b68fb7a1621e6caf16a787def7abaa8` ở mốc bắt đầu. Bản sửa Maps và Nova đi qua pipeline GitHub `main` hiện có. Không có thay đổi biến môi trường, schema hay migration. Xác minh rollout bằng SHA và mã trạng thái trên [Render](https://community-connect-backend-pr57.onrender.com/api/health) và [Vercel](https://community-connect-roan.vercel.app/api/health), cùng các endpoint địa điểm và cờ availability. Log nội bộ và phiên bản schema TiDB cần quyền xem riêng.

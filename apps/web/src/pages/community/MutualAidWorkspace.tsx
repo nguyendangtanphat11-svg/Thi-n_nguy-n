@@ -48,7 +48,7 @@ import {AidContactButton,openDirectAidChat} from './AidContactButton';
 import {PublicAidMedia,AidCatalogCover} from './PublicAidMedia';
 
 type Kind='support'|'resource'|'volunteer'|'handover';
-type Flags=Record<Kind,boolean>&{supportDirectPublish?:boolean;aidReports?:boolean;publicOrganizations?:boolean;publicLocationCategories?:boolean;resourceMultiItem?:boolean};
+type Flags=Record<Kind,boolean>&{supportDirectPublish?:boolean;aidReports?:boolean;publicOrganizations?:boolean;publicLocationCategories?:boolean;locationCommunityWrite?:boolean;resourceMultiItem?:boolean};
 type Option={id:string;name:string};
 type Item={id:string;name:string;unit:string;needed:string;reserved:string;received:string;remaining:string};
 type ResourceLine={id:string;name:string;unit:string;quantity:string};
@@ -9522,10 +9522,10 @@ function MapLocationCategoriesV6({
 
   )}
 
-  <LocationSuggestionFormV6
+  {ctx.flags.locationCommunityWrite&&<LocationSuggestionFormV6
    ctx={ctx}
    categories={categories}
-  />
+  />}
 
   <div className="ccmap2-empty">
 
@@ -11774,7 +11774,7 @@ function CommunityMap({
 
    areaId={areaId}
 
-   canReport={!ctx.roles.includes('ADMIN')}
+   canReport={ctx.flags.locationCommunityWrite===true&&!ctx.roles.includes('ADMIN')}
 
    onChoose={choosePublicLocation}
 

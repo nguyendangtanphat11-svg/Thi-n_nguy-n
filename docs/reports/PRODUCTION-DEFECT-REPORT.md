@@ -18,3 +18,9 @@
 - PROD-02-02 cần hộp thư QA kiểm soát được và quy trình cấp ADMIN đã xác thực MFA. Các ca USER Production cũng cần xác minh email hợp lệ.
 - PROD-01-01 và PROD-07-02 cần kết nối TiDB chỉ đọc có quyền đọc metadata schema và trạng thái tổ chức/chiến dịch. MySQL Local không có chiến dịch ACTIVE để dùng làm bản ghi tham chiếu Production.
 - PROD-09-01 có bằng chứng ảnh công khai. Video Range, truy cập object, quyền upload/xóa và dữ liệu riêng vẫn chờ fixture và quyền thích hợp.
+
+## Xử lý bổ sung từ `86cecb4` · 11/12/2026
+
+- Maps trả 404 do route đọc bị buộc vào cờ Development. Đã sửa đăng ký route và thêm kiểm thử HTTP với dữ liệu đủ điều kiện, hồ sơ Local, thiếu chấp thuận và giới hạn độ chính xác vị trí.
+- Nova status có thể báo khả dụng khi `NOVA_PROVIDER_ORDER` loại hết provider đủ điều kiện. Đã sửa trạng thái AUTO và thêm hồi quy cho thứ tự, Ollama Local và fallback có chấp thuận.
+- Sự cố tiềm ẩn ở Messenger, Notifications, AI thực tế và đường ghi R2 Production vẫn cần tái hiện bằng tài khoản QA có xác minh và quyền sử dụng hợp lệ. Hiện có bằng chứng Local cho quyền sở hữu media, HTTP Range và thu hồi quyền đọc sau xóa.

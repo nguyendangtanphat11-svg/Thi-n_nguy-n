@@ -6,6 +6,11 @@ export function locationCategoriesEnabled():boolean{
 
 }
 
+export function publicLocationDirectoryEnabled(): boolean {
+ return locationCategoriesEnabled() ||
+  (process.env.NODE_ENV === 'production' && process.env.PROD_COMMUNITY_READ_ENABLED === 'true');
+}
+
 export async function listLocationCategories(){
 
  const rows=await getPrismaClient()

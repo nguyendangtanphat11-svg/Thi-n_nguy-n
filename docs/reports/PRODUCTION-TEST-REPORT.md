@@ -19,3 +19,11 @@ Bộ QA chạy opt-in bằng `npm run test:qa:local -- --allow-test-data --confi
 - QA Local tài khoản 275 và 276 đã kiểm tra tạo và đọc bài công khai, quyền sửa và xóa giữa hai tài khoản, tạo và xóa bình luận, xóa bài khỏi luồng công khai, xoay cookie HttpOnly, đọc phiên mới và đăng xuất. Kịch bản pass và xác minh hai tài khoản đã bị vô hiệu hóa, không còn phiên hiệu lực.
 - Fixture HTTP chỉ hiển thị chiến dịch ACTIVE có tổ chức được xác minh độc lập và dấu xuất bản Production còn hiệu lực. Hồ sơ thử nghiệm và xác minh hết hạn bị loại.
 - API ảnh bài viết Production trả 200, MIME khớp metadata và có dữ liệu ảnh. Mẫu 20 bài công khai không có video để kiểm tra Range. Trang Maps trả 200, hai API địa điểm trả 404 và Nova status trả 401 cho khách. Không gọi provider AI.
+
+## Kết quả bổ sung từ `86cecb4` · 11/12/2026
+
+- `npm run typecheck`, `npm run build`, `npm test` (38/38) và `npm run db:validate` đạt.
+- Hồi quy HTTP Maps kiểm tra cờ công khai, danh mục, danh sách, chi tiết, giới hạn vị trí đến khu vực và loại hồ sơ thử nghiệm hoặc không có chấp thuận. Kiểm tra route ghi tắt trên Production.
+- Hồi quy Nova kiểm tra thứ tự có hiệu lực, metadata Ollama, chấp thuận trước khi gọi provider ngoài và fallback bằng provider giả lập. Không gọi cloud AI.
+- Hai tài khoản QA Local kiểm tra avatar PNG, cover JPEG, ảnh bài viết và video MP4. Xác minh quyền đọc profile riêng tư, MIME, Range 206, Range ngoài tệp 416 và quyền đọc sau xóa bài. Đã dọn media cùng tệp thử nghiệm, vô hiệu hóa hai tài khoản và kiểm tra phiên.
+- Phần có xác thực trên Production và việc đối chiếu bên trong bucket R2 còn chờ quyền. Bằng chứng Local được ghi riêng khỏi kết quả Production.

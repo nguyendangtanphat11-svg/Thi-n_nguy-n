@@ -6,6 +6,7 @@ import {mountLocationModeration} from '../modules/locations/location-moderation.
 import {mountLocationSuggestions} from '../modules/locations/location-suggestion.routes.js';
 import {
  locationCategoriesEnabled,
+ publicLocationDirectoryEnabled,
  listLocationCategories
 } from '../modules/locations/location-foundation.service.js';
 
@@ -25,7 +26,7 @@ export const mutualAidDirectoryRouter=createCommunityRouter(router=>{
  mountLocationPublication(router);
  mountLocationReports(router);
 
- if(locationCategoriesEnabled()){
+ if(publicLocationDirectoryEnabled()){
 
   router.get(
    '/location-categories',
@@ -49,7 +50,7 @@ export const mutualAidDirectoryRouter=createCommunityRouter(router=>{
       )
     );
   const resourceMultiItem=resource&&process.env.RESOURCE_MULTI_ITEM_ENABLED==='true'&&await resourceItemsTableExists(getPrismaClient());
-  return {support,publicLocationCategories:locationCategoriesEnabled(),wholePackageForNewPosts:process.env.MUTUAL_AID_WHOLE_PACKAGE_ENABLED==='true',resourceMultiItem,publicOrganizations:process.env.ORGANIZATION_PUBLIC_DIRECTORY_ENABLED==='true',aidReports:aidReportsEnabled(),supportDirectPublish:support&&directPublishEnabled(),
+  return {support,publicLocationCategories:publicLocationDirectoryEnabled(),locationCommunityWrite:locationCategoriesEnabled(),wholePackageForNewPosts:process.env.MUTUAL_AID_WHOLE_PACKAGE_ENABLED==='true',resourceMultiItem,publicOrganizations:process.env.ORGANIZATION_PUBLIC_DIRECTORY_ENABLED==='true',aidReports:aidReportsEnabled(),supportDirectPublish:support&&directPublishEnabled(),
    resource,
    volunteer:(process.env.NODE_ENV === 'production' ? volunteerProductionEnabled() : (developmentOrTest&&process.env.VOLUNTEER_MANAGEMENT_ENABLED==='true')),
    handover:developmentOrTest&&process.env.HANDOVER_MANAGEMENT_ENABLED==='true'};
