@@ -64,37 +64,6 @@ function current(row:Verification|undefined,now:Date){
  return isCurrentVerification(row?{status:row.status,reviewedAt:row.reviewed_at,expiresAt:row.expires_at}:null,now);
 }
 
-function directoryOrganizationCurrent(
-    row:Verification|undefined,
-    organizationId:bigint,
-    now:Date
-){
-    if(
-        process.env.NODE_ENV==='production' &&
-        process.env.PROD_DEMO_ORGANIZATION_ID===String(organizationId) &&
-        isLocalTest(row) &&
-        row
-    ){
-        return isCurrentVerification({
-            status:row.status,
-            reviewedAt:row.reviewed_at,
-            expiresAt:row.expires_at
-        },now);
-    }
-
-    return current(row,now);
-}
-
-function directoryOrganizationName(
-    name:string,
-    row:Verification|undefined
-){
-    return process.env.NODE_ENV==='production' &&
-        isLocalTest(row)
-        ? '[Thử nghiệm] '+name
-        : name;
-}
-
 const brandingSelect={
  status:true,
  visibility:true,
@@ -3404,12 +3373,12 @@ isOwn:row.donor_id===p.userId,
     where:{...organizationVisibility,...(areaId&&{area_id:BigInt(areaId)}),...(q&&{name:{contains:q.replace(/[\\%_]/g,char=>'\\'+char)}}),...(before!==undefined&&{id:{lt:before}})},
     select:organizationFields,orderBy:{id:'desc'},take
    }),
-   row=>directoryOrganizationCurrent(row.organization_verifications[0],row.id,now),
+   row=>current(row.organization_verifications[0],now),
    20
   );
   return {items:rows.map(row=>({
    id:String(row.id),
-   name:directoryOrganizationName(row.name,row.organization_verifications[0]),
+   name:row.name,
    isTest:isLocalTest(row.organization_verifications[0]),
    ...publicBranding(row,now),
    areaId:row.area_id?.toString()??null
@@ -3421,9 +3390,9 @@ isOwn:row.donor_id===p.userId,
    where:{id:organizationId,...organizationVisibility},
    select:organizationFields
   });
-  if(!row||!directoryOrganizationCurrent(
-      row.organization_verifications[0],row.id,now
-    ))throw new CommunityError('NOT_FOUND');
+  if(!row||!current(row.organization_verifications[0],now)){
+    throw new CommunityError('NOT_FOUND');
+  }
 
     const local=localCampaignPreview(req.socket.remoteAddress,req.hostname);
     const candidates=await visibleCampaign(now,local);
@@ -3437,9 +3406,7 @@ isOwn:row.donor_id===p.userId,
     );
     return {
       id:String(row.id),
-      name:directoryOrganizationName(
-        row.name,row.organization_verifications[0]
-      ),
+      name:row.name,
       description:isLocalTest(row.organization_verifications[0])?row.description:null,createdAt:row.created_at.toISOString(),isTest:isLocalTest(row.organization_verifications[0]),
       ...publicBranding(row,now),
       areaId:row.area_id?.toString()??null,

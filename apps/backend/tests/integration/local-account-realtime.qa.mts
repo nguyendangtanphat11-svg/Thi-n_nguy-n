@@ -1,0 +1,236 @@
+import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
+import { createServer } from 'node:http';
+import { once } from 'node:events';
+import { io as connect, type Socket } from 'socket.io-client';
+import { assertAuthTestEnvironment } from '../../src/scripts/auth-test.config.js';
+import { createAuthTestIdentity, createPendingTestAccount } from '../../src/scripts/auth-test.helpers.js';
+import { getPrismaClient, disconnectPrisma } from '../../src/config/prisma.js';
+import { getAllowedOrigins } from '../../src/config/allowed-origins.js';
+import { app } from '../../src/app.js';
+import { attachSocketServer } from '../../src/sockets/index.js';
+
+// Opt-in QA against loopback MySQL. The test never sends email.
+assertAuthTestEnvironment();
+// Satisfy the MFA config check so the request reaches the live role check.
+// The isolated QA process blocks the provider network calls before any send.
+Object.assign(process.env, {
+  ADMIN_MFA_ENABLED: 'true',
+  MFA_ACTIVE_KEY_ID: 'qa',
+  MFA_KEYS_JSON: JSON.stringify({ qa: randomBytes(32).toString('hex') }),
+  ADMIN_MFA_EMAIL: 'local-acceptance-qa@gmail.com',
+  EMAIL_PROVIDER: 'GMAIL_API',
+  GMAIL_CLIENT_ID: 'local-qa',
+  GMAIL_CLIENT_SECRET: 'local-qa',
+  GMAIL_REFRESH_TOKEN: 'local-qa',
+  GMAIL_SENDER_EMAIL: 'local-acceptance-qa@example.invalid',
+});
+const fetchLoopback = globalThis.fetch;
+globalThis.fetch = (input, init) => {
+  const url = new URL(input instanceof Request ? input.url : input);
+  if (url.protocol !== 'http:' || url.hostname !== '127.0.0.1') {
+    return Promise.reject(new Error('Network requests outside Local QA are disabled'));
+  }
+  return fetchLoopback(input, init);
+};
+const db = getPrismaClient();
+const ids: bigint[] = [];
+const sockets: Socket[] = [];
+const server = createServer(app);
+const realtime = attachSocketServer(server);
+const origin = [...getAllowedOrigins()].find(value => new URL(value).hostname === 'localhost'
+  || new URL(value).hostname === '127.0.0.1');
+assert.ok(origin, 'Local browser origin must be configured');
+
+function nextEvent(socket: Socket, event: string) {
+  return new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      socket.off(event, received);
+      reject(new Error(`Timed out waiting for ${event}`));
+    }, 12_000);
+    function received() {
+      clearTimeout(timer);
+      resolve();
+    }
+    socket.once(event, received);
+  });
+}
+
+async function main() {
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const address = server.address();
+  assert.ok(address && typeof address !== 'string');
+  const base = `http://127.0.0.1:${address.port}`;
+
+  async function request(path: string, expected: number, options: {
+    token?: string; body?: object; method?: string; cookie?: string;
+  } = {}) {
+    const headers = new Headers({ Origin: origin, 'X-CC-Auth': '1' });
+    if (options.token) headers.set('Authorization', `Bearer ${options.token}`);
+    if (options.cookie) headers.set('Cookie', options.cookie);
+    if (options.body) headers.set('Content-Type', 'application/json');
+    const response = await fetch(base + '/api/v1' + path, {
+      method: options.method ?? (options.body ? 'POST' : 'GET'),
+      headers,
+      body: options.body ? JSON.stringify(options.body) : undefined,
+      signal: AbortSignal.timeout(10_000),
+    });
+    const data = response.status === 204 ? null : await response.json();
+    assert.equal(response.status, expected, `${path} (${data?.error?.code ?? 'response'})`);
+    return { data, headers: response.headers };
+  }
+
+  async function account(label: string) {
+    const credentials = createAuthTestIdentity();
+    const fixture = await createPendingTestAccount(credentials, `QA ${label}`);
+    ids.push(fixture.userId);
+    console.log(`Created Local QA account ${fixture.userId}`);
+    await request('/auth/verify-email', 200, { body: { token: fixture.verification.token } });
+    const login = { ...credentials, platform: 'WEB', rememberMe: false };
+    const { data, headers } = await request('/auth/login', 200, { body: login });
+    assert.equal(data.user.id, String(fixture.userId));
+    assert.deepEqual(data.user.roles, ['USER']);
+    const cookie = headers.get('set-cookie');
+    assert.ok(cookie?.includes('HttpOnly'));
+    return { id: data.user.id as string, token: data.accessToken as string, cookie: cookie!.split(';')[0]!, login };
+  }
+
+  async function subscribe(path: string, token: string, transport: 'websocket' | 'polling', initialEvent?: string) {
+    const socket = connect(base + path, {
+      auth: { token },
+      transports: [transport],
+      reconnection: false,
+      autoConnect: false,
+      forceNew: true,
+    });
+    sockets.push(socket);
+    const ready = nextEvent(socket, 'connect');
+    const initialized = initialEvent ? nextEvent(socket, initialEvent) : Promise.resolve();
+    socket.connect();
+    await Promise.all([ready, initialized]);
+    assert.equal(socket.io.engine.transport.name, transport);
+    return socket;
+  }
+
+  const alice = await account('A');
+  const bob = await account('B');
+  console.log('PASS verify-email, USER login and HttpOnly sessions');
+
+  const admin = await request('/auth/mfa/login', 401, { body: alice.login });
+  assert.equal(admin.headers.has('set-cookie'), false);
+  await request('/admin/dashboard/overview', 403, alice);
+  await request('/admin/users/list', 403, alice);
+  console.log('PASS USER denied ADMIN login, dashboard and user directory');
+
+  for (const path of [
+    '/me/support/requests', '/me/support/pledges', '/me/resources',
+    '/me/resource-requests', '/me/volunteer-registrations',
+  ]) {
+    const { data } = await request(path, 200, alice);
+    assert.deepEqual(data.items, []);
+  }
+  console.log('PASS all five authenticated activity lists for a new USER');
+
+  await request('/me/profile', 200, {
+    token: bob.token, method: 'PATCH', body: { profileVisibility: 'PUBLIC' },
+  });
+  const notice = await subscribe('/notifications', bob.token, 'polling', 'notifications:changed');
+  const unread = await request('/me/notifications/unread-count', 200, bob);
+  const invite = { userId: bob.id, action: 'SEND', expectedVersion: null };
+  const pushed = nextEvent(notice, 'notifications:changed');
+  const [friendship] = await Promise.all([
+    request('/me/friendship-actions', 200, { token: alice.token, body: invite }), pushed,
+  ]);
+  const notifications = await request('/me/notifications', 200, bob);
+  const invitation = notifications.data.items.find((item: { type: string }) => item.type === 'FRIEND_REQUEST');
+  assert.ok(invitation);
+  const after = await request('/me/notifications/unread-count', 200, bob);
+  assert.notDeepEqual(after.data, unread.data);
+  await request(`/me/notifications/${invitation.id}/read`, 204, { method: 'PATCH', token: bob.token });
+  const read = await request('/me/notifications/unread-count', 200, bob);
+  assert.deepEqual(read.data, unread.data);
+  await request('/me/friendship-actions', 200, {
+    token: bob.token,
+    body: { userId: alice.id, action: 'ACCEPT', expectedVersion: friendship.data.version },
+  });
+  console.log('PASS friend acceptance and recipient notification over Socket.IO polling');
+
+  await subscribe('/messenger', alice.token, 'websocket');
+  const incoming = await subscribe('/messenger', bob.token, 'websocket');
+  const chat = await request('/messenger/conversations/direct', 201, {
+    token: alice.token, body: { userId: bob.id },
+  });
+  const conversationId = chat.data.conversation.conversationId;
+  assert.match(conversationId, /^[1-9]\d*$/);
+  const messages = `/messenger/conversations/${conversationId}/messages`;
+  const content = 'Private message from Local acceptance QA';
+  const changed = nextEvent(incoming, 'messenger:changed');
+  const [sent] = await Promise.all([
+    request(messages, 201, { token: alice.token, body: { content } }), changed,
+  ]);
+  const history = await request(messages, 200, bob);
+  assert.ok(history.data.items.some((item: { id: string; content: string }) =>
+    item.id === sent.data.id && item.content === content));
+  console.log('PASS recipient received Messenger event over WebSocket and read the sent message');
+
+  await request('/auth/logout', 204, { body: {}, cookie: alice.cookie, token: alice.token });
+  await request('/auth/me', 401, alice);
+  console.log('PASS logout invalidates the USER session');
+}
+
+async function cleanup() {
+  for (const socket of sockets) socket.disconnect();
+  await realtime.close();
+  if (!ids.length) return;
+  const accounts = { in: ids };
+  const now = new Date();
+  // Suspend first, so a later foreign key problem cannot leave a usable QA account.
+  await db.$transaction([
+    db.users.updateMany({ where: { id: accounts }, data: { status: 'SUSPENDED', deleted_at: now } }),
+    db.user_sessions.updateMany({ where: { user_id: accounts, revoked_at: null }, data: { revoked_at: now } }),
+    db.auth_tokens.updateMany({ where: { user_id: accounts, used_at: null, revoked_at: null }, data: { revoked_at: now } }),
+    db.user_profiles.updateMany({ where: { user_id: accounts }, data: { profile_visibility: 'PRIVATE' } }),
+  ]);
+  await db.$transaction(async tx => {
+    const pairs = await tx.direct_conversation_pairs.findMany({
+      where: { user_low_id: accounts, user_high_id: accounts },
+      select: { conversation_id: true },
+    });
+    if (pairs.length) {
+      const conversationIds = { in: pairs.map(pair => pair.conversation_id) };
+      await tx.messages.updateMany({
+        where: { conversation_id: conversationIds, sender_id: accounts },
+        data: { content: 'Local QA message removed', deleted_at: now },
+      });
+      await tx.conversation_members.updateMany({
+        where: { conversation_id: conversationIds, user_id: accounts },
+        data: { left_at: now },
+      });
+      await tx.conversations.updateMany({
+        where: { id: conversationIds, created_by: accounts },
+        data: { status: 'CLOSED' },
+      });
+    }
+    await tx.friendships.updateMany({
+      where: { user_low_id: accounts, user_high_id: accounts },
+      data: { status: 'REMOVED', responded_at: now },
+    });
+    await tx.notifications.updateMany({ where: { user_id: accounts, read_at: null }, data: { read_at: now } });
+  });
+  assert.equal(await db.user_sessions.count({ where: { user_id: accounts, revoked_at: null } }), 0);
+  console.log(`QA cleanup verified for disabled user IDs ${ids.join(', ')}. Authentication audit retained.`);
+}
+
+try {
+  await main();
+} catch (error) {
+  console.error(error instanceof Error ? error.message : 'Local QA failed');
+  process.exitCode = 1;
+} finally {
+  try {
+    await cleanup();
+  } finally {
+    await disconnectPrisma();
+  }
+}

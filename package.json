@@ -18,6 +18,8 @@
     "dev:backend": "npm run dev --workspace @community-connect/backend",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
+    "test": "node --import=tsx --test \"apps/backend/tests/**/*.test.*\" \"apps/web/tests/**/*.test.*\"",
+    "test:qa:local": "node --env-file=apps/backend/.env --import=tsx apps/backend/tests/integration/local-account-realtime.qa.mts",
     "start:backend": "npm run start --workspace @community-connect/backend",
     "preview:web": "npm run preview --workspace @community-connect/web",
     "db:check": "npm run db:check --workspace @community-connect/backend",

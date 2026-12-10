@@ -10,7 +10,7 @@ import { RouteErrorBoundary, routeModule } from './RouteErrorBoundary';
 import { unauthenticated, type AuthState } from './auth-state';
 import { matchRoute } from './match-route';
 import { registry } from './route-config';
-import { safeReturnTarget } from './return-target';
+import { postLoginTarget } from './return-target';
 import { navigate } from './use-location';
 import { AdminCenterLayout } from '../layouts/AdminCenterLayout';
 import { findOrganizationRoute } from '../features/organizations/organization-navigation';
@@ -62,8 +62,7 @@ const previews = import.meta.env.DEV ? {
 function ResumeSession({ admin }: { admin: boolean }) {
   useEffect(() => {
     if (location.pathname === '/login') {
-      const target = safeReturnTarget(history.state?.returnTo);
-      navigate(admin && !target.startsWith('/admin') ? '/admin' : target, true);
+      navigate(postLoginTarget(history.state?.returnTo, admin), true);
     }
   }, []);
   return <Loading />;

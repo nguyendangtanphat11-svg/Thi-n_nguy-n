@@ -10,3 +10,11 @@ export function safeReturnTarget(candidate: unknown): string {
     || route.id === 'forbidden' || route.id === 'notFound') return paths.home;
   return route.pathname;
 }
+
+export function postLoginTarget(candidate: unknown, admin: boolean): string {
+  const target = safeReturnTarget(candidate);
+  const route = matchRoute(target);
+  const adminRoute = route !== null && registry[route.id].policy === 'admin';
+  if (admin) return adminRoute ? target : paths.admin;
+  return adminRoute ? paths.home : target;
+}
