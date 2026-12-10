@@ -124,6 +124,17 @@ function publicImage(
    row.visibility==='PUBLIC'&&
    row.deleted_at===null;
 }
+
+function publicBranding(
+ row:Prisma.organizationsGetPayload<{select:typeof organizationFields}>,
+ now:Date
+){
+ const canRead=current(row.organization_verifications[0],now);
+ return {
+  hasLogo:canRead&&publicImage(row.media_files_organizations_logo_idTomedia_files),
+  hasCover:canRead&&publicImage(row.media_files_organizations_cover_idTomedia_files)
+ };
+}
 const campaignFields={
 
  description:true,
@@ -3396,11 +3407,13 @@ isOwn:row.donor_id===p.userId,
    row=>directoryOrganizationCurrent(row.organization_verifications[0],row.id,now),
    20
   );
-  return {items:rows
-   .map(row=>({id:String(row.id),name:directoryOrganizationName(row.name,row.organization_verifications[0]),isTest:isLocalTest(row.organization_verifications[0]),
-hasLogo:publicImage(row.media_files_organizations_logo_idTomedia_files),
-hasCover:publicImage(row.media_files_organizations_cover_idTomedia_files),
-areaId:row.area_id?.toString()??null}))};
+  return {items:rows.map(row=>({
+   id:String(row.id),
+   name:directoryOrganizationName(row.name,row.organization_verifications[0]),
+   isTest:isLocalTest(row.organization_verifications[0]),
+   ...publicBranding(row,now),
+   areaId:row.area_id?.toString()??null
+  }))};
  },{query:true}));
  router.get(root+'/:organizationId',...read,action(async req=>{
   const organizationId=id(req,'organizationId'),now=new Date();
@@ -3428,9 +3441,8 @@ areaId:row.area_id?.toString()??null}))};
         row.name,row.organization_verifications[0]
       ),
       description:isLocalTest(row.organization_verifications[0])?row.description:null,createdAt:row.created_at.toISOString(),isTest:isLocalTest(row.organization_verifications[0]),
-hasLogo:publicImage(row.media_files_organizations_logo_idTomedia_files),
-hasCover:publicImage(row.media_files_organizations_cover_idTomedia_files),
-areaId:row.area_id?.toString()??null,
+      ...publicBranding(row,now),
+      areaId:row.area_id?.toString()??null,
    campaigns:campaigns.map(campaign=>({...campaignDto(campaign),organizationName:row.name}))};
  }));
  router.get('/public/campaigns',...read,action(async req=>{
