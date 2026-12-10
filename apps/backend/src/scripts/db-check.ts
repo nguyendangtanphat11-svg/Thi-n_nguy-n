@@ -1,5 +1,5 @@
 
-import { existsSync, readFileSync } from 'node:fs';
+import { Prisma } from '../generated/prisma/client.js';
 
 import {
   DatabaseConfigurationError,
@@ -20,89 +20,12 @@ const expectedRoles = [
   'COORDINATOR',
 ];
 
-const sqlDirectory = new URL(
-  '../../../../database/',
-  import.meta.url,
-);
-
-const migrationNames = [
-  '002_stitch_schema_extension.sql',
-  '003_auth_refresh_token_history.sql',
-];
-
-// ==================================================
-// RESOLVE MIGRATION FILE
-// ==================================================
-
-function resolveMigrationFile(
-  migrationName: string,
-): URL {
-  const migrationFile = new URL(
-    `migrations/${migrationName}`,
-    sqlDirectory,
-  );
-
-  const schemaFile = new URL(
-    `schemas/${migrationName}`,
-    sqlDirectory,
-  );
-
-  if (existsSync(migrationFile)) {
-    return migrationFile;
-  }
-
-  if (existsSync(schemaFile)) {
-    return schemaFile;
-  }
-
-  throw new Error(
-    `Không tìm thấy file SQL: ${migrationName}`,
-  );
-}
-
-// ==================================================
-// READ EXPECTED DATABASE TABLES
-// ==================================================
-
-function readExpectedTables(): Set<string> {
-  const seedSchema = new URL(
-    'schemas/community_connect_full.sql',
-    sqlDirectory,
-  );
-
-  const sqlFiles = [
-    seedSchema,
-    ...migrationNames.map(resolveMigrationFile),
-    new URL('../docs/acceptance/phase-08/mfa/b04.1-migration.sql', sqlDirectory),
-  ];
-
-  const tables = sqlFiles.flatMap((file) => {
-    const source = readFileSync(file, 'utf8');
-
-    const matches = [
-      ...source.matchAll(
-        /^\s*CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?\x60?([\w]+)\x60?\s*\(/gim,
-      ),
-    ];
-
-    if (!matches.length) {
-      throw new Error(
-        'Missing DDL table definitions',
-      );
-    }
-
-    return matches.map((match) => match[1]!);
-  });
-
-  return new Set(tables);
-}
-
 // ==================================================
 // CHECK DATABASE
 // ==================================================
 
 async function checkDatabase(): Promise<void> {
-  const expectedTables = readExpectedTables();
+  const expectedTables = new Set<string>(Object.values(Prisma.ModelName));
   const prisma = getPrismaClient();
 
   // Kiểm tra MySQL và database hiện tại
@@ -244,7 +167,7 @@ try {
   console.error(
     error instanceof DatabaseConfigurationError
       ? error.message
-      : 'Kiểm tra database thất bại. Kiểm tra kết nối, quyền SELECT và các tệp SQL tham chiếu.',
+      : 'Kiểm tra database thất bại. Kiểm tra kết nối, quyền SELECT.',
   );
 
   process.exitCode = 1;

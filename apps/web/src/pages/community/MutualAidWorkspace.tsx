@@ -34,7 +34,7 @@ import {Modal} from '../../components/ui/Modal';
 import {NationalAidMap} from './InteractiveAidMap';
 import {useEffect,useId,useRef,useState,type ReactNode} from 'react';
 import {request,isId} from '../../features/community/workspace-api';
-import {isApiError,getApiErrorMessage} from '../../services/api-error';
+import {ApiError,isApiError,getApiErrorMessage} from '../../services/api-error';
 import {WorkspaceFrame} from '../../features/community/WorkspaceFrame';
 import type {AuthState} from '../../routes/auth-state';
 import type {RouteMatch} from '../../routes/match-route';
@@ -97,6 +97,30 @@ function asPage(raw:unknown):Page{
     !(raw.nextCursor===null||isId(raw.nextCursor))||!raw.items.every(x=>x&&isId(x.id)))throw new Error('Phản hồi danh sách không hợp lệ.');
  return {items:raw.items,nextCursor:raw.nextCursor};
 }
+async function readAid(path:string,scope:string|null,signal:AbortSignal){
+ const controller=new AbortController();
+ let timer:ReturnType<typeof setTimeout>|undefined;
+ const timeout=new Promise<never>((_,reject)=>{
+  timer=setTimeout(()=>{
+   reject(new ApiError({
+    status:null,
+    code:'AID_READ_TIMEOUT',
+    message:'Tải dữ liệu quá thời gian chờ. Vui lòng thử lại.'
+   }));
+   controller.abort();
+  },15000);
+ });
+ try{
+  return await Promise.race([
+   request(path,scope,'GET',undefined,
+    AbortSignal.any([signal,controller.signal])),
+   timeout
+  ]);
+ }finally{
+  clearTimeout(timer);
+ }
+}
+
 function useRead<T>(
  scope:string|null,
  path:string|null,
@@ -136,13 +160,7 @@ function useRead<T>(
 
    try{
 
-    const data=await request(
-     currentPath,
-     scope,
-     'GET',
-     undefined,
-     ctrl.signal
-    );
+    const data=await readAid(currentPath,scope,ctrl.signal);
 
     if(!ctrl.signal.aborted){
      set({key,data:data as T});
@@ -6078,9 +6096,9 @@ const tabDefs=[
  {id:'reviewResource',label:'Xét duyệt vật phẩm',kind:'resource',path:'/resources/review/queue',permission:'community.moderate'},
 ] as const;
 
+const personalActivityTabs=tabDefs.filter(tab=>!('permission' in tab));
+
 type ActivitySummaryV6={
- id:string;
- label:string;
  total:number;
  pending:number;
  completed:number;
@@ -6142,7 +6160,7 @@ function ActivitiesDashboard({
 
  const [state,setState]=useState<{
   key:string;
-  groups:ActivitySummaryV6[];
+  groups:Partial<Record<string,ActivitySummaryV6>>;
  }|null>(null);
 
  useEffect(()=>{
@@ -6151,15 +6169,7 @@ function ActivitiesDashboard({
 
   const controller=new AbortController();
 
-  async function load(){
-
-   const groups:ActivitySummaryV6[]=[];
-
-   for(const tab of tabDefs){
-
-    if(controller.signal.aborted)return;
-
-    if('permission' in tab)continue;
+  async function load(tab:(typeof personalActivityTabs)[number]){
 
     const enabled=tab.kind==='support'
      ?supportEnabled
@@ -6168,8 +6178,6 @@ function ActivitiesDashboard({
       :volunteerEnabled;
 
     const group:ActivitySummaryV6={
-     id:tab.id,
-     label:tab.label,
      total:0,
      pending:0,
      completed:0,
@@ -6180,8 +6188,7 @@ function ActivitiesDashboard({
     if(!enabled){
 
      group.disabled=true;
-     groups.push(group);
-     continue;
+     return group;
     }
 
     const seen=new Set<string>();
@@ -6201,11 +6208,9 @@ function ActivitiesDashboard({
        ...(cursor&&{cursor})
       });
 
-      const response=await request(
+      const response=await readAid(
        tab.path+'?'+query.toString(),
        scope,
-       'GET',
-       undefined,
        controller.signal
       );
 
@@ -6238,7 +6243,7 @@ function ActivitiesDashboard({
       if(!page.nextCursor)break;
 
       if(cursors.has(page.nextCursor)){
-       throw new Error('Phan trang khong hop le.');
+       throw new Error('Phân trang không hợp lệ.');
       }
 
       cursors.add(page.nextCursor);
@@ -6253,15 +6258,18 @@ function ActivitiesDashboard({
      group.error=getApiErrorMessage(error);
     }
 
-    groups.push(group);
-   }
-
-   if(!controller.signal.aborted){
-    setState({key,groups});
-   }
+    return group;
   }
 
-  void load();
+  for(const tab of personalActivityTabs){
+   void load(tab).then(group=>{
+    if(!group||controller.signal.aborted)return;
+    setState(previous=>({
+     key,
+     groups:{...(previous?.key===key?previous.groups:{}),[tab.id]:group}
+    }));
+   });
+  }
 
   return ()=>controller.abort();
 
@@ -6272,17 +6280,16 @@ function ActivitiesDashboard({
   volunteerEnabled
  ]);
 
- const groups=state?.key===key
-  ?state.groups
-  :null;
-
- const available=groups?.filter(
+ const groups=state?.key===key?state.groups:{};
+ const loaded=Object.values(groups).filter(group=>group!==undefined);
+ const loading=scope!==null&&loaded.length<personalActivityTabs.length;
+ const available=loaded.filter(
   group=>!group.disabled&&!group.error
- )??[];
+ );
 
- const incomplete=groups?.some(
+ const incomplete=loading||loaded.some(
   group=>group.more||!!group.error||group.disabled
- )??false;
+ );
 
  const totals=available.reduce(
   (result,group)=>({
@@ -6332,7 +6339,7 @@ function ActivitiesDashboard({
     <button
      type="button"
      className="ccw-button ccw-outline"
-     disabled={!scope}
+     disabled={!scope||loading}
      onClick={()=>setRefreshVersion(v=>v+1)}
     >
      Làm mới
@@ -6342,7 +6349,7 @@ function ActivitiesDashboard({
 
    {!scope?
     <p>Đăng nhập để xem hoạt động cá nhân.</p>
-   :!groups?
+   :loading&&!available.length?
     <p role="status">Đang tải thống kê...</p>
    :!available.length?
     <p role="status">
@@ -6380,20 +6387,23 @@ function ActivitiesDashboard({
 
    <h3>Phân loại hoạt động</h3>
 
-   {groups?.map(group=>
-    <div key={group.id} className="ccav6-group">
+   {scope&&personalActivityTabs.map(tab=>{
+    const group=groups[tab.id];
+    return <div key={tab.id} className="ccav6-group">
 
      <button
       type="button"
       className="ccav6-group-button"
-      disabled={group.disabled}
-      onClick={()=>onSelect(group.id)}
+      disabled={group?.disabled}
+      onClick={()=>onSelect(tab.id)}
      >
 
-      <span>{group.label}</span>
+      <span>{tab.label}</span>
 
       <strong>
-       {group.disabled
+       {!group
+        ?'Đang tải...'
+        :group.disabled
         ?'Chưa khả dụng'
         :group.error
          ?'Chưa tải được'
@@ -6403,10 +6413,10 @@ function ActivitiesDashboard({
 
      </button>
 
-     {group.error&&
+     {group?.error&&
       <small role="alert">{group.error}</small>}
 
-     {!group.error&&!group.disabled&&
+     {group&&!group.error&&!group.disabled&&
       <div className="ccav6-group-track">
 
        <span style={{
@@ -6417,17 +6427,14 @@ function ActivitiesDashboard({
 
       </div>}
 
-    </div>
-   )}
-
-   {!groups&&
-    <small>Đang kiểm tra các danh mục...</small>}
+    </div>;
+   })}
 
   </section>
 
   <section className="ccav6-shortcuts">
 
-   {tabDefs.filter(t=>!('permission' in t)).map(tab=>
+   {personalActivityTabs.map(tab=>
     <button
      key={tab.id}
      type="button"
@@ -7454,9 +7461,13 @@ function Activities({ctx}:{ctx:Context}){
   ...(activeStatus&&{status:activeStatus}),
   ...(cursor&&{cursor})
  });
+ const tabId:string=tab.id;
+ const openRecord=id&&(['support','resource','reviewSupport','reviewResource'].includes(tabId));
+ const detailPath=id&&['pledges','receiving','reviewPledges'].includes(tabId)?
+  (tabId==='receiving'?'/resource-requests/':'/support/pledges/')+id:null;
  const result=useRead<unknown>(
   ctx.scope,
-  !overview&&ctx.flags[tab.kind]
+  !overview&&!openRecord&&!detailPath&&ctx.flags[tab.kind]
    ?tab.path+'?'+activityQuery.toString()
    :null,
   revision
@@ -7464,9 +7475,6 @@ function Activities({ctx}:{ctx:Context}){
  let page:Page|undefined,readError=result.error;
  try{if(result.data)page=asPage(result.data);}catch(e){readError=getApiErrorMessage(e);}
  const review=tab.id==='reviewSupport'||tab.id==='reviewResource'||tab.id==='reviewPledges';
- const tabId:string=tab.id;
- const detailPath=id&&['pledges','receiving','reviewPledges'].includes(tabId)?
-  (tabId==='receiving'?'/resource-requests/':'/support/pledges/')+id:null;
  const extra=useRead<Row>(ctx.scope,!overview&&ctx.flags[tab.kind]?detailPath:null,revision);
  async function change(path:string,decision?:string){
   if(!ctx.scope||busy||!window.confirm('Xác nhận thao tác này?'))return;
@@ -7494,7 +7502,6 @@ function Activities({ctx}:{ctx:Context}){
   setOverview(true);
   resetActivityNavigation();
  }
- const openRecord=id&&(['support','resource','reviewSupport','reviewResource'].includes(tabId));
  const ownRegistration=tabId==='pledges'||tabId==='receiving';
 
  const receiptOptions=[

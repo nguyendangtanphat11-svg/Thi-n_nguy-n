@@ -426,6 +426,23 @@ function visibleVerification(
 const directoryQuery=z.strictObject({q:z.string().trim().max(100).optional(),areaId:mutualAidIdSchema.optional()});
 const organizationVisibility={status:'APPROVED',administrative_areas:{is_active:true}};
 
+async function takeVisibleDirectoryRows<T extends {id:bigint}>(
+ load:(before:bigint|undefined,take:number)=>Promise<T[]>,
+ isVisible:(row:T)=>boolean,
+ limit:number
+):Promise<T[]>{
+ const batchSize=60;
+ const visible:T[]=[];
+ let before:bigint|undefined;
+ do{
+  const rows=await load(before,batchSize);
+  visible.push(...rows.filter(isVisible));
+  if(visible.length>=limit||rows.length<batchSize)break;
+  before=rows.at(-1)?.id;
+ }while(before!==undefined);
+ return visible.slice(0,limit);
+}
+
 async function loadPublicBranding(
  organizationId:bigint,
  slot:'logo'|'cover'
@@ -3371,11 +3388,15 @@ isOwn:row.donor_id===p.userId,
 
  router.get(root,...read,action(async req=>{
   const {q,areaId}=directoryQuery.parse(req.query),now=new Date();
-  const rows=await getPrismaClient().organizations.findMany({
-   where:{...organizationVisibility,...(areaId&&{area_id:BigInt(areaId)}),...(q&&{name:{contains:q.replace(/[\\%_]/g,char=>'\\'+char)}})},
-   select:organizationFields,orderBy:{id:'desc'},take:60,
-  });
-  return {items:rows.filter(row=>directoryOrganizationCurrent(row.organization_verifications[0],row.id,now)).slice(0,20)
+  const rows=await takeVisibleDirectoryRows(
+   (before,take)=>getPrismaClient().organizations.findMany({
+    where:{...organizationVisibility,...(areaId&&{area_id:BigInt(areaId)}),...(q&&{name:{contains:q.replace(/[\\%_]/g,char=>'\\'+char)}}),...(before!==undefined&&{id:{lt:before}})},
+    select:organizationFields,orderBy:{id:'desc'},take
+   }),
+   row=>directoryOrganizationCurrent(row.organization_verifications[0],row.id,now),
+   20
+  );
+  return {items:rows
    .map(row=>({id:String(row.id),name:directoryOrganizationName(row.name,row.organization_verifications[0]),isTest:isLocalTest(row.organization_verifications[0]),
 hasLogo:publicImage(row.media_files_organizations_logo_idTomedia_files),
 hasCover:publicImage(row.media_files_organizations_cover_idTomedia_files),
@@ -3383,12 +3404,24 @@ areaId:row.area_id?.toString()??null}))};
  },{query:true}));
  router.get(root+'/:organizationId',...read,action(async req=>{
   const organizationId=id(req,'organizationId'),now=new Date();
-  const row=await getPrismaClient().organizations.findFirst({where:{id:organizationId,...organizationVisibility},
-   select:{...organizationFields,campaigns:{where:await visibleCampaign(now,localCampaignPreview(req.socket.remoteAddress,req.hostname)),select:campaignFields,orderBy:{id:'desc'},take:30}}});
+  const row=await getPrismaClient().organizations.findFirst({
+   where:{id:organizationId,...organizationVisibility},
+   select:organizationFields
+  });
   if(!row||!directoryOrganizationCurrent(
       row.organization_verifications[0],row.id,now
     ))throw new CommunityError('NOT_FOUND');
 
+    const local=localCampaignPreview(req.socket.remoteAddress,req.hostname);
+    const candidates=await visibleCampaign(now,local);
+    const campaigns=await takeVisibleDirectoryRows(
+      (before,take)=>getPrismaClient().campaigns.findMany({
+        where:{...candidates,organization_id:row.id,area_id:row.area_id,...(before!==undefined&&{id:{lt:before}})},
+        select:campaignFields,orderBy:{id:'desc'},take
+      }),
+      campaign=>visibleVerification(campaign,now,row.organization_verifications[0],local),
+      30
+    );
     return {
       id:String(row.id),
       name:directoryOrganizationName(
@@ -3398,16 +3431,21 @@ areaId:row.area_id?.toString()??null}))};
 hasLogo:publicImage(row.media_files_organizations_logo_idTomedia_files),
 hasCover:publicImage(row.media_files_organizations_cover_idTomedia_files),
 areaId:row.area_id?.toString()??null,
-   campaigns:row.campaigns.filter(campaign=>campaign.area_id===row.area_id&&visibleVerification(campaign,now,row.organization_verifications[0],localCampaignPreview(req.socket.remoteAddress,req.hostname))).map(campaign=>({...campaignDto(campaign),organizationName:row.name}))};
+   campaigns:campaigns.map(campaign=>({...campaignDto(campaign),organizationName:row.name}))};
  }));
  router.get('/public/campaigns',...read,action(async req=>{
   const {q,areaId}=directoryQuery.parse(req.query),now=new Date();
-  const rows=await getPrismaClient().campaigns.findMany({
-   where:{...await visibleCampaign(now,localCampaignPreview(req.socket.remoteAddress,req.hostname)),organizations:organizationVisibility,...(areaId&&{area_id:BigInt(areaId)}),...(q&&{title:{contains:q.replace(/[\\%_]/g,char=>'\\'+char)}})},
-   select:{...campaignFields,organizations:{select:{name:true,area_id:true,organization_verifications:latest}}},orderBy:{id:'desc'},take:60,
-  });
-  return {items:rows.filter(row=>row.area_id===row.organizations.area_id&&current(row.organizations.organization_verifications[0],now)&&visibleVerification(row,now,row.organizations.organization_verifications[0],localCampaignPreview(req.socket.remoteAddress,req.hostname)))
-   .slice(0,20).map(row=>({...campaignDto(row),organizationName:row.organizations.name}))};
+  const local=localCampaignPreview(req.socket.remoteAddress,req.hostname);
+  const candidates=await visibleCampaign(now,local);
+  const rows=await takeVisibleDirectoryRows(
+   (before,take)=>getPrismaClient().campaigns.findMany({
+    where:{...candidates,organizations:organizationVisibility,...(areaId&&{area_id:BigInt(areaId)}),...(q&&{title:{contains:q.replace(/[\\%_]/g,char=>'\\'+char)}}),...(before!==undefined&&{id:{lt:before}})},
+    select:{...campaignFields,organizations:{select:{name:true,area_id:true,organization_verifications:latest}}},orderBy:{id:'desc'},take
+   }),
+   row=>row.area_id===row.organizations.area_id&&current(row.organizations.organization_verifications[0],now)&&visibleVerification(row,now,row.organizations.organization_verifications[0],local),
+   20
+  );
+  return {items:rows.map(row=>({...campaignDto(row),organizationName:row.organizations.name}))};
  },{query:true}));
 
  router.get(

@@ -5,6 +5,10 @@ import { checkDatabaseConnection } from '../config/database.js';
 export const healthRouter = Router();
 
 healthRouter.get('/health', (_request, response) => {
+  const revision = process.env.RENDER_GIT_COMMIT;
+  if (revision && /^[a-f0-9]{40}$/i.test(revision)) {
+    response.set('X-Deployment-Commit', revision);
+  }
   const health: HealthResponse = {
     status: 'ok',
     service: 'community-connect-backend',
