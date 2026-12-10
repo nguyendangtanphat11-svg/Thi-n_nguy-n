@@ -5,7 +5,7 @@ import { writeSupportPublication } from "./repository.js";
 // PROD-02.9A
 import { readSupport } from "./repository.js";
 
-import {aidV2PublicationEnabled}
+import {aidV2PublicationEnabled,requireRuntimeAidV2}
   from '../mutual-aid/aid-workflow-v2.guard.js';
 
 
@@ -249,17 +249,37 @@ export function withdrawPublishedRequest(
   if(!directPublishEnabled())
     throw new CommunityError('NOT_FOUND');
 
-  return writeSupport(actor,async(tx,user)=>{
+  return writeSupportPublication(actor,async(tx,user)=>{
 
     await tx.$queryRaw`SELECT id FROM support_requests
       WHERE id=${id} FOR UPDATE`;
 
-    await assertLegacyAidV1(tx,'SUPPORT',id);
     const row=await getRequest(tx,id);
 
     assertOwner(user.userId,row.requester_id);
     assertStatus(row.status,['APPROVED']);
 
+    if(row.workflow_version===2){
+      await requireRuntimeAidV2(tx);
+      const registration=await tx.support_pledges.findFirst({
+        where:{support_request_id:id,status:{notIn:['REJECTED','CANCELLED']}},
+        select:{id:true}
+      });
+      const progress=await tx.support_request_items.findFirst({
+        where:{support_request_id:id,OR:[{quantity_reserved:{gt:0}},{quantity_received:{gt:0}}]},
+        select:{id:true}
+      });
+      if(registration||progress)throw new CommunityError('CONFLICT');
+      const withdrawn=await tx.support_requests.updateMany({
+        where:{id,requester_id:user.userId,status:'APPROVED',workflow_version:2},
+        data:{status:'CANCELLED',updated_at:new Date()}
+      });
+      if(withdrawn.count!==1)throw new CommunityError('CONFLICT');
+      await audit(tx,user.userId,id,'CANCELLED');
+      return {id:String(id),status:'CANCELLED'};
+    }
+
+    await assertLegacyAidV1(tx,'SUPPORT',id);
     const whole=await isWholePackage(
       tx,'SUPPORT_REQUEST',id
     );

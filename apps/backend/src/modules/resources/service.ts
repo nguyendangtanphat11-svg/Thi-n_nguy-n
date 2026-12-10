@@ -5,7 +5,7 @@ import { writeResourcePublication } from "./repository.js";
 // PROD-02.9A
 import { readResource } from "./repository.js";
 
-import {aidV2PublicationEnabled}
+import {aidV2PublicationEnabled,requireRuntimeAidV2}
   from '../mutual-aid/aid-workflow-v2.guard.js';
 
 
@@ -306,14 +306,26 @@ export function publishResource(actor:CommunityActor,id:bigint){
 export function change(actor:CommunityActor,id:bigint,input?:unknown){
   const review=input===undefined?null:v.listingReviewBody.parse(input);
   const action=review?.decision??'CANCELLED';
-  return transaction(actor,async(tx,u)=>{
-    await assertLegacyAidV1(tx,'RESOURCE',id);
+  const write=action==='CANCELLED'?writeResourcePublication:transaction;
+  return write(actor,async(tx,u)=>{
+    if(action==='CANCELLED'){
+      await tx.$queryRaw`SELECT id FROM donation_resources WHERE id=${id} FOR UPDATE`;
+    }
     const r=await resource(tx,id);
     if(action==='CANCELLED'){
       owner(u.userId,r.donor_id);
+      if(r.workflow_version===2)await requireRuntimeAidV2(tx);
+      else await assertLegacyAidV1(tx,'RESOURCE',id);
       if(!['PENDING','AVAILABLE'].includes(r.status)||!r.quantity_reserved.isZero()||!r.quantity_delivered.isZero()||
-        await tx.resource_requests.findFirst({where:{resource_id:id,status:{in:['PENDING','APPROVED']}},select:{id:true}}))throw new CommunityError('CONFLICT');
+        await tx.resource_requests.findFirst({
+          where:{
+            resource_id:id,
+            status:r.workflow_version===2?{notIn:['REJECTED','CANCELLED']}:{in:['PENDING','APPROVED']}
+          },
+          select:{id:true}
+        }))throw new CommunityError('CONFLICT');
     }else{
+      await assertLegacyAidV1(tx,'RESOURCE',id);
       await scopeReview(tx,u,r);
       if(r.status!=='PENDING'||review?.expectedUpdatedAt!==r.updated_at.toISOString())throw new CommunityError('CONFLICT');
       if(action==='APPROVED'&&!await tx.donation_resources.findFirst({where:{id,...visible(new Date()),status:'PENDING'},select:{id:true}}))

@@ -174,6 +174,63 @@ async function main() {
     item.id === sent.data.id && item.content === content));
   console.log('PASS recipient received Messenger event over WebSocket and read the sent message');
 
+  const areas = await request('/mutual-aid/areas', 200);
+  const supportCategories = await request('/support/categories', 200);
+  const resourceCategories = await request('/resources/categories', 200);
+  const areaId = areas.data[0]?.id;
+  assert.ok(areaId && supportCategories.data[0]?.id && resourceCategories.data[0]?.id);
+  const label = 'Local QA · Test item';
+  const support = await request('/support/requests/complete', 201, {
+    token: alice.token,
+    body: {
+      title: label, description: 'Local acceptance fixture', categoryId: supportCategories.data[0].id,
+      areaId, items: [{ name: label, quantity: '2', unit: 'unit' }], publish: true,
+    },
+  });
+  assert.equal(support.data.workflowVersion, 2);
+  const aidPath = `/support/requests/${support.data.id}`;
+  const publicSupport = await request(aidPath, 200, bob);
+  const itemId = publicSupport.data.items[0].id;
+  const aidForm = {
+    introduction: 'Local QA participant', reason: 'Acceptance workflow fixture', areaId,
+    items: [{ itemId, quantity: '1' }],
+  };
+  await request(aidPath + '/v2/registrations', 403, { token: alice.token, body: aidForm });
+  const registration = await request(aidPath + '/v2/registrations', 201, { token: bob.token, body: aidForm });
+  await request(aidPath + '/v2/registrations', 409, { token: bob.token, body: aidForm });
+  const reviewPath = `/support/pledges/${registration.data.id}/v2/review`;
+  await request(reviewPath, 403, { token: bob.token, body: { decision: 'APPROVED' } });
+  await request(reviewPath, 200, { token: alice.token, body: { decision: 'APPROVED' } });
+  await request(aidPath + '/withdraw', 409, { token: alice.token, method: 'POST' });
+  await request(reviewPath, 200, { token: bob.token, body: { decision: 'CANCELLED' } });
+  await request(aidPath + '/withdraw', 404, { token: bob.token, method: 'POST' });
+  const withdrawn = await request(aidPath + '/withdraw', 200, { token: alice.token, method: 'POST' });
+  assert.equal(withdrawn.data.status, 'CANCELLED');
+  await request(aidPath, 404, bob);
+  console.log('PASS V2 support publish, self/duplicate registration rules, owner approval and safe withdrawal');
+
+  const donation = await request('/resources', 201, {
+    token: alice.token,
+    body: { name: label, categoryId: resourceCategories.data[0].id, areaId, quantity: '2', unit: 'unit' },
+  });
+  const resourcePath = `/resources/${donation.data.id}`;
+  await request(resourcePath + '/publish', 200, { token: alice.token, method: 'POST' });
+  const publicResource = await request(resourcePath, 200, bob);
+  assert.equal(publicResource.data.workflowVersion, 2);
+  await request(resourcePath + '/cancel', 404, { token: bob.token, method: 'POST' });
+  const receiving = await request(resourcePath + '/v2/registrations', 201, {
+    token: bob.token,
+    body: { ...aidForm, items: [{ itemId: publicResource.data.items[0].id, quantity: '1' }] },
+  });
+  await request(resourcePath + '/cancel', 409, { token: alice.token, method: 'POST' });
+  await request(`/resource-requests/${receiving.data.id}/v2/review`, 200, {
+    token: alice.token, body: { decision: 'REJECTED' },
+  });
+  const cancelled = await request(resourcePath + '/cancel', 200, { token: alice.token, method: 'POST' });
+  assert.equal(cancelled.data.status, 'CANCELLED');
+  await request(resourcePath, 404, bob);
+  console.log('PASS V2 resource publish, registration review, owner-only cancellation and public visibility');
+
   await request('/auth/logout', 204, { body: {}, cookie: alice.cookie, token: alice.token });
   await request('/auth/me', 401, alice);
   console.log('PASS logout invalidates the USER session');
@@ -193,6 +250,26 @@ async function cleanup() {
     db.user_profiles.updateMany({ where: { user_id: accounts }, data: { profile_visibility: 'PRIVATE' } }),
   ]);
   await db.$transaction(async tx => {
+    const aid = { requester_id: accounts, title: 'Local QA · Test item' };
+    const resources = { donor_id: accounts, name: 'Local QA · Test item' };
+    await tx.support_pledges.updateMany({
+      where:{ pledger_id:accounts, support_requests:aid, status:{in:['PENDING','APPROVED']} },
+      data:{ status:'CANCELLED', reviewed_at:now, updated_at:now },
+    });
+    await tx.support_request_items.updateMany({
+      where:{ support_requests:aid, quantity_reserved:{gt:0}, quantity_received:0 },
+      data:{ quantity_reserved:0, updated_at:now },
+    });
+    await tx.support_requests.updateMany({
+      where:{ ...aid, status:{in:['PENDING','APPROVED']} }, data:{ status:'CANCELLED', updated_at:now },
+    });
+    await tx.resource_requests.updateMany({
+      where:{ requester_id:accounts, donation_resources:resources, status:{in:['PENDING','APPROVED']} },
+      data:{ status:'CANCELLED', updated_at:now },
+    });
+    await tx.donation_resources.updateMany({
+      where:{ ...resources, status:{in:['PENDING','AVAILABLE']} }, data:{ status:'CANCELLED', updated_at:now },
+    });
     const pairs = await tx.direct_conversation_pairs.findMany({
       where: { user_low_id: accounts, user_high_id: accounts },
       select: { conversation_id: true },

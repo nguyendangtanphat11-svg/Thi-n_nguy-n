@@ -187,6 +187,13 @@ export function createResourceRouter(){
           )
         );
 
+        router.post(
+          r + "/cancel",
+          ...empty,
+          noStore,
+          action(req => s.change(actor(req), id(req)))
+        );
+
       }
 
       // PROD-02.9C
@@ -236,6 +243,7 @@ export function createResourceRouter(){
             )
           )
         );
+
       }
 
       // FIX-PROD-06.03A
