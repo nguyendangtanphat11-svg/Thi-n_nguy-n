@@ -1,0 +1,9 @@
+# Báo cáo triển khai
+
+| Phiên bản | GitHub | Render | Vercel | Bằng chứng |
+| --- | --- | --- | --- | --- |
+| `5604bb50f3a38f8cdc40b1e2fc46f392d8491ec4` | Baseline `main` đã xác minh | PRODUCTION VERIFIED | PRODUCTION VERIFIED | Health HTTP 200 trên cả hai URL và header SHA khớp. Health database qua Vercel trả `connected`. |
+| `bcc4cb56e98c1a58f9b2cf08eb12fe5b771b83a2` | DEPLOYED từ `main` | PRODUCTION VERIFIED | PRODUCTION VERIFIED | SHA khớp qua Render và Vercel. TiDB `connected`. Danh mục công khai không còn trả mục thử nghiệm. [Vercel deployment](https://vercel.com/phzt/community-connect/Gne2YYkaEUoSUbEgysMxqd6seKXU) |
+| `b31e7ac8e23faea8351955791af890d6ecc4cf51` | DEPLOYED từ `main` | PRODUCTION VERIFIED | PRODUCTION VERIFIED | SHA khớp ở Render và qua proxy Vercel. TiDB `connected`. Hai route hủy từ chối khách bằng HTTP 401. Kiểm thử ghi V2 với hai tài khoản pass trên Local. [Vercel deployment](https://vercel.com/phzt/community-connect/97ATU2R248SfVkihJLFZCUrjLCdu) |
+
+Lịch sử rollout nội bộ phụ thuộc quyền dashboard. Xác minh công khai dùng SHA từ health, GitHub status và hành vi API trên phiên bản đang phục vụ.
