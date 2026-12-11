@@ -16,7 +16,8 @@ import type {
 
 import {
   localDateInput,
-  localDateIso
+  localDateIso,
+  validCampaignDraftWindow
 } from '../../features/organizations/campaign-draft.api';
 
 import {request}
@@ -118,17 +119,16 @@ export default function CampaignContentForm({
         ?campaign.endsAt
         :localDateIso(end);
 
-      if(
-        Date.parse(endsAt)<=Date.parse(startsAt)
-      ){
-        throw new Error('Invalid time');
-      }
-
     }catch{
 
       setError('Thời gian hoạt động không hợp lệ.');
       return;
 
+    }
+
+    if(!validCampaignDraftWindow(startsAt,endsAt)){
+      setError('Chọn thời gian bắt đầu từ hiện tại trở đi và thời gian kết thúc sau thời gian bắt đầu.');
+      return;
     }
 
     const controller=new AbortController();

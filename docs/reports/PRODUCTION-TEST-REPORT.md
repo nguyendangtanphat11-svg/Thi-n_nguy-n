@@ -27,3 +27,12 @@ Bộ QA chạy opt-in bằng `npm run test:qa:local -- --allow-test-data --confi
 - Hồi quy Nova kiểm tra thứ tự có hiệu lực, metadata Ollama, chấp thuận trước khi gọi provider ngoài và fallback bằng provider giả lập. Không gọi cloud AI.
 - Hai tài khoản QA Local kiểm tra avatar PNG, cover JPEG, ảnh bài viết và video MP4. Xác minh quyền đọc profile riêng tư, MIME, Range 206, Range ngoài tệp 416 và quyền đọc sau xóa bài. Đã dọn media cùng tệp thử nghiệm, vô hiệu hóa hai tài khoản và kiểm tra phiên.
 - Phần có xác thực trên Production và việc đối chiếu bên trong bucket R2 còn chờ quyền. Bằng chứng Local được ghi riêng khỏi kết quả Production.
+
+
+## Bàn giao bản sửa biểu mẫu · 11/12/2026
+
+- Bản sửa biểu mẫu có 43 bài kiểm thử tự động. Các ca mới bao phủ độ dài Unicode của MFA, giới hạn mô tả tổ chức, ngày chiến dịch và cờ ghi/đăng vật phẩm.
+- QA MySQL Local bật nhánh kiểm tra Production trong tiến trình riêng cho quản lý nhóm. Đã kiểm tra tạo nhóm, cập nhật thông tin, chính sách, CRUD nội quy, cờ tắt, khách và tài khoản ngoài nhóm. Edge Local tạo nhóm riêng tư và xác minh mô tả đã lưu trên giao diện. Đã xóa nhóm thử và thu hồi phiên.
+- QA vật phẩm Local với hai người dùng xác minh bản nháp riêng tư, quyền đăng của chủ hồ sơ và quyền từ chối người khác. Edge Local xác minh form đăng thành công khi cấu hình đính kèm trả 503 và khôi phục bản nháp khi lần đăng đầu trả 503. Tài khoản và dữ liệu thử nghiệm đã được dọn.
+- Edge Local với phản hồi API kiểm soát được xác minh ba chế độ MFA gửi đủ 128 điểm mã Unicode và chặn 129 điểm mã trước khi gọi API.
+- Lệnh tái hiện phần nhóm là `node --env-file=apps/backend/.env --import=tsx apps/backend/tests/integration/group-settings.qa.mts --allow-test-data --confirm-local-development-db`.

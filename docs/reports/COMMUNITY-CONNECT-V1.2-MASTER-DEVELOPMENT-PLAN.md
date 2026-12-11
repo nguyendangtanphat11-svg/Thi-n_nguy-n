@@ -30,3 +30,8 @@ Theo dõi riêng triển khai chức năng, rà mã, kiểm thử Local, kiểm 
 ### Tiến độ tiếp nối từ `86cecb4` · 11/12/2026
 
 Đợt này sửa hai hành vi. Maps đăng ký route đọc danh mục và địa điểm theo cờ đọc công khai hiện có của Production. Nova tính trạng thái AUTO theo tập provider mà router thực sự có thể chọn. Ghi nhận kết quả theo từng môi trường trong [checklist](WEB-ACCEPTANCE-CHECKLIST.md) và [báo cáo kiểm thử](PRODUCTION-TEST-REPORT.md). Các điều kiện nghiệm thu có xác thực và đối chiếu dữ liệu TiDB vẫn áp dụng.
+
+
+## Bàn giao bản sửa biểu mẫu · 11/12/2026
+
+Bản sửa tiếp theo xử lý lưu cấu hình và nội quy nhóm, công bố vật phẩm từ bản nháp, độ dài mật khẩu MFA, mô tả hồ sơ tổ chức và ngày chiến dịch. Các chức năng giữ luồng API và điều kiện cấp quyền hiện có. Theo dõi bằng chứng và tiêu chí nghiệm thu trong [checklist](WEB-ACCEPTANCE-CHECKLIST.md).

@@ -182,6 +182,12 @@ export function validateNewPassword(
   return null;
 }
 
+export function validateLoginPassword(password: string): string | null {
+  if (!password) return 'Vui lòng nhập mật khẩu.';
+  if (Array.from(password).length > AUTH_FORM_LIMITS.passwordMaxLength) return 'Mật khẩu quá dài.';
+  return null;
+}
+
 // ==================================================
 // VALIDATE PASSWORD CONFIRMATION
 // ==================================================

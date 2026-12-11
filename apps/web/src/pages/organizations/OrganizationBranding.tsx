@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {request,isId} from '../../features/community/workspace-api';
 import {groupMediaApi} from '../../features/groups/group-media-api';
+import {organizationOwnerBrandingAvailable,organizationOwnerBrandingUnavailable} from '../../features/organizations/organization-branding-capability';
 import './organization-branding.css';
 
 type Slot='logo'|'cover';
@@ -54,6 +55,7 @@ export default function OrganizationBranding({
     '/me/organizations/'+id+'/branding/'+slot;
 
   useEffect(()=>{
+    if(!organizationOwnerBrandingAvailable)return;
     const controller=new AbortController();
 
     async function load(){
@@ -83,7 +85,7 @@ export default function OrganizationBranding({
   useEffect(()=>()=>active.current?.abort(),[]);
 
   async function change(slot:Slot,file:File|null){
-    if(active.current||uncertain||!images)return;
+    if(!organizationOwnerBrandingAvailable||active.current||uncertain||!images)return;
 
     if(file===null&&!window.confirm('Gỡ hình ảnh này?')){
       return;
@@ -133,6 +135,13 @@ export default function OrganizationBranding({
         if(!controller.signal.aborted)setBusy(null);
       }
     }
+  }
+
+  if(!organizationOwnerBrandingAvailable){
+    return <section className="cco-panel org-branding">
+      <h2>Hình ảnh tổ chức</h2>
+      <p>{organizationOwnerBrandingUnavailable}</p>
+    </section>;
   }
 
   return <section className="cco-panel org-branding">

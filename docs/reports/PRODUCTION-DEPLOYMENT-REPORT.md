@@ -16,3 +16,8 @@ Mốc bắt đầu khớp GitHub `main` và header Production. Thay đổi trong
 ## Bản sửa từ `86cecb4` · 11/12/2026
 
 Render trực tiếp và health qua Vercel cùng trả SHA `86cecb4e5b68fb7a1621e6caf16a787def7abaa8` ở mốc bắt đầu. Bản sửa Maps và Nova đi qua pipeline GitHub `main` hiện có. Không có thay đổi biến môi trường, schema hay migration. Xác minh rollout bằng SHA và mã trạng thái trên [Render](https://community-connect-backend-pr57.onrender.com/api/health) và [Vercel](https://community-connect-roan.vercel.app/api/health), cùng các endpoint địa điểm và cờ availability. Log nội bộ và phiên bản schema TiDB cần quyền xem riêng.
+
+
+## Bàn giao bản sửa biểu mẫu · 11/12/2026
+
+Mốc trước `104258c83533fe1f98f6eef50ba52054077b2d02` đã được xác minh qua health Render và Vercel. API Maps trả 200 ở hai origin và trình duyệt hiển thị danh mục trống ở 390 và 1440 px. Bản sửa biểu mẫu đi qua pipeline hiện có, không cần migration. Khi rollout hoàn tất, đối chiếu SHA trên cả hai URL, cờ vật phẩm, trang đăng nhập ADMIN và HTTP 401 của route thay đổi nhóm chưa có phiên.

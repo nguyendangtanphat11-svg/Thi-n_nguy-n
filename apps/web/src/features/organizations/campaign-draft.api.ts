@@ -17,10 +17,14 @@ function rec(v:unknown):Record<string,unknown>{return v!==null&&typeof v==='obje
 function iso(v:unknown):string{if(typeof v!=='string'||!Number.isFinite(Date.parse(v))||new Date(v).toISOString()!==v)return fail();return v;}
 function nullableDate(v:unknown){return v===null?null:iso(v);}
 function base(scope:string,org:string,campaign?:string){if(!scope.trim()||!isId(org)||(campaign!==undefined&&!isId(campaign)))return fail();return `/me/organizations/${org}/campaigns${campaign===undefined?'':'/'+campaign}`;}
+export function validCampaignDraftWindow(startsAt:string,endsAt:string,now=Date.now()):boolean{
+ const start=Date.parse(startsAt),end=Date.parse(endsAt);
+ return [start,end,now].every(Number.isFinite)&&start>=now&&end>start;
+}
 export function draftPayload(x:CampaignDraft,area:string,now=Date.now()):CampaignDraft{
  const title=x.title.trim(),description=x.description.trim(),goal=x.goal.trim();
  if(!title||title.length>200||!description||description.length>4000||goal.length>4000||!isId(x.categoryId)||!isId(area)||x.areaId!==area)throw Error('Thông tin chiến dịch hoặc địa bàn không hợp lệ.');
- const startsAt=iso(x.startsAt),endsAt=iso(x.endsAt);if(!Number.isFinite(now)||Date.parse(startsAt)<now||Date.parse(endsAt)<=Date.parse(startsAt))throw Error('Thời gian chiến dịch không hợp lệ.');
+ const startsAt=iso(x.startsAt),endsAt=iso(x.endsAt);if(!validCampaignDraftWindow(startsAt,endsAt,now))throw Error('Thời gian chiến dịch không hợp lệ.');
  return {title,description,goal,categoryId:x.categoryId,areaId:area,startsAt,endsAt};
 }
 export function localDateInput(isoValue:string):string{const d=new Date(iso(isoValue));const p=(n:number,l=2)=>String(n).padStart(l,'0');return `${p(d.getFullYear(),4)}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}.${p(d.getMilliseconds(),3)}`;}

@@ -23,6 +23,7 @@ export function resourceDirectPublishEnabled() {
       process.env.RESOURCE_MANAGEMENT_ENABLED === "true" &&
       process.env.RESOURCE_DIRECT_PUBLISH_ENABLED === "true" &&
       process.env.PROD_RESOURCE_READ_ENABLED === "true" &&
+      process.env.PROD_COMMUNITY_READ_ENABLED === "true" &&
       process.env.PROD_RESOURCE_PUBLICATION_ENABLED === "true"
     );
   }
@@ -34,4 +35,9 @@ export function resourceDirectPublishEnabled() {
     process.env.RESOURCE_MANAGEMENT_ENABLED === "true" &&
     process.env.RESOURCE_DIRECT_PUBLISH_ENABLED === "true"
   );
+}
+
+export function resourceMultiItemConfigured() {
+  return process.env.MUTUAL_AID_WHOLE_PACKAGE_ENABLED === 'true' &&
+    process.env.RESOURCE_MULTI_ITEM_ENABLED === 'true';
 }

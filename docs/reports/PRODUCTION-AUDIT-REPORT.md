@@ -26,3 +26,10 @@ Local có một tổ chức APPROVED, không có lượt xác minh độc lập 
 - Lọc tổ chức và chiến dịch công khai yêu cầu dấu xác minh độc lập còn hiệu lực. Hai API trả HTTP 200 với danh sách rỗng trên Production. API chỉ trả dữ liệu thỏa bộ lọc, nên cần TiDB chỉ đọc để phân biệt thiếu dữ liệu, trạng thái, hết hạn và quan hệ bản ghi.
 - Transport email hiện có hỗ trợ SMTP và Gmail API gửi thư. Các nguồn quyền đã dùng không có hộp thư chuyên dụng để nhận thư QA hoặc phiên quản trị Render để đọc trạng thái cấu hình và nhật ký gửi Production.
 - Cấp ADMIN QA qua đường quản trị hiện có yêu cầu tài khoản ACTIVE đã xác minh email, quản trị viên có `role.manage` và MFA gần đây. Script bootstrap MFA dùng cho tài khoản ADMIN đủ điều kiện.
+
+
+## Bàn giao bản sửa biểu mẫu · 11/12/2026
+
+- Lưu thông tin, chính sách và nội quy nhóm gọi giao dịch chỉ dành cho Local dù các form đã có trên Production. Bản sửa dùng cờ và giao dịch Production đang áp dụng cho tạo nhóm, kiểm tra `SETTINGS_MANAGE` hoặc `RULE_MANAGE` trong giao dịch.
+- Khả năng đăng vật phẩm trước đây phụ thuộc kết quả tải cấu hình đính kèm. Trạng thái đọc, ghi và đăng ngay nay xuất phát từ cùng chính sách route và service.
+- API quản lý ảnh logo/cover hồ sơ tổ chức đang dùng bộ lưu trữ Local. Để mở trên Production cần adapter R2 giới hạn theo chủ hồ sơ và loại ảnh, cùng bằng chứng duyệt nội dung media.

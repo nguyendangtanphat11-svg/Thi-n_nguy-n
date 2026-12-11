@@ -4,6 +4,7 @@ import {createCommunityRouter} from '../community/community-router.js';
 import {communityReadMiddleware,communityWriteMiddleware} from '../../middlewares/community-http.middleware.js';
 import {action,actor,id} from './controller.js';
 import {readResourceImage} from './image.service.js';
+import {resourceDirectPublishEnabled} from './policy.js';
 import * as s from './service.js';
 
 // QA-MA-005.6B
@@ -148,10 +149,7 @@ export function createResourceRouter(){
       );
 
       // PROD-02.9B
-      if (
-        process.env.PROD_RESOURCE_PUBLICATION_ENABLED === "true" &&
-        process.env.RESOURCE_DIRECT_PUBLISH_ENABLED === "true"
-      ) {
+      if (resourceDirectPublishEnabled()) {
 
         const write =
           communityWriteMiddleware("postWrite", "json");

@@ -3,6 +3,7 @@ import type { MfaEnrollmentStartResponseDto, MfaLoginVerificationRequestDto } fr
 import { MfaApiError, type MfaApi } from './mfa-api';
 import { MfaSetupQr, validateAuthenticatorUri } from './MfaSetupQr';
 import { isApiError } from '../../../services/api-error';
+import { validateLoginPassword } from '../auth-form';
 import './admin-mfa.css';
 
 type Mode = 'login' | 'enrollment' | 'recovery';
@@ -71,6 +72,8 @@ export function AdminMfaFlow({ api, completeLogin, onBack }: Props) {
     try {
       if (stage.kind === 'credentials') {
         const email = value('email').trim(), password = value('password');
+        const passwordError = validateLoginPassword(password);
+        if (passwordError) { setError(passwordError); return; }
         const bootstrapToken = value('bootstrapToken').trim(); form.reset();
         if (stage.mode === 'enrollment') {
           const data = checkEnrollment(await api.startEnrollment({ email, password, bootstrapToken }, controller.signal));
@@ -116,7 +119,7 @@ export function AdminMfaFlow({ api, completeLogin, onBack }: Props) {
         {stage.kind === 'credentials' ? <>
           <nav aria-label="Chọn chức năng MFA" className="cc-mfa-modes">{(['login', 'enrollment', 'recovery'] as const).map(mode => <button key={mode} type="button" disabled={busy} aria-pressed={stage.mode === mode} onClick={() => reset(mode)}>{mode === 'login' ? 'Đăng nhập' : mode === 'enrollment' ? 'Đăng ký MFA' : 'Khôi phục'}</button>)}</nav>
           <label>Email<input name="email" type="email" autoComplete="username" maxLength={255} required disabled={busy} /></label>
-          <label>Mật khẩu<input name="password" type="password" autoComplete="current-password" maxLength={128} required disabled={busy} /></label>
+          <label>Mật khẩu<input name="password" type="password" autoComplete="current-password" required disabled={busy} /></label>
           {stage.mode === 'enrollment' && <label>Mã kích hoạt do quản trị viên cấp<input name="bootstrapToken" type="password" minLength={43} maxLength={43} required disabled={busy} spellCheck={false} /></label>}
         </> : stage.kind === 'recovery' ? <label>Mã khôi phục<input name="recoveryCode" type="password" minLength={22} maxLength={22} required disabled={busy} spellCheck={false} /></label> : <>
           {stage.kind === 'enroll' && <div className="cc-mfa-secret"><p>Quét mã QR bằng ứng dụng Authenticator hoặc nhập khóa thủ công. Chọn mã theo thời gian (TOTP), 6 chữ số, 30 giây.</p><MfaSetupQr uri={stage.data.authenticatorUri} secret={stage.data.secret} /><code>{stage.data.secret}</code><p>Không chia sẻ khóa thiết lập này.</p></div>}

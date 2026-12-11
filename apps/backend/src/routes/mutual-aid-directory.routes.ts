@@ -16,6 +16,7 @@ import {getPrismaClient} from '../config/prisma.js';
 import {createCommunityRouter} from '../modules/community/community-router.js';
 import {communityReadMiddleware} from '../middlewares/community-http.middleware.js';
 import {action} from '../modules/resources/controller.js';
+import {resourceDirectPublishEnabled,resourceMultiItemConfigured} from '../modules/resources/policy.js';
 import {resourceItemsTableExists} from '../modules/resources/repository.js';
 
 export const mutualAidDirectoryRouter=createCommunityRouter(router=>{
@@ -49,9 +50,11 @@ export const mutualAidDirectoryRouter=createCommunityRouter(router=>{
         process.env.PROD_COMMUNITY_READ_ENABLED === "true"
       )
     );
-  const resourceMultiItem=resource&&process.env.RESOURCE_MULTI_ITEM_ENABLED==='true'&&await resourceItemsTableExists(getPrismaClient());
+  const resourceDirectPublish=resource&&resourceDirectPublishEnabled();
+  const resourceWrite=resource&&(nonProduction||resourceDirectPublish);
+  const resourceMultiItem=resourceWrite&&resourceMultiItemConfigured()&&await resourceItemsTableExists(getPrismaClient());
   return {support,publicLocationCategories:publicLocationDirectoryEnabled(),locationCommunityWrite:locationCategoriesEnabled(),wholePackageForNewPosts:process.env.MUTUAL_AID_WHOLE_PACKAGE_ENABLED==='true',resourceMultiItem,publicOrganizations:process.env.ORGANIZATION_PUBLIC_DIRECTORY_ENABLED==='true',aidReports:aidReportsEnabled(),supportDirectPublish:support&&directPublishEnabled(),
-   resource,
+   resource,resourceWrite,resourceDirectPublish,
    volunteer:(process.env.NODE_ENV === 'production' ? volunteerProductionEnabled() : (developmentOrTest&&process.env.VOLUNTEER_MANAGEMENT_ENABLED==='true')),
    handover:developmentOrTest&&process.env.HANDOVER_MANAGEMENT_ENABLED==='true'};
  }));

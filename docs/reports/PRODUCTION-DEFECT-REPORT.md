@@ -24,3 +24,11 @@
 - Maps trả 404 do route đọc bị buộc vào cờ Development. Đã sửa đăng ký route và thêm kiểm thử HTTP với dữ liệu đủ điều kiện, hồ sơ Local, thiếu chấp thuận và giới hạn độ chính xác vị trí.
 - Nova status có thể báo khả dụng khi `NOVA_PROVIDER_ORDER` loại hết provider đủ điều kiện. Đã sửa trạng thái AUTO và thêm hồi quy cho thứ tự, Ollama Local và fallback có chấp thuận.
 - Sự cố tiềm ẩn ở Messenger, Notifications, AI thực tế và đường ghi R2 Production vẫn cần tái hiện bằng tài khoản QA có xác minh và quyền sử dụng hợp lệ. Hiện có bằng chứng Local cho quyền sở hữu media, HTTP Range và thu hồi quyền đọc sau xóa.
+
+
+## Bàn giao bản sửa biểu mẫu · 11/12/2026
+
+- Nhóm trả 503 khi lưu form quản lý trên Production. Đã đưa các thao tác lưu vào giao dịch hỗ trợ Production và giữ khóa nhóm, kiểm tra phiên và quyền.
+- Mạng tải cấu hình đính kèm chậm hoặc lỗi có thể khiến nút đăng vật phẩm chỉ lưu bản nháp. Đã tách khả năng đăng và cho chủ hồ sơ tiếp tục từ bản nháp hợp lệ.
+- MFA cắt mật khẩu Unicode hợp lệ. Hồ sơ tổ chức tính sai phần mô tả đi kèm. Chỉnh chiến dịch có thể gửi ngày bắt đầu đã qua. Đã đồng bộ kiểm tra dữ liệu với chính sách backend.
+- Form Production ghi rõ tình trạng ảnh hồ sơ tổ chức trước khi lưu. Đường upload và liên kết ảnh trên R2 vẫn là hạng mục phụ thuộc quyền và chính sách media.

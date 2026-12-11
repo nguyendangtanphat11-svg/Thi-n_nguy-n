@@ -214,7 +214,14 @@ async function main() {
     body: { name: label, categoryId: resourceCategories.data[0].id, areaId, quantity: '2', unit: 'unit' },
   });
   const resourcePath = `/resources/${donation.data.id}`;
+  await request(resourcePath, 404, bob);
+  const draft = await request('/me' + resourcePath, 200, alice);
+  assert.equal(draft.data.canPublish, true);
+  await request('/me' + resourcePath, 404, bob);
+  await request(resourcePath + '/publish', 404, { token: bob.token, method: 'POST' });
   await request(resourcePath + '/publish', 200, { token: alice.token, method: 'POST' });
+  const published = await request('/me' + resourcePath, 200, alice);
+  assert.equal(published.data.canPublish, false);
   const publicResource = await request(resourcePath, 200, bob);
   assert.equal(publicResource.data.workflowVersion, 2);
   await request(resourcePath + '/cancel', 404, { token: bob.token, method: 'POST' });

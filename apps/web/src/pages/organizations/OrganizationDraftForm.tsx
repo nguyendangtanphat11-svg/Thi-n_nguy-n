@@ -1,10 +1,11 @@
 import {groupMediaApi} from '../../features/groups/group-media-api';
 import {request} from '../../features/community/workspace-api';
+import {organizationOwnerBrandingAvailable,organizationOwnerBrandingUnavailable} from '../../features/organizations/organization-branding-capability';
 
 // ORG-008.2-BRANDING
 
 import {useEffect,useRef,useState,type FormEvent} from 'react';
-import {createOrganizationDraft,editOrganizationDraft,listDraftAreas,draftPayload,type AreaOption} from '../../features/organizations/organization-draft.api';
+import {createOrganizationDraft,editOrganizationDraft,listDraftAreas,draftPayload,organizationDraftDescription,type AreaOption} from '../../features/organizations/organization-draft.api';
 import type {OrganizationProfile} from '../../features/organizations/organization-api.types';
 import {getApiErrorMessage} from '../../services/api-error';
 import './organization-draft.css';
@@ -62,6 +63,10 @@ export default function OrganizationDraftForm({scope,initial,onSaved,onCancel}:{
  const [publicWebsite,setPublicWebsite]=useState('');
 
  const [name,setName]=useState(initial?.name??'');const [description,setDescription]=useState(initial?.description??'');const [areaId,setAreaId]=useState(initial?.areaId??'');
+ const draftDescription=organizationDraftDescription(description,initial?undefined:{
+  type:publicType,scope:publicScope,website:publicWebsite
+ });
+ const descriptionTooLong=draftDescription.length>draftDescription.maxLength;
  const [areas,setAreas]=useState<AreaOption[]|null>(null);const [areaError,setAreaError]=useState(false);const [revision,reload]=useState(0);
  const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [uncertain,setUncertain]=useState(false);const active=useRef<AbortController|null>(null);
  useEffect(()=>{const c=new AbortController();setAreas(null);setAreaError(false);void listDraftAreas(scope,c.signal).then(v=>{if(!c.signal.aborted)setAreas(v);},()=>{if(!c.signal.aborted)setAreaError(true);});return()=>c.abort();},[scope,revision]);
@@ -86,19 +91,15 @@ export default function OrganizationDraftForm({scope,initial,onSaved,onCancel}:{
   setStoredLogo('');
   setStoredCover('');
 
-  if(!initial)return;
+  if(!organizationOwnerBrandingAvailable||!initial)return;
 
   const controller=new AbortController();
 
-  async function loadImages(){
+  const base='/me/organizations/'+initial.id+'/branding/';
 
-   if(!initial)return;
-
-   const base='/me/organizations/'+
-    initial.id+'/branding/';
-
-   const logo=await request(
-    base+'logo',
+  async function loadImage(slot:'logo'|'cover',setImage:(image:string)=>void){
+   const image=await request(
+    base+slot,
     scope,
     'GET',
     undefined,
@@ -106,24 +107,13 @@ export default function OrganizationDraftForm({scope,initial,onSaved,onCancel}:{
    );
 
    if(!controller.signal.aborted){
-    setStoredLogo(parseDraftBranding(logo,'logo'));
-   }
-
-   const cover=await request(
-    base+'cover',
-    scope,
-    'GET',
-    undefined,
-    controller.signal
-   );
-
-   if(!controller.signal.aborted){
-    setStoredCover(parseDraftBranding(cover,'cover'));
+    setImage(parseDraftBranding(image,slot));
    }
 
   }
 
-  void loadImages().catch(()=>{});
+  void loadImage('logo',setStoredLogo).catch(()=>{});
+  void loadImage('cover',setStoredCover).catch(()=>{});
 
   return ()=>controller.abort();
 
@@ -134,7 +124,7 @@ export default function OrganizationDraftForm({scope,initial,onSaved,onCancel}:{
   file:File|null
  ){
 
-  if(busy||uncertain)return;
+  if(!organizationOwnerBrandingAvailable||busy||uncertain)return;
 
   if(!file)return;
 
@@ -169,7 +159,7 @@ export default function OrganizationDraftForm({scope,initial,onSaved,onCancel}:{
  }
 
 async function submit(e:FormEvent<HTMLFormElement>){
-  e.preventDefault();if(active.current||uncertain||!areas?.some(a=>a.id===areaId))return;setError('');
+  e.preventDefault();if(active.current||uncertain||descriptionTooLong||!areas?.some(a=>a.id===areaId))return;setError('');
   if(!initial&&(!publicType||!publicScope.trim())){
   setError('Vui lòng nhập loại hình và lĩnh vực hoạt động.');
   return;
@@ -177,17 +167,7 @@ async function submit(e:FormEvent<HTMLFormElement>){
 
  let input;try{input=draftPayload({
  name,
- description:initial
-  ?description
-  :[
-    'Loại hình tổ chức: '+publicType,
-    'Lĩnh vực hoạt động: '+publicScope.trim(),
-    publicWebsite.trim()
-      ?'Website tổ chức: '+publicWebsite.trim()
-      :'',
-    '',
-    description.trim()
-   ].filter(Boolean).join('\n'),
+ description:draftDescription.value,
  areaId
 });}catch{setError('Kiểm tra lại tên, mô tả và khu vực.');return;}
   const c=new AbortController();active.current=c;setBusy(true);
@@ -215,10 +195,10 @@ async function submit(e:FormEvent<HTMLFormElement>){
 
    persisted=saved;
 
-   const selections=[
+   const selections=organizationOwnerBrandingAvailable?[
     {slot:'logo',kind:'avatar',file:logoFile},
     {slot:'cover',kind:'cover',file:coverFile}
-   ] as const;
+   ] as const:[];
 
    for(const selection of selections){
 
@@ -416,6 +396,10 @@ async function submit(e:FormEvent<HTMLFormElement>){
   </div>
 </details>
 
+{!organizationOwnerBrandingAvailable&&<p className="cco-note">
+  {organizationOwnerBrandingUnavailable} Bạn vẫn có thể lưu hồ sơ.
+</p>}
+
 <div style={{
  display:'grid',
  gridTemplateColumns:
@@ -436,14 +420,14 @@ async function submit(e:FormEvent<HTMLFormElement>){
    JPG, PNG · Tối đa 2 MB · Nên dùng ảnh vuông.
   </p>
 
-  <label className="ccw-button ccw-outline">
+  <label className="ccw-button ccw-outline" aria-disabled={!organizationOwnerBrandingAvailable||busy||uncertain}>
 
    {logoFile?'Đổi ảnh đại diện':'Chọn ảnh đại diện'}
 
    <input
     type="file"
     accept="image/jpeg,image/png"
-    disabled={busy||uncertain}
+    disabled={!organizationOwnerBrandingAvailable||busy||uncertain}
     style={{display:'none'}}
     onChange={e=>{
      selectBranding(
@@ -487,14 +471,14 @@ async function submit(e:FormEvent<HTMLFormElement>){
    JPG, PNG · Tối đa 5 MB · Nên dùng ảnh ngang.
   </p>
 
-  <label className="ccw-button ccw-outline">
+  <label className="ccw-button ccw-outline" aria-disabled={!organizationOwnerBrandingAvailable||busy||uncertain}>
 
    {coverFile?'Đổi ảnh bìa':'Chọn ảnh bìa'}
 
    <input
     type="file"
     accept="image/jpeg,image/png"
-    disabled={busy||uncertain}
+    disabled={!organizationOwnerBrandingAvailable||busy||uncertain}
     style={{display:'none'}}
     onChange={e=>{
      selectBranding(
@@ -604,8 +588,14 @@ async function submit(e:FormEvent<HTMLFormElement>){
  </p>
 
 </>}
-<label>Tên tổ chức *<input required maxLength={200} value={name} onChange={e=>setName(e.target.value)}/></label><label>Mô tả tổ chức<textarea maxLength={4000} rows={5} value={description} onChange={e=>setDescription(e.target.value)}/><small>{description.length}/4000</small></label><label>Tỉnh / thành phố *<select required value={areaId} onChange={e=>setAreaId(e.target.value)} disabled={!areas?.length}><option value="">Chọn khu vực</option>{areas?.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label></fieldset>
+<label>Tên tổ chức *<input required maxLength={200} value={name} onChange={e=>setName(e.target.value)}/></label>
+<label>Mô tả tổ chức
+ <textarea maxLength={draftDescription.maxLength} rows={5} value={description} onChange={e=>setDescription(e.target.value)} aria-invalid={descriptionTooLong||undefined}/>
+ <small>{draftDescription.length}/{draftDescription.maxLength}</small>
+</label>
+{descriptionTooLong&&<p role="alert">Rút ngắn mô tả còn tối đa {draftDescription.maxLength} ký tự.</p>}
+<label>Tỉnh / thành phố *<select required value={areaId} onChange={e=>setAreaId(e.target.value)} disabled={!areas?.length}><option value="">Chọn khu vực</option>{areas?.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label></fieldset>
  {areaError?<div role="alert">Không tải được danh mục địa bàn. <button type="button" disabled={busy} onClick={()=>reload(n=>n+1)}>Thử lại</button></div>:areas===null?<p role="status">Đang tải địa bàn…</p>:areas.length===0?<p role="alert">Danh mục địa bàn trống. Cần kiểm tra dữ liệu hành chính.</p>:null}
  {error&&<p role="alert">{error}</p>}{uncertain&&<p role="status">Hãy quay lại danh sách và kiểm tra hồ sơ trước khi thử lại. Không tự động gửi lại yêu cầu ghi.</p>}
- <p className="cco-note">Hồ sơ ở trạng thái chờ duyệt; chưa được công khai và chưa được xác minh.</p><div className="cco-draft-actions"><button type="button" className="ccw-button ccw-outline" disabled={busy} onClick={savedDraft?()=>onSaved(savedDraft):onCancel}>{savedDraft?'Mở hồ sơ đã lưu':uncertain?'Về hồ sơ / danh sách':'Hủy'}</button><button type="submit" className="ccw-button ccw-primary" disabled={busy||uncertain||!name.trim()||!areas?.some(a=>a.id===areaId)}>{busy?'Đang lưu…':initial?'Lưu thay đổi':'Tạo tổ chức'}</button></div></form></section>;
+ <p className="cco-note">Hồ sơ ở trạng thái chờ duyệt; chưa được công khai và chưa được xác minh.</p><div className="cco-draft-actions"><button type="button" className="ccw-button ccw-outline" disabled={busy} onClick={savedDraft?()=>onSaved(savedDraft):onCancel}>{savedDraft?'Mở hồ sơ đã lưu':uncertain?'Về hồ sơ / danh sách':'Hủy'}</button><button type="submit" className="ccw-button ccw-primary" disabled={busy||uncertain||descriptionTooLong||!name.trim()||!areas?.some(a=>a.id===areaId)}>{busy?'Đang lưu…':initial?'Lưu thay đổi':'Tạo tổ chức'}</button></div></form></section>;
 }

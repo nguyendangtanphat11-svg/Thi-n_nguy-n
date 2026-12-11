@@ -4,12 +4,29 @@ import type { OrganizationProfile } from './organization-api.types';
 
 export type DraftInput={name:string;description:string;areaId:string};
 export type AreaOption={id:string;name:string};
+const descriptionMaxLength=4000;
 const fail=():never=>{throw createInvalidResponseError();};
 function record(v:unknown):Record<string,unknown>{return v!==null&&typeof v==='object'&&!Array.isArray(v)?v as Record<string,unknown>:fail();}
 function iso(v:unknown):string{if(typeof v!=='string'||!Number.isFinite(Date.parse(v))||new Date(v).toISOString()!==v)return fail();return v;}
+export function organizationDraftDescription(
+ description:string,
+ details?:{type:string;scope:string;website:string}
+){
+ const prefix=details?[
+  'Loại hình tổ chức: '+details.type,
+  'Lĩnh vực hoạt động: '+details.scope.trim(),
+  ...(details.website.trim()?['Website tổ chức: '+details.website.trim()]:[])
+ ].join('\n'):'';
+ const text=description.trim();
+ return {
+  value:[prefix,text].filter(Boolean).join('\n'),
+  maxLength:descriptionMaxLength-(prefix?prefix.length+1:0),
+  length:text.length
+ };
+}
 export function draftPayload(input:DraftInput):DraftInput{
  const name=input.name.trim(),description=input.description.trim();
- if(!name||name.length>200||description.length>4000||!isId(input.areaId))throw new Error('Tên, mô tả hoặc khu vực không hợp lệ.');
+ if(!name||name.length>200||description.length>descriptionMaxLength||!isId(input.areaId))throw new Error('Tên, mô tả hoặc khu vực không hợp lệ.');
  return {name,description,areaId:input.areaId};
 }
 export function parseAreas(raw:unknown):AreaOption[]{

@@ -20,7 +20,8 @@ import {
   editCampaign,
   draftPayload,
   localDateInput,
-  localDateIso
+  localDateIso,
+  validCampaignDraftWindow
 } from '../../features/organizations/campaign-draft.api';
 
 import type {
@@ -145,11 +146,7 @@ export function CampaignDraftForm({
     item=>item.id===category
   );
 
-  const validTime=
-    Number.isFinite(Date.parse(start))&&
-    Number.isFinite(Date.parse(end))&&
-    Date.parse(start)>=Date.now()&&
-    Date.parse(end)>Date.parse(start);
+  const validTime=validCampaignDraftWindow(start,end);
 
   const canSave=
     !busy&&

@@ -40,3 +40,13 @@ Mỗi dòng đại diện một giai đoạn, với điều kiện đóng trong 
 | Media | Local qua API cho avatar, cover, ảnh và MP4, quyền riêng tư, Range 206/416 và dọn fixture | Ảnh công khai có bằng chứng. Upload, video và xóa object QA cần tài khoản Production |
 | Auth, Admin, Messenger và các luồng thành viên | Giữ bằng chứng của các đợt Local trước | Cần hai tài khoản QA xác minh email, thêm ADMIN đã MFA cho chức năng quản trị |
 | Tổ chức, chiến dịch và TiDB | Hồi quy lọc hồ sơ đủ điều kiện có bằng chứng | Danh mục rỗng tại mốc bắt đầu. Cần đọc TiDB để xác định trạng thái hồ sơ và đối chiếu schema |
+
+
+## Bàn giao bản sửa biểu mẫu · 11/12/2026
+
+| Hạng mục | Bằng chứng kiểm thử | Tiêu chí Production còn lại |
+| --- | --- | --- |
+| Form cài đặt và nội quy nhóm | MySQL Local, nhánh cấu hình Production cho ghi nhóm, có kiểm tra sai quyền và cờ tắt | Kiểm tra lưu với chủ nhóm QA Production |
+| Form đăng và tiếp tục đăng vật phẩm | Kiểm tra route HTTP và luồng có hai tài khoản Local | Kiểm tra upload kèm ảnh và workflow có xác thực Production |
+| Form MFA | Edge Local và API kiểm soát được cho cả ba chế độ, 128/129 điểm mã | Đăng nhập, thiết lập và khôi phục bằng ADMIN QA Production |
+| Form tổ chức và chiến dịch | Kiểm tra giới hạn mô tả, ngày bắt đầu và hành vi ảnh theo môi trường | Chạy workflow có xác thực và đối chiếu quyền media R2 |

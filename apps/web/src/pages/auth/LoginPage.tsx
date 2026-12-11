@@ -8,7 +8,7 @@ import { Alert } from '../../components/feedback/Messages';
 import { useAuth } from '../../hooks/useAuth';
 import { paths } from '../../routes/paths';
 import { getLoginHint, clearLoginHint } from '../../features/auth/auth-flow';
-import { AUTH_FORM_LIMITS, readFormValue, normalizeEmail, validateEmail, useAuthFormAction } from '../../features/auth/auth-form';
+import { AUTH_FORM_LIMITS, readFormValue, normalizeEmail, validateEmail, validateLoginPassword, useAuthFormAction } from '../../features/auth/auth-form';
 import '../../features/auth/auth-flow.css';
 
 export default function LoginPage() {
@@ -24,7 +24,7 @@ export default function LoginPage() {
     const form = event.currentTarget, data = new FormData(form);
     const email = normalizeEmail(readFormValue(data, 'email'));
     const password = readFormValue(data, 'password');
-    const problem = validateEmail(email) ?? (!password ? 'Vui lòng nhập mật khẩu.' : Array.from(password).length > AUTH_FORM_LIMITS.passwordMaxLength ? 'Mật khẩu quá dài.' : null);
+    const problem = validateEmail(email) ?? validateLoginPassword(password);
     setError(problem);
     if (problem) return;
     void run(async () => {

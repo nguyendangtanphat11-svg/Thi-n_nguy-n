@@ -27,7 +27,7 @@ import type {CommunityActor} from '../community/community.types.js';
 import {buildCommunityPageWindow,finishCommunityPage} from '../community/community-pagination.js';
 import {quantityToMillis} from '../mutual-aid/quantity.js';
 import {db,transaction,resource,personal,selection,reviewerAreas,record,itemsForResources,resourceItemsTableExists,type ResourceRow} from './repository.js';
-import {owner,quantityChange,state,resourceDirectPublishEnabled,RESOURCE_NEW_LIMIT,RESOURCE_OPEN_LIMIT,RESOURCE_WINDOW_MS} from './policy.js';
+import {owner,quantityChange,state,resourceDirectPublishEnabled,resourceMultiItemConfigured,RESOURCE_NEW_LIMIT,RESOURCE_OPEN_LIMIT,RESOURCE_WINDOW_MS} from './policy.js';
 import {resourceDto} from './dto.js';
 import * as v from './validator.js';
 
@@ -51,6 +51,12 @@ async function isMultiItemResource(tx:Prisma.TransactionClient,id:bigint){
 async function markMultiItemResource(tx:Prisma.TransactionClient,id:bigint,actorId:bigint){
   if(!await isMultiItemResource(tx,id))await tx.audit_logs.create({data:{actor_id:actorId,
     entity_type:'RESOURCE',entity_id:id,action:'AID_MULTI_ITEM_RESOURCE'},select:{id:true}});
+}
+
+function findDirectDraft(tx:Prisma.TransactionClient,id:bigint,actorId:bigint){
+  return tx.audit_logs.findFirst({where:{
+    entity_type:'RESOURCE',entity_id:id,actor_id:actorId,action:'RESOURCE_DIRECT_DRAFT'
+  },select:{id:true}});
 }
 
 export async function categories(){
@@ -138,16 +144,19 @@ export function detail(actor:CommunityActor,id:bigint,review=false){
     const images=review?[]:await tx.resource_images.findMany({where:{resource_id:id,media_files:{uploaded_by:u.userId,deleted_at:null,status:'APPROVED',visibility:'PRIVATE'}},
       select:{media_id:true},orderBy:{id:'asc'},take:20});
     const items=await itemsForResources(tx,[r]);
-    return {...resourceDto(r,true,items.get(r.id)),aidCoverage:(await resourceCoverage(tx,[id])).get(id)??'UNKNOWN',wholePackage:await isWholePackage(tx,'RESOURCE',id),images:images.map(m=>String(m.media_id))};
+    const canPublish=!review&&resourceDirectPublishEnabled()&&r.workflow_version===1&&r.status==='PENDING'&&
+      (r.available_until===null||r.available_until>new Date())&&
+      !u.principal.user.roles.includes('ADMIN')&&!!await findDirectDraft(tx,id,u.userId);
+    return {...resourceDto(r,true,items.get(r.id)),aidCoverage:(await resourceCoverage(tx,[id])).get(id)??'UNKNOWN',wholePackage:await isWholePackage(tx,'RESOURCE',id),images:images.map(m=>String(m.media_id)),canPublish};
   });
 }
 export function save(actor:CommunityActor,input:unknown,id?:bigint){
   const x=v.resourceBody.parse(input);
   const multi='items' in x;
-  if(multi&&(process.env.MUTUAL_AID_WHOLE_PACKAGE_ENABLED!=='true'||process.env.RESOURCE_MULTI_ITEM_ENABLED!=='true'))
+  if(multi&&!resourceMultiItemConfigured())
     throw new CommunityError('COMMUNITY_SERVICE_UNAVAILABLE');
   const lines:PackageLine[]=multi?x.items:[{name:x.name,quantity:x.quantity,unit:x.unit}];
-  const quantity=multi?'1.000':x.quantity,unit=multi?'gÃ³i':x.unit;
+  const quantity=multi?'1.000':x.quantity,unit=multi?'gói':x.unit;
   return writeResourcePublication(actor,async(tx,u)=>{
     if(multi&&!await resourceItemsTableExists(tx))throw new CommunityError('COMMUNITY_SERVICE_UNAVAILABLE');
     const now=new Date(),until=x.availableUntil?new Date(x.availableUntil):null;
@@ -232,15 +241,7 @@ export function publishResource(actor:CommunityActor,id:bigint){
       select:{id:true}
     }))throw new CommunityError('FORBIDDEN');
 
-    if(!await tx.audit_logs.findFirst({
-      where:{
-        entity_type:'RESOURCE',
-        entity_id:id,
-        actor_id:u.userId,
-        action:'RESOURCE_DIRECT_DRAFT'
-      },
-      select:{id:true}
-    }))throw new CommunityError('CONFLICT');
+    if(!await findDirectDraft(tx,id,u.userId))throw new CommunityError('CONFLICT');
 
     if(!await tx.donation_resources.findFirst({
       where:{

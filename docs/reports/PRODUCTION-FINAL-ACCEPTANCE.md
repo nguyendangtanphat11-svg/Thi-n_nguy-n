@@ -23,3 +23,8 @@ Nghiệm thu toàn bộ còn chờ các quyền tối thiểu bên dưới.
 - Quản trị viên có `role.manage` và phiên MFA hợp lệ cấp quyền cho một tài khoản QA đã xác minh qua luồng hiện có, rồi thu hồi quyền và phiên sau kiểm thử.
 - Cấp quyền xem cấu hình/trạng thái gửi email và log Production trong Render, kèm phiên đọc TiDB giới hạn ở metadata schema, quyền truy cập và bảng nghiệp vụ cần đối chiếu.
 - Dùng phiên QA Production để kiểm thử upload/download qua ứng dụng. Việc đối chiếu bucket, metadata và xóa vật lý dùng quyền giới hạn theo object QA.
+
+
+## Bàn giao bản sửa biểu mẫu · 11/12/2026
+
+Form nhóm, vật phẩm, MFA, tổ chức và chiến dịch có bằng chứng mới trong [báo cáo kiểm thử](PRODUCTION-TEST-REPORT.md). Các bước có tài khoản Production còn cần hộp thư QA riêng và ADMIN MFA hợp lệ. Việc đối chiếu dữ liệu cần quyền đọc TiDB. Logo/cover hồ sơ tổ chức Production còn cần tích hợp quyền theo chủ sở hữu và duyệt media trên R2.

@@ -48,11 +48,11 @@ import {AidContactButton,openDirectAidChat} from './AidContactButton';
 import {PublicAidMedia,AidCatalogCover} from './PublicAidMedia';
 
 type Kind='support'|'resource'|'volunteer'|'handover';
-type Flags=Record<Kind,boolean>&{supportDirectPublish?:boolean;aidReports?:boolean;publicOrganizations?:boolean;publicLocationCategories?:boolean;locationCommunityWrite?:boolean;resourceMultiItem?:boolean};
+type Flags=Record<Kind,boolean>&{supportDirectPublish?:boolean;aidReports?:boolean;publicOrganizations?:boolean;publicLocationCategories?:boolean;locationCommunityWrite?:boolean;resourceMultiItem?:boolean;resourceWrite?:boolean;resourceDirectPublish?:boolean};
 type Option={id:string;name:string};
 type Item={id:string;name:string;unit:string;needed:string;reserved:string;received:string;remaining:string};
 type ResourceLine={id:string;name:string;unit:string;quantity:string};
-type Row={workflowVersion?:number;aidProgress?:unknown;aidCoverage?:string;wholePackage?:boolean;isOwner?:boolean;packageStatus?:string;createdAt?:string;id:string;title?:string;name?:string;unit?:string;status:string;description?:string|null;categoryId?:string;areaId?:string|null;applicantDisplayName?:string;applicantUserId?:string;message?:string|null;canContact?:boolean;
+type Row={workflowVersion?:number;aidProgress?:unknown;aidCoverage?:string;wholePackage?:boolean;isOwner?:boolean;packageStatus?:string;createdAt?:string;id:string;title?:string;name?:string;unit?:string;status:string;description?:string|null;categoryId?:string;areaId?:string|null;applicantDisplayName?:string;applicantUserId?:string;message?:string|null;canContact?:boolean;canPublish?:boolean;
  priority?:string;available?:string;updatedAt?:string;availableUntil?:string|null;items?:Item[];requestId?:string;
  resourceId?:string;taskId?:string;kind?:string;sourceId?:string;conditionNote?:string|null;images?:(string|{id:string})[];
  updates?:{id:string;content:string}[];quantity?:string;total?:string;reserved?:string;delivered?:string;assigneeId?:string};
@@ -2208,7 +2208,7 @@ export function AidFeedCard({row,kind,categories,ctx}:{row:Row;kind:DiscoveryKin
 
      <hr/>
 
-     {(kind==='resource'||
+     {(kind==='resource'?ctx.flags.resourceWrite:
        ctx.flags.supportDirectPublish===true)&&
 
       <button
@@ -2625,7 +2625,7 @@ function AidComposer({ctx}:{ctx:Context}){
 
    {actions.map(action=>{
 
-    const available=ctx.flags[action.kind];
+    const available=action.kind==='resource'?ctx.flags.resourceWrite:ctx.flags[action.kind];
 
     const content=<>
 
@@ -3184,7 +3184,7 @@ function Editor({ctx,kind,existing}:{ctx:Context;kind:'support'|'resource';exist
  const multiResource=kind==='resource'&&ctx.flags.resourceMultiItem===true;
  const categories=useRead<Option[]>(scope,categoryPath(kind));
  const media=useRead<AttachmentAvailability>(scope,scope?'/mutual-aid/attachments/availability':null);
- const resourceDirect=kind==='resource'&&!existing&&media.data?.resourceDirectPublish===true;
+ const resourceDirect=kind==='resource'&&!existing&&ctx.flags.resourceDirectPublish===true;
  const [items,setItems]=useState<DraftItem[]>(()=>{
   const previous=kind==='resource'&&existing?resourceLines(existing):[];
   return previous.length?previous.map((item,key)=>({key,name:item.name,unit:item.unit,quantity:item.quantity})):[{key:0,name:'',unit:'',quantity:'1'}];
@@ -3233,7 +3233,8 @@ function Editor({ctx,kind,existing}:{ctx:Context;kind:'support'|'resource';exist
      if(!live.current)return;
      stage='Đăng vật phẩm';
      setProgress(stage+'…');
-     await request(base.resource+'/'+id+'/publish',scope,'POST');
+     const result=await request(base.resource+'/'+id+'/publish',scope,'POST') as Row;
+     if(result?.id!==id||result.status!=='AVAILABLE')throw new Error('Không xác nhận được việc đăng vật phẩm.');
      done=true;
      setPublished(true);
    }
@@ -3274,7 +3275,7 @@ function Editor({ctx,kind,existing}:{ctx:Context;kind:'support'|'resource';exist
       >Cần hỗ trợ</a>
      }
 
-     {ctx.flags.resource&&
+     {ctx.flags.resourceWrite&&
       <a
        href="/resources/new"
        aria-current={kind==='resource'?'page':undefined}
@@ -5769,11 +5770,12 @@ catch(e){
 
  }
 {error&&<p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}{registrationLink&&<a className="ccw-button ccw-primary" href={registrationLink}>Mở đăng ký và trao đổi</a>}
- {own&&row.status==='PENDING'&&<div className="ccma-actions"><button className="ccw-button ccw-outline" onClick={()=>edit(true)}>Chỉnh sửa</button>
- <button className="ccw-button ccw-outline" disabled={busy} onClick={()=>void run(path+'/cancel','POST',undefined,'Hủy hồ sơ này?')}>Hủy bài viết</button></div>}
+ {own&&row.status==='PENDING'&&(kind==='support'||ctx.flags.resourceWrite)&&<div className="ccma-actions"><button className="ccw-button ccw-outline" onClick={()=>edit(true)}>Chỉnh sửa</button>
+ <button className="ccw-button ccw-outline" disabled={busy} onClick={()=>void run(path+'/cancel','POST',undefined,'Hủy hồ sơ này?')}>Hủy bài viết</button>
+ {kind==='resource'&&row.canPublish&&<button type="button" className="ccw-button ccw-primary" disabled={busy} onClick={()=>void run(path+'/publish','POST',undefined,'Đăng vật phẩm cho tặng trực tiếp?','Đã đăng vật phẩm cho tặng.')}>Đăng vật phẩm</button>}</div>}
  {own&&kind==='support'&&ctx.flags.supportDirectPublish===true&&row.status==='PENDING'&&<button type="button" disabled={busy} className="ccw-button ccw-primary" onClick={()=>void run(path+'/publish','POST',undefined,'Đăng yêu cầu hỗ trợ trực tiếp?')}>Đăng yêu cầu</button>}
  {own&&kind==='support'&&ctx.flags.supportDirectPublish===true&&row.status==='APPROVED'&&!cancellationUnavailable&&!!pledgeList.data&&!pledgeList.error&&<button type="button" disabled={busy} className="ccw-button ccw-outline" onClick={()=>void run(path+'/withdraw','POST',undefined,'Xóa bài viết và hủy các đăng ký liên quan chưa bàn giao? Người đăng ký sẽ được thông báo. Lịch sử vẫn được lưu.')}>Hủy bài viết</button>}
- {own&&kind==='resource'&&row.status==='AVAILABLE'&&!cancellationUnavailable&&!!pledgeList.data&&!pledgeList.error&&<button className="ccw-button ccw-outline" disabled={busy} onClick={()=>void run(path+'/cancel','POST',undefined,'Hủy vật phẩm này?')}>Hủy vật phẩm</button>}
+ {own&&kind==='resource'&&ctx.flags.resourceWrite&&row.status==='AVAILABLE'&&!cancellationUnavailable&&!!pledgeList.data&&!pledgeList.error&&<button className="ccw-button ccw-outline" disabled={busy} onClick={()=>void run(path+'/cancel','POST',undefined,'Hủy vật phẩm này?')}>Hủy vật phẩm</button>}
  {review&&row.status==='PENDING'&&<div className="ccma-actions">{['APPROVED','REJECTED'].map(decision=><button key={decision} className="ccw-button ccw-outline" disabled={busy}
  onClick={()=>void run(path+'/reviews','POST',{decision,...(kind==='resource'&&{expectedUpdatedAt:row.updatedAt})},'Xác nhận quyết định xét duyệt?')}>{decision==='APPROVED'?'Phê duyệt':'Từ chối'}</button>)}</div>}
  {!own&&!review&&row.isOwner&&<a className="ccw-button ccw-primary" href={'/registrations?kind='+kind+'&id='+id}>Quản lý bài viết &amp; đăng ký</a>}
@@ -11893,7 +11895,7 @@ function Body({match,auth}:{match:RouteMatch;auth:AuthState}){
  if(match.id==='mutualAid')content=<Center ctx={ctx}/>;
  else if(match.id==='map')content=<CommunityMap ctx={ctx} loading={!areas.data&&!areas.error}/>;
  else if(match.id==='registrations')content=<Activities ctx={ctx}/>;
- else if(!ctx.flags[kind])content=<Closed kind={kind}/>;
+ else if(!ctx.flags[kind]||(match.id==='newResource'&&!ctx.flags.resourceWrite))content=<Closed kind={kind}/>;
  else if(match.id==='newRequest'||match.id==='newResource')
  content=<>
   <Center ctx={ctx}/>

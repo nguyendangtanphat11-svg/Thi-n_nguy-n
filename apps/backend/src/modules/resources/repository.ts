@@ -4,6 +4,7 @@ import {Prisma} from '../../generated/prisma/client.js';
 import {requireCommunityActionIdentity,requireCommunityActionSession} from '../community/community-action-session.repository.js';
 import type {CommunityActor} from '../community/community.types.js';
 import {mapInteractionDatabaseError} from '../interactions/interaction-error.policy.js';
+import {resourceDirectPublishEnabled} from './policy.js';
 
 export type Identity=ReturnType<typeof requireCommunityActionIdentity>;
 export const db=getPrismaClient;
@@ -122,13 +123,7 @@ export async function writeResourcePublication<T>(
   }
 
   function requireEnabled() {
-
-    if (
-      process.env.RESOURCE_MANAGEMENT_ENABLED !== "true" ||
-      process.env.RESOURCE_DIRECT_PUBLISH_ENABLED !== "true" ||
-      process.env.PROD_RESOURCE_READ_ENABLED !== "true" ||
-      process.env.PROD_RESOURCE_PUBLICATION_ENABLED !== "true"
-    ) {
+    if (!resourceDirectPublishEnabled()) {
       throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
     }
   }

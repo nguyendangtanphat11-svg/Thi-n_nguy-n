@@ -1,4 +1,5 @@
 import OrganizationBranding from './OrganizationBranding';
+import {organizationOwnerBrandingAvailable} from '../../features/organizations/organization-branding-capability';
 import type {OrganizationProfile as EditableOrganizationProfile}
  from '../../features/organizations/organization-api.types';
 import {getApiErrorMessage as organizationEditError}
@@ -86,7 +87,7 @@ export function OrganizationImage({
   const [revision,refreshImage]=useState(0);
 
   const previewAllowed=Boolean(
-    ownerPreview&&scope&&import.meta.env.DEV
+    ownerPreview&&scope&&organizationOwnerBrandingAvailable
   );
 
   useEffect(()=>{

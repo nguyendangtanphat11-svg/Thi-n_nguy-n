@@ -14,6 +14,7 @@ import {ManagementAction as ArchiveAction}
   from './ManagementAction';
 
 import {request} from '../../features/community/workspace-api';
+import {organizationOwnerBrandingAvailable} from '../../features/organizations/organization-branding-capability';
 import {ManagementAction} from './ManagementAction';
 
 // ORG-UI.03 - Organization management center
@@ -233,7 +234,7 @@ function useOwnerHeaderImages(
 
  useEffect(()=>{
 
-  if(!version)return;
+  if(!organizationOwnerBrandingAvailable||!version)return;
 
   const controller=new AbortController();
 

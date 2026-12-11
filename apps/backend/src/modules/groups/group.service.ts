@@ -50,7 +50,7 @@ function runRead<T>(
 
 /* FIX-PROD-06.01B-GROUP */
 
-function requireProductionGroupCreate(): void {
+function requireProductionGroupWrite(): void {
 
   if (
     process.env.GROUP_MANAGEMENT_ENABLED !== "true" ||
@@ -76,7 +76,7 @@ async function runGroupWrite<T>(
     return run(actor, work);
   }
 
-  requireProductionGroupCreate();
+  requireProductionGroupWrite();
 
   const expectedUserId = requireGroupActor(actor);
 
@@ -99,7 +99,7 @@ async function runGroupWrite<T>(
           throw new CommunityError("FORBIDDEN");
         }
 
-        requireProductionGroupCreate();
+        requireProductionGroupWrite();
 
         return result;
       },
@@ -367,6 +367,9 @@ export const groupService = {
   categories(actor:CommunityActor) { return runRead(actor,async tx=>(await tx.group_categories.findMany({where:{is_active:true},select:{id:true,name:true,description:true},orderBy:{id:"asc"},take:100})).map(c=>({...c,id:String(c.id)}))); },
   list(actor:CommunityActor,limit:number,cursor:string|null,mine:boolean) {return runRead(actor,async(tx,uid)=>{const rows=await listGroups(tx,uid,limit,cursor,mine);const items=rows.slice(0,limit).map(g=>groupDto(g,true));return {items,nextCursor:rows.length>limit?items[items.length-1]!.id:null};});},
   create(actor:CommunityActor,input:CreateGroup) {return runGroupWrite(actor,async(tx,uid)=>{
+    if ((input.visibility ?? "PRIVATE") === "PRIVATE" && input.joinPolicy === "DIRECT") {
+      throw new CommunityError("INVALID_REQUEST_BODY");
+    }
     await validateReferences(tx,input.categoryId,input.areaId);
     const g=await tx.community_groups.create({data:{owner_id:uid,category_id:BigInt(input.categoryId),name:input.name,description:input.description??null,area_id:input.areaId?BigInt(input.areaId):null,visibility:input.visibility??"PRIVATE",join_policy:input.joinPolicy??"REVIEW_REQUIRED",post_policy:input.postPolicy??"REVIEW_REQUIRED"},select:groupSelect});
     await tx.group_members.create({data:{group_id:g.id,user_id:uid,role:"OWNER",status:"ACTIVE",joined_at:new Date()},select:{id:true}});
@@ -378,11 +381,11 @@ export const groupService = {
     const counts=await countGroupMembers(tx,full?[id]:[]);
     return {...groupDto(a.group,full),memberCount:full?counts.get(id)??0:null,membership:a.member?{role:a.member.role,status:a.member.status}:null,canManage:a.manager,adminCapabilities:groupAdminCapabilities(a,groupModerationAvailable()),advancedSettingsAvailable:process.env.GROUP_ADVANCED_SETTINGS_ENABLED==="true"&&a.permissions.SETTINGS_MANAGE,postControlsAvailable:process.env.GROUP_POST_CONTROLS_ENABLED==="true",activityCapabilities:{post:a.permissions.POST_CREATE,comment:a.permissions.COMMENT_CREATE,...(full?{requiresReview:a.postPolicy==="REVIEW_REQUIRED"}:{}),postBlocked:a.restrictions.postBlocked,commentBlocked:a.restrictions.commentBlocked}};
   });},
-  update(actor:CommunityActor,id:bigint,input:UpdateGroup) {return run(actor,async(tx,uid)=>{const a=await groupAccess(tx,id,uid);if(!a.permissions.SETTINGS_MANAGE)forbid();await validateReferences(tx,input.categoryId,input.areaId);const g=await tx.community_groups.update({where:{id},data:{...(input.name!==undefined?{name:input.name}:{}),...(input.description!==undefined?{description:input.description}:{}),...(input.categoryId!==undefined?{category_id:BigInt(input.categoryId)}:{}),...(input.areaId!==undefined?{area_id:input.areaId===null?null:BigInt(input.areaId)}:{}),updated_at:new Date()},select:groupSelect});await logGroup(tx,id,uid,"UPDATE_GROUP");return groupDto(g,true);});},
-  settings(actor:CommunityActor,id:bigint,input:UpdateSettings) {return run(actor,async(tx,uid)=>{const a=await groupAccess(tx,id,uid);if(!a.permissions.SETTINGS_MANAGE)forbid();if((input.visibility??a.group.visibility)==="PRIVATE"&&(input.joinPolicy??a.group.join_policy)!=="REVIEW_REQUIRED")throw new CommunityError("INVALID_REQUEST_BODY");const g=await tx.community_groups.update({where:{id},data:{...(input.visibility!==undefined?{visibility:input.visibility}:{}),...(input.joinPolicy!==undefined?{join_policy:input.joinPolicy}:{}),...(input.postPolicy!==undefined?{post_policy:input.postPolicy}:{}),updated_at:new Date()},select:groupSelect});await logGroup(tx,id,uid,"UPDATE_SETTINGS");return groupDto(g,true);});},
+  update(actor:CommunityActor,id:bigint,input:UpdateGroup) {return runGroupWrite(actor,async(tx,uid)=>{const a=await groupAccess(tx,id,uid);if(!a.permissions.SETTINGS_MANAGE)forbid();await validateReferences(tx,input.categoryId,input.areaId);const g=await tx.community_groups.update({where:{id},data:{...(input.name!==undefined?{name:input.name}:{}),...(input.description!==undefined?{description:input.description}:{}),...(input.categoryId!==undefined?{category_id:BigInt(input.categoryId)}:{}),...(input.areaId!==undefined?{area_id:input.areaId===null?null:BigInt(input.areaId)}:{}),updated_at:new Date()},select:groupSelect});await logGroup(tx,id,uid,"UPDATE_GROUP");return groupDto(g,true);});},
+  settings(actor:CommunityActor,id:bigint,input:UpdateSettings) {return runGroupWrite(actor,async(tx,uid)=>{const a=await groupAccess(tx,id,uid);if(!a.permissions.SETTINGS_MANAGE)forbid();if((input.visibility??a.group.visibility)==="PRIVATE"&&(input.joinPolicy??a.group.join_policy)!=="REVIEW_REQUIRED")throw new CommunityError("INVALID_REQUEST_BODY");const g=await tx.community_groups.update({where:{id},data:{...(input.visibility!==undefined?{visibility:input.visibility}:{}),...(input.joinPolicy!==undefined?{join_policy:input.joinPolicy}:{}),...(input.postPolicy!==undefined?{post_policy:input.postPolicy}:{}),updated_at:new Date()},select:groupSelect});await logGroup(tx,id,uid,"UPDATE_SETTINGS");return groupDto(g,true);});},
   archive(actor:CommunityActor,id:bigint) {return run(actor,async(tx,uid)=>{const a=await groupAccess(tx,id,uid);if(!a.owner)forbid();await tx.community_groups.update({where:{id},data:{status:"ARCHIVED",updated_at:new Date()},select:{id:true}});await logGroup(tx,id,uid,"ARCHIVE_GROUP");});},
   rules(actor:CommunityActor,id:bigint) {return runRead(actor,async(tx,uid)=>{const a=await groupAccess(tx,id,uid);if(!a.active)forbid();return (await tx.group_rules.findMany({where:{group_id:id},orderBy:[{sort_order:"asc"},{id:"asc"}],take:100})).map(ruleDto);});},
-  addRule(actor:CommunityActor,id:bigint,input:CreateRule) {return run(actor,async(tx,uid)=>{const a=await groupAccess(tx,id,uid);if(!a.permissions.RULE_MANAGE)forbid();if(await tx.group_rules.count({where:{group_id:id}})>=100)throw new CommunityError("CONFLICT");const r=await tx.group_rules.create({data:{group_id:id,title:input.title,content:input.content,sort_order:input.sortOrder}});await logGroup(tx,id,uid,"CREATE_RULE","RULE",r.id);return ruleDto(r);});},
-  editRule(actor:CommunityActor,id:bigint,rid:bigint,input:UpdateRule) {return run(actor,async(tx,uid)=>{const a=await groupAccess(tx,id,uid);if(!a.permissions.RULE_MANAGE)forbid();const r=await tx.group_rules.findFirst({where:{id:rid,group_id:id},select:{id:true}});if(!r)throw new CommunityError("NOT_FOUND");const updated=await tx.group_rules.update({where:{id:rid},data:{...(input.title!==undefined?{title:input.title}:{}),...(input.content!==undefined?{content:input.content}:{}),...(input.sortOrder!==undefined?{sort_order:input.sortOrder}:{}),updated_at:new Date()}});await logGroup(tx,id,uid,"UPDATE_RULE","RULE",rid);return ruleDto(updated);});},
-  deleteRule(actor:CommunityActor,id:bigint,rid:bigint) {return run(actor,async(tx,uid)=>{const a=await groupAccess(tx,id,uid);if(!a.permissions.RULE_MANAGE)forbid();const r=await tx.group_rules.deleteMany({where:{id:rid,group_id:id}});if(r.count!==1)throw new CommunityError("NOT_FOUND");await logGroup(tx,id,uid,"DELETE_RULE","RULE",rid);});},
+  addRule(actor:CommunityActor,id:bigint,input:CreateRule) {return runGroupWrite(actor,async(tx,uid)=>{const a=await groupAccess(tx,id,uid);if(!a.permissions.RULE_MANAGE)forbid();if(await tx.group_rules.count({where:{group_id:id}})>=100)throw new CommunityError("CONFLICT");const r=await tx.group_rules.create({data:{group_id:id,title:input.title,content:input.content,sort_order:input.sortOrder}});await logGroup(tx,id,uid,"CREATE_RULE","RULE",r.id);return ruleDto(r);});},
+  editRule(actor:CommunityActor,id:bigint,rid:bigint,input:UpdateRule) {return runGroupWrite(actor,async(tx,uid)=>{const a=await groupAccess(tx,id,uid);if(!a.permissions.RULE_MANAGE)forbid();const r=await tx.group_rules.findFirst({where:{id:rid,group_id:id},select:{id:true}});if(!r)throw new CommunityError("NOT_FOUND");const updated=await tx.group_rules.update({where:{id:rid},data:{...(input.title!==undefined?{title:input.title}:{}),...(input.content!==undefined?{content:input.content}:{}),...(input.sortOrder!==undefined?{sort_order:input.sortOrder}:{}),updated_at:new Date()}});await logGroup(tx,id,uid,"UPDATE_RULE","RULE",rid);return ruleDto(updated);});},
+  deleteRule(actor:CommunityActor,id:bigint,rid:bigint) {return runGroupWrite(actor,async(tx,uid)=>{const a=await groupAccess(tx,id,uid);if(!a.permissions.RULE_MANAGE)forbid();const r=await tx.group_rules.deleteMany({where:{id:rid,group_id:id}});if(r.count!==1)throw new CommunityError("NOT_FOUND");await logGroup(tx,id,uid,"DELETE_RULE","RULE",rid);});},
 };
