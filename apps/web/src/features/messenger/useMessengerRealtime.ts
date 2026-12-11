@@ -1,6 +1,7 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { sessionManager } from '../auth/session-manager';
+import { bindSocketRecovery } from '../community/socket-recovery';
 
 export interface MessengerRealtimeCallbacks {
   onChanged: () => void;
@@ -55,7 +56,8 @@ export function useMessengerRealtime(scope: string, conversationId: string|null,
           if(socket!==s||!active()||!payload||typeof payload!=='object'||!('conversationId' in payload)||!('typing' in payload)||payload.conversationId!==watchedRef.current||typeof payload.typing!=='boolean')return;
           clearTimeout(typingExpiry);callbacksRef.current.onTyping(payload.typing);if(payload.typing)typingExpiry=setTimeout(resetTyping,4500);
         });
-        s.on('disconnect',()=>{if(socket===s){watchGeneration++;confirmedWatch=null;clearTimeout(watchRetry);watchRetry=undefined;resetTyping();schedule();}});s.on('connect_error',schedule);s.connect();
+        bindSocketRecovery(s,()=>socket===s,close,schedule);
+        s.connect();
       }catch{schedule();}
     }
     const unsubscribe=sessionManager.subscribe(()=>{void connect();});void connect();

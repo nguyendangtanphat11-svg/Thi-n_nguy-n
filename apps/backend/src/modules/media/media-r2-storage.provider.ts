@@ -11,6 +11,7 @@ import {
   DeleteObjectCommand,
 } from "@aws-sdk/client-s3";
 
+import { getR2ReadConfig } from "../../config/storage.js";
 import { CommunityError } from "../../errors/community.error.js";
 
 import {
@@ -70,28 +71,9 @@ function mediaFailure(): never {
 export function createR2StorageProvider():
   CommunityStorageProvider {
 
-  if (
-    process.env.NODE_ENV !== "production" ||
-    process.env.PROD_R2_READ_ENABLED !== "true"
-  ) {
-    unavailable();
-  }
-
-  const accountId = process.env.R2_ACCOUNT_ID ?? "";
-  const bucket = process.env.R2_BUCKET_NAME ?? "";
-  const accessKeyId =
-    process.env.R2_ACCESS_KEY_ID ?? "";
-  const secretAccessKey =
-    process.env.R2_SECRET_ACCESS_KEY ?? "";
-
-  if (
-    !/^[a-f0-9]{32}$/i.test(accountId) ||
-    !/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(bucket) ||
-    !accessKeyId ||
-    !secretAccessKey
-  ) {
-    unavailable();
-  }
+  const config = getR2ReadConfig();
+  if (!config) unavailable();
+  const { accountId, bucket, accessKeyId, secretAccessKey } = config;
 
   const client = new S3Client({
     region: "auto",

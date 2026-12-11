@@ -1,6 +1,6 @@
 import {groupMediaApi} from '../../features/groups/group-media-api';
 import {request} from '../../features/community/workspace-api';
-import {organizationOwnerBrandingAvailable,organizationOwnerBrandingUnavailable} from '../../features/organizations/organization-branding-capability';
+import {organizationOwnerBrandingUnavailable,useOrganizationOwnerBranding} from '../../features/organizations/organization-branding-capability';
 
 // ORG-008.2-BRANDING
 
@@ -57,6 +57,7 @@ function parseDraftBranding(value:unknown,slot:'logo'|'cover'){
 }
 
 export default function OrganizationDraftForm({scope,initial,onSaved,onCancel}:{scope:string;initial?:OrganizationProfile;onSaved:(profile:OrganizationProfile)=>void;onCancel:()=>void}){
+ const branding=useOrganizationOwnerBranding(scope);
  // ORG-008.1
  const [publicType,setPublicType]=useState('');
  const [publicScope,setPublicScope]=useState('');
@@ -91,7 +92,7 @@ export default function OrganizationDraftForm({scope,initial,onSaved,onCancel}:{
   setStoredLogo('');
   setStoredCover('');
 
-  if(!organizationOwnerBrandingAvailable||!initial)return;
+  if(!branding.read||!initial)return;
 
   const controller=new AbortController();
 
@@ -117,14 +118,14 @@ export default function OrganizationDraftForm({scope,initial,onSaved,onCancel}:{
 
   return ()=>controller.abort();
 
- },[scope,initial?.id,initial?.updatedAt]);
+ },[scope,initial?.id,initial?.updatedAt,branding.read]);
 
  function selectBranding(
   slot:'logo'|'cover',
   file:File|null
  ){
 
-  if(!organizationOwnerBrandingAvailable||busy||uncertain)return;
+  if(!branding.write||busy||uncertain)return;
 
   if(!file)return;
 
@@ -195,7 +196,7 @@ async function submit(e:FormEvent<HTMLFormElement>){
 
    persisted=saved;
 
-   const selections=organizationOwnerBrandingAvailable?[
+   const selections=branding.write?[
     {slot:'logo',kind:'avatar',file:logoFile},
     {slot:'cover',kind:'cover',file:coverFile}
    ] as const:[];
@@ -396,8 +397,8 @@ async function submit(e:FormEvent<HTMLFormElement>){
   </div>
 </details>
 
-{!organizationOwnerBrandingAvailable&&<p className="cco-note">
-  {organizationOwnerBrandingUnavailable} Bạn vẫn có thể lưu hồ sơ.
+{!branding.write&&<p className="cco-note" role="status">
+  {branding.loading?'Đang kiểm tra khả năng tải ảnh.':branding.read?'Hiện chỉ có thể xem hình ảnh đã lưu.':organizationOwnerBrandingUnavailable} Bạn vẫn có thể lưu hồ sơ.
 </p>}
 
 <div style={{
@@ -420,14 +421,14 @@ async function submit(e:FormEvent<HTMLFormElement>){
    JPG, PNG · Tối đa 2 MB · Nên dùng ảnh vuông.
   </p>
 
-  <label className="ccw-button ccw-outline" aria-disabled={!organizationOwnerBrandingAvailable||busy||uncertain}>
+  <label className="ccw-button ccw-outline" aria-disabled={!branding.write||busy||uncertain}>
 
    {logoFile?'Đổi ảnh đại diện':'Chọn ảnh đại diện'}
 
    <input
     type="file"
     accept="image/jpeg,image/png"
-    disabled={!organizationOwnerBrandingAvailable||busy||uncertain}
+    disabled={!branding.write||busy||uncertain}
     style={{display:'none'}}
     onChange={e=>{
      selectBranding(
@@ -471,14 +472,14 @@ async function submit(e:FormEvent<HTMLFormElement>){
    JPG, PNG · Tối đa 5 MB · Nên dùng ảnh ngang.
   </p>
 
-  <label className="ccw-button ccw-outline" aria-disabled={!organizationOwnerBrandingAvailable||busy||uncertain}>
+  <label className="ccw-button ccw-outline" aria-disabled={!branding.write||busy||uncertain}>
 
    {coverFile?'Đổi ảnh bìa':'Chọn ảnh bìa'}
 
    <input
     type="file"
     accept="image/jpeg,image/png"
-    disabled={!organizationOwnerBrandingAvailable||busy||uncertain}
+    disabled={!branding.write||busy||uncertain}
     style={{display:'none'}}
     onChange={e=>{
      selectBranding(

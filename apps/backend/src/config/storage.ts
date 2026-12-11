@@ -10,6 +10,17 @@ export interface LocalStorageConfig {
   readonly root: string;
 }
 
+export function getR2ReadConfig(settings: NodeJS.ProcessEnv = process.env) {
+  const accountId = settings.R2_ACCOUNT_ID ?? "";
+  const bucket = settings.R2_BUCKET_NAME ?? "";
+  const accessKeyId = settings.R2_ACCESS_KEY_ID ?? "";
+  const secretAccessKey = settings.R2_SECRET_ACCESS_KEY ?? "";
+  if (settings.NODE_ENV !== "production" || settings.PROD_R2_READ_ENABLED !== "true" ||
+      !/^[a-f0-9]{32}$/i.test(accountId) || !/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(bucket) ||
+      !accessKeyId || !secretAccessKey) return null;
+  return { accountId, bucket, accessKeyId, secretAccessKey };
+}
+
 function unavailable(): never {
   throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
 }

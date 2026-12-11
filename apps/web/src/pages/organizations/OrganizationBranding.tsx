@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {request,isId} from '../../features/community/workspace-api';
 import {groupMediaApi} from '../../features/groups/group-media-api';
-import {organizationOwnerBrandingAvailable,organizationOwnerBrandingUnavailable} from '../../features/organizations/organization-branding-capability';
+import {organizationOwnerBrandingUnavailable,useOrganizationOwnerBranding} from '../../features/organizations/organization-branding-capability';
 import './organization-branding.css';
 
 type Slot='logo'|'cover';
@@ -37,15 +37,19 @@ function parseImage(value:unknown,slot:Slot):ImageData{
 }
 
 export default function OrganizationBranding({
-  scope,id,name,updatedAt,onChanged
+  scope,id,name,updatedAt,onChanged,localPublished=false
 }:{
   scope:string;
   id:string;
   name:string;
   updatedAt:string;
   onChanged:()=>void;
+  localPublished?:boolean;
 }){
-  const [images,setImages]=useState<Record<Slot,ImageData>>();
+  const branding=useOrganizationOwnerBranding(!localPublished||import.meta.env.DEV?scope:null);
+  const [loaded,setLoaded]=useState<{key:string;images:Record<Slot,ImageData>}>();
+  const key=JSON.stringify([scope,id,updatedAt]);
+  const images=branding.read&&loaded?.key===key?loaded.images:undefined;
   const [busy,setBusy]=useState<Slot|null>(null);
   const [error,setError]=useState('');
   const [uncertain,setUncertain]=useState(false);
@@ -55,7 +59,7 @@ export default function OrganizationBranding({
     '/me/organizations/'+id+'/branding/'+slot;
 
   useEffect(()=>{
-    if(!organizationOwnerBrandingAvailable)return;
+    if(!branding.read)return;
     const controller=new AbortController();
 
     async function load(){
@@ -70,7 +74,7 @@ export default function OrganizationBranding({
           undefined,controller.signal),'cover'
       );
 
-      if(!controller.signal.aborted)setImages({logo,cover});
+      if(!controller.signal.aborted)setLoaded({key,images:{logo,cover}});
     }
 
     void load().catch(()=>{
@@ -80,12 +84,12 @@ export default function OrganizationBranding({
     });
 
     return()=>controller.abort();
-  },[scope,id,updatedAt]);
+  },[scope,id,key,branding.read]);
 
   useEffect(()=>()=>active.current?.abort(),[]);
 
   async function change(slot:Slot,file:File|null){
-    if(!organizationOwnerBrandingAvailable||active.current||uncertain||!images)return;
+    if(!branding.write||active.current||uncertain||!images)return;
 
     if(file===null&&!window.confirm('Gỡ hình ảnh này?')){
       return;
@@ -137,17 +141,17 @@ export default function OrganizationBranding({
     }
   }
 
-  if(!organizationOwnerBrandingAvailable){
+  if(!branding.read){
     return <section className="cco-panel org-branding">
       <h2>Hình ảnh tổ chức</h2>
-      <p>{organizationOwnerBrandingUnavailable}</p>
+      <p role="status">{branding.loading?'Đang kiểm tra khả năng tải ảnh.':organizationOwnerBrandingUnavailable}</p>
     </section>;
   }
 
   return <section className="cco-panel org-branding">
     <div className="org-branding-heading">
       <h2>Hình ảnh tổ chức</h2>
-      <small>Hình ảnh tổ chức · Có thể hiển thị công khai</small>
+      <small>{localPublished?'Ảnh có thể hiển thị công khai tại Local.':'Hình ảnh hồ sơ riêng tư'}</small>
     </div>
 
     <div className="org-branding-cover">
@@ -165,6 +169,8 @@ export default function OrganizationBranding({
       <h3>{name}</h3>
     </div>
 
+    {!branding.write&&<p role="status">Hiện chỉ có thể xem hình ảnh đã lưu.</p>}
+
     {slots.map(slot=><div key={slot}
       className="org-branding-actions">
 
@@ -181,7 +187,7 @@ export default function OrganizationBranding({
         {busy===slot?'Đang xử lý...':'Chọn ảnh'}
         <input type="file"
           accept="image/jpeg,image/png"
-          disabled={!!busy||uncertain||!images}
+          disabled={!branding.write||!!busy||uncertain||!images}
           onChange={event=>{
             const file=event.target.files?.[0];
             event.target.value='';
@@ -190,7 +196,7 @@ export default function OrganizationBranding({
         />
       </label>
 
-      {images?.[slot].mediaId&&
+      {branding.write&&images?.[slot].mediaId&&
         <button type="button"
           disabled={!!busy||uncertain}
           className="ccw-button ccw-outline"
@@ -209,8 +215,9 @@ export default function OrganizationBranding({
       </button>}
 
     <small>
-      Ảnh của tổ chức thử nghiệm đã duyệt sẽ được công khai ngay khi chọn. Chỉ đăng ảnh bạn có quyền công khai.
-      Không sử dụng giấy tờ hoặc hình ảnh riêng tư.
+      {localPublished
+        ?'Ảnh của tổ chức thử nghiệm đã duyệt sẽ hiển thị công khai tại Local. Chỉ chọn ảnh bạn có quyền công khai.'
+        :'Chỉ dùng logo hoặc ảnh bìa của tổ chức. Nộp giấy tờ qua form xác minh.'}
     </small>
   </section>;
 }

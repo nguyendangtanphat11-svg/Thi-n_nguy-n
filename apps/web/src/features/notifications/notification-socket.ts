@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { sessionManager } from '../auth/session-manager';
+import { bindSocketRecovery } from '../community/socket-recovery';
 
 // Only a single bell per workspace owns the connection. REST remains authoritative.
 export function useNotificationSocket(scope: string): void {
@@ -39,8 +40,7 @@ export function useNotificationSocket(scope: string): void {
         };
         connection.on('connect', changed);
         connection.on('notifications:changed', changed);
-        connection.on('connect_error', schedule);
-        connection.on('disconnect', schedule);
+        bindSocketRecovery(connection, () => socket === connection, close, schedule);
         connection.connect();
       } catch { schedule(); }
     }

@@ -1,7 +1,23 @@
+import { getR2ReadConfig } from '../../config/storage.js';
+import { mediaUploadEnabled } from '../media/media-write.config.js';
+
 // Disabled by default; isolated development/test only.
 export function organizationHttpEnabled(env: Record<string, string | undefined>): boolean {
   return (env.NODE_ENV === 'development' || env.NODE_ENV === 'test') &&
     env.ORGANIZATION_MANAGEMENT_ENABLED === 'true';
+}
+
+export function organizationProductionApiEnabled(env: NodeJS.ProcessEnv): boolean {
+  return env.NODE_ENV === 'production' && env.ORGANIZATION_MANAGEMENT_ENABLED === 'true' &&
+    env.PROD_ORGANIZATION_TRANSACTION_ENABLED === 'true' && env.PROD_ORGANIZATION_API_ENABLED === 'true';
+}
+
+export function organizationBrandingCapabilities(env: NodeJS.ProcessEnv = process.env) {
+  const read = env.NODE_ENV === 'production'
+    ? organizationProductionApiEnabled(env) && env.PROD_ORGANIZATION_DRAFT_ENABLED === 'true' &&
+      getR2ReadConfig(env) !== null
+    : organizationHttpEnabled(env);
+  return { read, write: read && mediaUploadEnabled(env) };
 }
 
 // Test-only approval. The service must also check SELECT DATABASE() inside its transaction.

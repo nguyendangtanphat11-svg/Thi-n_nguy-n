@@ -3,13 +3,12 @@ import Markdown from 'react-markdown';
 import {WorkspaceFrame} from '../../features/community/WorkspaceFrame';
 import {sessionManager} from '../../features/auth/session-manager';
 import {request,isId} from '../../features/community/workspace-api';
+import {mergeNovaHistory,type NovaChat as Chat,type NovaMessage as Message} from '../../features/community/nova-history';
 import type {AuthState} from '../../routes/auth-state';
 import type {RouteMatch} from '../../routes/match-route';
 import './nova-chat.css';
 import './nova-redesign.css';
 
-type Message={role:'user'|'assistant';content:string};
-type Chat={id:string;title:string;messages:Message[]};
 const publicSources={
  organization:{title:'Tổ chức',api:'/public/organizations',href:'/organizations/'},
  campaign:{title:'Chiến dịch',api:'/public/campaigns',href:'/campaigns/'},
@@ -56,6 +55,7 @@ export function ChatWorkspace({scope}:{scope:string}){
  const [available,setAvailable]=useState<boolean>(),[statusRefresh,refreshStatus]=useState(0);
  const [persistent,setPersistent]=useState(false),[query,search]=useState('');
  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const removedChatIds=useRef(new Set<string>());
  
   const [activeProvider,setActiveProvider]=useState('');
   const [historyOpen,setHistoryOpen] = useState(false);
@@ -96,7 +96,10 @@ export function ChatWorkspace({scope}:{scope:string}){
   if(!persistent)return;
   const abort=new AbortController();
   void request(root,scope,'GET',undefined,abort.signal).then(value=>{
-   if(!abort.signal.aborted&&Array.isArray(value))setChats(value.map(item=>({...item,messages:[]})));
+   if(!abort.signal.aborted&&Array.isArray(value)){
+    const removed=new Set(removedChatIds.current);
+    setChats(current=>mergeNovaHistory(current,value,removed));
+   }
   }).catch(()=>{if(!abort.signal.aborted)setMessage('Không thể tải danh sách hội thoại.');});
   return()=>abort.abort();
  },[persistent,scope]);
@@ -116,7 +119,11 @@ export function ChatWorkspace({scope}:{scope:string}){
   setBusy(true);
   try{
    if(persistent)await request(root+'/'+item.id,scope,remove?'DELETE':'PATCH',remove?undefined:{title});
-   if(remove){setChats(items=>items.filter(value=>value.id!==item.id));select('');}
+   if(remove){
+    removedChatIds.current.add(item.id);
+    setChats(items=>items.filter(value=>value.id!==item.id));
+    select('');
+   }
    else setChats(items=>items.map(value=>value.id===item.id?{...value,title:title!}:value));
   }catch{setMessage('Không thể lưu thay đổi hội thoại.');}
   finally{setBusy(false);}

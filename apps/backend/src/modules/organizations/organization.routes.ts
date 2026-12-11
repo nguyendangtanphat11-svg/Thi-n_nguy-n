@@ -22,7 +22,10 @@ import type { RequestHandler } from 'express';
 import { createCommunityRouter } from '../community/community-router.js';
 import { communityReadMiddleware, communityWriteMiddleware } from '../../middlewares/community-http.middleware.js';
 import { actor, id, action } from './organization.controller.js';
-import { organizationHttpEnabled, organizationTestApprovalEnabled } from './organization-http.config.js';
+import {
+  organizationBrandingCapabilities, organizationHttpEnabled,
+  organizationProductionApiEnabled, organizationTestApprovalEnabled,
+} from './organization-http.config.js';
 import * as profile from './profile.service.js';
 import * as verification from './verification.service.js';
 import * as review from './verification-review.service.js';
@@ -38,15 +41,33 @@ const rejection = z.strictObject({
 
 export function createOrganizationRouter() {
   return createCommunityRouter(router => {
+    const noStore: RequestHandler = (_req, res, next) => {
+      res.setHeader("Cache-Control", "private, no-store");
+      res.vary("Authorization");
+      next();
+    };
+
+    function mountOwnerBranding(read: RequestHandler[], write: RequestHandler[]) {
+      const capabilities = organizationBrandingCapabilities();
+      const path = '/me/organizations/:organizationId/branding/:slot';
+      router.get('/me/organizations/branding-capability', ...read, noStore,
+        action(async () => organizationBrandingCapabilities()));
+
+      if (capabilities.read) {
+        router.get(path, ...read, noStore, action(req =>
+          readOrganizationBranding(actor(req), id(req), brandingSlotSchema.parse(req.params.slot))));
+      }
+
+      if (capabilities.write || process.env.NODE_ENV !== 'production') {
+        router.patch(path, ...write, noStore, action(req =>
+          updateOrganizationBranding(actor(req), id(req), brandingSlotSchema.parse(req.params.slot), req.body)));
+      }
+    }
+
     // PROD-02.8B
     if (process.env.NODE_ENV === "production" || !organizationHttpEnabled(process.env)) {
 
-      if (
-        process.env.NODE_ENV !== "production" ||
-        process.env.ORGANIZATION_MANAGEMENT_ENABLED !== "true" ||
-        process.env.PROD_ORGANIZATION_TRANSACTION_ENABLED !== "true" ||
-        process.env.PROD_ORGANIZATION_API_ENABLED !== "true"
-      ) {
+      if (!organizationProductionApiEnabled(process.env)) {
         return;
       }
 
@@ -56,11 +77,8 @@ export function createOrganizationRouter() {
       const productionWrite =
         communityWriteMiddleware("profileWrite", "none");
 
-      const noStore: RequestHandler = (_req, res, next) => {
-        res.setHeader("Cache-Control", "private, no-store");
-        res.vary("Authorization");
-        next();
-      };
+      const productionJson = communityWriteMiddleware("profileWrite", "json");
+      mountOwnerBranding(productionRead, productionJson);
 
       const followPath =
         "/organizations/:organizationId/follow";
@@ -126,9 +144,6 @@ export function createOrganizationRouter() {
 
       const reviewRoot =
         "/admin/organizations/review";
-
-      const productionJson =
-        communityWriteMiddleware("profileWrite", "json");
 
       // Organization draft management.
       if (
@@ -305,6 +320,7 @@ export function createOrganizationRouter() {
     const moderate = communityWriteMiddleware('moderation', 'json');
     const own = '/me/organizations';
     const detail = own + '/:organizationId';
+    mountOwnerBranding(read, write);
 
     // ORG-UI.06.7.2
 
@@ -384,27 +400,6 @@ export function createOrganizationRouter() {
       ))
     );
 
-
-    router.get(
-      detail + '/branding/:slot',
-      ...read,
-      action(req=>readOrganizationBranding(
-        actor(req),
-        id(req),
-        brandingSlotSchema.parse(req.params.slot)
-      ))
-    );
-
-    router.patch(
-      detail + '/branding/:slot',
-      ...write,
-      action(req=>updateOrganizationBranding(
-        actor(req),
-        id(req),
-        brandingSlotSchema.parse(req.params.slot),
-        req.body
-      ))
-    );
 
     router.get(own, ...read, action(req => profile.ownList(actor(req), req.query), {query:true}));
     router.post(own, ...write, action(req => profile.createDraft(actor(req), req.body), {created:true}));

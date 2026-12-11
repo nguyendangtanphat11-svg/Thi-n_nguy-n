@@ -1,5 +1,7 @@
-import {organizationEvidenceDevelopmentEnabled as orgPresentationDevelopmentEnabled}
- from './organization-http.config.js';
+import {
+  organizationBrandingCapabilities,
+  organizationEvidenceDevelopmentEnabled as orgPresentationDevelopmentEnabled,
+} from './organization-http.config.js';
 import {z} from 'zod';
 import type {Prisma} from '../../generated/prisma/client.js';
 import type {CommunityActor} from '../community/community.types.js';
@@ -35,6 +37,12 @@ function unavailable():never{
   throw new CommunityError('MEDIA_UNAVAILABLE');
 }
 
+function requireProductionBranding(mode:'read'|'write'):void{
+  if(process.env.NODE_ENV==='production'&&!organizationBrandingCapabilities()[mode]){
+    throw new CommunityError('COMMUNITY_SERVICE_UNAVAILABLE');
+  }
+}
+
 async function draftContext(
   tx:Prisma.TransactionClient,
   p:PrincipalFacts,
@@ -43,14 +51,7 @@ async function draftContext(
   const org=await lockOrganization(tx,organizationId);
   const member=await ownerMember(tx,organizationId,p.userId);
 
-  const submitted=Boolean(
-    await tx.organization_verifications.findFirst({
-      where:{organization_id:organizationId},
-      select:{id:true},
-    })
-  );
-
-    const latestTestVerification =
+  const latestVerification =
     await tx.organization_verifications.findFirst({
       where:{organization_id:organizationId},
       orderBy:{id:'desc'},
@@ -68,18 +69,18 @@ async function draftContext(
     org.status==='APPROVED' &&
     org.created_by===p.userId &&
     p.permissions.includes('verification.submit') &&
-    latestTestVerification?.status==='APPROVED' &&
-    latestTestVerification.review_note==='LOCAL_DEVELOPMENT_TEST' &&
-    latestTestVerification.reviewed_at!==null &&
-    latestTestVerification.reviewed_at.getTime()<=Date.now() &&
-    latestTestVerification.expires_at!==null &&
-    latestTestVerification.expires_at.getTime()>Date.now();
+    latestVerification?.status==='APPROVED' &&
+    latestVerification.review_note==='LOCAL_DEVELOPMENT_TEST' &&
+    latestVerification.reviewed_at!==null &&
+    latestVerification.reviewed_at.getTime()<=Date.now() &&
+    latestVerification.expires_at!==null &&
+    latestVerification.expires_at.getTime()>Date.now();
 
   if(!localTest&&!canEditDraft(p,{
     id:org.id,
     createdBy:org.created_by,
     status:org.status,
-  },member,submitted,latestTestVerification?.status??null)){
+  },member,Boolean(latestVerification),latestVerification?.status??null)){
     throw new CommunityError('FORBIDDEN');
   }
 
@@ -110,6 +111,7 @@ export async function updateOrganizationBranding(
   slot:Slot,
   input:unknown
 ){
+  requireProductionBranding('write');
   requireMediaUploadEnabled();
 
   const x=patchSchema.parse(input);
@@ -143,6 +145,7 @@ export async function updateOrganizationBranding(
   }
 
   return profileTransaction(actor,async(tx,p)=>{
+    requireProductionBranding('write');
     requireMediaUploadEnabled();
 
     const context=await draftContext(tx,p,organizationId);
@@ -240,6 +243,7 @@ async function load(
   organizationId:bigint,
   slot:Slot
 ){
+  requireProductionBranding('read');
   return profileTransaction(actor,async(tx,p)=>{
     const context=await draftContext(tx,p,organizationId);
     const mediaId=linkedId(context.links,slot);
@@ -248,15 +252,18 @@ async function load(
 
     const repo=createMediaReadRepository(tx);
 
+    const production=process.env.NODE_ENV==='production';
     const candidate=
       await repo.findOrganizationBrandingCandidate(
         mediaId,organizationId,purpose(slot),'private'
       ) ??
-      await repo.findOrganizationBrandingCandidate(
+      (production?null:await repo.findOrganizationBrandingCandidate(
         mediaId,organizationId,purpose(slot),'public'
-      );
+      ));
 
-    if(!candidate)return unavailable();
+    if(!candidate||(production&&candidate.facts.uploader.id!==p.userId)){
+      return unavailable();
+    }
 
     return candidate;
   });
