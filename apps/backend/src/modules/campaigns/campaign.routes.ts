@@ -68,6 +68,11 @@ import { changeCampaignLifecycle } from './campaign-lifecycle.service.js';
 
 export function createCampaignRouter() {
   return createCommunityRouter(router => {
+    function mountCampaignOrganizations(read: RequestHandler[]) {
+      const path = '/me/campaign-organizations';
+      router.get(path, ...read, action(req => drafts.listCampaignOrganizations(actor(req), req.query), {query:true}));
+      router.get(path+'/:organizationId', ...read, action(req => drafts.campaignOrganizationDetail(actor(req), id(req))));
+    }
     // PROD-02.8D
     if (process.env.NODE_ENV === "production") {
 
@@ -80,6 +85,7 @@ export function createCampaignRouter() {
 
       const read = communityReadMiddleware("read", "required");
       const write = communityWriteMiddleware("profileWrite", "json");
+      mountCampaignOrganizations(read);
 
       const own = "/me/organizations/:organizationId/campaigns";
       const detail = own + "/:campaignId";
@@ -352,6 +358,7 @@ export function createCampaignRouter() {
 
     if (!campaignHttpEnabled(process.env)) return;
     const read = communityReadMiddleware('read', 'required');
+    mountCampaignOrganizations(read);
     const write = communityWriteMiddleware('profileWrite', 'json');
     const moderate = communityWriteMiddleware('moderation', 'json');
     const own = '/me/organizations/:organizationId/campaigns';

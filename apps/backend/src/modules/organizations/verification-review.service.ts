@@ -5,6 +5,7 @@ import { latestVerification } from './verification.repository.js';
 import { verificationQueueQuerySchema } from './verification-review.validator.js';
 import { pendingReviewIds, reviewQueueSelection, listEvidenceLinks } from './verification-review.repository.js';
 import { canReadReviewQueue, canReadPendingReview, evidenceLinkDto, approvalAvailability } from './verification-review.policy.js';
+import { organizationReviewActions } from './organization-http.config.js';
 
 // Internal, unmounted. The same live principal and serializable transaction
 // as profile and verification services are used for every read.
@@ -41,6 +42,7 @@ export function pendingOrganizationReviewDetail(actor:CommunityActor, organizati
       verification:{id:String(v.id),status:v.status,submittedAt:v.created_at.toISOString()},
       evidence:{items:summaries.filter(item=>item!==null),invalidLinkCount:summaries.filter(item=>item===null).length,
         hasMore:links.length>20,inspectionAvailable:false},
-      approval:approvalAvailability(p,facts,[])};
+      approval:approvalAvailability(p,facts,[]),
+      actions:organizationReviewActions()};
   });
 }

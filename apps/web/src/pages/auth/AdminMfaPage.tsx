@@ -6,7 +6,7 @@ import { LogoutButton } from '../../features/auth/LogoutButton';
 import { Loading } from '../../components/feedback';
 import { paths } from '../../routes/paths';
 import { navigate } from '../../routes/use-location';
-import { safeReturnTarget } from '../../routes/return-target';
+import { postLoginTarget, safeReturnTarget } from '../../routes/return-target';
 import { matchRoute } from '../../routes/match-route';
 import { allows } from '../../routes/access-policy';
 
@@ -17,10 +17,9 @@ export default function AdminMfaPage() {
   useEffect(() => {
     if (auth.status !== 'loading') setReady(true);
     if (auth.status === 'authenticated' && auth.roles.includes('ADMIN')) {
-      const target = safeReturnTarget(history.state?.returnTo);
+      const target = postLoginTarget(history.state?.returnTo, true);
       const match = matchRoute(target);
-      navigate(match && (match.id === 'admin' || match.id === 'moderation') &&
-        allows(match, auth) ? target : paths.admin, true);
+      navigate(match && allows(match, auth) ? target : paths.admin, true);
     }
   }, [auth]);
   // Keep the flow mounted during explicit TOTP verification (auth becomes loading).
@@ -35,5 +34,5 @@ export default function AdminMfaPage() {
     </section>;
   }
   return <AdminMfaFlow api={api} completeLogin={completeAdminMfaLogin}
-    onBack={() => navigate(paths.login, true)} />;
+    onBack={() => navigate(paths.login, true, { returnTo: safeReturnTarget(history.state?.returnTo) })} />;
 }

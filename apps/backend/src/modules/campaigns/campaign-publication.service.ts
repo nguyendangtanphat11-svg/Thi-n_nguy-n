@@ -238,7 +238,6 @@ export function publishProductionCampaign(
 
     if (
       p.roles.includes("ADMIN") ||
-      !p.permissions.includes("verification.submit") ||
       !ov ||
       ov.review_note !== "PRODUCTION_INDEPENDENT_REVIEW" ||
       !canDraftCampaign(
@@ -331,7 +330,6 @@ export function publishProductionCampaign(
         (
           campaign_id,
           status,
-          reviewed_by,
           reviewed_at,
           expires_at,
           review_note
@@ -340,7 +338,6 @@ export function publishProductionCampaign(
         (
           ${campaignId},
           'APPROVED',
-          NULL,
           ${now},
           ${expiry},
           'ORGANIZATION_DIRECT_PRODUCTION'

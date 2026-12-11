@@ -5,7 +5,8 @@ export type ReviewKind='organization'|'campaign';
 export type ReviewKey={kind:'organization';organizationId:string;verificationId:string}|{kind:'campaign';organizationId:string;campaignId:string;verificationId:string};
 export type ReviewRow=ReviewKey & {title:string;submittedAt:string;expectedUpdatedAt:string};
 export type ReviewPage={items:ReviewRow[];nextCursor:string|null};
-export type ReviewDetail={key:ReviewKey;title:string;description:string|null;goal:string|null;areaName:string|null;areaId:string|null;submittedAt:string;expectedUpdatedAt:string;period:{startsAt:string;endsAt:string}|null;evidence:{items:{id:string;documentType:string|null;createdAt:string}[];invalidLinkCount:number;hasMore:boolean}|null};
+type ReviewActions={inspect:boolean;approvalMode:'production'|'development'|'test'|null;reject:boolean};
+export type ReviewDetail={key:ReviewKey;title:string;description:string|null;goal:string|null;areaName:string|null;areaId:string|null;submittedAt:string;expectedUpdatedAt:string;period:{startsAt:string;endsAt:string}|null;evidence:{items:{id:string;documentType:string|null;createdAt:string}[];invalidLinkCount:number;hasMore:boolean}|null;actions:ReviewActions};
 const fail=():never=>{throw createInvalidResponseError();};
 function rec(v:unknown):Record<string,unknown>{return v!==null&&typeof v==='object'&&!Array.isArray(v)?v as Record<string,unknown>:fail();}
 function id(v:unknown):string{return isId(v)?v:fail();}
@@ -28,6 +29,12 @@ function parsePage(v:unknown,kind:ReviewKind,cursor:string|null,limit:number):Re
  return {items,nextCursor};
 }
 const evidenceTypes=['ORGANIZATION_REGISTRATION','PUBLIC_CHARTER','PUBLIC_ACTIVITY_REPORT'];
+export function parseOrganizationReviewActions(value:unknown):ReviewActions{
+ if(value===undefined)return {inspect:false,approvalMode:null,reject:false};
+ const data=rec(value), mode=data.approvalMode, inspect=flag(data.inspect), reject=flag(data.reject);
+ if(mode!==null&&(mode!=='production'&&mode!=='development'&&mode!=='test'||!inspect))return fail();
+ return {inspect,approvalMode:mode,reject};
+}
 function parseDetail(v:unknown,k:ReviewKey):ReviewDetail{
  const r=rec(v),verification=rec(r.verification);if(id(verification.id)!==k.verificationId)return fail();pending(verification.status);
  if(k.kind==='organization'){
@@ -36,11 +43,11 @@ function parseDetail(v:unknown,k:ReviewKey):ReviewDetail{
   const items=e.items.map(value=>{const x=rec(value);if(x.inspectionStatus!=='NOT_INSPECTED')return fail();const documentType=nullableText(x.documentType);if(documentType!==null&&!evidenceTypes.includes(documentType))return fail();return {id:id(x.id),documentType,createdAt:date(x.createdAt)};});
   const invalidLinkCount=count(e.invalidLinkCount);if(new Set(items.map(x=>x.id)).size!==items.length||items.length+invalidLinkCount>20)return fail();
   const area=o.area===null?null:rec(o.area);
-  return {key:k,title:text(o.name),description:nullableText(o.description),goal:null,areaName:area?text(area.name):null,areaId:area?id(area.id):null,submittedAt:date(verification.submittedAt),expectedUpdatedAt:date(o.expectedUpdatedAt),period:null,evidence:{items,invalidLinkCount,hasMore:flag(e.hasMore)}};
+  return {key:k,title:text(o.name),description:nullableText(o.description),goal:null,areaName:area?text(area.name):null,areaId:area?id(area.id):null,submittedAt:date(verification.submittedAt),expectedUpdatedAt:date(o.expectedUpdatedAt),period:null,evidence:{items,invalidLinkCount,hasMore:flag(e.hasMore)},actions:parseOrganizationReviewActions(r.actions)};
  }
  const c=rec(r.campaign);if(id(c.id)!==k.campaignId||id(c.organizationId)!==k.organizationId||id(verification.campaignId)!==k.campaignId||r.approvalEnabled!==false)return fail();pending(c.status);
  const startsAt=date(c.startsAt),endsAt=date(c.endsAt);if(Date.parse(endsAt)<=Date.parse(startsAt))return fail();
- return {key:k,title:text(c.title),description:text(c.description),goal:nullableText(c.goal),areaName:null,areaId:nullableId(c.areaId),submittedAt:date(verification.createdAt),expectedUpdatedAt:date(c.updatedAt),period:{startsAt,endsAt},evidence:null};
+ return {key:k,title:text(c.title),description:text(c.description),goal:nullableText(c.goal),areaName:null,areaId:nullableId(c.areaId),submittedAt:date(verification.createdAt),expectedUpdatedAt:date(c.updatedAt),period:{startsAt,endsAt},evidence:null,actions:{inspect:false,approvalMode:null,reject:false}};
 }
 export const adminOrganizationReviewApi={
  async queue(scope:string,kind:ReviewKind,cursor:string|null=null,limit=20,signal?:AbortSignal):Promise<ReviewPage>{

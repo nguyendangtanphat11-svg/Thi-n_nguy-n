@@ -33,6 +33,13 @@ const base=(orgId:string)=>`/me/organizations/${id(orgId)}`;
 const get=(s:string,path:string,signal?:AbortSignal)=>request(path,scope(s),'GET',undefined,signal);
 export const organizationApi={
  async mine(s:string,f:PageFilter={},signal?:AbortSignal){return page(await get(s,`/me/organizations?${query(f,'cursor')}`,signal),f,org);},
+ async campaignOrganizations(s:string,f:PageFilter={},signal?:AbortSignal){return page(await get(s,`/me/campaign-organizations?${query(f,'cursor')}`,signal),f,org);},
+ async campaignOrganizationDetail(s:string,orgId:string,signal?:AbortSignal){
+  const raw=rec(await get(s,`/me/campaign-organizations/${id(orgId)}`,signal));
+  const profile=org(raw);
+  if(profile.id!==orgId||typeof raw.canDraft!=='boolean')return fail();
+  return {...profile,canDraft:raw.canDraft};
+ },
  async detail(s:string,orgId:string,signal?:AbortSignal){const v=org(await get(s,base(orgId),signal));if(v.id!==orgId)return fail();return v;},
  async campaignCategories(s:string,signal?:AbortSignal):Promise<CampaignCategory[]>{const r=rec(await get(s,'/me/campaign-categories',signal));if(!Array.isArray(r.items)||r.items.length>100)return fail();const rows=r.items.map(v=>{const x=rec(v);return {id:id(x.id),name:text(x.name),description:nullableText(x.description)};});if(new Set(rows.map(x=>x.id)).size!==rows.length)return fail();return rows;},
  async campaigns(s:string,orgId:string,f:CampaignFilter={},signal?:AbortSignal){const q=query(f,'beforeId');if(f.categoryId!==undefined)q.set('categoryId',id(f.categoryId));if(f.q!==undefined){const term=f.q.trim();if(term.length>100)return fail();if(term)q.set('q',term);}const result=page(await get(s,`${base(orgId)}/campaigns?${q}`,signal),f,v=>campaign(v,orgId));if(f.categoryId&&result.items.some(v=>v.categoryId!==f.categoryId))return fail();return result;},

@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto";
 import { getAdminMfaEmail } from "./mfa-email.config.js";
 import { sendAdminLoginCode } from "../../../integrations/email/email.service.js";
-import { requireEnabledMfaConfig } from "../../../config/mfa.js";
+import { MfaConfigurationError, requireEnabledMfaConfig } from "../../../config/mfa.js";
 import { withAccountLoginLimit } from "../account-rate-limit.service.js";
 import { MfaRepositoryError, withMfaTransaction } from "./mfa.repository.js";
 import { invalidMfaCredentials, verifyMfaPassword } from "./mfa-password.service.js";
@@ -31,7 +31,11 @@ export async function beginAdminMfaLogin(raw: unknown): Promise<MfaLoginChalleng
       });
       if (!issued) throw invalidMfaCredentials();
       // Only return the opaque token once the transaction and email delivery have succeeded.
-      await sendAdminLoginCode(recipient, proof.email, code, issued.expiresAt);
+      try {
+        await sendAdminLoginCode(recipient, proof.email, code, issued.expiresAt);
+      } catch {
+        throw new MfaConfigurationError();
+      }
       return {
         status: "MFA_REQUIRED",
         challengeToken: issued.token,

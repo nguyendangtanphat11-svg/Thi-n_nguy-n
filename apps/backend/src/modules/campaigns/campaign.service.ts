@@ -11,12 +11,52 @@ import {
 
 import {CommunityError} from '../../errors/community.error.js';
 import type {CommunityActor} from '../community/community.types.js';
-import {profileTransaction,assertOne} from '../organizations/profile.repository.js';
+import {profileTransaction,assertOne,selection as organizationSelection} from '../organizations/profile.repository.js';
+import {organizationSummaryDto} from '../organizations/foundation.dto.js';
+import {organizationPageSchema} from '../organizations/foundation.validator.js';
+import {canDraftCampaign} from '../organizations/foundation.policy.js';
+import {latestVerification} from '../organizations/verification.repository.js';
+import {buildCommunityPageWindow,finishCommunityPage} from '../community/community-pagination.js';
 import {campaignDraftSchema} from './campaign.validator.js';
 import {campaignEditSchema,managedCampaignQuerySchema} from './campaign-draft.validator.js';
 import {campaignDraftDto} from './campaign.dto.js';
 import {canEditUnsubmittedCampaign} from './campaign-draft.policy.js';
 import {managedContext,assertDraftEligible,managedCampaign,auditCampaign,campaignSelection} from './campaign.repository.js';
+
+export function listCampaignOrganizations(actor:CommunityActor,input:unknown){
+ const query=organizationPageSchema.parse(input),window=buildCommunityPageWindow(query);
+ return profileTransaction(actor,async(tx,p)=>{
+  if(p.roles.includes('ADMIN'))throw new CommunityError('FORBIDDEN');
+  const rows=await tx.organizations.findMany({
+   where:{
+    status:{not:'ARCHIVED'},
+    organization_members:{some:{user_id:p.userId,status:'ACTIVE',member_role:{in:['OWNER','MANAGER']}}},
+    ...(window.beforeId!==null&&{id:{lt:window.beforeId}})
+   },
+   select:organizationSelection,orderBy:{id:'desc'},take:window.take
+  });
+  const page=finishCommunityPage(rows,query,row=>row.id);
+  return {...page,items:page.items.map(row=>({...organizationSummaryDto(row),description:row.description}))};
+ });
+}
+
+export function campaignOrganizationDetail(actor:CommunityActor,orgId:bigint){
+ return profileTransaction(actor,async(tx,p)=>{
+  const context=await managedContext(tx,p,orgId);
+  const row=await tx.organizations.findUnique({where:{id:orgId},select:organizationSelection});
+  if(!row||row.status==='ARCHIVED')throw new CommunityError('NOT_FOUND');
+  const verification=await latestVerification(tx,orgId);
+  const area=row.area_id===null?null:await tx.administrative_areas.findFirst({
+   where:{id:row.area_id,is_active:true},select:{id:true}
+  });
+  const canDraft=area!==null&&verification!==null&&
+   (process.env.NODE_ENV!=='production'||verification.review_note==='PRODUCTION_INDEPENDENT_REVIEW')&&
+   canDraftCampaign(p,context.o,context.m,{
+    status:verification.status,reviewedAt:verification.reviewed_at,expiresAt:verification.expires_at
+   },new Date());
+  return {...organizationSummaryDto(row),description:row.description,canDraft};
+ });
+}
 // No HTTP registration or public publication in this task.
 export function createCampaignDraft(actor:CommunityActor,orgId:bigint,input:unknown){
  const {

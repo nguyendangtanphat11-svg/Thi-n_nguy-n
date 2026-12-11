@@ -72,12 +72,7 @@ export function editCampaignContent(
 
     const c=await managedContext(tx,p,orgId);
 
-    if(
-      c.m?.memberRole!=='OWNER'||
-      c.m.status!=='ACTIVE'||
-      c.row.created_by!==p.userId||
-      c.row.status!=='APPROVED'
-    ){
+    if(c.row.status!=='APPROVED'){
       throw new CommunityError('FORBIDDEN');
     }
 
@@ -139,6 +134,8 @@ export function editCampaignContent(
         localRequest&&
 
         process.env.NODE_ENV==='development'&&
+        c.m?.memberRole==='OWNER'&&
+        c.row.created_by===p.userId&&
 
         [1n,2n,3n].includes(id)&&
 

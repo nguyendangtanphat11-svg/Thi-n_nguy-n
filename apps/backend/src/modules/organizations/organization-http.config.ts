@@ -122,3 +122,17 @@ export function organizationProductionApprovalEnabled(
     organizationEvidenceEnabled(env, "inspection")
   );
 }
+
+export function organizationReviewActions(env: NodeJS.ProcessEnv = process.env) {
+  const production = env.NODE_ENV === 'production';
+  const review = production
+    ? organizationProductionApiEnabled(env) && env.PROD_ORGANIZATION_REVIEW_READ_ENABLED === 'true'
+    : organizationHttpEnabled(env);
+  const inspect = review && organizationEvidenceEnabled(env, 'inspection');
+  const productionApproval = review && organizationProductionApprovalEnabled(env);
+  const approvalMode = productionApproval ? 'production'
+    : inspect && organizationDevelopmentApprovalEnabled(env) ? 'development'
+    : inspect && organizationTestApprovalEnabled(env) ? 'test'
+    : null;
+  return { inspect, approvalMode, reject: production ? productionApproval : review };
+}

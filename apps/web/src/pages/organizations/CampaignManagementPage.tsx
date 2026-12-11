@@ -29,8 +29,7 @@ import type {CampaignCategory,CampaignProfile,CampaignStatus,OrganizationProfile
 import {displayDate,organizationStatusLabels} from '../../features/organizations/organization-profile-view';
 import {campaignStatusLabels,filterCampaignStatus,campaignCategoryLabel,buildCampaignFilter,initialCursor,nextCursor,previousCursor} from '../../features/organizations/campaign-management-view';
 import type {CursorState} from '../../features/organizations/campaign-management-view';
-import {canDraft,canEdit,campaignHistory,type CampaignHistory} from '../../features/organizations/campaign-draft.api';
-import {getOrganizationVerificationHistory,type VerificationHistory} from '../../features/organizations/organization-verification-read.api';
+import {canEdit,campaignHistory,type CampaignHistory} from '../../features/organizations/campaign-draft.api';
 import {verificationLabels} from '../../features/organizations/organization-profile-view';
 import {CampaignDraftForm} from './CampaignDraftForm';
 
@@ -507,10 +506,9 @@ export function CampaignList({
  const [cursor,setCursor]=useState(initialCursor);const [term,setTerm]=useState('');const [query,setQuery]=useState('');const [category,setCategory]=useState('');const [status,setStatus]=useState<CampaignStatus|'ALL'>('ALL');const [selected,select]=useState<string|null>(null);
  const cats=useRead<CampaignCategory[]>(JSON.stringify([scope,categoryRev]),s=>organizationApi.campaignCategories(scope,s));
  const [creating,setCreating]=useState(false);
- const orgRead=useRead<OrganizationProfile>(JSON.stringify([scope,org.id,rev]),s=>organizationApi.detail(scope,org.id,s));
- const orgHist=useRead<VerificationHistory>(JSON.stringify([scope,org.id,rev]),s=>getOrganizationVerificationHistory(scope,org.id,s));
+ const orgRead=useRead<OrganizationProfile&{canDraft:boolean}>(JSON.stringify([scope,org.id,rev]),s=>organizationApi.campaignOrganizationDetail(scope,org.id,s));
  const current=orgRead&&'data'in orgRead?orgRead.data:null;
- const eligible=!!current&&canDraft(current,orgHist&&'data'in orgHist?orgHist.data:null);
+ const eligible=current?.canDraft===true;
  const categories=cats&&'data'in cats?cats.data:[];
  const r=useRead<Page<CampaignProfile>>(JSON.stringify([scope,org.id,cursor.cursor,query,category,rev]),s=>organizationApi.campaigns(scope,org.id,buildCampaignFilter(query,category,cursor.cursor),s));
  const page=r&&'data'in r?r.data:undefined;
@@ -529,7 +527,7 @@ export function CampaignList({
  if(selected)return <CampaignDetail compact={compact} key={selected} scope={scope} org={current??org} id={selected} categories={categories} canSubmit={canSubmit} eligible={eligible} back={()=>{select(null);refresh(n=>n+1);}}/>;
  if(creating&&eligible&&current&&categories.length)return <CampaignDraftForm scope={scope} org={current} categories={categories} onSaved={c=>{setCreating(false);setCursor(initialCursor());setQuery('');setTerm('');setCategory('');setStatus('ALL');select(c.id);refresh(n=>n+1);}} onCancel={()=>{setCreating(false);refresh(n=>n+1);}}/>;
  return <>{!compact&&(<button type="button" className="ccw-button ccw-outline cco-back" onClick={back}>← Chọn tổ chức khác</button>)}<header className="cco-heading"><p className="cco-kicker">QUẢN LÝ CHIẾN DỊCH</p><h1>Chiến dịch của {org.name}</h1>
-<p>{organizationStatusLabels[org.status]}</p>{compact?null:eligible&&categories.length>0?<button type="button" className="ccw-button ccw-primary" onClick={()=>setCreating(true)}>+ Tạo chiến dịch</button>:<p className="cco-note">Chỉ tạo chiến dịch khi tổ chức đã xác minh còn hiệu lực và có danh mục hợp lệ.</p>}{(orgRead&&'failed'in orgRead||orgHist&&'failed'in orgHist)?<Failure retry={()=>refresh(n=>n+1)}/>:null}</header>
+<p>{organizationStatusLabels[org.status]}</p>{compact?null:eligible&&categories.length>0?<button type="button" className="ccw-button ccw-primary" onClick={()=>setCreating(true)}>+ Tạo chiến dịch</button>:<p className="cco-note">Chỉ tạo chiến dịch khi tổ chức đã xác minh còn hiệu lực và có danh mục hợp lệ.</p>}{orgRead&&'failed'in orgRead?<Failure retry={()=>refresh(n=>n+1)}/>:null}</header>
  {!compact&&(<form className="cco-panel cco-filters ccp-filters" onSubmit={e=>{e.preventDefault();setCursor(initialCursor());setQuery(term.trim());refresh(n=>n+1);}}><label>Tìm theo tiêu đề<input value={term} maxLength={100} onChange={e=>setTerm(e.target.value)} placeholder="Tên chiến dịch…"/></label><button className="ccw-button ccw-outline" type="submit">Tìm kiếm</button><label>Danh mục<select value={category} disabled={!cats||'failed'in cats} onChange={e=>{setCategory(e.target.value);setCursor(initialCursor());refresh(n=>n+1);}}><option value="">Tất cả danh mục</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label><label>Trạng thái<select value={status} onChange={e=>setStatus(CAMPAIGN_STATUSES.find(v=>v===e.target.value)??'ALL')}><option value="ALL">Tất cả trạng thái</option>{CAMPAIGN_STATUSES.map(v=><option key={v} value={v}>{campaignStatusLabels[v]}</option>)}</select></label></form>)}
  <nav
    className="ccp2-type-filter"
@@ -611,11 +609,11 @@ export function CampaignList({
  </div>:<p className="cco-panel">{page?.items.length?'Không có trạng thái phù hợp trong trang này.':'Không có chiến dịch phù hợp với truy vấn.'}</p>}<Pager state={cursor} next={r.data.nextCursor} onChange={v=>{setCursor(v);refresh(n=>n+1);}}/></>}
  <p className="cco-note">Bộ lọc loại và trạng thái áp dụng cho trang hiện tại.</p></>;
 }
-function Center({scope,canSubmit}:{scope:string;canSubmit:boolean}){
+function Center({scope}:{scope:string}){
  const [cursor,setCursor]=useState(initialCursor);const [rev,refresh]=useState(0);const [selected,select]=useState<OrganizationProfile|null>(null);
- const r=useRead<Page<OrganizationProfile>>(JSON.stringify([scope,cursor.cursor,rev]),s=>organizationApi.mine(scope,{cursor:cursor.cursor,limit:20},s));
- if(selected)return <CampaignList key={selected.id} scope={scope} org={selected} canSubmit={canSubmit} back={()=>{select(null);refresh(n=>n+1);}}/>;
- return <><header className="cco-heading"><p className="cco-kicker">QUẢN LÝ CỘNG ĐỒNG</p><h1>Chiến dịch</h1><p>Chọn tổ chức bạn sở hữu để xem chiến dịch.</p></header>{!r?<Loading/>:'failed'in r?<Failure retry={()=>refresh(n=>n+1)}/>:<>{r.data.items.some(org=>org.status!=='ARCHIVED')?<div className="cco-grid">{r.data.items.filter(org=>org.status!=='ARCHIVED').map(org=><article key={org.id} className="cco-panel cco-card"><div className="cco-content"><span className="cco-status" data-status={org.status}>{organizationStatusLabels[org.status]}</span><h2>{org.name}</h2><p className="cco-preview">{org.description||'Chưa có mô tả.'}</p><button type="button" className="cco-card-link" aria-label={`Xem chiến dịch của ${org.name}`} onClick={()=>select(org)}>Xem chiến dịch →</button></div></article>)}</div>:<p className="cco-panel">Chưa có tổ chức thuộc quyền OWNER của bạn.</p>}<Pager state={cursor} next={r.data.nextCursor} onChange={v=>{setCursor(v);refresh(n=>n+1);}}/></>}</>;
+ const r=useRead<Page<OrganizationProfile>>(JSON.stringify([scope,cursor.cursor,rev]),s=>organizationApi.campaignOrganizations(scope,{cursor:cursor.cursor,limit:20},s));
+ if(selected)return <CampaignList key={selected.id} scope={scope} org={selected} canSubmit back={()=>{select(null);refresh(n=>n+1);}}/>;
+ return <><header className="cco-heading"><p className="cco-kicker">QUẢN LÝ CỘNG ĐỒNG</p><h1>Chiến dịch</h1><p>Chọn tổ chức bạn có quyền quản lý chiến dịch.</p></header>{!r?<Loading/>:'failed'in r?<Failure retry={()=>refresh(n=>n+1)}/>:<>{r.data.items.some(org=>org.status!=='ARCHIVED')?<div className="cco-grid">{r.data.items.filter(org=>org.status!=='ARCHIVED').map(org=><article key={org.id} className="cco-panel cco-card"><div className="cco-content"><span className="cco-status" data-status={org.status}>{organizationStatusLabels[org.status]}</span><h2>{org.name}</h2><p className="cco-preview">{org.description||'Chưa có mô tả.'}</p><button type="button" className="cco-card-link" aria-label={`Xem chiến dịch của ${org.name}`} onClick={()=>select(org)}>Xem chiến dịch →</button></div></article>)}</div>:<p className="cco-panel">Bạn chưa có tổ chức được phân quyền quản lý chiến dịch.</p>}<Pager state={cursor} next={r.data.nextCursor} onChange={v=>{setCursor(v);refresh(n=>n+1);}}/></>}</>;
 }
 export default function CampaignManagementPage({match,auth}:{match:RouteMatch;auth:AuthState}){
  if(auth.status!=='authenticated'||auth.roles.includes('ADMIN'))return null;
@@ -625,9 +623,6 @@ export default function CampaignManagementPage({match,auth}:{match:RouteMatch;au
 
   ?<Center
     scope={auth.sessionId}
-    canSubmit={
-      auth.permissions.includes('verification.submit')
-    }
   />
 
   :<CampaignDirectory scope={auth.sessionId}/>

@@ -35,15 +35,15 @@ function LocalAdminEvidenceInspection({scope,detail,reload,back}:{scope:string;d
   catch{if(!controller.signal.aborted){setSnapshot(null);setConfirmed(false);setState('unknown');}}
   finally{if(active.current===controller)active.current=null;}
  }
- if(!import.meta.env.DEV||import.meta.env.VITE_ORGANIZATION_EVIDENCE_INSPECTION_ENABLED!=='true'||detail.key.kind!=='organization')return null;
+ if(!detail.actions.inspect||detail.key.kind!=='organization')return null;
  const e=detail.evidence;
  // ORG-008.4A
 
  const developmentApproval=
-  import.meta.env.VITE_ORGANIZATION_APPROVAL_DEVELOPMENT_ENABLED==='true';
+  detail.actions.approvalMode==='development';
 
  const testApproval=
-  import.meta.env.VITE_ORGANIZATION_APPROVAL_TEST_ENABLED==='true';
+  detail.actions.approvalMode==='test';
 
  const approvalEnabled=
   developmentApproval||testApproval;
@@ -266,7 +266,8 @@ function ProductionAdminEvidenceInspection({
     }
   }
 
-  const eligible = snapshot !== null &&
+  const approvalEnabled = detail.actions.approvalMode === 'production';
+  const eligible = approvalEnabled && snapshot !== null &&
     canApproveProductionEvidence(
       detail.key,
       detail.expectedUpdatedAt,
@@ -392,7 +393,9 @@ function ProductionAdminEvidenceInspection({
                 </details>
               ))}
 
-              {!eligible ? (
+              {!approvalEnabled ? (
+                <p role="status">Chức năng phê duyệt chưa khả dụng.</p>
+              ) : !eligible ? (
                 <p role="status">
                   Hồ sơ chưa đủ minh chứng bắt buộc.
                 </p>
@@ -412,7 +415,7 @@ function ProductionAdminEvidenceInspection({
                 </label>
               )}
 
-              <button
+              {approvalEnabled && <button
                 type="button"
                 disabled={
                   busy || !confirmed || !eligible
@@ -420,7 +423,7 @@ function ProductionAdminEvidenceInspection({
                 onClick={() => void approve()}
               >
                 {busy ? "Đang xử lý..." : "Phê duyệt tổ chức"}
-              </button>
+              </button>}
 
               <button
                 type="button"
@@ -446,8 +449,8 @@ export function AdminEvidenceInspection(
 ) {
 
   if (
-    import.meta.env.PROD &&
-    import.meta.env.VITE_PROD_ORGANIZATION_UI_ENABLED === "true"
+    props.detail.actions.inspect &&
+    (props.detail.actions.approvalMode === 'production' || props.detail.actions.approvalMode === null)
   ) {
     return (
       <ProductionAdminEvidenceInspection

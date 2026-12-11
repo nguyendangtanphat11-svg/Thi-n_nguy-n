@@ -1,7 +1,8 @@
 import {hasActiveMembership} from '../organizations/foundation.policy.js';
 import type {PrincipalFacts, OrganizationFacts, MembershipFacts} from '../organizations/foundation.types.js';
 export function canReadManagedCampaigns(p:PrincipalFacts,o:OrganizationFacts,m:MembershipFacts|null):boolean {
- return hasActiveMembership(p,o,m) && (m?.memberRole==='OWNER'||m?.memberRole==='MANAGER');
+ return !p.roles.includes('ADMIN') && hasActiveMembership(p,o,m) &&
+   (m?.memberRole==='OWNER'||m?.memberRole==='MANAGER');
 }
 export function canEditUnsubmittedCampaign(status:string, hasVerification:boolean):boolean {
  return status==='PENDING' && !hasVerification;

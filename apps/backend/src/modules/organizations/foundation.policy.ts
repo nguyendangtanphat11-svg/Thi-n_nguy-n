@@ -5,7 +5,7 @@ function eligible(p: PrincipalFacts): boolean {
   return p.active === true && p.emailVerified === true && p.userId > 0n;
 }
 export function canSubmitVerification(p: PrincipalFacts): boolean {
-  return eligible(p) && p.permissions.includes(ORGANIZATION_PERMISSIONS.submit);
+  return eligible(p) && !p.roles.includes('ADMIN') && p.permissions.includes(ORGANIZATION_PERMISSIONS.submit);
 }
 // Call only with a freshly authenticated server principal and all involved identities.
 export function canReviewVerification(p: PrincipalFacts, involvedUserIds: readonly bigint[]): boolean {
@@ -33,5 +33,5 @@ export function canManageRoles(p: PrincipalFacts, org: OrganizationFacts, m: Mem
   return org.status === 'APPROVED' && hasActiveMembership(p,org,m) && m?.memberRole === 'OWNER';
 }
 export function canDraftCampaign(p: PrincipalFacts, org: OrganizationFacts, m: MembershipFacts | null, v: VerificationFacts | null, now: Date): boolean {
-  return org.status === 'APPROVED' && canEditOrganization(p,org,m) && isCurrentVerification(v,now);
+  return !p.roles.includes('ADMIN') && org.status === 'APPROVED' && canEditOrganization(p,org,m) && isCurrentVerification(v,now);
 }
