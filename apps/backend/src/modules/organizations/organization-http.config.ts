@@ -12,6 +12,11 @@ export function organizationProductionApiEnabled(env: NodeJS.ProcessEnv): boolea
     env.PROD_ORGANIZATION_TRANSACTION_ENABLED === 'true' && env.PROD_ORGANIZATION_API_ENABLED === 'true';
 }
 
+export function organizationPendingClosureEnabled(env: NodeJS.ProcessEnv): boolean {
+  return organizationHttpEnabled(env) ||
+    (organizationProductionApiEnabled(env) && env.PROD_ORGANIZATION_DRAFT_ENABLED === 'true');
+}
+
 export function organizationBrandingCapabilities(env: NodeJS.ProcessEnv = process.env) {
   const read = env.NODE_ENV === 'production'
     ? organizationProductionApiEnabled(env) && env.PROD_ORGANIZATION_DRAFT_ENABLED === 'true' &&

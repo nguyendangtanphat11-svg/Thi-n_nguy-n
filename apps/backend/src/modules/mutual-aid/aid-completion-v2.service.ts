@@ -313,7 +313,7 @@ export function completeSupportV2(
 
       source.workflow_version!==2||
 
-      !['APPROVED','IN_PROGRESS']
+      !['APPROVED','IN_PROGRESS','CLOSED']
         .includes(source.status)||
 
       pledge.status!=='APPROVED'||
@@ -794,7 +794,7 @@ export function completeResourceV2(
 
       source.workflow_version!==2||
 
-      !['AVAILABLE','RESERVED','IN_PROGRESS']
+      !['AVAILABLE','RESERVED','IN_PROGRESS','CLOSED']
         .includes(source.status)||
 
       registration.status!=='APPROVED'||

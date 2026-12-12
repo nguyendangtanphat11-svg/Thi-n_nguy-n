@@ -41,3 +41,8 @@
 .cc-group-list-page button:disabled{cursor:not-allowed;opacity:.6}
 .cc-group-list-page button:focus-visible{outline:2px solid #16654c;outline-offset:2px}
 @media(max-width:520px){.cc-group-list-page .cc-group-list-tabs{gap:12px}.cc-group-list-page .cc-group-list-tabs button{font-size:.83rem}.cc-group-list-page .ccgl-grid{grid-template-columns:minmax(0,1fr)}.cc-group-list-page .ccgl-search-row{gap:5px}.cc-group-list-page .ccgl-search-row button{padding:6px 8px;font-size:.78rem}.cc-group-list-page .ccgl-card-body{padding-bottom:10px}}
+
+/* CHAT05 P06: group discovery only. */
+.ccv2-layout-community[data-ccv2-route="groups"] .cc-group-list-page .ccgl-card {border:1px solid #e0e9e3;border-radius:10px;box-shadow:0 1px 3px #19352b0a;}
+.ccv2-layout-community[data-ccv2-route="groups"] .cc-group-list-tabs button {min-height:44px;}
+.ccv2-layout-community[data-ccv2-route="groups"] .cc-group-list-tabs button[aria-pressed=true] {color:#176b50;border-bottom-color:#176b50;}

@@ -60,3 +60,18 @@
 .ccp-crop-preview[data-cropped=true]{display:block}.ccp-crop-preview img{display:block;min-width:0;max-width:100%}
 .ccp-crop-controls{display:grid;gap:8px}.ccp-edit-form .ccp-crop-controls input[type=range]{padding:0;min-height:28px;border:0;accent-color:#16654c;background:transparent}
 .ccp-timeline .ccw-post-footer{gap:8px}.ccp-timeline .ccf-composer-row{flex-wrap:wrap}.ccp-timeline .ccw-compose-trigger{flex:1;min-width:120px}
+
+/* CHAT05 P06: own and member profiles; keep field visibility and editing unchanged. */
+.ccv2-layout-community:is([data-ccv2-route="profile"],[data-ccv2-route="memberProfile"]) .ccp-profile {--ccp-primary:#176b50;--ccp-active:#e4efe8;}
+.ccv2-layout-community .ccp-profile .ccp-header {border:1px solid #e0e9e3;border-radius:12px;box-shadow:0 1px 3px #19352b0a;}
+.ccv2-layout-community .ccp-profile .ccp-cover {background:#dcece2;}
+.ccv2-layout-community .ccp-profile .ccp-tabs {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;}
+.ccv2-layout-community .ccp-profile .ccp-tabs button {flex:0 0 auto;min-height:44px;}
+.ccv2-layout-community .ccp-profile .ccp-tabs button:focus-visible {outline-offset:-3px;}
+.ccv2-layout-community .ccp-profile .ccp-columns {gap:16px;}
+.ccv2-layout-community .ccp-profile .ccp-columns .ccw-panel {border:1px solid #e0e9e3;border-radius:10px;box-shadow:0 1px 3px #19352b0a;}
+@container(max-width:480px){
+  .ccv2-layout-community .ccp-profile .ccp-identity {padding-inline:12px;gap:10px;}
+  .ccv2-layout-community .ccp-profile .ccp-identity>div:nth-child(2) {min-width:0;}
+  .ccv2-layout-community .ccp-profile .ccp-tabs button {padding-inline:10px;}
+}

@@ -1,0 +1,2065 @@
+# API INVENTORY - COMMUNITY CONNECT V2.0
+
+- Owner: CHAT 01
+- Phase: 00
+- Task: P00.01
+- Run: 20261211-234356-98fafe
+- Time: 2026-12-11 23:43:56 +07:00
+- Branch: main
+- Commit: 484cef961e8fd8d91cd09b2a796e74a791ac1654
+- Working tree before audit: DIRTY
+- Status: STATIC EVIDENCE / REVIEW REQUIRED
+
+## Literal backend route declarations
+
+These are static candidates, not verified endpoints.
+Router mount prefixes and middleware require source review.
+
+- AUTH_RBAC | apps/backend/.password-reset-cleanup.mts | lines: 12, 13
+- VALIDATOR | apps/backend/package.json | lines: 19, 35
+- REALTIME | apps/backend/package.json | lines: 34
+- AUTH_RBAC | apps/backend/prisma/schema.prisma | lines: 903, 910, 1149, 1152, 1154, 1155, 1157, 1158, 1169, 1447, 1452, 1460
+- MESSENGER_NOTIFICATION | apps/backend/prisma/schema.prisma | lines: 62, 68, 76, 80, 82, 319, 320, 322, 327, 328, 329, 330
+- API_ROUTE | apps/backend/src/app.ts | lines: 63, 71, 79, 89, 99, 107
+- AUTH_RBAC | apps/backend/src/app.ts | lines: 16, 20, 24, 60, 68
+- VALIDATOR | apps/backend/src/config/allowed-origins.ts | lines: 70, 140
+- AUTH_RBAC | apps/backend/src/config/auth.ts | lines: 44
+- VALIDATOR | apps/backend/src/config/env.ts | lines: 1, 3, 13
+- AUTH_RBAC | apps/backend/src/config/mfa.ts | lines: 22
+- AUTH_RBAC | apps/backend/src/config/prisma.ts | lines: 37
+- CONTROLLER_SERVICE | apps/backend/src/config/storage.ts | lines: 47
+- VALIDATOR | apps/backend/src/config/trusted-proxy.ts | lines: 51
+- VALIDATOR | apps/backend/src/constants/permissions.ts | lines: 159
+- AUTH_RBAC | apps/backend/src/constants/permissions.ts | lines: 2, 5, 74, 77, 78, 98, 101, 102, 134, 137, 138, 141
+- VALIDATOR | apps/backend/src/constants/roles.ts | lines: 41
+- AUTH_RBAC | apps/backend/src/errors/auth.error.ts | lines: 15
+- CONTROLLER_SERVICE | apps/backend/src/errors/community.error.ts | lines: 3
+- API_CLIENT | apps/backend/src/integrations/email/email.service.ts | lines: 90, 166
+- CONTROLLER_SERVICE | apps/backend/src/integrations/email/email.service.ts | lines: 4, 252
+- AUTH_RBAC | apps/backend/src/integrations/email/email.service.ts | lines: 64, 80, 84, 89, 100, 164, 171, 194
+- CONTROLLER_SERVICE | apps/backend/src/middlewares/authentication.middleware.ts | lines: 3, 5, 6
+- VALIDATOR | apps/backend/src/middlewares/authentication.middleware.ts | lines: 19, 42
+- AUTH_RBAC | apps/backend/src/middlewares/authentication.middleware.ts | lines: 3, 4, 5, 6, 9, 19, 20, 25, 26, 31, 32, 35
+- CONTROLLER_SERVICE | apps/backend/src/middlewares/authorization.middleware.ts | lines: 27, 31, 40
+- VALIDATOR | apps/backend/src/middlewares/authorization.middleware.ts | lines: 35, 70, 73, 100, 103, 296, 347, 387
+- AUTH_RBAC | apps/backend/src/middlewares/authorization.middleware.ts | lines: 18, 19, 22, 23, 34, 36, 39, 40, 51, 100, 103, 104
+- VALIDATOR | apps/backend/src/middlewares/community-error-handler.ts | lines: 7
+- CONTROLLER_SERVICE | apps/backend/src/middlewares/community-http.middleware.ts | lines: 88
+- VALIDATOR | apps/backend/src/middlewares/community-http.middleware.ts | lines: 15, 88
+- AUTH_RBAC | apps/backend/src/middlewares/community-http.middleware.ts | lines: 8, 9, 13, 74, 83, 88, 89, 99
+- MESSENGER_NOTIFICATION | apps/backend/src/middlewares/community-http.middleware.ts | lines: 68, 78, 80, 94
+- VALIDATOR | apps/backend/src/middlewares/community-rate-limit.middleware.ts | lines: 72
+- AUTH_RBAC | apps/backend/src/middlewares/community-rate-limit.middleware.ts | lines: 3, 4, 11, 13, 99, 106, 110, 114
+- MESSENGER_NOTIFICATION | apps/backend/src/middlewares/community-rate-limit.middleware.ts | lines: 27, 28, 29, 127, 128, 129
+- CONTROLLER_SERVICE | apps/backend/src/middlewares/error-handler.ts | lines: 15
+- AUTH_RBAC | apps/backend/src/middlewares/error-handler.ts | lines: 231
+- AUTH_RBAC | apps/backend/src/middlewares/security-headers.ts | lines: 51
+- GET /admin/audit/own | router | apps/backend/src/modules/admin-dashboard/admin-dashboard.routes.ts:34
+- GET /admin/dashboard/statistics | router | apps/backend/src/modules/admin-dashboard/admin-dashboard.routes.ts:40
+- API_ROUTE | apps/backend/src/modules/admin-dashboard/admin-dashboard.routes.ts | lines: 11, 34, 40
+- CONTROLLER_SERVICE | apps/backend/src/modules/admin-dashboard/admin-dashboard.routes.ts | lines: 1, 6, 7
+- VALIDATOR | apps/backend/src/modules/admin-dashboard/admin-dashboard.routes.ts | lines: 5
+- AUTH_RBAC | apps/backend/src/modules/admin-dashboard/admin-dashboard.routes.ts | lines: 3, 4, 13, 34, 40
+- AUTH_RBAC | apps/backend/src/modules/admin-dashboard/admin-dashboard.service.ts | lines: 41, 104, 105, 108, 109
+- CONTROLLER_SERVICE | apps/backend/src/modules/administration/administration.policy.ts | lines: 48
+- AUTH_RBAC | apps/backend/src/modules/administration/administration.policy.ts | lines: 1, 4, 5, 6, 8, 15, 26, 28, 33, 37, 38, 39
+- AUTH_RBAC | apps/backend/src/modules/administration/administration-analytics.core.ts | lines: 1, 2, 33, 40, 41, 66, 77, 78
+- GET /admin/analytics/summary | router | apps/backend/src/modules/administration/administration-analytics.routes.ts:7
+- API_ROUTE | apps/backend/src/modules/administration/administration-analytics.routes.ts | lines: 7
+- CONTROLLER_SERVICE | apps/backend/src/modules/administration/administration-analytics.routes.ts | lines: 4
+- AUTH_RBAC | apps/backend/src/modules/administration/administration-analytics.routes.ts | lines: 2, 3, 7
+- CONTROLLER_SERVICE | apps/backend/src/modules/administration/administration-analytics.service.ts | lines: 5, 38
+- AUTH_RBAC | apps/backend/src/modules/administration/administration-analytics.service.ts | lines: 5, 61
+- AUTH_RBAC | apps/backend/src/modules/administration/administration-audit.dto.ts | lines: 1, 5, 7, 29, 58
+- AUTH_RBAC | apps/backend/src/modules/administration/administration-operations.core.ts | lines: 1, 3, 9, 10, 11, 12, 15, 19, 54, 58, 60, 62
+- REALTIME | apps/backend/src/modules/administration/administration-operations.core.ts | lines: 39, 42
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/administration/administration-operations.core.ts | lines: 42
+- GET /admin/audit/administration/own | router | apps/backend/src/modules/administration/administration-operations.routes.ts:7
+- GET /admin/operations/status | router | apps/backend/src/modules/administration/administration-operations.routes.ts:10
+- API_ROUTE | apps/backend/src/modules/administration/administration-operations.routes.ts | lines: 7, 10
+- CONTROLLER_SERVICE | apps/backend/src/modules/administration/administration-operations.routes.ts | lines: 4
+- AUTH_RBAC | apps/backend/src/modules/administration/administration-operations.routes.ts | lines: 2, 3, 7, 10
+- CONTROLLER_SERVICE | apps/backend/src/modules/administration/administration-operations.service.ts | lines: 5
+- AUTH_RBAC | apps/backend/src/modules/administration/administration-operations.service.ts | lines: 5, 16
+- AUTH_RBAC | apps/backend/src/modules/administration/administration-verification.core.ts | lines: 1, 8, 9, 23, 28, 29, 35, 47
+- GET /admin/verification/summary | router | apps/backend/src/modules/administration/administration-verification.routes.ts:7
+- API_ROUTE | apps/backend/src/modules/administration/administration-verification.routes.ts | lines: 7
+- CONTROLLER_SERVICE | apps/backend/src/modules/administration/administration-verification.routes.ts | lines: 4
+- AUTH_RBAC | apps/backend/src/modules/administration/administration-verification.routes.ts | lines: 2, 3, 7
+- CONTROLLER_SERVICE | apps/backend/src/modules/administration/administration-verification.service.ts | lines: 4
+- AUTH_RBAC | apps/backend/src/modules/administration/administration-verification.service.ts | lines: 4, 16
+- AUTH_RBAC | apps/backend/src/modules/admin-users/account-action.policy.ts | lines: 1, 13, 18, 19
+- CONTROLLER_SERVICE | apps/backend/src/modules/admin-users/admin-account-action.service.ts | lines: 5, 6
+- VALIDATOR | apps/backend/src/modules/admin-users/admin-account-action.service.ts | lines: 1, 4
+- AUTH_RBAC | apps/backend/src/modules/admin-users/admin-account-action.service.ts | lines: 5, 10, 18, 51, 66, 79, 80, 84, 144, 216, 217, 226
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/admin-users/admin-account-action.service.ts | lines: 107, 125, 126, 127, 275, 279
+- AUTH_RBAC | apps/backend/src/modules/admin-users/admin-role-revocation.core.ts | lines: 2, 3, 25, 27, 28, 40, 45, 48, 49, 52, 65, 66
+- GET /admin/users/:userId/role-revocations | router | apps/backend/src/modules/admin-users/admin-role-revocation.routes.ts:8
+- POST /admin/users/:userId/role-revocations | router | apps/backend/src/modules/admin-users/admin-role-revocation.routes.ts:12
+- API_ROUTE | apps/backend/src/modules/admin-users/admin-role-revocation.routes.ts | lines: 8, 12
+- CONTROLLER_SERVICE | apps/backend/src/modules/admin-users/admin-role-revocation.routes.ts | lines: 5, 6
+- VALIDATOR | apps/backend/src/modules/admin-users/admin-role-revocation.routes.ts | lines: 4
+- AUTH_RBAC | apps/backend/src/modules/admin-users/admin-role-revocation.routes.ts | lines: 2, 3, 8, 12
+- CONTROLLER_SERVICE | apps/backend/src/modules/admin-users/admin-role-revocation.service.ts | lines: 5
+- AUTH_RBAC | apps/backend/src/modules/admin-users/admin-role-revocation.service.ts | lines: 5, 7, 36, 38, 40, 42, 43, 77, 79, 80, 81, 84
+- CONTROLLER_SERVICE | apps/backend/src/modules/admin-users/admin-user-invite.service.ts | lines: 7, 8, 10, 11
+- VALIDATOR | apps/backend/src/modules/admin-users/admin-user-invite.service.ts | lines: 1, 9
+- AUTH_RBAC | apps/backend/src/modules/admin-users/admin-user-invite.service.ts | lines: 11, 14, 41, 51, 52, 63, 76, 77, 90
+- GET /admin/users/list | router | apps/backend/src/modules/admin-users/admin-users.routes.ts:9
+- GET /admin/users/:userId/detail | router | apps/backend/src/modules/admin-users/admin-users.routes.ts:15
+- POST /admin/users/invite | router | apps/backend/src/modules/admin-users/admin-users.routes.ts:18
+- POST /admin/users/:userId/manage | router | apps/backend/src/modules/admin-users/admin-users.routes.ts:21
+- API_ROUTE | apps/backend/src/modules/admin-users/admin-users.routes.ts | lines: 9, 15, 18, 21
+- CONTROLLER_SERVICE | apps/backend/src/modules/admin-users/admin-users.routes.ts | lines: 4, 5, 6
+- VALIDATOR | apps/backend/src/modules/admin-users/admin-users.routes.ts | lines: 7
+- AUTH_RBAC | apps/backend/src/modules/admin-users/admin-users.routes.ts | lines: 2, 3, 9, 15, 18, 21
+- CONTROLLER_SERVICE | apps/backend/src/modules/admin-users/admin-users.service.ts | lines: 6, 7
+- VALIDATOR | apps/backend/src/modules/admin-users/admin-users.service.ts | lines: 1, 5, 57
+- AUTH_RBAC | apps/backend/src/modules/admin-users/admin-users.service.ts | lines: 6, 40, 51, 58, 75, 87, 114, 133, 134, 135, 136, 148
+- AUTH_RBAC | apps/backend/src/modules/advanced/advanced.constants.ts | lines: 38, 39
+- REALTIME | apps/backend/src/modules/advanced/advanced.constants.ts | lines: 48
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/advanced/advanced.constants.ts | lines: 3, 4, 5, 25, 47
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/advanced/advanced.contracts.ts | lines: 2, 7, 8, 9, 10, 20, 21
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/advanced/advanced.dto.ts | lines: 51, 52, 55, 57, 59, 60, 61, 63, 64, 68, 71, 92
+- CONTROLLER_SERVICE | apps/backend/src/modules/advanced/advanced.types.ts | lines: 7, 30
+- VALIDATOR | apps/backend/src/modules/advanced/advanced.types.ts | lines: 31
+- AUTH_RBAC | apps/backend/src/modules/advanced/advanced.types.ts | lines: 2, 25
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/advanced/advanced.types.ts | lines: 10, 11, 12, 32, 34, 36, 39, 40, 41, 45, 54, 118
+- CONTROLLER_SERVICE | apps/backend/src/modules/advanced/advanced.validator.ts | lines: 19
+- VALIDATOR | apps/backend/src/modules/advanced/advanced.validator.ts | lines: 2
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/advanced/advanced.validator.ts | lines: 3, 12, 13, 16, 17, 20, 25, 26, 27, 58, 59
+- CONTROLLER_SERVICE | apps/backend/src/modules/advanced/advanced-access.policy.ts | lines: 52, 53
+- AUTH_RBAC | apps/backend/src/modules/advanced/advanced-access.policy.ts | lines: 5, 13, 14, 15, 30, 32, 33, 54, 58, 77, 92, 93
+- REALTIME | apps/backend/src/modules/advanced/advanced-access.policy.ts | lines: 86, 98
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/advanced/advanced-access.policy.ts | lines: 5, 48, 49, 50, 56, 57, 58, 61, 68, 69, 70, 71
+- CONTROLLER_SERVICE | apps/backend/src/modules/appeals/appeal-fixture.service.ts | lines: 50
+- AUTH_RBAC | apps/backend/src/modules/appeals/appeal-fixture.service.ts | lines: 1, 3, 33, 34, 36, 37, 54, 55, 57, 58, 61, 69
+- VALIDATOR | apps/backend/src/modules/audit/own-moderation-audit.service.ts | lines: 1, 5
+- AUTH_RBAC | apps/backend/src/modules/audit/rbac-audit.service.ts | lines: 10, 11, 14, 22, 23, 43, 46, 53, 55, 57, 59, 104
+- AUTH_RBAC | apps/backend/src/modules/auth/access-policy.ts | lines: 2, 8, 17, 18, 22, 23, 24, 25, 26, 32, 33, 38
+- AUTH_RBAC | apps/backend/src/modules/auth/auth.constants.ts | lines: 7
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/auth.controller.ts | lines: 12, 16, 19, 22, 29, 68, 71, 92, 95, 102
+- AUTH_RBAC | apps/backend/src/modules/auth/auth.dto.ts | lines: 40, 47
+- VALIDATOR | apps/backend/src/modules/auth/auth.repository.ts | lines: 248, 275
+- AUTH_RBAC | apps/backend/src/modules/auth/auth.repository.ts | lines: 532
+- POST /password-resets | authRouter | apps/backend/src/modules/auth/auth.routes.ts:322
+- POST /password-resets/verify | authRouter | apps/backend/src/modules/auth/auth.routes.ts:326
+- POST /password-resets/confirm | authRouter | apps/backend/src/modules/auth/auth.routes.ts:330
+- USE /mfa | authRouter | apps/backend/src/modules/auth/auth.routes.ts:730
+- API_ROUTE | apps/backend/src/modules/auth/auth.routes.ts | lines: 322, 326, 330, 338, 356, 374, 392, 412, 432, 452, 468, 478
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/auth.routes.ts | lines: 4, 26, 34, 38, 41, 42, 43, 44, 47, 48, 49, 50
+- VALIDATOR | apps/backend/src/modules/auth/auth.routes.ts | lines: 18, 133, 546
+- AUTH_RBAC | apps/backend/src/modules/auth/auth.routes.ts | lines: 29, 30, 51, 54, 55, 56, 57, 62, 97, 98, 99, 246
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/auth.service.ts | lines: 11, 24
+- VALIDATOR | apps/backend/src/modules/auth/auth.service.ts | lines: 14, 15, 16, 17, 71, 73, 153, 155, 192, 194
+- AUTH_RBAC | apps/backend/src/modules/auth/auth.types.ts | lines: 1, 3, 6
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/auth.validator.ts | lines: 6
+- VALIDATOR | apps/backend/src/modules/auth/auth.validator.ts | lines: 2, 5, 38, 55, 80, 96, 146, 149
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/login.repository.ts | lines: 4
+- AUTH_RBAC | apps/backend/src/modules/auth/login.repository.ts | lines: 5, 7, 11, 19, 21, 22, 33, 36, 43, 45, 46, 71
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/login.service.ts | lines: 12, 17, 25, 32, 36, 116, 121, 214, 453
+- VALIDATOR | apps/backend/src/modules/auth/login.service.ts | lines: 20, 21, 67, 70, 71, 218, 464, 468
+- AUTH_RBAC | apps/backend/src/modules/auth/login.service.ts | lines: 15, 16, 29, 31, 62, 301, 314, 316, 318, 321, 328, 337
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/mfa/admin-provision.controller.ts | lines: 8, 9, 16
+- VALIDATOR | apps/backend/src/modules/auth/mfa/admin-provision.controller.ts | lines: 2, 13
+- AUTH_RBAC | apps/backend/src/modules/auth/mfa/admin-provision.controller.ts | lines: 3, 6, 8, 18, 20, 22, 31, 33, 68, 69, 70
+- AUTH_RBAC | apps/backend/src/modules/auth/mfa/mfa.constants.ts | lines: 19
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/mfa/mfa.controller.ts | lines: 4, 5, 6, 7, 10, 15, 20, 25, 36, 41
+- AUTH_RBAC | apps/backend/src/modules/auth/mfa/mfa.controller.ts | lines: 3, 6, 32, 33, 34
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/mfa/mfa.repository.ts | lines: 2, 3, 4, 14, 15, 17, 84, 129, 374, 377, 392, 393
+- AUTH_RBAC | apps/backend/src/modules/auth/mfa/mfa.repository.ts | lines: 2, 3, 10, 17, 18, 48, 49, 86, 93, 106, 120, 121
+- POST /enrollment/start | mfaRouter | apps/backend/src/modules/auth/mfa/mfa.routes.ts:69
+- POST /enrollment/confirm | mfaRouter | apps/backend/src/modules/auth/mfa/mfa.routes.ts:70
+- POST /login | mfaRouter | apps/backend/src/modules/auth/mfa/mfa.routes.ts:71
+- POST /login/verify | mfaRouter | apps/backend/src/modules/auth/mfa/mfa.routes.ts:72
+- POST /recovery/start | mfaRouter | apps/backend/src/modules/auth/mfa/mfa.routes.ts:73
+- POST /recovery/confirm | mfaRouter | apps/backend/src/modules/auth/mfa/mfa.routes.ts:74
+- POST /admin-accounts | mfaRouter | apps/backend/src/modules/auth/mfa/mfa.routes.ts:75
+- API_ROUTE | apps/backend/src/modules/auth/mfa/mfa.routes.ts | lines: 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 77
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/mfa/mfa.routes.ts | lines: 2, 10, 13, 14, 15, 16, 69, 70, 71, 72, 73, 74
+- VALIDATOR | apps/backend/src/modules/auth/mfa/mfa.routes.ts | lines: 6, 33
+- AUTH_RBAC | apps/backend/src/modules/auth/mfa/mfa.routes.ts | lines: 1, 11, 75
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/mfa/mfa-bootstrap.service.ts | lines: 2, 3, 8, 9
+- AUTH_RBAC | apps/backend/src/modules/auth/mfa/mfa-bootstrap.service.ts | lines: 6
+- AUTH_RBAC | apps/backend/src/modules/auth/mfa/mfa-crypto.service.ts | lines: 87
+- VALIDATOR | apps/backend/src/modules/auth/mfa/mfa-email.config.ts | lines: 30, 38
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/mfa/mfa-enrollment.service.ts | lines: 5, 7, 8, 10, 11, 18, 32, 33, 35, 40, 43, 45
+- VALIDATOR | apps/backend/src/modules/auth/mfa/mfa-enrollment.service.ts | lines: 1, 4, 14, 16
+- AUTH_RBAC | apps/backend/src/modules/auth/mfa/mfa-enrollment.service.ts | lines: 33, 111, 121
+- AUTH_RBAC | apps/backend/src/modules/auth/mfa/mfa-login.dto.ts | lines: 2
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/mfa/mfa-login.service.ts | lines: 3, 5, 6, 7, 25, 27, 28, 30
+- VALIDATOR | apps/backend/src/modules/auth/mfa/mfa-login.service.ts | lines: 8, 20
+- AUTH_RBAC | apps/backend/src/modules/auth/mfa/mfa-login.service.ts | lines: 13, 15, 48, 50
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/mfa/mfa-login.validator.ts | lines: 14
+- VALIDATOR | apps/backend/src/modules/auth/mfa/mfa-login.validator.ts | lines: 1, 2, 16, 24, 27
+- AUTH_RBAC | apps/backend/src/modules/auth/mfa/mfa-login.validator.ts | lines: 14
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/mfa/mfa-password.service.ts | lines: 3, 4, 17
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/mfa/mfa-recovery.dto.ts | lines: 1
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/mfa/mfa-recovery.service.ts | lines: 2, 3, 4, 5, 16, 17, 18, 41, 42, 44, 48, 50
+- VALIDATOR | apps/backend/src/modules/auth/mfa/mfa-recovery.service.ts | lines: 6, 12, 37
+- AUTH_RBAC | apps/backend/src/modules/auth/mfa/mfa-recovery.service.ts | lines: 5, 9, 32, 53
+- VALIDATOR | apps/backend/src/modules/auth/mfa/mfa-recovery.validator.ts | lines: 1, 2, 4, 9, 18, 22
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/mfa/mfa-session.service.ts | lines: 4, 5, 7, 8, 24
+- VALIDATOR | apps/backend/src/modules/auth/mfa/mfa-session.service.ts | lines: 6, 14
+- AUTH_RBAC | apps/backend/src/modules/auth/mfa/mfa-session.service.ts | lines: 4, 10, 18, 25, 27, 30, 32, 33
+- AUTH_RBAC | apps/backend/src/modules/auth/mfa/mfa-session-assurance.ts | lines: 5, 14, 16, 17, 18, 19, 20, 21, 23, 26
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/mfa/mfa-totp.service.ts | lines: 4, 48, 75
+- AUTH_RBAC | apps/backend/src/modules/auth/mfa/mfa-totp.service.ts | lines: 74
+- VALIDATOR | apps/backend/src/modules/auth/password.service.ts | lines: 5, 23
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/password-reset.controller.ts | lines: 2, 3, 5, 7, 11, 13, 24, 25
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/password-reset.repository.ts | lines: 14
+- AUTH_RBAC | apps/backend/src/modules/auth/password-reset.repository.ts | lines: 79, 80, 81, 82, 83, 87
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/password-reset.service.ts | lines: 4, 5, 6, 8, 9, 11, 18, 24, 25, 51, 58, 111
+- VALIDATOR | apps/backend/src/modules/auth/password-reset.service.ts | lines: 10, 77, 103, 119
+- VALIDATOR | apps/backend/src/modules/auth/password-reset.validator.ts | lines: 1, 2, 5, 9, 14, 18, 22, 27
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/session.controller.ts | lines: 23, 27, 31, 36, 96, 99, 167, 170, 233, 236, 281
+- VALIDATOR | apps/backend/src/modules/auth/session.controller.ts | lines: 7, 49
+- AUTH_RBAC | apps/backend/src/modules/auth/session.controller.ts | lines: 18, 19, 34, 35, 36, 42, 131, 197, 201, 260, 278, 295
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/session.repository.ts | lines: 8
+- VALIDATOR | apps/backend/src/modules/auth/session.repository.ts | lines: 324, 491
+- AUTH_RBAC | apps/backend/src/modules/auth/session.repository.ts | lines: 2, 15, 20, 23, 25, 26, 33, 34, 36, 37, 41, 44
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/session.service.ts | lines: 17, 23, 27, 31
+- VALIDATOR | apps/backend/src/modules/auth/session.service.ts | lines: 83, 86, 124, 160, 164
+- AUTH_RBAC | apps/backend/src/modules/auth/session.service.ts | lines: 12, 13, 14, 15, 16, 20, 21, 22, 23, 26, 27, 30
+- API_CLIENT | apps/backend/src/modules/auth/session-http.middleware.ts | lines: 29
+- VALIDATOR | apps/backend/src/modules/auth/session-http.middleware.ts | lines: 158, 412
+- AUTH_RBAC | apps/backend/src/modules/auth/session-http.middleware.ts | lines: 38, 41, 44, 314, 334, 340, 345
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/session-logout.repository.ts | lines: 2, 3
+- AUTH_RBAC | apps/backend/src/modules/auth/session-logout.repository.ts | lines: 3, 5, 8, 12, 14
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/session-management.controller.ts | lines: 10, 15, 30, 47
+- VALIDATOR | apps/backend/src/modules/auth/session-management.controller.ts | lines: 2, 13
+- AUTH_RBAC | apps/backend/src/modules/auth/session-management.controller.ts | lines: 4, 5, 7, 8, 9, 10, 15, 22, 23, 30, 37, 39
+- AUTH_RBAC | apps/backend/src/modules/auth/session-management.dto.ts | lines: 4, 9, 10, 11, 12, 13
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/session-management.repository.ts | lines: 10, 20
+- AUTH_RBAC | apps/backend/src/modules/auth/session-management.repository.ts | lines: 6, 8, 9, 10, 13, 14, 15, 16, 17, 23, 24, 25
+- CONTROLLER_SERVICE | apps/backend/src/modules/auth/session-management.service.ts | lines: 2, 15
+- VALIDATOR | apps/backend/src/modules/auth/session-management.service.ts | lines: 8, 9, 10, 37, 48
+- AUTH_RBAC | apps/backend/src/modules/auth/session-management.service.ts | lines: 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 15, 17
+- VALIDATOR | apps/backend/src/modules/auth/session-management.validator.ts | lines: 2, 83, 92, 95, 103, 106
+- AUTH_RBAC | apps/backend/src/modules/auth/session-management.validator.ts | lines: 5, 6, 9, 12, 19, 23, 26, 38, 74, 79, 82, 87
+- VALIDATOR | apps/backend/src/modules/auth/token.service.ts | lines: 59, 92, 112, 130, 158, 216, 256, 289, 304, 319, 338, 360
+- AUTH_RBAC | apps/backend/src/modules/auth/token.service.ts | lines: 25, 26, 36, 38, 40, 80, 95, 105, 115, 123, 141, 151
+- CONTROLLER_SERVICE | apps/backend/src/modules/blocks/block.authorization.ts | lines: 6
+- AUTH_RBAC | apps/backend/src/modules/blocks/block.authorization.ts | lines: 2, 6, 12, 19, 29
+- CONTROLLER_SERVICE | apps/backend/src/modules/blocks/block.repository.ts | lines: 9, 10, 21, 61, 64, 70
+- AUTH_RBAC | apps/backend/src/modules/blocks/block.repository.ts | lines: 9, 10, 12, 21, 25, 40, 54, 68, 76, 91, 111
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/blocks/block.repository.ts | lines: 1, 74, 103, 107
+- CONTROLLER_SERVICE | apps/backend/src/modules/blocks/block.service.ts | lines: 2, 7
+- VALIDATOR | apps/backend/src/modules/blocks/block.service.ts | lines: 5, 11
+- AUTH_RBAC | apps/backend/src/modules/campaigns/campaign.dto.ts | lines: 8
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign.policy.ts | lines: 11
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign.repository.ts | lines: 3, 4
+- GET /me/campaign-categories | router | apps/backend/src/modules/campaigns/campaign.routes.ts:536
+- API_ROUTE | apps/backend/src/modules/campaigns/campaign.routes.ts | lines: 93, 103, 115, 127, 138, 153, 164, 180, 198, 236, 256, 282
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign.routes.ts | lines: 1, 2, 12, 30, 38, 41, 42, 47, 52, 56, 60, 64
+- VALIDATOR | apps/backend/src/modules/campaigns/campaign.routes.ts | lines: 62, 63
+- AUTH_RBAC | apps/backend/src/modules/campaigns/campaign.routes.ts | lines: 58, 81, 82, 215, 315, 354, 355, 356
+- REALTIME | apps/backend/src/modules/campaigns/campaign.routes.ts | lines: 1, 196, 203
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign.service.ts | lines: 10, 14, 19
+- VALIDATOR | apps/backend/src/modules/campaigns/campaign.service.ts | lines: 15, 16
+- VALIDATOR | apps/backend/src/modules/campaigns/campaign.validator.ts | lines: 1, 2
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign-activity-draft.service.ts | lines: 20, 23, 31
+- VALIDATOR | apps/backend/src/modules/campaigns/campaign-activity-draft.service.ts | lines: 3, 34
+- REALTIME | apps/backend/src/modules/campaigns/campaign-activity-draft.service.ts | lines: 40, 192, 233, 252, 279, 348, 390, 402
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign-category.service.ts | lines: 2
+- VALIDATOR | apps/backend/src/modules/campaigns/campaign-category.service.ts | lines: 4
+- AUTH_RBAC | apps/backend/src/modules/campaigns/campaign-category.service.ts | lines: 7
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign-content.service.ts | lines: 14, 20, 27
+- VALIDATOR | apps/backend/src/modules/campaigns/campaign-content.service.ts | lines: 3, 17
+- VALIDATOR | apps/backend/src/modules/campaigns/campaign-contribution.policy.ts | lines: 1
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign-contribution.repository.ts | lines: 87, 88
+- AUTH_RBAC | apps/backend/src/modules/campaigns/campaign-contribution.repository.ts | lines: 88, 140
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign-delete.service.ts | lines: 18
+- VALIDATOR | apps/backend/src/modules/campaigns/campaign-delete.service.ts | lines: 3
+- AUTH_RBAC | apps/backend/src/modules/campaigns/campaign-delete.service.ts | lines: 51
+- VALIDATOR | apps/backend/src/modules/campaigns/campaign-draft.validator.ts | lines: 1, 2
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign-evidence-test.service.ts | lines: 5, 6, 11, 12
+- VALIDATOR | apps/backend/src/modules/campaigns/campaign-evidence-test.service.ts | lines: 1, 10
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign-gallery.service.ts | lines: 14, 24, 29, 30, 39, 180, 231, 404
+- VALIDATOR | apps/backend/src/modules/campaigns/campaign-gallery.service.ts | lines: 3, 17
+- REALTIME | apps/backend/src/modules/campaigns/campaign-gallery.service.ts | lines: 298, 334
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign-lifecycle.service.ts | lines: 1, 5, 6, 7, 8
+- VALIDATOR | apps/backend/src/modules/campaigns/campaign-lifecycle.service.ts | lines: 12
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/campaigns/campaign-lifecycle.service.ts | lines: 1
+- VALIDATOR | apps/backend/src/modules/campaigns/campaign-lifecycle.validator.ts | lines: 1
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign-media.repository.ts | lines: 1, 12, 13, 19, 208, 251, 349
+- AUTH_RBAC | apps/backend/src/modules/campaigns/campaign-media.repository.ts | lines: 45
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign-media.service.ts | lines: 16, 23, 24, 28, 40, 45, 174, 430
+- VALIDATOR | apps/backend/src/modules/campaigns/campaign-media.service.ts | lines: 3, 20
+- AUTH_RBAC | apps/backend/src/modules/campaigns/campaign-media.service.ts | lines: 375
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign-progress.policy.ts | lines: 34
+- API_ROUTE | apps/backend/src/modules/campaigns/campaign-progress.routes.ts | lines: 25, 26, 27, 28, 29, 39, 50
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign-progress.routes.ts | lines: 3, 6, 7, 8
+- AUTH_RBAC | apps/backend/src/modules/campaigns/campaign-progress.routes.ts | lines: 2, 21, 35
+- VALIDATOR | apps/backend/src/modules/campaigns/campaign-progress.validator.ts | lines: 1, 2
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign-progress-statistics.service.ts | lines: 3, 4, 6, 7
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign-publication.service.ts | lines: 4, 7, 9, 25
+- VALIDATOR | apps/backend/src/modules/campaigns/campaign-publication.service.ts | lines: 12
+- AUTH_RBAC | apps/backend/src/modules/campaigns/campaign-publication.service.ts | lines: 49, 241
+- REALTIME | apps/backend/src/modules/campaigns/campaign-publication.service.ts | lines: 28, 85, 126, 133, 200, 201, 205, 212, 222, 327, 381, 391
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign-registration.dto.ts | lines: 17
+- AUTH_RBAC | apps/backend/src/modules/campaigns/campaign-registration.dto.ts | lines: 18, 19
+- REALTIME | apps/backend/src/modules/campaigns/campaign-registration.policy.ts | lines: 21
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign-registration.repository.ts | lines: 3, 4, 5, 6, 39
+- API_ROUTE | apps/backend/src/modules/campaigns/campaign-registration.routes.ts | lines: 33, 34, 35, 36, 37, 38, 45, 54
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign-registration.routes.ts | lines: 4, 8, 9
+- VALIDATOR | apps/backend/src/modules/campaigns/campaign-registration.routes.ts | lines: 6
+- AUTH_RBAC | apps/backend/src/modules/campaigns/campaign-registration.routes.ts | lines: 2, 22, 26
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign-registration.service.ts | lines: 3, 8, 9
+- VALIDATOR | apps/backend/src/modules/campaigns/campaign-registration.service.ts | lines: 6
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign-registration.validator.ts | lines: 5
+- VALIDATOR | apps/backend/src/modules/campaigns/campaign-registration.validator.ts | lines: 1, 2
+- AUTH_RBAC | apps/backend/src/modules/campaigns/campaign-registration.validator.ts | lines: 5
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign-registration-review.repository.ts | lines: 3, 4, 14
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign-registration-review.service.ts | lines: 5, 6, 7, 11
+- VALIDATOR | apps/backend/src/modules/campaigns/campaign-registration-review.service.ts | lines: 9
+- AUTH_RBAC | apps/backend/src/modules/campaigns/campaign-registration-review.service.ts | lines: 13, 29, 37, 46, 47
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign-report.repository.ts | lines: 3
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign-report.service.ts | lines: 5, 6, 7, 8, 9, 14
+- VALIDATOR | apps/backend/src/modules/campaigns/campaign-report.service.ts | lines: 12
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign-update.repository.ts | lines: 3
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign-update.service.ts | lines: 5, 6, 7, 8, 9, 14
+- VALIDATOR | apps/backend/src/modules/campaigns/campaign-update.service.ts | lines: 12
+- AUTH_RBAC | apps/backend/src/modules/campaigns/campaign-verification.policy.ts | lines: 9
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign-verification.repository.ts | lines: 3
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/campaign-verification.service.ts | lines: 3, 5, 9
+- VALIDATOR | apps/backend/src/modules/campaigns/campaign-verification.service.ts | lines: 8
+- VALIDATOR | apps/backend/src/modules/campaigns/campaign-verification.validator.ts | lines: 1, 2
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/organization-resource.dto.ts | lines: 4
+- AUTH_RBAC | apps/backend/src/modules/campaigns/organization-resource.dto.ts | lines: 10, 11, 18
+- API_ROUTE | apps/backend/src/modules/campaigns/organization-resource.routes.ts | lines: 23, 25, 26
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/organization-resource.routes.ts | lines: 3, 5, 6
+- AUTH_RBAC | apps/backend/src/modules/campaigns/organization-resource.routes.ts | lines: 2, 20
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/organization-resource.service.ts | lines: 3, 6
+- VALIDATOR | apps/backend/src/modules/campaigns/organization-resource.service.ts | lines: 4
+- VALIDATOR | apps/backend/src/modules/campaigns/organization-resource.validator.ts | lines: 1, 2
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/organization-resource-statistics.dto.ts | lines: 5
+- CONTROLLER_SERVICE | apps/backend/src/modules/campaigns/organization-resource-statistics.service.ts | lines: 3, 4
+- CONTROLLER_SERVICE | apps/backend/src/modules/comments/comment.authorization.ts | lines: 8, 12
+- VALIDATOR | apps/backend/src/modules/comments/comment.authorization.ts | lines: 7, 15
+- AUTH_RBAC | apps/backend/src/modules/comments/comment.authorization.ts | lines: 14
+- CONTROLLER_SERVICE | apps/backend/src/modules/comments/comment.repository.ts | lines: 3, 14, 17, 18, 55, 87, 108, 152, 160, 161, 175, 218
+- VALIDATOR | apps/backend/src/modules/comments/comment.repository.ts | lines: 12, 108
+- AUTH_RBAC | apps/backend/src/modules/comments/comment.repository.ts | lines: 17, 18, 87, 160, 175, 223, 234, 244
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/comments/comment.repository.ts | lines: 3, 193
+- POST /posts/:postId/comments | router | apps/backend/src/modules/comments/comment.routes.ts:12
+- POST /posts/:postId/comments/:commentId/replies | router | apps/backend/src/modules/comments/comment.routes.ts:13
+- GET /posts/:postId/comments | router | apps/backend/src/modules/comments/comment.routes.ts:14
+- GET /posts/:postId/comments/:commentId/replies | router | apps/backend/src/modules/comments/comment.routes.ts:15
+- PATCH /posts/:postId/comments/:commentId | router | apps/backend/src/modules/comments/comment.routes.ts:16
+- DELETE /posts/:postId/comments/:commentId | router | apps/backend/src/modules/comments/comment.routes.ts:17
+- API_ROUTE | apps/backend/src/modules/comments/comment.routes.ts | lines: 12, 13, 14, 15, 16, 17
+- CONTROLLER_SERVICE | apps/backend/src/modules/comments/comment.routes.ts | lines: 4, 5, 6, 8, 9, 12, 13, 14, 15, 16, 17
+- AUTH_RBAC | apps/backend/src/modules/comments/comment.routes.ts | lines: 3, 12, 13, 14, 15, 16, 17
+- CONTROLLER_SERVICE | apps/backend/src/modules/comments/comment.service.ts | lines: 2, 9, 20, 30
+- AUTH_RBAC | apps/backend/src/modules/comments/comment.service.ts | lines: 13, 30, 41, 44
+- VALIDATOR | apps/backend/src/modules/comments/comment.validator.ts | lines: 2, 9, 12
+- CONTROLLER_SERVICE | apps/backend/src/modules/comments/comment-create.controller.ts | lines: 6, 8
+- VALIDATOR | apps/backend/src/modules/comments/comment-create.controller.ts | lines: 4, 5
+- AUTH_RBAC | apps/backend/src/modules/comments/comment-create.controller.ts | lines: 3, 12
+- CONTROLLER_SERVICE | apps/backend/src/modules/comments/comment-create.service.ts | lines: 12, 14
+- VALIDATOR | apps/backend/src/modules/comments/comment-create.service.ts | lines: 13
+- AUTH_RBAC | apps/backend/src/modules/comments/comment-create.service.ts | lines: 19
+- CONTROLLER_SERVICE | apps/backend/src/modules/comments/comment-delete.controller.ts | lines: 7, 9
+- VALIDATOR | apps/backend/src/modules/comments/comment-delete.controller.ts | lines: 4, 6
+- AUTH_RBAC | apps/backend/src/modules/comments/comment-delete.controller.ts | lines: 3, 13
+- CONTROLLER_SERVICE | apps/backend/src/modules/comments/comment-delete.service.ts | lines: 12, 13
+- AUTH_RBAC | apps/backend/src/modules/comments/comment-delete.service.ts | lines: 17
+- CONTROLLER_SERVICE | apps/backend/src/modules/comments/comment-list.controller.ts | lines: 5, 8, 20
+- VALIDATOR | apps/backend/src/modules/comments/comment-list.controller.ts | lines: 6
+- AUTH_RBAC | apps/backend/src/modules/comments/comment-list.controller.ts | lines: 3
+- CONTROLLER_SERVICE | apps/backend/src/modules/comments/comment-list.service.ts | lines: 8, 10
+- VALIDATOR | apps/backend/src/modules/comments/comment-list.service.ts | lines: 5, 9
+- AUTH_RBAC | apps/backend/src/modules/comments/comment-list.service.ts | lines: 22
+- CONTROLLER_SERVICE | apps/backend/src/modules/comments/comment-list-query.ts | lines: 2, 13, 14, 15, 21
+- AUTH_RBAC | apps/backend/src/modules/comments/comment-list-query.ts | lines: 14, 15, 20, 33, 47
+- CONTROLLER_SERVICE | apps/backend/src/modules/comments/comment-management.service.ts | lines: 7
+- VALIDATOR | apps/backend/src/modules/comments/comment-management.service.ts | lines: 1, 5
+- AUTH_RBAC | apps/backend/src/modules/comments/comment-management.service.ts | lines: 7, 18, 21, 33
+- CONTROLLER_SERVICE | apps/backend/src/modules/comments/comment-reply.controller.ts | lines: 6, 8
+- VALIDATOR | apps/backend/src/modules/comments/comment-reply.controller.ts | lines: 4, 5
+- AUTH_RBAC | apps/backend/src/modules/comments/comment-reply.controller.ts | lines: 3, 12
+- CONTROLLER_SERVICE | apps/backend/src/modules/comments/comment-reply.service.ts | lines: 12, 14
+- VALIDATOR | apps/backend/src/modules/comments/comment-reply.service.ts | lines: 13
+- AUTH_RBAC | apps/backend/src/modules/comments/comment-reply.service.ts | lines: 20
+- CONTROLLER_SERVICE | apps/backend/src/modules/comments/comment-update.controller.ts | lines: 6, 8
+- VALIDATOR | apps/backend/src/modules/comments/comment-update.controller.ts | lines: 4, 5
+- AUTH_RBAC | apps/backend/src/modules/comments/comment-update.controller.ts | lines: 3, 12
+- CONTROLLER_SERVICE | apps/backend/src/modules/comments/comment-update.service.ts | lines: 13, 15
+- VALIDATOR | apps/backend/src/modules/comments/comment-update.service.ts | lines: 14
+- AUTH_RBAC | apps/backend/src/modules/comments/comment-update.service.ts | lines: 13, 19, 50
+- AUTH_RBAC | apps/backend/src/modules/community/community.constants.ts | lines: 29
+- AUTH_RBAC | apps/backend/src/modules/community/community.dto.ts | lines: 3, 53, 57, 66
+- CONTROLLER_SERVICE | apps/backend/src/modules/community/community.types.ts | lines: 6
+- VALIDATOR | apps/backend/src/modules/community/community.types.ts | lines: 13
+- AUTH_RBAC | apps/backend/src/modules/community/community.types.ts | lines: 6, 28, 32, 33
+- VALIDATOR | apps/backend/src/modules/community/community.validator.ts | lines: 3
+- CONTROLLER_SERVICE | apps/backend/src/modules/community/community-access.policy.ts | lines: 7
+- AUTH_RBAC | apps/backend/src/modules/community/community-access.policy.ts | lines: 4, 7, 84, 88, 99, 100, 117, 123, 172, 187, 190
+- AUTH_RBAC | apps/backend/src/modules/community/community-action.constants.ts | lines: 2
+- CONTROLLER_SERVICE | apps/backend/src/modules/community/community-action.policy.ts | lines: 7, 34
+- AUTH_RBAC | apps/backend/src/modules/community/community-action.policy.ts | lines: 2, 7
+- CONTROLLER_SERVICE | apps/backend/src/modules/community/community-action-session.repository.ts | lines: 8, 9
+- VALIDATOR | apps/backend/src/modules/community/community-action-session.repository.ts | lines: 11, 22, 23
+- AUTH_RBAC | apps/backend/src/modules/community/community-action-session.repository.ts | lines: 5, 8, 9, 13, 14, 18, 20, 23, 24, 25, 27, 28
+- CONTROLLER_SERVICE | apps/backend/src/modules/community/community-pagination.ts | lines: 24
+- VALIDATOR | apps/backend/src/modules/community/community-pagination.ts | lines: 6
+- AUTH_RBAC | apps/backend/src/modules/community/community-pagination.ts | lines: 3, 25, 29
+- API_ROUTE | apps/backend/src/modules/community/community-router.ts | lines: 16
+- CONTROLLER_SERVICE | apps/backend/src/modules/community/community-router.ts | lines: 32
+- VALIDATOR | apps/backend/src/modules/community/community-router.ts | lines: 5
+- AUTH_RBAC | apps/backend/src/modules/community/community-router.ts | lines: 6, 7, 29, 32
+- GET /posts/:postId/likes | router | apps/backend/src/modules/community/community-social.routes.ts:24
+- POST /posts/:postId/comments/:commentId/manage | router | apps/backend/src/modules/community/community-social.routes.ts:25
+- POST /posts/:postId/shares | router | apps/backend/src/modules/community/community-social.routes.ts:30
+- PATCH /me/posts/:postId/repost | router | apps/backend/src/modules/community/community-social.routes.ts:35
+- POST /posts/:postId/reposts | router | apps/backend/src/modules/community/community-social.routes.ts:38
+- GET /posts/:postId/interactions | router | apps/backend/src/modules/community/community-social.routes.ts:46
+- GET /posts/:postId/me/comments | router | apps/backend/src/modules/community/community-social.routes.ts:47
+- GET /me/saved-posts | router | apps/backend/src/modules/community/community-social.routes.ts:48
+- GET /users/:userId/relationship | router | apps/backend/src/modules/community/community-social.routes.ts:50
+- POST /users/:userId/follow | router | apps/backend/src/modules/community/community-social.routes.ts:51
+- DELETE /users/:userId/follow | router | apps/backend/src/modules/community/community-social.routes.ts:52
+- POST /users/:userId/block | router | apps/backend/src/modules/community/community-social.routes.ts:53
+- DELETE /users/:userId/block | router | apps/backend/src/modules/community/community-social.routes.ts:54
+- POST /reports | router | apps/backend/src/modules/community/community-social.routes.ts:55
+- API_ROUTE | apps/backend/src/modules/community/community-social.routes.ts | lines: 24, 25, 27, 28, 30, 35, 38, 46, 47, 48, 49, 50
+- CONTROLLER_SERVICE | apps/backend/src/modules/community/community-social.routes.ts | lines: 3, 5, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19
+- VALIDATOR | apps/backend/src/modules/community/community-social.routes.ts | lines: 9
+- AUTH_RBAC | apps/backend/src/modules/community/community-social.routes.ts | lines: 7, 8, 24, 25, 27, 28, 30, 35, 38, 46, 47, 48
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/community/community-social.routes.ts | lines: 1, 23
+- CONTROLLER_SERVICE | apps/backend/src/modules/conversations/conversation.repository.ts | lines: 1, 21, 22, 53, 102
+- AUTH_RBAC | apps/backend/src/modules/conversations/conversation.repository.ts | lines: 2, 45, 101
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/conversations/conversation.repository.ts | lines: 4, 6, 10, 13, 14, 15, 16, 21, 22, 34, 35, 40
+- CONTROLLER_SERVICE | apps/backend/src/modules/conversations/conversation.routes.ts | lines: 9
+- AUTH_RBAC | apps/backend/src/modules/conversations/conversation.routes.ts | lines: 5, 6, 7, 11, 12, 25, 27, 28, 32
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/conversations/conversation.routes.ts | lines: 9, 14, 15, 16, 18, 21, 28
+- CONTROLLER_SERVICE | apps/backend/src/modules/conversations/conversation-create.service.ts | lines: 8, 9, 40
+- AUTH_RBAC | apps/backend/src/modules/conversations/conversation-create.service.ts | lines: 2, 16, 19, 25, 33, 38, 48
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/conversations/conversation-create.service.ts | lines: 7, 8, 9, 10, 11, 19, 20, 24, 25, 28, 29, 32
+- CONTROLLER_SERVICE | apps/backend/src/modules/conversations/conversation-http.controller.ts | lines: 6, 7, 8, 24, 25, 26, 29, 52, 54
+- AUTH_RBAC | apps/backend/src/modules/conversations/conversation-http.controller.ts | lines: 2, 20, 50
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/conversations/conversation-http.controller.ts | lines: 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 19
+- CONTROLLER_SERVICE | apps/backend/src/modules/conversations/conversation-lifecycle.service.ts | lines: 10, 11, 12, 54
+- AUTH_RBAC | apps/backend/src/modules/conversations/conversation-lifecycle.service.ts | lines: 2, 11, 13, 15, 21, 28, 31, 46, 50, 58, 59, 74
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/conversations/conversation-lifecycle.service.ts | lines: 5, 7, 8, 10, 11, 12, 13, 14, 15, 18, 19, 20
+- CONTROLLER_SERVICE | apps/backend/src/modules/conversations/conversation-prisma-test.adapter.ts | lines: 5, 6, 9, 10, 11, 12, 24
+- AUTH_RBAC | apps/backend/src/modules/conversations/conversation-prisma-test.adapter.ts | lines: 5, 6, 19, 26, 27, 28, 34, 35, 38, 39, 49, 51
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/conversations/conversation-prisma-test.adapter.ts | lines: 9, 10, 11, 12, 18, 20, 21, 24, 38, 39, 42, 44
+- CONTROLLER_SERVICE | apps/backend/src/modules/conversations/conversation-query.service.ts | lines: 1, 9, 54, 61
+- AUTH_RBAC | apps/backend/src/modules/conversations/conversation-query.service.ts | lines: 13, 18, 20, 24, 29, 38, 39, 41, 42, 48, 55, 67
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/conversations/conversation-query.service.ts | lines: 5, 6, 8, 9, 11, 14, 15, 20, 21, 22, 28, 29
+- CONTROLLER_SERVICE | apps/backend/src/modules/friends/friendship.repository.ts | lines: 4
+- GET /users/:userId/friendship | router | apps/backend/src/modules/friends/friendship.routes.ts:16
+- POST /me/friendship-actions | router | apps/backend/src/modules/friends/friendship.routes.ts:19
+- GET /users/:userId/mutual-friends | router | apps/backend/src/modules/friends/friendship.routes.ts:27
+- API_ROUTE | apps/backend/src/modules/friends/friendship.routes.ts | lines: 16, 19, 23, 27
+- CONTROLLER_SERVICE | apps/backend/src/modules/friends/friendship.routes.ts | lines: 5, 6
+- VALIDATOR | apps/backend/src/modules/friends/friendship.routes.ts | lines: 4
+- AUTH_RBAC | apps/backend/src/modules/friends/friendship.routes.ts | lines: 2, 3, 16, 19, 23, 27
+- CONTROLLER_SERVICE | apps/backend/src/modules/friends/friendship.service.ts | lines: 6, 10, 12, 90, 128
+- VALIDATOR | apps/backend/src/modules/friends/friendship.service.ts | lines: 9
+- AUTH_RBAC | apps/backend/src/modules/friends/friendship.service.ts | lines: 1, 4, 6, 44, 55, 108, 126, 136
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/friends/friendship.service.ts | lines: 12, 102, 105
+- VALIDATOR | apps/backend/src/modules/friends/friendship.validator.ts | lines: 1, 2, 10
+- CONTROLLER_SERVICE | apps/backend/src/modules/friends/friendship-block.ts | lines: 7, 11
+- CONTROLLER_SERVICE | apps/backend/src/modules/friends/friendship-list.service.ts | lines: 6, 8, 9, 26
+- VALIDATOR | apps/backend/src/modules/friends/friendship-list.service.ts | lines: 1, 5, 18
+- AUTH_RBAC | apps/backend/src/modules/friends/friendship-list.service.ts | lines: 6, 24, 60
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group.authorization.ts | lines: 1, 4, 6, 9
+- AUTH_RBAC | apps/backend/src/modules/groups/group.authorization.ts | lines: 5, 6, 9, 16, 17, 55, 57, 59, 60, 61, 63, 64
+- VALIDATOR | apps/backend/src/modules/groups/group.repository.ts | lines: 4
+- GET /groups/categories | groupRouter | apps/backend/src/modules/groups/group.routes.ts:12
+- GET /groups | groupRouter | apps/backend/src/modules/groups/group.routes.ts:13
+- GET /me/groups | groupRouter | apps/backend/src/modules/groups/group.routes.ts:14
+- POST /groups | groupRouter | apps/backend/src/modules/groups/group.routes.ts:15
+- GET /groups/:id | groupRouter | apps/backend/src/modules/groups/group.routes.ts:16
+- PATCH /groups/:id | groupRouter | apps/backend/src/modules/groups/group.routes.ts:17
+- PATCH /groups/:id/settings | groupRouter | apps/backend/src/modules/groups/group.routes.ts:18
+- POST /groups/:id/archive | groupRouter | apps/backend/src/modules/groups/group.routes.ts:43
+- GET /groups/:id/rules | groupRouter | apps/backend/src/modules/groups/group.routes.ts:44
+- POST /groups/:id/rules | groupRouter | apps/backend/src/modules/groups/group.routes.ts:45
+- PATCH /groups/:id/rules/:ruleId | groupRouter | apps/backend/src/modules/groups/group.routes.ts:46
+- DELETE /groups/:id/rules/:ruleId | groupRouter | apps/backend/src/modules/groups/group.routes.ts:47
+- API_ROUTE | apps/backend/src/modules/groups/group.routes.ts | lines: 12, 13, 14, 15, 16, 17, 18, 22, 43, 44, 45, 46
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group.routes.ts | lines: 6
+- VALIDATOR | apps/backend/src/modules/groups/group.routes.ts | lines: 7
+- AUTH_RBAC | apps/backend/src/modules/groups/group.routes.ts | lines: 3, 4, 5, 9, 10, 11
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group.service.ts | lines: 7, 9, 131
+- VALIDATOR | apps/backend/src/modules/groups/group.service.ts | lines: 7, 10, 373, 384
+- AUTH_RBAC | apps/backend/src/modules/groups/group.service.ts | lines: 5, 14, 39, 42, 88, 96, 382, 384, 385, 388, 389, 390
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/groups/group.service.ts | lines: 17, 367, 368, 378, 387
+- VALIDATOR | apps/backend/src/modules/groups/group.validator.ts | lines: 1, 2
+- AUTH_RBAC | apps/backend/src/modules/groups/group-admin-capabilities.ts | lines: 4
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-admin-dashboard.service.ts | lines: 6, 7, 18
+- AUTH_RBAC | apps/backend/src/modules/groups/group-admin-dashboard.service.ts | lines: 4, 20, 35
+- GET /groups/:id/moderation/posts/:postId/comments | groupCommentModerationRouter | apps/backend/src/modules/groups/group-comment-moderation.routes.ts:12
+- PATCH /groups/:id/moderation/posts/:postId/comments/:commentId | groupCommentModerationRouter | apps/backend/src/modules/groups/group-comment-moderation.routes.ts:15
+- API_ROUTE | apps/backend/src/modules/groups/group-comment-moderation.routes.ts | lines: 12, 15, 18
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-comment-moderation.routes.ts | lines: 8
+- VALIDATOR | apps/backend/src/modules/groups/group-comment-moderation.routes.ts | lines: 2, 6, 7
+- AUTH_RBAC | apps/backend/src/modules/groups/group-comment-moderation.routes.ts | lines: 3, 4, 5, 12, 15
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-comment-moderation.service.ts | lines: 1, 25
+- VALIDATOR | apps/backend/src/modules/groups/group-comment-moderation.service.ts | lines: 5, 10
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/groups/group-comment-moderation.service.ts | lines: 1, 44
+- API_ROUTE | apps/backend/src/modules/groups/group-discovery.routes.ts | lines: 10
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-discovery.routes.ts | lines: 5
+- VALIDATOR | apps/backend/src/modules/groups/group-discovery.routes.ts | lines: 4
+- AUTH_RBAC | apps/backend/src/modules/groups/group-discovery.routes.ts | lines: 2, 3, 8
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-discovery.service.ts | lines: 9
+- VALIDATOR | apps/backend/src/modules/groups/group-discovery.service.ts | lines: 1, 6
+- AUTH_RBAC | apps/backend/src/modules/groups/group-discovery.service.ts | lines: 8, 31, 76
+- AUTH_RBAC | apps/backend/src/modules/groups/group-media.policy.ts | lines: 6, 59, 72
+- PATCH /groups/:id/media/:slot | groupMediaRouter | apps/backend/src/modules/groups/group-media.routes.ts:12
+- GET /groups/:id/media/:slot/:mediaId | groupMediaRouter | apps/backend/src/modules/groups/group-media.routes.ts:21
+- API_ROUTE | apps/backend/src/modules/groups/group-media.routes.ts | lines: 12, 21, 29
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-media.routes.ts | lines: 6
+- VALIDATOR | apps/backend/src/modules/groups/group-media.routes.ts | lines: 5
+- AUTH_RBAC | apps/backend/src/modules/groups/group-media.routes.ts | lines: 2, 3, 4, 9, 10
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-media.service.ts | lines: 5, 7, 51, 65, 100
+- VALIDATOR | apps/backend/src/modules/groups/group-media.service.ts | lines: 10
+- REALTIME | apps/backend/src/modules/groups/group-media.service.ts | lines: 28
+- VALIDATOR | apps/backend/src/modules/groups/group-media.validator.ts | lines: 1, 2
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-member-identity.service.ts | lines: 3
+- AUTH_RBAC | apps/backend/src/modules/groups/group-member-identity.service.ts | lines: 3, 5, 15, 29, 31
+- VALIDATOR | apps/backend/src/modules/groups/group-member-search.validator.ts | lines: 1, 2
+- POST /groups/:id/join | groupMembershipRouter | apps/backend/src/modules/groups/group-membership.routes.ts:20
+- DELETE /groups/:id/join-request | groupMembershipRouter | apps/backend/src/modules/groups/group-membership.routes.ts:21
+- POST /groups/:id/leave | groupMembershipRouter | apps/backend/src/modules/groups/group-membership.routes.ts:22
+- GET /groups/:id/members | groupMembershipRouter | apps/backend/src/modules/groups/group-membership.routes.ts:23
+- GET /groups/:id/join-requests | groupMembershipRouter | apps/backend/src/modules/groups/group-membership.routes.ts:24
+- PATCH /groups/:id/members/:memberId | groupMembershipRouter | apps/backend/src/modules/groups/group-membership.routes.ts:25
+- POST /groups/:id/invitations | groupMembershipRouter | apps/backend/src/modules/groups/group-membership.routes.ts:26
+- GET /me/group-invitations | groupMembershipRouter | apps/backend/src/modules/groups/group-membership.routes.ts:27
+- PATCH /me/group-invitations/:invitationId | groupMembershipRouter | apps/backend/src/modules/groups/group-membership.routes.ts:28
+- GET /groups/:id/banned-members | groupMembershipRouter | apps/backend/src/modules/groups/group-membership.routes.ts:29
+- GET /groups/:id/invite-candidates | groupMembershipRouter | apps/backend/src/modules/groups/group-membership.routes.ts:33
+- GET /groups/:id/sent-invitations | groupMembershipRouter | apps/backend/src/modules/groups/group-membership.routes.ts:34
+- GET /groups/:id/notification-preference | groupMembershipRouter | apps/backend/src/modules/groups/group-membership.routes.ts:35
+- PATCH /groups/:id/notification-preference | groupMembershipRouter | apps/backend/src/modules/groups/group-membership.routes.ts:36
+- API_ROUTE | apps/backend/src/modules/groups/group-membership.routes.ts | lines: 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 33, 34
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-membership.routes.ts | lines: 10
+- VALIDATOR | apps/backend/src/modules/groups/group-membership.routes.ts | lines: 3, 7, 8, 9
+- AUTH_RBAC | apps/backend/src/modules/groups/group-membership.routes.ts | lines: 4, 5, 6, 12, 13, 14
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/groups/group-membership.routes.ts | lines: 1, 31, 35, 36
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-membership.service.ts | lines: 2, 9, 12, 13, 75
+- VALIDATOR | apps/backend/src/modules/groups/group-membership.service.ts | lines: 10, 11, 98
+- AUTH_RBAC | apps/backend/src/modules/groups/group-membership.service.ts | lines: 7, 8, 9, 39, 41, 90, 102, 105, 123, 138, 154, 155
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/groups/group-membership.service.ts | lines: 1, 2, 13, 14, 68, 134, 150, 178, 179, 181, 182, 199
+- AUTH_RBAC | apps/backend/src/modules/groups/group-moderation.authorization.ts | lines: 4, 5, 27, 33
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-moderation.repository.ts | lines: 27
+- VALIDATOR | apps/backend/src/modules/groups/group-moderation.repository.ts | lines: 4, 5
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-moderation.service.ts | lines: 5, 7
+- VALIDATOR | apps/backend/src/modules/groups/group-moderation.service.ts | lines: 2
+- POST /groups/:id/moderation/posts/:postId/approve | groupModerationApprovalRouter | apps/backend/src/modules/groups/group-moderation-approval.routes.ts:11
+- API_ROUTE | apps/backend/src/modules/groups/group-moderation-approval.routes.ts | lines: 11, 16
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-moderation-approval.routes.ts | lines: 8
+- VALIDATOR | apps/backend/src/modules/groups/group-moderation-approval.routes.ts | lines: 2, 6, 7
+- AUTH_RBAC | apps/backend/src/modules/groups/group-moderation-approval.routes.ts | lines: 3, 4, 5, 11
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-moderation-approval.service.ts | lines: 1, 7
+- VALIDATOR | apps/backend/src/modules/groups/group-moderation-approval.service.ts | lines: 2
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/groups/group-moderation-approval.service.ts | lines: 1, 31
+- API_ROUTE | apps/backend/src/modules/groups/group-moderation-decision.routes.ts | lines: 12, 18
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-moderation-decision.routes.ts | lines: 8
+- VALIDATOR | apps/backend/src/modules/groups/group-moderation-decision.routes.ts | lines: 2, 6, 7
+- AUTH_RBAC | apps/backend/src/modules/groups/group-moderation-decision.routes.ts | lines: 3, 4, 5, 12
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-moderation-decision.service.ts | lines: 1, 6, 8, 25
+- VALIDATOR | apps/backend/src/modules/groups/group-moderation-decision.service.ts | lines: 2
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/groups/group-moderation-decision.service.ts | lines: 1, 46
+- GET /groups/:id/moderation/history | groupModerationHistoryRouter | apps/backend/src/modules/groups/group-moderation-history.routes.ts:9
+- API_ROUTE | apps/backend/src/modules/groups/group-moderation-history.routes.ts | lines: 9, 17
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-moderation-history.routes.ts | lines: 6, 14
+- VALIDATOR | apps/backend/src/modules/groups/group-moderation-history.routes.ts | lines: 5
+- AUTH_RBAC | apps/backend/src/modules/groups/group-moderation-history.routes.ts | lines: 2, 3, 4, 9
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-moderation-history.service.ts | lines: 13
+- VALIDATOR | apps/backend/src/modules/groups/group-moderation-history.service.ts | lines: 1, 4
+- API_ROUTE | apps/backend/src/modules/groups/group-moderation-preview.routes.ts | lines: 15, 19, 23, 27
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-moderation-preview.routes.ts | lines: 9
+- VALIDATOR | apps/backend/src/modules/groups/group-moderation-preview.routes.ts | lines: 2, 6, 8
+- AUTH_RBAC | apps/backend/src/modules/groups/group-moderation-preview.routes.ts | lines: 3, 4, 5, 11
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-moderation-preview.service.ts | lines: 5, 7, 10, 21, 22
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-moderation-queue.routes.ts | lines: 6
+- VALIDATOR | apps/backend/src/modules/groups/group-moderation-queue.routes.ts | lines: 1, 5
+- AUTH_RBAC | apps/backend/src/modules/groups/group-moderation-queue.routes.ts | lines: 3, 4, 9
+- AUTH_RBAC | apps/backend/src/modules/groups/group-permissions.policy.ts | lines: 2, 4, 5, 7, 8, 9, 10, 11, 12, 13, 16, 17
+- AUTH_RBAC | apps/backend/src/modules/groups/group-permissions.repository.ts | lines: 3, 4, 6, 7, 8, 9, 12, 13
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-permissions.service.ts | lines: 8, 34
+- AUTH_RBAC | apps/backend/src/modules/groups/group-permissions.service.ts | lines: 6, 7, 8, 9, 24, 26, 27, 28, 29, 34, 35, 36
+- AUTH_RBAC | apps/backend/src/modules/groups/group-post.authorization.ts | lines: 8, 9, 52, 57, 82, 100
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-post.dto.ts | lines: 1, 2, 3
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-post.repository.ts | lines: 128
+- VALIDATOR | apps/backend/src/modules/groups/group-post.repository.ts | lines: 14, 49, 83, 177, 254, 319, 400, 543
+- AUTH_RBAC | apps/backend/src/modules/groups/group-post.repository.ts | lines: 551
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-post.routes.ts | lines: 6, 8, 69
+- VALIDATOR | apps/backend/src/modules/groups/group-post.routes.ts | lines: 1, 3, 7
+- AUTH_RBAC | apps/backend/src/modules/groups/group-post.routes.ts | lines: 4, 5, 13, 14, 15
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-post.service.ts | lines: 1, 2, 3, 5, 11, 22
+- VALIDATOR | apps/backend/src/modules/groups/group-post.service.ts | lines: 4, 8
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/groups/group-post.service.ts | lines: 3, 40
+- AUTH_RBAC | apps/backend/src/modules/groups/group-post-controls.policy.ts | lines: 4
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-post-controls.service.ts | lines: 10, 11, 13, 24
+- VALIDATOR | apps/backend/src/modules/groups/group-post-controls.service.ts | lines: 1
+- AUTH_RBAC | apps/backend/src/modules/groups/group-post-controls.service.ts | lines: 5, 9, 21, 26
+- GET /groups/:id/posts/:postId/media/:mediaId/video | groupPostMediaRouter | apps/backend/src/modules/groups/group-post-media.routes.ts:13
+- GET /groups/:id/posts/:postId/media/:mediaId | groupPostMediaRouter | apps/backend/src/modules/groups/group-post-media.routes.ts:18
+- API_ROUTE | apps/backend/src/modules/groups/group-post-media.routes.ts | lines: 13, 18, 24
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-post-media.routes.ts | lines: 8
+- VALIDATOR | apps/backend/src/modules/groups/group-post-media.routes.ts | lines: 2, 6, 9
+- AUTH_RBAC | apps/backend/src/modules/groups/group-post-media.routes.ts | lines: 3, 4, 5, 12
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-post-media.service.ts | lines: 1, 6, 8, 9, 12, 27, 51, 81, 96, 113, 115, 116
+- VALIDATOR | apps/backend/src/modules/groups/group-post-media.service.ts | lines: 114
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/groups/group-post-media.service.ts | lines: 1, 186, 188
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-post-social.routes.ts | lines: 1, 7
+- VALIDATOR | apps/backend/src/modules/groups/group-post-social.routes.ts | lines: 2, 4
+- AUTH_RBAC | apps/backend/src/modules/groups/group-post-social.routes.ts | lines: 5, 6, 11, 12, 13, 14, 17
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-post-social.service.ts | lines: 1, 2, 3, 45
+- VALIDATOR | apps/backend/src/modules/groups/group-post-social.service.ts | lines: 7, 9
+- AUTH_RBAC | apps/backend/src/modules/groups/group-post-social.service.ts | lines: 13, 56, 66
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/groups/group-post-social.service.ts | lines: 2, 59, 82
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-report.service.ts | lines: 9, 37
+- VALIDATOR | apps/backend/src/modules/groups/group-report.service.ts | lines: 1, 5
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-restrictions.service.ts | lines: 38
+- VALIDATOR | apps/backend/src/modules/groups/group-restrictions.service.ts | lines: 1, 9
+- AUTH_RBAC | apps/backend/src/modules/groups/group-restrictions.service.ts | lines: 7, 25, 34
+- PATCH /groups/:id/members/:memberId/role | groupRoleRouter | apps/backend/src/modules/groups/group-role.routes.ts:21
+- POST /groups/:id/transfer-ownership | groupRoleRouter | apps/backend/src/modules/groups/group-role.routes.ts:26
+- GET /groups/:id/role-permissions | groupRoleRouter | apps/backend/src/modules/groups/group-role.routes.ts:32
+- PATCH /groups/:id/role-permissions | groupRoleRouter | apps/backend/src/modules/groups/group-role.routes.ts:36
+- GET /groups/:id/admin-dashboard | groupRoleRouter | apps/backend/src/modules/groups/group-role.routes.ts:40
+- POST /groups/:id/posts/:postId/reports | groupRoleRouter | apps/backend/src/modules/groups/group-role.routes.ts:46
+- POST /groups/:id/posts/:postId/comments/:commentId/reports | groupRoleRouter | apps/backend/src/modules/groups/group-role.routes.ts:47
+- GET /groups/:id/reports | groupRoleRouter | apps/backend/src/modules/groups/group-role.routes.ts:48
+- PATCH /groups/:id/reports/:reportId | groupRoleRouter | apps/backend/src/modules/groups/group-role.routes.ts:49
+- GET /groups/:id/advanced-settings | groupRoleRouter | apps/backend/src/modules/groups/group-role.routes.ts:50
+- PATCH /groups/:id/advanced-settings | groupRoleRouter | apps/backend/src/modules/groups/group-role.routes.ts:51
+- GET /groups/:id/featured-posts | groupRoleRouter | apps/backend/src/modules/groups/group-role.routes.ts:52
+- PATCH /groups/:id/posts/:postId/controls | groupRoleRouter | apps/backend/src/modules/groups/group-role.routes.ts:53
+- GET /groups/:id/members/:memberId/restrictions | groupRoleRouter | apps/backend/src/modules/groups/group-role.routes.ts:55
+- POST /groups/:id/members/:memberId/restrictions | groupRoleRouter | apps/backend/src/modules/groups/group-role.routes.ts:56
+- PATCH /groups/:id/members/:memberId/restrictions/:restrictionId | groupRoleRouter | apps/backend/src/modules/groups/group-role.routes.ts:57
+- API_ROUTE | apps/backend/src/modules/groups/group-role.routes.ts | lines: 21, 26, 32, 36, 40, 46, 47, 48, 49, 50, 51, 52
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-role.routes.ts | lines: 1, 2, 10, 11, 13, 14, 15, 24, 29, 34, 38, 41
+- VALIDATOR | apps/backend/src/modules/groups/group-role.routes.ts | lines: 4, 8, 9
+- AUTH_RBAC | apps/backend/src/modules/groups/group-role.routes.ts | lines: 5, 6, 7, 11, 12, 17, 31, 32, 34, 36, 38, 40
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-role.service.ts | lines: 1, 46
+- AUTH_RBAC | apps/backend/src/modules/groups/group-role.service.ts | lines: 6, 22, 24
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/groups/group-role.service.ts | lines: 1, 54, 70
+- AUTH_RBAC | apps/backend/src/modules/groups/group-settings.policy.ts | lines: 1, 9, 10
+- CONTROLLER_SERVICE | apps/backend/src/modules/groups/group-settings.service.ts | lines: 9, 23
+- VALIDATOR | apps/backend/src/modules/groups/group-settings.service.ts | lines: 2
+- AUTH_RBAC | apps/backend/src/modules/groups/group-settings.service.ts | lines: 7, 21, 22
+- CONTROLLER_SERVICE | apps/backend/src/modules/handovers/repository.ts | lines: 5
+- AUTH_RBAC | apps/backend/src/modules/handovers/repository.ts | lines: 5, 13, 19
+- GET /me/handovers | router | apps/backend/src/modules/handovers/routes.ts:11
+- GET /handovers/coordinator/list | router | apps/backend/src/modules/handovers/routes.ts:12
+- POST /handovers | router | apps/backend/src/modules/handovers/routes.ts:13
+- API_ROUTE | apps/backend/src/modules/handovers/routes.ts | lines: 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21
+- CONTROLLER_SERVICE | apps/backend/src/modules/handovers/routes.ts | lines: 3, 4, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+- AUTH_RBAC | apps/backend/src/modules/handovers/routes.ts | lines: 2, 8, 9
+- CONTROLLER_SERVICE | apps/backend/src/modules/handovers/service.ts | lines: 11
+- VALIDATOR | apps/backend/src/modules/handovers/service.ts | lines: 12
+- AUTH_RBAC | apps/backend/src/modules/handovers/service.ts | lines: 59, 105
+- VALIDATOR | apps/backend/src/modules/handovers/validator.ts | lines: 1, 2
+- CONTROLLER_SERVICE | apps/backend/src/modules/incidents/incident-fixture.http.ts | lines: 5, 6, 12, 16
+- AUTH_RBAC | apps/backend/src/modules/incidents/incident-fixture.http.ts | lines: 14
+- CONTROLLER_SERVICE | apps/backend/src/modules/incidents/incident-fixture.repository.ts | lines: 1, 9, 10
+- CONTROLLER_SERVICE | apps/backend/src/modules/incidents/incident-fixture.service.ts | lines: 8, 18, 31
+- AUTH_RBAC | apps/backend/src/modules/incidents/incident-fixture.service.ts | lines: 20
+- REALTIME | apps/backend/src/modules/incidents/incident-fixture.service.ts | lines: 3, 17
+- CONTROLLER_SERVICE | apps/backend/src/modules/incidents/incident-moderation.http.ts | lines: 4, 5, 10
+- AUTH_RBAC | apps/backend/src/modules/incidents/incident-moderation.http.ts | lines: 9
+- CONTROLLER_SERVICE | apps/backend/src/modules/incidents/incident-moderation.service.ts | lines: 1, 8, 9, 22, 31
+- AUTH_RBAC | apps/backend/src/modules/incidents/incident-moderation.service.ts | lines: 13, 25
+- CONTROLLER_SERVICE | apps/backend/src/modules/interactions/interaction.authorization.ts | lines: 4
+- AUTH_RBAC | apps/backend/src/modules/interactions/interaction.authorization.ts | lines: 4, 22
+- CONTROLLER_SERVICE | apps/backend/src/modules/interactions/interaction.repository.ts | lines: 2, 3, 7, 12
+- AUTH_RBAC | apps/backend/src/modules/interactions/interaction.repository.ts | lines: 7, 9, 97, 102, 106, 110
+- REALTIME | apps/backend/src/modules/interactions/interaction.repository.ts | lines: 45
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/interactions/interaction.repository.ts | lines: 3, 28
+- VALIDATOR | apps/backend/src/modules/interactions/interaction.validator.ts | lines: 3, 5, 11, 12
+- CONTROLLER_SERVICE | apps/backend/src/modules/interactions/interaction-read.service.ts | lines: 4, 6
+- AUTH_RBAC | apps/backend/src/modules/interactions/interaction-read.service.ts | lines: 4, 10, 26
+- CONTROLLER_SERVICE | apps/backend/src/modules/interactions/interaction-target.repository.ts | lines: 5, 6
+- AUTH_RBAC | apps/backend/src/modules/interactions/interaction-target.repository.ts | lines: 5, 6, 24
+- CONTROLLER_SERVICE | apps/backend/src/modules/interactions/post-like.service.ts | lines: 2, 5
+- VALIDATOR | apps/backend/src/modules/interactions/post-like.service.ts | lines: 7
+- CONTROLLER_SERVICE | apps/backend/src/modules/interactions/post-like-list.service.ts | lines: 6, 11
+- VALIDATOR | apps/backend/src/modules/interactions/post-like-list.service.ts | lines: 8
+- AUTH_RBAC | apps/backend/src/modules/interactions/post-like-list.service.ts | lines: 4, 6, 17, 19, 36, 41
+- CONTROLLER_SERVICE | apps/backend/src/modules/interactions/post-repost.repository.ts | lines: 4, 9
+- AUTH_RBAC | apps/backend/src/modules/interactions/post-repost.repository.ts | lines: 4, 7, 16, 21, 31, 33, 36, 41
+- CONTROLLER_SERVICE | apps/backend/src/modules/interactions/post-repost.service.ts | lines: 7, 14, 18
+- VALIDATOR | apps/backend/src/modules/interactions/post-repost.service.ts | lines: 19
+- AUTH_RBAC | apps/backend/src/modules/interactions/post-repost.service.ts | lines: 7, 40, 45, 75, 94
+- REALTIME | apps/backend/src/modules/interactions/post-repost.service.ts | lines: 60
+- VALIDATOR | apps/backend/src/modules/interactions/post-repost.validator.ts | lines: 3, 4, 8
+- CONTROLLER_SERVICE | apps/backend/src/modules/interactions/post-save.service.ts | lines: 2, 5
+- VALIDATOR | apps/backend/src/modules/interactions/post-save.service.ts | lines: 7
+- CONTROLLER_SERVICE | apps/backend/src/modules/interactions/post-share.service.ts | lines: 5
+- VALIDATOR | apps/backend/src/modules/interactions/post-share.service.ts | lines: 7, 10
+- CONTROLLER_SERVICE | apps/backend/src/modules/locations/location-fixture.http.ts | lines: 5, 6, 37, 53, 54, 55, 56, 57, 58, 59, 60, 61
+- AUTH_RBAC | apps/backend/src/modules/locations/location-fixture.http.ts | lines: 42
+- CONTROLLER_SERVICE | apps/backend/src/modules/locations/location-fixture.repository.ts | lines: 1, 16, 17
+- CONTROLLER_SERVICE | apps/backend/src/modules/locations/location-fixture.service.ts | lines: 8, 48, 92
+- AUTH_RBAC | apps/backend/src/modules/locations/location-fixture.service.ts | lines: 25, 27
+- REALTIME | apps/backend/src/modules/locations/location-fixture.service.ts | lines: 4, 39
+- API_ROUTE | apps/backend/src/modules/locations/location-moderation.routes.ts | lines: 30, 53, 75
+- CONTROLLER_SERVICE | apps/backend/src/modules/locations/location-moderation.routes.ts | lines: 12, 15, 20
+- AUTH_RBAC | apps/backend/src/modules/locations/location-moderation.routes.ts | lines: 5, 7, 8, 9, 39, 62, 84
+- CONTROLLER_SERVICE | apps/backend/src/modules/locations/location-moderation.service.ts | lines: 9, 15
+- VALIDATOR | apps/backend/src/modules/locations/location-moderation.service.ts | lines: 1, 240
+- AUTH_RBAC | apps/backend/src/modules/locations/location-moderation.service.ts | lines: 7, 9, 140, 144, 310, 325
+- REALTIME | apps/backend/src/modules/locations/location-moderation.service.ts | lines: 287, 575, 596
+- API_ROUTE | apps/backend/src/modules/locations/location-publication.routes.ts | lines: 32, 38, 48, 62
+- CONTROLLER_SERVICE | apps/backend/src/modules/locations/location-publication.routes.ts | lines: 7, 8, 15
+- AUTH_RBAC | apps/backend/src/modules/locations/location-publication.routes.ts | lines: 2, 4, 5, 6, 35, 41, 54, 68
+- REALTIME | apps/backend/src/modules/locations/location-publication.routes.ts | lines: 12, 39, 42
+- CONTROLLER_SERVICE | apps/backend/src/modules/locations/location-publication.service.ts | lines: 9, 10
+- VALIDATOR | apps/backend/src/modules/locations/location-publication.service.ts | lines: 1, 7, 164, 190, 382, 454
+- REALTIME | apps/backend/src/modules/locations/location-publication.service.ts | lines: 22, 186, 430, 438, 448, 455, 760, 774, 903, 939, 943, 949
+- API_ROUTE | apps/backend/src/modules/locations/location-report.routes.ts | lines: 33, 53, 71, 89
+- CONTROLLER_SERVICE | apps/backend/src/modules/locations/location-report.routes.ts | lines: 14, 18, 25
+- AUTH_RBAC | apps/backend/src/modules/locations/location-report.routes.ts | lines: 5, 8, 9, 10, 37, 57, 75, 93
+- CONTROLLER_SERVICE | apps/backend/src/modules/locations/location-report.service.ts | lines: 18, 30, 34, 38
+- VALIDATOR | apps/backend/src/modules/locations/location-report.service.ts | lines: 1, 26
+- AUTH_RBAC | apps/backend/src/modules/locations/location-report.service.ts | lines: 16, 18, 162, 201
+- API_ROUTE | apps/backend/src/modules/locations/location-suggestion.routes.ts | lines: 28, 46
+- CONTROLLER_SERVICE | apps/backend/src/modules/locations/location-suggestion.routes.ts | lines: 11, 14, 18
+- AUTH_RBAC | apps/backend/src/modules/locations/location-suggestion.routes.ts | lines: 4, 6, 7, 8, 32, 50
+- CONTROLLER_SERVICE | apps/backend/src/modules/locations/location-suggestion.service.ts | lines: 8, 14
+- VALIDATOR | apps/backend/src/modules/locations/location-suggestion.service.ts | lines: 1
+- AUTH_RBAC | apps/backend/src/modules/locations/location-suggestion.service.ts | lines: 6, 8, 112, 273, 312
+- API_ROUTE | apps/backend/src/modules/locations/location-verification.routes.ts | lines: 30, 53, 68
+- CONTROLLER_SERVICE | apps/backend/src/modules/locations/location-verification.routes.ts | lines: 12, 15, 20
+- AUTH_RBAC | apps/backend/src/modules/locations/location-verification.routes.ts | lines: 5, 7, 8, 9, 39, 60, 77
+- CONTROLLER_SERVICE | apps/backend/src/modules/locations/location-verification.service.ts | lines: 15
+- VALIDATOR | apps/backend/src/modules/locations/location-verification.service.ts | lines: 1, 7, 452
+- REALTIME | apps/backend/src/modules/locations/location-verification.service.ts | lines: 373, 517, 542
+- CONTROLLER_SERVICE | apps/backend/src/modules/media/media.dto.ts | lines: 45
+- VALIDATOR | apps/backend/src/modules/media/media.dto.ts | lines: 16
+- AUTH_RBAC | apps/backend/src/modules/media/media.dto.ts | lines: 2, 45
+- CONTROLLER_SERVICE | apps/backend/src/modules/media/media.repository.ts | lines: 3, 9, 10, 23, 109, 495, 497, 498, 567, 585, 589, 590
+- VALIDATOR | apps/backend/src/modules/media/media.repository.ts | lines: 17, 84
+- AUTH_RBAC | apps/backend/src/modules/media/media.repository.ts | lines: 4, 9, 10, 12, 497, 501, 542, 568, 593, 595, 596, 597
+- AUTH_RBAC | apps/backend/src/modules/media/media.types.ts | lines: 8
+- VALIDATOR | apps/backend/src/modules/media/media.validator.ts | lines: 2, 4, 9, 11
+- CONTROLLER_SERVICE | apps/backend/src/modules/media/media-access.policy.ts | lines: 8
+- AUTH_RBAC | apps/backend/src/modules/media/media-access.policy.ts | lines: 36
+- CONTROLLER_SERVICE | apps/backend/src/modules/media/media-access.service.ts | lines: 2, 9, 11, 15, 25, 38, 70, 111
+- VALIDATOR | apps/backend/src/modules/media/media-access.service.ts | lines: 10, 28
+- AUTH_RBAC | apps/backend/src/modules/media/media-access.service.ts | lines: 9, 11, 13, 21, 27, 29, 33, 81, 88, 90, 105, 109
+- REALTIME | apps/backend/src/modules/media/media-file.limits.ts | lines: 22, 28
+- VALIDATOR | apps/backend/src/modules/media/media-file.signature.ts | lines: 41
+- VALIDATOR | apps/backend/src/modules/media/media-file.validator.ts | lines: 2, 8, 12, 35, 36, 37, 44
+- CONTROLLER_SERVICE | apps/backend/src/modules/media/media-local-storage.provider.ts | lines: 16
+- VALIDATOR | apps/backend/src/modules/media/media-local-storage.provider.ts | lines: 10, 11, 14, 15, 62, 67, 68, 69, 100
+- REALTIME | apps/backend/src/modules/media/media-local-storage.provider.ts | lines: 135
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/media/media-local-storage.provider.ts | lines: 135, 209
+- CONTROLLER_SERVICE | apps/backend/src/modules/media/media-r2-delete-queue.service.ts | lines: 23
+- AUTH_RBAC | apps/backend/src/modules/media/media-r2-delete-queue.service.ts | lines: 75
+- CONTROLLER_SERVICE | apps/backend/src/modules/media/media-r2-storage.provider.ts | lines: 50
+- VALIDATOR | apps/backend/src/modules/media/media-r2-storage.provider.ts | lines: 19, 38, 311, 414
+- REALTIME | apps/backend/src/modules/media/media-r2-storage.provider.ts | lines: 464
+- CONTROLLER_SERVICE | apps/backend/src/modules/media/media-repository.types.ts | lines: 32
+- CONTROLLER_SERVICE | apps/backend/src/modules/media/media-storage.service.ts | lines: 2, 8
+- VALIDATOR | apps/backend/src/modules/media/media-storage.service.ts | lines: 6, 35, 41
+- CONTROLLER_SERVICE | apps/backend/src/modules/media/media-storage.types.ts | lines: 5
+- VALIDATOR | apps/backend/src/modules/media/media-storage.types.ts | lines: 4, 14
+- AUTH_RBAC | apps/backend/src/modules/media/media-storage.types.ts | lines: 15
+- CONTROLLER_SERVICE | apps/backend/src/modules/media/media-storage-key.ts | lines: 2
+- CONTROLLER_SERVICE | apps/backend/src/modules/media/media-storage-manifest.ts | lines: 10
+- VALIDATOR | apps/backend/src/modules/media/media-storage-manifest.ts | lines: 5, 6, 7, 34
+- CONTROLLER_SERVICE | apps/backend/src/modules/media/media-upload.authorization.ts | lines: 8, 10, 14
+- VALIDATOR | apps/backend/src/modules/media/media-upload.authorization.ts | lines: 12, 16
+- AUTH_RBAC | apps/backend/src/modules/media/media-upload.authorization.ts | lines: 5, 8, 14, 19, 26, 27
+- CONTROLLER_SERVICE | apps/backend/src/modules/media/media-upload.controller.ts | lines: 9, 11, 12
+- VALIDATOR | apps/backend/src/modules/media/media-upload.controller.ts | lines: 6, 19
+- AUTH_RBAC | apps/backend/src/modules/media/media-upload.controller.ts | lines: 5
+- VALIDATOR | apps/backend/src/modules/media/media-upload.multipart.ts | lines: 9, 111
+- POST /media/upload/:purpose | router | apps/backend/src/modules/media/media-upload.routes.ts:17
+- API_ROUTE | apps/backend/src/modules/media/media-upload.routes.ts | lines: 17
+- CONTROLLER_SERVICE | apps/backend/src/modules/media/media-upload.routes.ts | lines: 6, 19
+- AUTH_RBAC | apps/backend/src/modules/media/media-upload.routes.ts | lines: 4, 5, 18
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/media/media-upload.routes.ts | lines: 12
+- CONTROLLER_SERVICE | apps/backend/src/modules/media/media-upload.service.ts | lines: 6, 31
+- AUTH_RBAC | apps/backend/src/modules/media/media-upload.service.ts | lines: 6, 7, 21, 25, 27, 37
+- AUTH_RBAC | apps/backend/src/modules/media/media-video-response.ts | lines: 5
+- CONTROLLER_SERVICE | apps/backend/src/modules/media/profile-media.service.ts | lines: 9, 11, 12, 13, 19, 62, 77, 91
+- VALIDATOR | apps/backend/src/modules/media/profile-media.service.ts | lines: 15
+- AUTH_RBAC | apps/backend/src/modules/media/profile-media.service.ts | lines: 7, 11, 19, 20, 21, 55, 80
+- CONTROLLER_SERVICE | apps/backend/src/modules/media/profile-media.types.ts | lines: 3
+- VALIDATOR | apps/backend/src/modules/media/profile-media.validator.ts | lines: 3, 4, 15
+- CONTROLLER_SERVICE | apps/backend/src/modules/media/profile-media-projection.ts | lines: 9, 11, 12, 50, 68
+- VALIDATOR | apps/backend/src/modules/media/profile-media-projection.ts | lines: 8, 42
+- AUTH_RBAC | apps/backend/src/modules/media/profile-media-projection.ts | lines: 41
+- CONTROLLER_SERVICE | apps/backend/src/modules/messages/message.repository.ts | lines: 8, 9, 14, 15, 34
+- AUTH_RBAC | apps/backend/src/modules/messages/message.repository.ts | lines: 2, 3, 9, 21, 22, 24, 36, 39, 46, 49, 68, 70
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messages/message.repository.ts | lines: 4, 6, 8, 9, 11, 21, 22, 24, 27, 29, 35, 36
+- CONTROLLER_SERVICE | apps/backend/src/modules/messages/message.routes.ts | lines: 7
+- AUTH_RBAC | apps/backend/src/modules/messages/message.routes.ts | lines: 1, 3, 4, 5, 8, 13, 14, 15
+- CONTROLLER_SERVICE | apps/backend/src/modules/messages/message-http.controller.ts | lines: 4, 5, 6, 7, 8, 24, 48
+- AUTH_RBAC | apps/backend/src/modules/messages/message-http.controller.ts | lines: 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 45, 46
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messages/message-http.controller.ts | lines: 4, 9, 23, 30, 32, 45, 48, 49, 55
+- CONTROLLER_SERVICE | apps/backend/src/modules/messages/message-prisma-test.adapter.ts | lines: 5
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messages/message-prisma-test.adapter.ts | lines: 3, 6, 8
+- CONTROLLER_SERVICE | apps/backend/src/modules/messages/message-query.service.ts | lines: 8, 9, 26, 32
+- AUTH_RBAC | apps/backend/src/modules/messages/message-query.service.ts | lines: 2, 8, 23, 24, 38, 53
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messages/message-query.service.ts | lines: 8, 21, 23, 30, 32, 34, 35, 51, 52
+- CONTROLLER_SERVICE | apps/backend/src/modules/messages/message-read-status.service.ts | lines: 7, 8, 9, 29, 32
+- AUTH_RBAC | apps/backend/src/modules/messages/message-read-status.service.ts | lines: 2, 7, 9, 19, 20, 33, 40, 41
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messages/message-read-status.service.ts | lines: 1, 3, 7, 8, 12, 17, 19, 25, 29, 32, 38, 39
+- CONTROLLER_SERVICE | apps/backend/src/modules/messages/message-report.service.ts | lines: 10, 11, 12, 37, 68
+- AUTH_RBAC | apps/backend/src/modules/messages/message-report.service.ts | lines: 2, 10, 12, 17, 18, 23, 24, 40, 44, 53, 57, 71
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messages/message-report.service.ts | lines: 10, 11, 16, 17, 22, 23, 35, 36, 37, 38, 39, 41
+- CONTROLLER_SERVICE | apps/backend/src/modules/messages/message-write.service.ts | lines: 8, 9, 10, 55
+- AUTH_RBAC | apps/backend/src/modules/messages/message-write.service.ts | lines: 2, 10, 16, 27, 35, 38, 45, 52, 58, 59, 69, 70
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messages/message-write.service.ts | lines: 5, 8, 9, 10, 12, 15, 16, 26, 27, 28, 30, 32
+- GET /admin/messenger/reports | router | apps/backend/src/modules/messenger/messenger.routes.ts:41
+- GET /admin/messenger/reports/:reportId | router | apps/backend/src/modules/messenger/messenger.routes.ts:42
+- POST /admin/messenger/reports/:reportId/decision | router | apps/backend/src/modules/messenger/messenger.routes.ts:43
+- GET /messenger/conversations/:conversationId/read-state | router | apps/backend/src/modules/messenger/messenger.routes.ts:203
+- GET /messenger/conversations/:conversationId/search | router | apps/backend/src/modules/messenger/messenger.routes.ts:204
+- GET /messenger/conversations/:conversationId/preferences | router | apps/backend/src/modules/messenger/messenger.routes.ts:205
+- GET /messenger/conversations/:conversationId/mute | router | apps/backend/src/modules/messenger/messenger.routes.ts:206
+- GET /messenger/conversations/:conversationId/pin | router | apps/backend/src/modules/messenger/messenger.routes.ts:207
+- POST /messenger/conversations/:conversationId/read-state | router | apps/backend/src/modules/messenger/messenger.routes.ts:313
+- POST /messenger/conversations/:conversationId/preferences | router | apps/backend/src/modules/messenger/messenger.routes.ts:314
+- POST /messenger/conversations/:conversationId/mute | router | apps/backend/src/modules/messenger/messenger.routes.ts:315
+- POST /messenger/conversations/:conversationId/pin | router | apps/backend/src/modules/messenger/messenger.routes.ts:316
+- POST /messenger/conversations/:conversationId/messages/:messageId/report | router | apps/backend/src/modules/messenger/messenger.routes.ts:317
+- GET /messenger/groups | router | apps/backend/src/modules/messenger/messenger.routes.ts:472
+- POST /messenger/groups | router | apps/backend/src/modules/messenger/messenger.routes.ts:473
+- GET /messenger/groups/:groupId | router | apps/backend/src/modules/messenger/messenger.routes.ts:474
+- GET /messenger/groups/:groupId/messages | router | apps/backend/src/modules/messenger/messenger.routes.ts:475
+- POST /messenger/groups/:groupId/messages | router | apps/backend/src/modules/messenger/messenger.routes.ts:476
+- POST /messenger/groups/:groupId/manage | router | apps/backend/src/modules/messenger/messenger.routes.ts:477
+- GET /messenger/request-settings | router | apps/backend/src/modules/messenger/messenger.routes.ts:480
+- POST /messenger/request-settings | router | apps/backend/src/modules/messenger/messenger.routes.ts:481
+- GET /messenger/requests | router | apps/backend/src/modules/messenger/messenger.routes.ts:482
+- POST /messenger/requests | router | apps/backend/src/modules/messenger/messenger.routes.ts:483
+- POST /messenger/requests/:conversationId/respond | router | apps/backend/src/modules/messenger/messenger.routes.ts:484
+- POST /messenger/conversations/:conversationId/attachments | router | apps/backend/src/modules/messenger/messenger.routes.ts:488
+- GET /messenger/conversations/:conversationId/messages/:messageId/attachments/:mediaId | router | apps/backend/src/modules/messenger/messenger.routes.ts:492
+- GET /messenger/inbox | router | apps/backend/src/modules/messenger/messenger.routes.ts:495
+- GET /messenger/conversations | router | apps/backend/src/modules/messenger/messenger.routes.ts:499
+- POST /messenger/conversations/direct | router | apps/backend/src/modules/messenger/messenger.routes.ts:503
+- GET /messenger/conversations/:conversationId | router | apps/backend/src/modules/messenger/messenger.routes.ts:510
+- GET /messenger/conversations/:conversationId/messages | router | apps/backend/src/modules/messenger/messenger.routes.ts:628
+- POST /messenger/conversations/:conversationId/messages | router | apps/backend/src/modules/messenger/messenger.routes.ts:632
+- POST /messenger/conversations/:conversationId/messages/:messageId/social | router | apps/backend/src/modules/messenger/messenger.routes.ts:636
+- POST /messenger/conversations/:conversationId/messages/:messageId/actions | router | apps/backend/src/modules/messenger/messenger.routes.ts:640
+- GET /messenger/conversations/:conversationId/read-state | router | apps/backend/src/modules/messenger/messenger.routes.ts:644
+- POST /messenger/conversations/:conversationId/read-state | router | apps/backend/src/modules/messenger/messenger.routes.ts:645
+- GET /messenger/conversations/:conversationId/search | router | apps/backend/src/modules/messenger/messenger.routes.ts:646
+- GET /messenger/conversations/:conversationId/preferences | router | apps/backend/src/modules/messenger/messenger.routes.ts:647
+- POST /messenger/conversations/:conversationId/preferences | router | apps/backend/src/modules/messenger/messenger.routes.ts:648
+- GET /messenger/conversations/:conversationId/mute | router | apps/backend/src/modules/messenger/messenger.routes.ts:649
+- POST /messenger/conversations/:conversationId/mute | router | apps/backend/src/modules/messenger/messenger.routes.ts:650
+- POST /messenger/conversations/:conversationId/messages/:messageId/report | router | apps/backend/src/modules/messenger/messenger.routes.ts:651
+- GET /messenger/conversations/:conversationId/pin | router | apps/backend/src/modules/messenger/messenger.routes.ts:652
+- POST /messenger/conversations/:conversationId/pin | router | apps/backend/src/modules/messenger/messenger.routes.ts:653
+- API_ROUTE | apps/backend/src/modules/messenger/messenger.routes.ts | lines: 41, 42, 43, 90, 111, 134, 157, 180, 203, 204, 205, 206
+- CONTROLLER_SERVICE | apps/backend/src/modules/messenger/messenger.routes.ts | lines: 1, 5, 7, 12, 13, 14, 15, 16, 24, 25, 27, 28
+- VALIDATOR | apps/backend/src/modules/messenger/messenger.routes.ts | lines: 23
+- AUTH_RBAC | apps/backend/src/modules/messenger/messenger.routes.ts | lines: 19, 20, 21, 22, 40, 43, 81, 86, 230, 231, 329, 362
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messenger/messenger.routes.ts | lines: 1, 3, 4, 5, 13, 14, 15, 16, 24, 25, 27, 28
+- CONTROLLER_SERVICE | apps/backend/src/modules/messenger/messenger-aid-context.service.ts | lines: 8, 10, 11, 27
+- VALIDATOR | apps/backend/src/modules/messenger/messenger-aid-context.service.ts | lines: 14
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messenger/messenger-aid-context.service.ts | lines: 7, 8, 10, 11, 14, 16, 20, 22, 26, 27, 28, 30
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messenger/messenger-conversation.policy.ts | lines: 1, 2, 3, 10, 13, 18, 19, 20, 23, 24, 25, 29
+- CONTROLLER_SERVICE | apps/backend/src/modules/messenger/messenger-conversation.repository.ts | lines: 8
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messenger/messenger-conversation.repository.ts | lines: 4, 7, 8, 9, 12, 19, 21, 22, 23, 24, 25, 27
+- CONTROLLER_SERVICE | apps/backend/src/modules/messenger/messenger-conversation.service.ts | lines: 5, 7, 9, 10, 114, 126, 240, 275, 277, 290, 297, 306
+- VALIDATOR | apps/backend/src/modules/messenger/messenger-conversation.service.ts | lines: 12, 301
+- AUTH_RBAC | apps/backend/src/modules/messenger/messenger-conversation.service.ts | lines: 5, 68, 72, 77, 78, 113, 118, 190, 233
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messenger/messenger-conversation.service.ts | lines: 10, 11, 12, 15, 23, 25, 29, 33, 40, 42, 43, 53
+- VALIDATOR | apps/backend/src/modules/messenger/messenger-conversation.validator.ts | lines: 1, 2, 11, 16, 21
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messenger/messenger-conversation.validator.ts | lines: 5, 18, 29
+- CONTROLLER_SERVICE | apps/backend/src/modules/messenger/messenger-group.service.ts | lines: 4, 5, 20, 32
+- AUTH_RBAC | apps/backend/src/modules/messenger/messenger-group.service.ts | lines: 25
+- REALTIME | apps/backend/src/modules/messenger/messenger-group.service.ts | lines: 9, 23, 27, 35
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messenger/messenger-group.service.ts | lines: 4, 7, 8, 9, 10, 16, 19, 21, 22, 23, 24, 25
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messenger/messenger-media.policy.ts | lines: 1, 2, 4, 5, 6
+- CONTROLLER_SERVICE | apps/backend/src/modules/messenger/messenger-media.routes.ts | lines: 7, 9, 13, 14
+- AUTH_RBAC | apps/backend/src/modules/messenger/messenger-media.routes.ts | lines: 3, 7, 13
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messenger/messenger-media.routes.ts | lines: 6, 7, 8, 12, 13
+- CONTROLLER_SERVICE | apps/backend/src/modules/messenger/messenger-media.service.ts | lines: 3, 4, 14, 33, 38, 48
+- VALIDATOR | apps/backend/src/modules/messenger/messenger-media.service.ts | lines: 5, 8, 26
+- AUTH_RBAC | apps/backend/src/modules/messenger/messenger-media.service.ts | lines: 12, 17
+- REALTIME | apps/backend/src/modules/messenger/messenger-media.service.ts | lines: 7, 41
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messenger/messenger-media.service.ts | lines: 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 16, 17
+- CONTROLLER_SERVICE | apps/backend/src/modules/messenger/messenger-media.storage.ts | lines: 9
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messenger/messenger-media.storage.ts | lines: 6, 11, 21, 22, 23, 28, 29
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messenger/messenger-message.policy.ts | lines: 17, 19, 31, 33, 43, 45
+- CONTROLLER_SERVICE | apps/backend/src/modules/messenger/messenger-message.repository.ts | lines: 4, 6, 68
+- AUTH_RBAC | apps/backend/src/modules/messenger/messenger-message.repository.ts | lines: 4
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messenger/messenger-message.repository.ts | lines: 2, 4, 6, 8, 9, 10, 18, 20, 24, 26, 31, 32
+- CONTROLLER_SERVICE | apps/backend/src/modules/messenger/messenger-message.service.ts | lines: 8, 9, 10, 18, 19, 27, 45, 60
+- VALIDATOR | apps/backend/src/modules/messenger/messenger-message.service.ts | lines: 12
+- REALTIME | apps/backend/src/modules/messenger/messenger-message.service.ts | lines: 1, 75
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messenger/messenger-message.service.ts | lines: 1, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16
+- VALIDATOR | apps/backend/src/modules/messenger/messenger-message.validator.ts | lines: 1, 2, 13, 18, 25
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messenger/messenger-message.validator.ts | lines: 4, 6, 7, 8, 12, 13, 15, 17, 18, 24, 25
+- CONTROLLER_SERVICE | apps/backend/src/modules/messenger/messenger-message-actions.service.ts | lines: 8, 9, 38
+- VALIDATOR | apps/backend/src/modules/messenger/messenger-message-actions.service.ts | lines: 1, 4, 19
+- REALTIME | apps/backend/src/modules/messenger/messenger-message-actions.service.ts | lines: 11, 47
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messenger/messenger-message-actions.service.ts | lines: 6, 7, 8, 9, 10, 11, 12, 18, 20, 23, 24, 25
+- CONTROLLER_SERVICE | apps/backend/src/modules/messenger/messenger-message-social.service.ts | lines: 8, 9, 10, 27, 67
+- VALIDATOR | apps/backend/src/modules/messenger/messenger-message-social.service.ts | lines: 1, 4, 21
+- REALTIME | apps/backend/src/modules/messenger/messenger-message-social.service.ts | lines: 12, 94
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messenger/messenger-message-social.service.ts | lines: 6, 7, 8, 9, 10, 11, 12, 13, 18, 20, 23, 26
+- CONTROLLER_SERVICE | apps/backend/src/modules/messenger/messenger-notice.service.ts | lines: 2
+- AUTH_RBAC | apps/backend/src/modules/messenger/messenger-notice.service.ts | lines: 3
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messenger/messenger-notice.service.ts | lines: 2, 4, 5, 6, 7, 8
+- CONTROLLER_SERVICE | apps/backend/src/modules/messenger/messenger-preferences.service.ts | lines: 8, 9, 23
+- VALIDATOR | apps/backend/src/modules/messenger/messenger-preferences.service.ts | lines: 10
+- AUTH_RBAC | apps/backend/src/modules/messenger/messenger-preferences.service.ts | lines: 23, 26
+- REALTIME | apps/backend/src/modules/messenger/messenger-preferences.service.ts | lines: 11, 42
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messenger/messenger-preferences.service.ts | lines: 5, 6, 7, 8, 9, 10, 11, 18, 20, 23, 24, 26
+- CONTROLLER_SERVICE | apps/backend/src/modules/messenger/messenger-reading.service.ts | lines: 7, 8, 30, 47
+- VALIDATOR | apps/backend/src/modules/messenger/messenger-reading.service.ts | lines: 9
+- REALTIME | apps/backend/src/modules/messenger/messenger-reading.service.ts | lines: 10, 41
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messenger/messenger-reading.service.ts | lines: 4, 5, 6, 7, 8, 9, 10, 11, 21, 24, 26, 28
+- REALTIME | apps/backend/src/modules/messenger/messenger-realtime.events.ts | lines: 4, 5, 6, 8, 9, 11, 12
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messenger/messenger-realtime.events.ts | lines: 1, 2, 3, 5, 11, 13
+- CONTROLLER_SERVICE | apps/backend/src/modules/messenger/messenger-realtime.socket.ts | lines: 3, 6, 7, 9, 95
+- VALIDATOR | apps/backend/src/modules/messenger/messenger-realtime.socket.ts | lines: 8, 52
+- AUTH_RBAC | apps/backend/src/modules/messenger/messenger-realtime.socket.ts | lines: 6, 7, 8, 44, 45, 51, 53, 54, 59, 60, 66, 74
+- REALTIME | apps/backend/src/modules/messenger/messenger-realtime.socket.ts | lines: 5, 10, 14, 17, 28, 40, 45, 64, 80, 96, 97, 98
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messenger/messenger-realtime.socket.ts | lines: 2, 3, 9, 10, 14, 17, 18, 26, 27, 28, 39, 40
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messenger/messenger-report-review.policy.ts | lines: 4, 11
+- CONTROLLER_SERVICE | apps/backend/src/modules/messenger/messenger-report-review.service.ts | lines: 5
+- AUTH_RBAC | apps/backend/src/modules/messenger/messenger-report-review.service.ts | lines: 5, 32
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messenger/messenger-report-review.service.ts | lines: 7, 9, 10, 13, 16, 17, 18, 25, 36, 38, 41, 43
+- CONTROLLER_SERVICE | apps/backend/src/modules/messenger/messenger-request.service.ts | lines: 4, 5, 6, 23, 25, 41
+- REALTIME | apps/backend/src/modules/messenger/messenger-request.service.ts | lines: 8, 41
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messenger/messenger-request.service.ts | lines: 4, 5, 8, 9, 10, 17, 19, 21, 22, 24, 25, 26
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messenger/messenger-request-revocation.ts | lines: 5
+- CONTROLLER_SERVICE | apps/backend/src/modules/messenger/messenger-safety.service.ts | lines: 8, 9, 26
+- VALIDATOR | apps/backend/src/modules/messenger/messenger-safety.service.ts | lines: 10
+- AUTH_RBAC | apps/backend/src/modules/messenger/messenger-safety.service.ts | lines: 26, 32, 71
+- REALTIME | apps/backend/src/modules/messenger/messenger-safety.service.ts | lines: 11, 45, 78
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/messenger/messenger-safety.service.ts | lines: 5, 6, 7, 8, 9, 10, 11, 20, 26, 28, 31, 32
+- VALIDATOR | apps/backend/src/modules/moderation/admin-aid-management.service.ts | lines: 2, 6, 104
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/moderation/admin-aid-management.service.ts | lines: 43, 438, 628, 632
+- VALIDATOR | apps/backend/src/modules/moderation/admin-aid-monitor.service.ts | lines: 1, 8
+- VALIDATOR | apps/backend/src/modules/moderation/admin-catalog.service.ts | lines: 2, 11
+- VALIDATOR | apps/backend/src/modules/moderation/admin-group-management.service.ts | lines: 2, 6, 82, 587
+- AUTH_RBAC | apps/backend/src/modules/moderation/admin-group-management.service.ts | lines: 292
+- CONTROLLER_SERVICE | apps/backend/src/modules/moderation/admin-nova-chat.service.ts | lines: 18
+- VALIDATOR | apps/backend/src/modules/moderation/admin-nova-chat.service.ts | lines: 3
+- AUTH_RBAC | apps/backend/src/modules/moderation/admin-nova-chat.service.ts | lines: 78, 151, 251
+- API_CLIENT | apps/backend/src/modules/moderation/admin-nova-provider.service.ts | lines: 90, 234, 236, 246, 250
+- VALIDATOR | apps/backend/src/modules/moderation/admin-nova-provider.service.ts | lines: 1
+- AUTH_RBAC | apps/backend/src/modules/moderation/admin-nova-provider.service.ts | lines: 72, 272, 374
+- AUTH_RBAC | apps/backend/src/modules/moderation/admin-nova-statistics.service.ts | lines: 47, 48
+- VALIDATOR | apps/backend/src/modules/moderation/admin-organization-management.service.ts | lines: 2, 6, 206, 624
+- REALTIME | apps/backend/src/modules/moderation/admin-post-policy.ts | lines: 1
+- CONTROLLER_SERVICE | apps/backend/src/modules/moderation/moderation.authorization.ts | lines: 7, 8
+- VALIDATOR | apps/backend/src/modules/moderation/moderation.authorization.ts | lines: 10, 27, 28
+- AUTH_RBAC | apps/backend/src/modules/moderation/moderation.authorization.ts | lines: 4, 7, 8, 12, 14, 17, 19, 20, 25, 28, 29, 30
+- CONTROLLER_SERVICE | apps/backend/src/modules/moderation/moderation.controller.ts | lines: 5, 6, 13
+- VALIDATOR | apps/backend/src/modules/moderation/moderation.controller.ts | lines: 4
+- AUTH_RBAC | apps/backend/src/modules/moderation/moderation.controller.ts | lines: 3
+- CONTROLLER_SERVICE | apps/backend/src/modules/moderation/moderation.dto.ts | lines: 1, 4
+- CONTROLLER_SERVICE | apps/backend/src/modules/moderation/moderation.repository.ts | lines: 1, 2, 4, 13, 14, 95, 96, 145, 204, 206, 207, 209
+- VALIDATOR | apps/backend/src/modules/moderation/moderation.repository.ts | lines: 12
+- AUTH_RBAC | apps/backend/src/modules/moderation/moderation.repository.ts | lines: 206, 209, 216, 217
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/moderation/moderation.repository.ts | lines: 1, 291
+- GET /moderation/catalogs/:kind | router | apps/backend/src/modules/moderation/moderation.routes.ts:318
+- POST /moderation/catalogs/:kind/manage | router | apps/backend/src/modules/moderation/moderation.routes.ts:334
+- GET /moderation/aid-monitor/:kind | router | apps/backend/src/modules/moderation/moderation.routes.ts:352
+- GET /moderation/aid/:kind | router | apps/backend/src/modules/moderation/moderation.routes.ts:369
+- POST /moderation/aid/:kind/:id/manage | router | apps/backend/src/modules/moderation/moderation.routes.ts:383
+- GET /moderation/organization-records/:kind/:id/detail | router | apps/backend/src/modules/moderation/moderation.routes.ts:400
+- POST /moderation/organizations/:orgId/members/:memberId/remove | router | apps/backend/src/modules/moderation/moderation.routes.ts:415
+- GET /moderation/organization-records/:kind | router | apps/backend/src/modules/moderation/moderation.routes.ts:432
+- POST /moderation/organization-records/:kind/:id/manage | router | apps/backend/src/modules/moderation/moderation.routes.ts:446
+- GET /moderation/groups/:groupId/members | router | apps/backend/src/modules/moderation/moderation.routes.ts:463
+- POST /moderation/groups/:groupId/members/:memberId/remove | router | apps/backend/src/modules/moderation/moderation.routes.ts:477
+- GET /moderation/groups | router | apps/backend/src/modules/moderation/moderation.routes.ts:494
+- POST /moderation/groups/:groupId/manage | router | apps/backend/src/modules/moderation/moderation.routes.ts:507
+- GET /moderation/media | router | apps/backend/src/modules/moderation/moderation.routes.ts:522
+- POST /moderation/media/:mediaId/manage | router | apps/backend/src/modules/moderation/moderation.routes.ts:525
+- POST /moderation/media/:mediaId/video-review | router | apps/backend/src/modules/moderation/moderation.routes.ts:526
+- GET /moderation/posts/:postId/media/:mediaId/video | router | apps/backend/src/modules/moderation/moderation.routes.ts:527
+- GET /moderation/posts/:postId/media/:mediaId | router | apps/backend/src/modules/moderation/moderation.routes.ts:528
+- GET /moderation/posts/:postId/comments | router | apps/backend/src/modules/moderation/moderation.routes.ts:529
+- POST /moderation/posts/:postId/comments/:commentId/manage | router | apps/backend/src/modules/moderation/moderation.routes.ts:530
+- GET /moderation/posts | router | apps/backend/src/modules/moderation/moderation.routes.ts:531
+- POST /moderation/posts/:postId/manage | router | apps/backend/src/modules/moderation/moderation.routes.ts:532
+- GET /moderation/comments/directory | router | apps/backend/src/modules/moderation/moderation.routes.ts:535
+- POST /moderation/comments/:commentId/manage | router | apps/backend/src/modules/moderation/moderation.routes.ts:536
+- GET /moderation/comments | router | apps/backend/src/modules/moderation/moderation.routes.ts:537
+- GET /moderation/reports | router | apps/backend/src/modules/moderation/moderation.routes.ts:538
+- GET /moderation/reports/:reportId/detail | router | apps/backend/src/modules/moderation/moderation.routes.ts:539
+- POST /moderation/reports/:reportId/decision | router | apps/backend/src/modules/moderation/moderation.routes.ts:540
+- GET /moderation/queue | router | apps/backend/src/modules/moderation/moderation.routes.ts:541
+- POST /moderation/reviews | router | apps/backend/src/modules/moderation/moderation.routes.ts:542
+- POST /moderation/decisions | router | apps/backend/src/modules/moderation/moderation.routes.ts:543
+- API_ROUTE | apps/backend/src/modules/moderation/moderation.routes.ts | lines: 39, 92, 122, 167, 318, 334, 352, 369, 383, 400, 415, 432
+- CONTROLLER_SERVICE | apps/backend/src/modules/moderation/moderation.routes.ts | lines: 5, 9, 11, 16, 17, 18, 19, 20, 21, 24, 25, 26
+- VALIDATOR | apps/backend/src/modules/moderation/moderation.routes.ts | lines: 33
+- AUTH_RBAC | apps/backend/src/modules/moderation/moderation.routes.ts | lines: 14, 30, 32, 43, 94, 124, 169, 180, 319, 335, 353, 370
+- CONTROLLER_SERVICE | apps/backend/src/modules/moderation/moderation.service.ts | lines: 9, 10, 43, 60, 98, 125
+- VALIDATOR | apps/backend/src/modules/moderation/moderation.service.ts | lines: 12, 38, 53, 90, 118
+- AUTH_RBAC | apps/backend/src/modules/moderation/moderation.service.ts | lines: 113, 114
+- AUTH_RBAC | apps/backend/src/modules/moderation/moderation.types.ts | lines: 18
+- VALIDATOR | apps/backend/src/modules/moderation/moderation.validator.ts | lines: 2, 3
+- VALIDATOR | apps/backend/src/modules/moderation/moderation-comment-admin.service.ts | lines: 1, 6, 52
+- REALTIME | apps/backend/src/modules/moderation/moderation-comment-admin.service.ts | lines: 24
+- CONTROLLER_SERVICE | apps/backend/src/modules/moderation/moderation-community-queue.service.ts | lines: 1
+- VALIDATOR | apps/backend/src/modules/moderation/moderation-community-queue.service.ts | lines: 2, 8, 23, 55
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/moderation/moderation-community-queue.service.ts | lines: 1, 112
+- CONTROLLER_SERVICE | apps/backend/src/modules/moderation/moderation-post-admin.service.ts | lines: 1
+- VALIDATOR | apps/backend/src/modules/moderation/moderation-post-admin.service.ts | lines: 2, 6, 43
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/moderation/moderation-post-admin.service.ts | lines: 1, 422
+- CONTROLLER_SERVICE | apps/backend/src/modules/moderation/moderation-post-media.service.ts | lines: 1, 12, 13, 43, 96, 102
+- VALIDATOR | apps/backend/src/modules/moderation/moderation-post-media.service.ts | lines: 2, 10, 111
+- REALTIME | apps/backend/src/modules/moderation/moderation-post-media.service.ts | lines: 45
+- CONTROLLER_SERVICE | apps/backend/src/modules/moderation/moderation-queue.controller.ts | lines: 6, 7
+- VALIDATOR | apps/backend/src/modules/moderation/moderation-queue.controller.ts | lines: 4, 12
+- AUTH_RBAC | apps/backend/src/modules/moderation/moderation-queue.controller.ts | lines: 2
+- CONTROLLER_SERVICE | apps/backend/src/modules/moderation/moderation-snapshot-token.ts | lines: 6
+- AUTH_RBAC | apps/backend/src/modules/moderation/moderation-snapshot-token.ts | lines: 10, 13, 20, 21, 22, 27, 32, 33, 36, 37, 53
+- CONTROLLER_SERVICE | apps/backend/src/modules/moderation/moderation-transition.policy.ts | lines: 42, 61
+- VALIDATOR | apps/backend/src/modules/moderation/moderation-transition.policy.ts | lines: 60
+- AUTH_RBAC | apps/backend/src/modules/moderation/moderation-transition.policy.ts | lines: 3, 41, 72
+- CONTROLLER_SERVICE | apps/backend/src/modules/mutual-aid/aid-activity-progress.service.ts | lines: 5
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/mutual-aid/aid-activity-progress.service.ts | lines: 360
+- CONTROLLER_SERVICE | apps/backend/src/modules/mutual-aid/aid-agreement.authorization.ts | lines: 22, 23, 27, 201
+- VALIDATOR | apps/backend/src/modules/mutual-aid/aid-agreement.authorization.ts | lines: 7, 19, 75, 430
+- AUTH_RBAC | apps/backend/src/modules/mutual-aid/aid-agreement.authorization.ts | lines: 56, 185, 187, 193, 197, 411, 415, 418, 431, 469
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/mutual-aid/aid-agreement.authorization.ts | lines: 22, 23, 40, 51, 84, 85, 188, 200, 201, 205, 208, 212
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/mutual-aid/aid-agreement.policy.ts | lines: 15
+- CONTROLLER_SERVICE | apps/backend/src/modules/mutual-aid/aid-agreement.repository.ts | lines: 154
+- AUTH_RBAC | apps/backend/src/modules/mutual-aid/aid-agreement.repository.ts | lines: 155
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/mutual-aid/aid-agreement.repository.ts | lines: 25, 52, 76, 204, 260, 261
+- CONTROLLER_SERVICE | apps/backend/src/modules/mutual-aid/aid-agreement.service.ts | lines: 4, 23, 28, 48
+- VALIDATOR | apps/backend/src/modules/mutual-aid/aid-agreement.service.ts | lines: 7, 614, 700
+- AUTH_RBAC | apps/backend/src/modules/mutual-aid/aid-agreement.service.ts | lines: 2, 23, 35, 40, 113, 441, 543, 626, 712
+- REALTIME | apps/backend/src/modules/mutual-aid/aid-agreement.service.ts | lines: 31, 32, 673, 798, 801
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/mutual-aid/aid-agreement.service.ts | lines: 26, 27, 28, 31, 32, 128, 129, 460, 461, 539, 576, 577
+- CONTROLLER_SERVICE | apps/backend/src/modules/mutual-aid/aid-completion.history.ts | lines: 8, 11, 13, 14, 20, 59
+- VALIDATOR | apps/backend/src/modules/mutual-aid/aid-completion.history.ts | lines: 17
+- AUTH_RBAC | apps/backend/src/modules/mutual-aid/aid-completion.history.ts | lines: 8, 46, 76
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/mutual-aid/aid-completion.history.ts | lines: 10, 11, 13, 14, 17, 53, 58, 59, 62, 66, 116, 168
+- CONTROLLER_SERVICE | apps/backend/src/modules/mutual-aid/aid-completion.integrity.ts | lines: 12
+- VALIDATOR | apps/backend/src/modules/mutual-aid/aid-completion.policy.ts | lines: 79, 122, 181, 185
+- CONTROLLER_SERVICE | apps/backend/src/modules/mutual-aid/aid-completion.reconciliation.ts | lines: 15
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/mutual-aid/aid-completion.reconciliation.ts | lines: 522
+- CONTROLLER_SERVICE | apps/backend/src/modules/mutual-aid/aid-completion.repository.ts | lines: 22, 34
+- AUTH_RBAC | apps/backend/src/modules/mutual-aid/aid-completion.repository.ts | lines: 2, 12, 35, 46, 49
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/mutual-aid/aid-completion.repository.ts | lines: 36, 89, 90
+- CONTROLLER_SERVICE | apps/backend/src/modules/mutual-aid/aid-completion.retry.ts | lines: 13
+- VALIDATOR | apps/backend/src/modules/mutual-aid/aid-completion.retry.ts | lines: 1, 140
+- CONTROLLER_SERVICE | apps/backend/src/modules/mutual-aid/aid-completion.service.ts | lines: 12, 16, 24
+- AUTH_RBAC | apps/backend/src/modules/mutual-aid/aid-completion.service.ts | lines: 12, 48
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/mutual-aid/aid-completion.service.ts | lines: 15, 16, 141, 142, 238
+- CONTROLLER_SERVICE | apps/backend/src/modules/mutual-aid/aid-completion.withdrawal.ts | lines: 11
+- AUTH_RBAC | apps/backend/src/modules/mutual-aid/aid-completion.withdrawal.ts | lines: 29
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/mutual-aid/aid-completion.withdrawal.ts | lines: 137, 138
+- CONTROLLER_SERVICE | apps/backend/src/modules/mutual-aid/aid-completion.writer.ts | lines: 18
+- VALIDATOR | apps/backend/src/modules/mutual-aid/aid-completion.writer.ts | lines: 2, 119, 215, 243, 248, 253
+- AUTH_RBAC | apps/backend/src/modules/mutual-aid/aid-completion.writer.ts | lines: 66
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/mutual-aid/aid-completion.writer.ts | lines: 67
+- CONTROLLER_SERVICE | apps/backend/src/modules/mutual-aid/aid-completion.write-service.ts | lines: 14, 18, 30
+- AUTH_RBAC | apps/backend/src/modules/mutual-aid/aid-completion.write-service.ts | lines: 14, 73
+- REALTIME | apps/backend/src/modules/mutual-aid/aid-completion.write-service.ts | lines: 21, 22, 165, 294, 363
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/mutual-aid/aid-completion.write-service.ts | lines: 17, 18, 21, 22, 113, 165, 171, 172, 213, 294, 300, 301
+- VALIDATOR | apps/backend/src/modules/mutual-aid/aid-completion-v2.policy.ts | lines: 4, 8
+- CONTROLLER_SERVICE | apps/backend/src/modules/mutual-aid/aid-completion-v2.service.ts | lines: 8, 23, 28, 36
+- VALIDATOR | apps/backend/src/modules/mutual-aid/aid-completion-v2.service.ts | lines: 115
+- CONTROLLER_SERVICE | apps/backend/src/modules/mutual-aid/aid-contact.service.ts | lines: 4, 5, 7, 8, 13
+- AUTH_RBAC | apps/backend/src/modules/mutual-aid/aid-contact.service.ts | lines: 37, 48
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/mutual-aid/aid-contact.service.ts | lines: 8, 9, 12, 17, 19, 21, 35, 46
+- CONTROLLER_SERVICE | apps/backend/src/modules/mutual-aid/aid-coverage.service.ts | lines: 11
+- VALIDATOR | apps/backend/src/modules/mutual-aid/aid-coverage.service.ts | lines: 227, 230, 507, 754
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/mutual-aid/aid-coverage.service.ts | lines: 268, 269
+- CONTROLLER_SERVICE | apps/backend/src/modules/mutual-aid/aid-read-v2.service.ts | lines: 35, 38, 46
+- VALIDATOR | apps/backend/src/modules/mutual-aid/aid-read-v2.service.ts | lines: 4, 7
+- AUTH_RBAC | apps/backend/src/modules/mutual-aid/aid-read-v2.service.ts | lines: 307, 942
+- VALIDATOR | apps/backend/src/modules/mutual-aid/aid-registration-v2.policy.ts | lines: 4, 9, 188
+- CONTROLLER_SERVICE | apps/backend/src/modules/mutual-aid/aid-registration-v2.service.ts | lines: 8, 22, 27
+- VALIDATOR | apps/backend/src/modules/mutual-aid/aid-registration-v2.service.ts | lines: 97
+- AUTH_RBAC | apps/backend/src/modules/mutual-aid/aid-registration-v2.service.ts | lines: 269
+- VALIDATOR | apps/backend/src/modules/mutual-aid/aid-review-v2.policy.ts | lines: 4
+- CONTROLLER_SERVICE | apps/backend/src/modules/mutual-aid/aid-review-v2.service.ts | lines: 8, 23, 28, 37
+- VALIDATOR | apps/backend/src/modules/mutual-aid/aid-review-v2.service.ts | lines: 108, 1016
+- AUTH_RBAC | apps/backend/src/modules/mutual-aid/aid-review-v2.service.ts | lines: 441
+- API_ROUTE | apps/backend/src/modules/mutual-aid/aid-social-interactions.routes.ts | lines: 242, 267, 268
+- CONTROLLER_SERVICE | apps/backend/src/modules/mutual-aid/aid-social-interactions.routes.ts | lines: 9
+- VALIDATOR | apps/backend/src/modules/mutual-aid/aid-social-interactions.routes.ts | lines: 3, 11, 268
+- AUTH_RBAC | apps/backend/src/modules/mutual-aid/aid-social-interactions.routes.ts | lines: 6, 7, 9, 55, 60, 79, 112, 213, 244, 267, 268
+- GET /mutual-aid/attachments/availability | router | apps/backend/src/modules/mutual-aid/attachments.routes.ts:367
+- API_ROUTE | apps/backend/src/modules/mutual-aid/attachments.routes.ts | lines: 367, 369, 370, 371, 372, 373, 377, 389, 410, 421, 425, 434
+- CONTROLLER_SERVICE | apps/backend/src/modules/mutual-aid/attachments.routes.ts | lines: 13, 18, 20, 26, 27, 167
+- VALIDATOR | apps/backend/src/modules/mutual-aid/attachments.routes.ts | lines: 5, 23, 147, 175, 179, 186
+- AUTH_RBAC | apps/backend/src/modules/mutual-aid/attachments.routes.ts | lines: 8, 9, 10, 13, 95, 100, 126, 175, 179, 184, 226, 361
+- REALTIME | apps/backend/src/modules/mutual-aid/attachments.routes.ts | lines: 2, 161, 172, 187, 191, 199, 205, 367
+- AUTH_RBAC | apps/backend/src/modules/mutual-aid/dto.ts | lines: 4
+- CONTROLLER_SERVICE | apps/backend/src/modules/mutual-aid/notice.ts | lines: 2
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/mutual-aid/notice.ts | lines: 2, 82
+- CONTROLLER_SERVICE | apps/backend/src/modules/mutual-aid/proposed-transitions.ts | lines: 1
+- CONTROLLER_SERVICE | apps/backend/src/modules/mutual-aid/registration-applicant.ts | lines: 2, 3, 40
+- AUTH_RBAC | apps/backend/src/modules/mutual-aid/scope.ts | lines: 9
+- VALIDATOR | apps/backend/src/modules/mutual-aid/validator.ts | lines: 1, 2
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/notifications/group-notification.events.ts | lines: 1, 3, 24
+- CONTROLLER_SERVICE | apps/backend/src/modules/notifications/group-notification.service.ts | lines: 2, 3, 6
+- AUTH_RBAC | apps/backend/src/modules/notifications/group-notification.service.ts | lines: 3, 4, 30, 31, 32, 33, 34, 36
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/notifications/group-notification.service.ts | lines: 1, 2, 6, 7, 8, 17, 38, 40, 75, 113, 118, 119
+- AUTH_RBAC | apps/backend/src/modules/notifications/group-notification.types.ts | lines: 7
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/notifications/group-notification.types.ts | lines: 5, 8
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/notifications/group-notification-preferences.policy.ts | lines: 1, 2, 3, 4, 6, 7, 8, 9
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/notifications/group-notification-preferences.repository.ts | lines: 3, 4, 5, 6, 7, 8, 10, 11
+- CONTROLLER_SERVICE | apps/backend/src/modules/notifications/notification.repository.ts | lines: 7
+- AUTH_RBAC | apps/backend/src/modules/notifications/notification.repository.ts | lines: 37
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/notifications/notification.repository.ts | lines: 7, 8, 9, 10, 15, 19, 21, 26, 29, 32, 38, 39
+- GET /me/notifications | notificationRouter | apps/backend/src/modules/notifications/notification.routes.ts:24
+- GET /me/notifications/unread-count | notificationRouter | apps/backend/src/modules/notifications/notification.routes.ts:27
+- PATCH /me/notifications/read-all | notificationRouter | apps/backend/src/modules/notifications/notification.routes.ts:30
+- PATCH /me/notifications/:id/read | notificationRouter | apps/backend/src/modules/notifications/notification.routes.ts:33
+- GET /me/notification-settings | notificationRouter | apps/backend/src/modules/notifications/notification.routes.ts:36
+- PATCH /me/notification-settings | notificationRouter | apps/backend/src/modules/notifications/notification.routes.ts:39
+- API_ROUTE | apps/backend/src/modules/notifications/notification.routes.ts | lines: 24, 27, 30, 33, 36, 39, 42
+- CONTROLLER_SERVICE | apps/backend/src/modules/notifications/notification.routes.ts | lines: 5, 25, 28, 31, 34, 37, 40
+- AUTH_RBAC | apps/backend/src/modules/notifications/notification.routes.ts | lines: 2, 3, 4, 23, 24, 27, 30, 33, 36, 39
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/notifications/notification.routes.ts | lines: 5, 7, 10, 23, 24, 27, 28, 30, 33, 34, 36, 39
+- CONTROLLER_SERVICE | apps/backend/src/modules/notifications/notification.service.ts | lines: 2, 64
+- REALTIME | apps/backend/src/modules/notifications/notification.service.ts | lines: 41, 42, 43
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/notifications/notification.service.ts | lines: 2, 4, 6, 16, 21, 22, 29, 32, 57, 64, 67, 69
+- CONTROLLER_SERVICE | apps/backend/src/modules/notifications/organization-notification.service.ts | lines: 2
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/notifications/organization-notification.service.ts | lines: 2, 7, 46, 180, 183, 194, 196
+- GET /me/nova/chat/status | router | apps/backend/src/modules/nova/nova-chat.routes.ts:38
+- POST /me/nova/chat | router | apps/backend/src/modules/nova/nova-chat.routes.ts:52
+- API_ROUTE | apps/backend/src/modules/nova/nova-chat.routes.ts | lines: 38, 52
+- CONTROLLER_SERVICE | apps/backend/src/modules/nova/nova-chat.routes.ts | lines: 18, 78
+- VALIDATOR | apps/backend/src/modules/nova/nova-chat.routes.ts | lines: 11, 12, 55
+- AUTH_RBAC | apps/backend/src/modules/nova/nova-chat.routes.ts | lines: 10, 15, 16, 17, 18, 38, 39, 52, 53, 143, 148
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/nova/nova-chat.routes.ts | lines: 21, 73
+- CONTROLLER_SERVICE | apps/backend/src/modules/nova/nova-fixture.http.ts | lines: 4, 5, 10
+- AUTH_RBAC | apps/backend/src/modules/nova/nova-fixture.http.ts | lines: 10
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/nova/nova-fixture.http.ts | lines: 6, 10
+- CONTROLLER_SERVICE | apps/backend/src/modules/nova/nova-fixture.repository.ts | lines: 6, 7
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/nova/nova-fixture.repository.ts | lines: 2, 5, 7
+- CONTROLLER_SERVICE | apps/backend/src/modules/nova/nova-fixture.service.ts | lines: 7, 18, 28
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/nova/nova-fixture.service.ts | lines: 2, 3, 5, 12, 13, 15, 16, 17, 19, 20, 21, 22
+- API_ROUTE | apps/backend/src/modules/nova/nova-history.routes.ts | lines: 99, 106, 113, 120, 127, 132
+- CONTROLLER_SERVICE | apps/backend/src/modules/nova/nova-history.routes.ts | lines: 5, 7
+- VALIDATOR | apps/backend/src/modules/nova/nova-history.routes.ts | lines: 1, 8
+- AUTH_RBAC | apps/backend/src/modules/nova/nova-history.routes.ts | lines: 4, 5, 29, 30, 47, 52, 59, 64, 104, 105, 132
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/nova/nova-history.routes.ts | lines: 80, 81, 88, 89, 91, 97, 108, 116, 117, 121, 122, 124
+- AUTH_RBAC | apps/backend/src/modules/nova/nova-local-auto.ts | lines: 194
+- POST /me/nova/runtime-guide | router | apps/backend/src/modules/nova/nova-runtime.routes.ts:12
+- API_ROUTE | apps/backend/src/modules/nova/nova-runtime.routes.ts | lines: 12
+- CONTROLLER_SERVICE | apps/backend/src/modules/nova/nova-runtime.routes.ts | lines: 5, 6
+- VALIDATOR | apps/backend/src/modules/nova/nova-runtime.routes.ts | lines: 3, 15, 19
+- AUTH_RBAC | apps/backend/src/modules/nova/nova-runtime.routes.ts | lines: 2, 3, 4, 5, 12, 15, 16, 19, 20
+- AUTH_RBAC | apps/backend/src/modules/nova/nova-system-prompt.ts | lines: 47
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/nova/nova-system-prompt.ts | lines: 18, 41
+- VALIDATOR | apps/backend/src/modules/nova/providers/cloudflare.provider.ts | lines: 63, 89, 99, 138
+- VALIDATOR | apps/backend/src/modules/nova/providers/gemini.provider.ts | lines: 65, 87, 446
+- VALIDATOR | apps/backend/src/modules/nova/providers/groq.provider.ts | lines: 52, 74, 289
+- API_CLIENT | apps/backend/src/modules/nova/providers/ollama.provider.ts | lines: 13, 60
+- VALIDATOR | apps/backend/src/modules/nova/providers/ollama.provider.ts | lines: 54, 77, 382
+- API_CLIENT | apps/backend/src/modules/nova/providers/provider.runtime.ts | lines: 119
+- API_CLIENT | apps/backend/src/modules/nova/providers/provider.transport.ts | lines: 13
+- API_ROUTE | apps/backend/src/modules/organizations/coordination.routes.ts | lines: 24, 25, 26, 27
+- CONTROLLER_SERVICE | apps/backend/src/modules/organizations/coordination.routes.ts | lines: 3, 5, 6, 7
+- AUTH_RBAC | apps/backend/src/modules/organizations/coordination.routes.ts | lines: 2, 21
+- CONTROLLER_SERVICE | apps/backend/src/modules/organizations/coordination.service.ts | lines: 3, 5
+- VALIDATOR | apps/backend/src/modules/organizations/coordination.service.ts | lines: 4
+- CONTROLLER_SERVICE | apps/backend/src/modules/organizations/coordination.validator.ts | lines: 5
+- VALIDATOR | apps/backend/src/modules/organizations/coordination.validator.ts | lines: 1, 2
+- CONTROLLER_SERVICE | apps/backend/src/modules/organizations/coordination-activity.service.ts | lines: 3, 4, 6
+- VALIDATOR | apps/backend/src/modules/organizations/coordination-activity.service.ts | lines: 5
+- VALIDATOR | apps/backend/src/modules/organizations/coordination-activity.validator.ts | lines: 1, 2, 10
+- CONTROLLER_SERVICE | apps/backend/src/modules/organizations/coordination-dashboard.service.ts | lines: 4, 6
+- VALIDATOR | apps/backend/src/modules/organizations/coordination-dashboard.service.ts | lines: 5
+- AUTH_RBAC | apps/backend/src/modules/organizations/foundation.constants.ts | lines: 10
+- AUTH_RBAC | apps/backend/src/modules/organizations/foundation.dto.ts | lines: 7
+- CONTROLLER_SERVICE | apps/backend/src/modules/organizations/foundation.policy.ts | lines: 27
+- AUTH_RBAC | apps/backend/src/modules/organizations/foundation.policy.ts | lines: 1, 8, 10, 13
+- AUTH_RBAC | apps/backend/src/modules/organizations/foundation.types.ts | lines: 15
+- VALIDATOR | apps/backend/src/modules/organizations/foundation.validator.ts | lines: 1, 2
+- API_ROUTE | apps/backend/src/modules/organizations/membership.routes.ts | lines: 28, 29, 30, 38, 39, 40
+- CONTROLLER_SERVICE | apps/backend/src/modules/organizations/membership.routes.ts | lines: 3, 5, 6
+- AUTH_RBAC | apps/backend/src/modules/organizations/membership.routes.ts | lines: 2, 20, 24, 36
+- CONTROLLER_SERVICE | apps/backend/src/modules/organizations/membership.service.ts | lines: 7, 8
+- VALIDATOR | apps/backend/src/modules/organizations/membership.service.ts | lines: 5, 10
+- AUTH_RBAC | apps/backend/src/modules/organizations/membership.service.ts | lines: 39
+- VALIDATOR | apps/backend/src/modules/organizations/membership.validator.ts | lines: 1
+- CONTROLLER_SERVICE | apps/backend/src/modules/organizations/membership-registration.service.ts | lines: 5, 6
+- VALIDATOR | apps/backend/src/modules/organizations/membership-registration.service.ts | lines: 4
+- VALIDATOR | apps/backend/src/modules/organizations/organization.controller.ts | lines: 4
+- AUTH_RBAC | apps/backend/src/modules/organizations/organization.controller.ts | lines: 2
+- GET /me/organizations/branding-capability | router | apps/backend/src/modules/organizations/organization.routes.ts:53
+- API_ROUTE | apps/backend/src/modules/organizations/organization.routes.ts | lines: 53, 57, 62, 86, 96, 105, 118, 127, 153, 166, 181, 199
+- CONTROLLER_SERVICE | apps/backend/src/modules/organizations/organization.routes.ts | lines: 12, 18, 24, 29, 30, 31, 215
+- VALIDATOR | apps/backend/src/modules/organizations/organization.routes.ts | lines: 20, 33
+- AUTH_RBAC | apps/backend/src/modules/organizations/organization.routes.ts | lines: 23, 75, 78, 80, 216, 249, 252, 318, 319, 320, 354
+- CONTROLLER_SERVICE | apps/backend/src/modules/organizations/organization-branding.service.ts | lines: 16, 20, 23, 134, 162, 253
+- VALIDATOR | apps/backend/src/modules/organizations/organization-branding.service.ts | lines: 5, 19
+- AUTH_RBAC | apps/backend/src/modules/organizations/organization-branding.service.ts | lines: 71
+- REALTIME | apps/backend/src/modules/organizations/organization-branding.service.ts | lines: 209, 226, 230
+- CONTROLLER_SERVICE | apps/backend/src/modules/organizations/organization-evidence-http.ts | lines: 7, 32
+- VALIDATOR | apps/backend/src/modules/organizations/organization-evidence-http.ts | lines: 1, 5
+- AUTH_RBAC | apps/backend/src/modules/organizations/organization-evidence-http.ts | lines: 37
+- CONTROLLER_SERVICE | apps/backend/src/modules/organizations/organization-follow.service.ts | lines: 4
+- CONTROLLER_SERVICE | apps/backend/src/modules/organizations/organization-http.config.ts | lines: 23
+- CONTROLLER_SERVICE | apps/backend/src/modules/organizations/private-evidence.service.ts | lines: 3, 8, 9
+- VALIDATOR | apps/backend/src/modules/organizations/private-evidence.service.ts | lines: 4, 13
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/organizations/private-evidence.service.ts | lines: 2, 3
+- CONTROLLER_SERVICE | apps/backend/src/modules/organizations/profile.repository.ts | lines: 4
+- AUTH_RBAC | apps/backend/src/modules/organizations/profile.repository.ts | lines: 4, 40, 67, 78
+- CONTROLLER_SERVICE | apps/backend/src/modules/organizations/profile.service.ts | lines: 11
+- VALIDATOR | apps/backend/src/modules/organizations/profile.service.ts | lines: 4, 8, 353, 1107
+- AUTH_RBAC | apps/backend/src/modules/organizations/profile.service.ts | lines: 118, 721
+- GET /public/campaigns | router | apps/backend/src/modules/organizations/public-directory.routes.ts:3415
+- GET /public/campaigns/:campaignId | router | apps/backend/src/modules/organizations/public-directory.routes.ts:3542
+- API_ROUTE | apps/backend/src/modules/organizations/public-directory.routes.ts | lines: 811, 821, 837, 1617, 1627, 1639, 1653, 1666, 1982, 3086, 3103, 3130
+- CONTROLLER_SERVICE | apps/backend/src/modules/organizations/public-directory.routes.ts | lines: 2, 16, 22, 39, 42, 44, 53, 447, 555, 562
+- VALIDATOR | apps/backend/src/modules/organizations/public-directory.routes.ts | lines: 46, 52
+- AUTH_RBAC | apps/backend/src/modules/organizations/public-directory.routes.ts | lines: 35, 36, 40, 51, 639, 794, 803, 806, 894, 899, 1193, 1713
+- REALTIME | apps/backend/src/modules/organizations/public-directory.routes.ts | lines: 4, 176, 191, 202, 267, 283, 291, 312, 591, 607, 642, 708
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/organizations/public-directory.routes.ts | lines: 15, 16, 21, 22
+- CONTROLLER_SERVICE | apps/backend/src/modules/organizations/verification.repository.ts | lines: 3
+- CONTROLLER_SERVICE | apps/backend/src/modules/organizations/verification.service.ts | lines: 2, 5, 8
+- VALIDATOR | apps/backend/src/modules/organizations/verification.service.ts | lines: 7
+- AUTH_RBAC | apps/backend/src/modules/organizations/verification.service.ts | lines: 64
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/organizations/verification.service.ts | lines: 1, 2
+- VALIDATOR | apps/backend/src/modules/organizations/verification.validator.ts | lines: 1, 2
+- AUTH_RBAC | apps/backend/src/modules/organizations/verification-review.policy.ts | lines: 7, 30
+- CONTROLLER_SERVICE | apps/backend/src/modules/organizations/verification-review.service.ts | lines: 3, 4, 6
+- VALIDATOR | apps/backend/src/modules/organizations/verification-review.service.ts | lines: 5
+- VALIDATOR | apps/backend/src/modules/organizations/verification-review.validator.ts | lines: 1, 2
+- CONTROLLER_SERVICE | apps/backend/src/modules/permissions/permissions.controller.ts | lines: 21, 24, 27, 56, 59
+- VALIDATOR | apps/backend/src/modules/permissions/permissions.controller.ts | lines: 12, 14, 15, 38, 70, 75
+- AUTH_RBAC | apps/backend/src/modules/permissions/permissions.controller.ts | lines: 8, 9, 12, 14, 15, 18, 20, 21, 24, 27, 36, 38
+- AUTH_RBAC | apps/backend/src/modules/permissions/permissions.dto.ts | lines: 6, 7, 14, 15, 18, 19, 20, 23, 26, 29, 45, 48
+- CONTROLLER_SERVICE | apps/backend/src/modules/permissions/permissions.repository.ts | lines: 25
+- AUTH_RBAC | apps/backend/src/modules/permissions/permissions.repository.ts | lines: 6, 7, 14, 16, 17, 24, 25, 28, 31, 44, 53, 56
+- API_ROUTE | apps/backend/src/modules/permissions/permissions.routes.ts | lines: 115, 137, 362
+- CONTROLLER_SERVICE | apps/backend/src/modules/permissions/permissions.routes.ts | lines: 34, 36, 37, 130, 156
+- VALIDATOR | apps/backend/src/modules/permissions/permissions.routes.ts | lines: 13
+- AUTH_RBAC | apps/backend/src/modules/permissions/permissions.routes.ts | lines: 20, 21, 24, 25, 30, 31, 34, 36, 37, 40, 41, 44
+- CONTROLLER_SERVICE | apps/backend/src/modules/permissions/permissions.service.ts | lines: 37, 41, 49
+- VALIDATOR | apps/backend/src/modules/permissions/permissions.service.ts | lines: 29, 118, 141, 170, 365, 467
+- AUTH_RBAC | apps/backend/src/modules/permissions/permissions.service.ts | lines: 14, 15, 16, 17, 18, 21, 22, 30, 33, 34, 35, 37
+- AUTH_RBAC | apps/backend/src/modules/permissions/permissions.types.ts | lines: 2, 3, 6, 9, 17, 25, 28, 33, 34, 36, 43, 46
+- VALIDATOR | apps/backend/src/modules/permissions/permissions.validator.ts | lines: 3, 12, 30, 37, 46, 69, 72, 79, 82, 87, 92, 99
+- AUTH_RBAC | apps/backend/src/modules/permissions/permissions.validator.ts | lines: 6, 7, 8, 15, 16, 19, 22, 23, 26, 29, 33, 36
+- CONTROLLER_SERVICE | apps/backend/src/modules/posts/post.authorization.ts | lines: 9, 22
+- VALIDATOR | apps/backend/src/modules/posts/post.authorization.ts | lines: 8, 15
+- AUTH_RBAC | apps/backend/src/modules/posts/post.authorization.ts | lines: 2, 14
+- VALIDATOR | apps/backend/src/modules/posts/post.dto.ts | lines: 23, 32
+- CONTROLLER_SERVICE | apps/backend/src/modules/posts/post.repository.ts | lines: 5, 11, 16, 26, 27, 28, 67, 101, 103, 104, 183, 221
+- VALIDATOR | apps/backend/src/modules/posts/post.repository.ts | lines: 31, 105, 223, 225, 231, 278, 433
+- AUTH_RBAC | apps/backend/src/modules/posts/post.repository.ts | lines: 7, 11, 16, 84, 129, 252, 497, 498, 499, 502, 505, 513
+- REALTIME | apps/backend/src/modules/posts/post.repository.ts | lines: 3, 14, 188, 293, 302, 340, 357, 374, 435, 463, 479
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/posts/post.repository.ts | lines: 5, 38, 358, 479
+- POST /posts | router | apps/backend/src/modules/posts/post.routes.ts:21
+- GET /users/:userId/posts | router | apps/backend/src/modules/posts/post.routes.ts:22
+- GET /posts | router | apps/backend/src/modules/posts/post.routes.ts:30
+- GET /posts/:postId/media/:mediaId/video | router | apps/backend/src/modules/posts/post.routes.ts:31
+- GET /posts/:postId/media/:mediaId | router | apps/backend/src/modules/posts/post.routes.ts:32
+- GET /posts/:postId | router | apps/backend/src/modules/posts/post.routes.ts:33
+- GET /me/feed/following | router | apps/backend/src/modules/posts/post.routes.ts:34
+- GET /me/gallery/posts | router | apps/backend/src/modules/posts/post.routes.ts:42
+- GET /me/posts | router | apps/backend/src/modules/posts/post.routes.ts:50
+- GET /me/posts/:postId | router | apps/backend/src/modules/posts/post.routes.ts:51
+- PATCH /me/posts/:postId | router | apps/backend/src/modules/posts/post.routes.ts:52
+- DELETE /me/posts/:postId | router | apps/backend/src/modules/posts/post.routes.ts:53
+- API_ROUTE | apps/backend/src/modules/posts/post.routes.ts | lines: 21, 22, 30, 31, 32, 33, 34, 42, 50, 51, 52, 53
+- CONTROLLER_SERVICE | apps/backend/src/modules/posts/post.routes.ts | lines: 4, 8, 11, 12, 14, 15, 16, 18, 21, 30, 32, 33
+- VALIDATOR | apps/backend/src/modules/posts/post.routes.ts | lines: 2, 6
+- AUTH_RBAC | apps/backend/src/modules/posts/post.routes.ts | lines: 5, 10, 21, 22, 30, 31, 32, 33, 34, 42, 50, 51
+- VALIDATOR | apps/backend/src/modules/posts/post.validator.ts | lines: 2, 8
+- CONTROLLER_SERVICE | apps/backend/src/modules/posts/post-category.controller.ts | lines: 6, 8, 15
+- VALIDATOR | apps/backend/src/modules/posts/post-category.controller.ts | lines: 4, 15
+- AUTH_RBAC | apps/backend/src/modules/posts/post-category.controller.ts | lines: 3
+- CONTROLLER_SERVICE | apps/backend/src/modules/posts/post-category.repository.ts | lines: 2, 39, 66, 69, 72
+- AUTH_RBAC | apps/backend/src/modules/posts/post-category.repository.ts | lines: 23
+- API_ROUTE | apps/backend/src/modules/posts/post-category.routes.ts | lines: 7
+- CONTROLLER_SERVICE | apps/backend/src/modules/posts/post-category.routes.ts | lines: 4, 10
+- AUTH_RBAC | apps/backend/src/modules/posts/post-category.routes.ts | lines: 3, 9
+- CONTROLLER_SERVICE | apps/backend/src/modules/posts/post-category.service.ts | lines: 9
+- VALIDATOR | apps/backend/src/modules/posts/post-category.service.ts | lines: 8, 15
+- AUTH_RBAC | apps/backend/src/modules/posts/post-category.service.ts | lines: 14, 22
+- CONTROLLER_SERVICE | apps/backend/src/modules/posts/post-create.controller.ts | lines: 7, 9, 16
+- VALIDATOR | apps/backend/src/modules/posts/post-create.controller.ts | lines: 5, 16
+- AUTH_RBAC | apps/backend/src/modules/posts/post-create.controller.ts | lines: 4, 13
+- CONTROLLER_SERVICE | apps/backend/src/modules/posts/post-create.service.ts | lines: 13, 23, 48
+- VALIDATOR | apps/backend/src/modules/posts/post-create.service.ts | lines: 21
+- AUTH_RBAC | apps/backend/src/modules/posts/post-create.service.ts | lines: 23, 31
+- REALTIME | apps/backend/src/modules/posts/post-create.service.ts | lines: 17, 45
+- CONTROLLER_SERVICE | apps/backend/src/modules/posts/post-delete.controller.ts | lines: 8, 10
+- VALIDATOR | apps/backend/src/modules/posts/post-delete.controller.ts | lines: 4, 7
+- AUTH_RBAC | apps/backend/src/modules/posts/post-delete.controller.ts | lines: 3, 14
+- CONTROLLER_SERVICE | apps/backend/src/modules/posts/post-delete.service.ts | lines: 17, 35
+- AUTH_RBAC | apps/backend/src/modules/posts/post-delete.service.ts | lines: 2
+- CONTROLLER_SERVICE | apps/backend/src/modules/posts/post-detail.controller.ts | lines: 8, 10, 22
+- VALIDATOR | apps/backend/src/modules/posts/post-detail.controller.ts | lines: 4, 7
+- AUTH_RBAC | apps/backend/src/modules/posts/post-detail.controller.ts | lines: 3, 26
+- CONTROLLER_SERVICE | apps/backend/src/modules/posts/post-detail.service.ts | lines: 4, 12, 13, 14, 31
+- AUTH_RBAC | apps/backend/src/modules/posts/post-detail.service.ts | lines: 30
+- CONTROLLER_SERVICE | apps/backend/src/modules/posts/post-feed.controller.ts | lines: 6, 8, 15
+- VALIDATOR | apps/backend/src/modules/posts/post-feed.controller.ts | lines: 5, 15
+- AUTH_RBAC | apps/backend/src/modules/posts/post-feed.controller.ts | lines: 3
+- VALIDATOR | apps/backend/src/modules/posts/post-feed.repository.ts | lines: 10, 13
+- CONTROLLER_SERVICE | apps/backend/src/modules/posts/post-feed.service.ts | lines: 4
+- VALIDATOR | apps/backend/src/modules/posts/post-feed.service.ts | lines: 3
+- CONTROLLER_SERVICE | apps/backend/src/modules/posts/post-media.repository.ts | lines: 5, 6, 12, 14, 45, 46, 98, 99
+- VALIDATOR | apps/backend/src/modules/posts/post-media.repository.ts | lines: 11
+- AUTH_RBAC | apps/backend/src/modules/posts/post-media.repository.ts | lines: 5, 6, 58, 98
+- CONTROLLER_SERVICE | apps/backend/src/modules/posts/post-media.service.ts | lines: 7, 11, 12, 14, 30
+- AUTH_RBAC | apps/backend/src/modules/posts/post-media.service.ts | lines: 12, 21
+- CONTROLLER_SERVICE | apps/backend/src/modules/posts/post-media.types.ts | lines: 3, 13
+- CONTROLLER_SERVICE | apps/backend/src/modules/posts/post-personal.controller.ts | lines: 7, 9
+- VALIDATOR | apps/backend/src/modules/posts/post-personal.controller.ts | lines: 6, 16
+- AUTH_RBAC | apps/backend/src/modules/posts/post-personal.controller.ts | lines: 3, 13
+- CONTROLLER_SERVICE | apps/backend/src/modules/posts/post-personal.service.ts | lines: 7, 14, 19
+- VALIDATOR | apps/backend/src/modules/posts/post-personal.service.ts | lines: 20
+- CONTROLLER_SERVICE | apps/backend/src/modules/posts/post-public-image.controller.ts | lines: 5, 6
+- VALIDATOR | apps/backend/src/modules/posts/post-public-image.controller.ts | lines: 4, 8
+- AUTH_RBAC | apps/backend/src/modules/posts/post-public-image.controller.ts | lines: 2
+- CONTROLLER_SERVICE | apps/backend/src/modules/posts/post-public-read.service.ts | lines: 11, 12, 15, 16, 23, 26, 32, 119
+- AUTH_RBAC | apps/backend/src/modules/posts/post-public-read.service.ts | lines: 26, 33, 103, 110
+- REALTIME | apps/backend/src/modules/posts/post-public-read.service.ts | lines: 82
+- CONTROLLER_SERVICE | apps/backend/src/modules/posts/post-shared-read.service.ts | lines: 7, 10, 32
+- AUTH_RBAC | apps/backend/src/modules/posts/post-shared-read.service.ts | lines: 31
+- CONTROLLER_SERVICE | apps/backend/src/modules/posts/post-update.controller.ts | lines: 7, 9
+- VALIDATOR | apps/backend/src/modules/posts/post-update.controller.ts | lines: 4, 6
+- AUTH_RBAC | apps/backend/src/modules/posts/post-update.controller.ts | lines: 3, 13
+- CONTROLLER_SERVICE | apps/backend/src/modules/posts/post-update.service.ts | lines: 10, 17, 19, 53
+- VALIDATOR | apps/backend/src/modules/posts/post-update.service.ts | lines: 15
+- AUTH_RBAC | apps/backend/src/modules/posts/post-update.service.ts | lines: 19, 28
+- REALTIME | apps/backend/src/modules/posts/post-write.config.ts | lines: 28, 32, 37
+- CONTROLLER_SERVICE | apps/backend/src/modules/profiles/profile-details.repository.ts | lines: 2, 87
+- AUTH_RBAC | apps/backend/src/modules/profiles/profile-details.repository.ts | lines: 2, 4, 93
+- GET /me/profile/details | router | apps/backend/src/modules/profiles/profile-details.routes.ts:76
+- PATCH /me/profile/details | router | apps/backend/src/modules/profiles/profile-details.routes.ts:83
+- GET /users/:userId/profile/details | router | apps/backend/src/modules/profiles/profile-details.routes.ts:90
+- API_ROUTE | apps/backend/src/modules/profiles/profile-details.routes.ts | lines: 19, 47, 76, 83, 90
+- CONTROLLER_SERVICE | apps/backend/src/modules/profiles/profile-details.routes.ts | lines: 4, 10, 11
+- VALIDATOR | apps/backend/src/modules/profiles/profile-details.routes.ts | lines: 9
+- AUTH_RBAC | apps/backend/src/modules/profiles/profile-details.routes.ts | lines: 7, 8, 21, 49, 76, 83, 90
+- CONTROLLER_SERVICE | apps/backend/src/modules/profiles/profile-details.service.ts | lines: 2, 7, 10, 11, 72, 89
+- VALIDATOR | apps/backend/src/modules/profiles/profile-details.service.ts | lines: 14
+- AUTH_RBAC | apps/backend/src/modules/profiles/profile-details.service.ts | lines: 7, 28, 29, 55, 71, 88, 108, 133, 223, 249
+- VALIDATOR | apps/backend/src/modules/profiles/profile-details.validator.ts | lines: 2
+- CONTROLLER_SERVICE | apps/backend/src/modules/profiles/profile-details-public.service.ts | lines: 1, 7, 9, 49
+- AUTH_RBAC | apps/backend/src/modules/profiles/profile-details-public.service.ts | lines: 7, 18, 27
+- AUTH_RBAC | apps/backend/src/modules/realtime/messaging-notification-test.policy.ts | lines: 3, 7, 8, 9
+- REALTIME | apps/backend/src/modules/realtime/messaging-notification-test.policy.ts | lines: 3, 9
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/realtime/messaging-notification-test.policy.ts | lines: 2
+- CONTROLLER_SERVICE | apps/backend/src/modules/realtime/messaging-runtime.history.ts | lines: 2, 3, 4, 7
+- AUTH_RBAC | apps/backend/src/modules/realtime/messaging-runtime.history.ts | lines: 6, 7
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/realtime/messaging-runtime.history.ts | lines: 2, 6, 9
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/realtime/messaging-runtime.manifest.ts | lines: 4, 5, 7, 19, 20
+- GET /me/conversations/:conversationId/template-history | router | apps/backend/src/modules/realtime/messaging-runtime.routes.ts:17
+- API_ROUTE | apps/backend/src/modules/realtime/messaging-runtime.routes.ts | lines: 17, 23, 24
+- AUTH_RBAC | apps/backend/src/modules/realtime/messaging-runtime.routes.ts | lines: 1, 2, 3, 17, 21
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/realtime/messaging-runtime.routes.ts | lines: 7, 9, 16, 17, 19, 21, 23
+- CONTROLLER_SERVICE | apps/backend/src/modules/realtime/messaging-runtime.socket.ts | lines: 2, 3
+- AUTH_RBAC | apps/backend/src/modules/realtime/messaging-runtime.socket.ts | lines: 2, 3, 5, 11, 12, 18, 20, 21
+- REALTIME | apps/backend/src/modules/realtime/messaging-runtime.socket.ts | lines: 1, 5, 9, 11, 15, 20
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/realtime/messaging-runtime.socket.ts | lines: 4, 19, 20
+- CONTROLLER_SERVICE | apps/backend/src/modules/realtime/messaging-runtime.source.ts | lines: 6
+- AUTH_RBAC | apps/backend/src/modules/realtime/messaging-runtime.source.ts | lines: 20
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/realtime/messaging-runtime.source.ts | lines: 2, 6, 8, 9, 20
+- CONTROLLER_SERVICE | apps/backend/src/modules/realtime/messaging-test-session.ts | lines: 6, 7
+- AUTH_RBAC | apps/backend/src/modules/realtime/messaging-test-session.ts | lines: 7, 9, 10, 12, 20, 21, 22, 24, 30, 31, 32, 33
+- REALTIME | apps/backend/src/modules/realtime/messaging-test-session.ts | lines: 1, 3, 18, 19, 23, 29, 33, 40
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/realtime/messaging-test-session.ts | lines: 3, 6, 13, 15, 18, 23, 24, 38
+- CONTROLLER_SERVICE | apps/backend/src/modules/relationships/member-discovery.service.ts | lines: 5, 7
+- VALIDATOR | apps/backend/src/modules/relationships/member-discovery.service.ts | lines: 9
+- AUTH_RBAC | apps/backend/src/modules/relationships/member-discovery.service.ts | lines: 3, 5, 12, 18, 20, 39
+- CONTROLLER_SERVICE | apps/backend/src/modules/relationships/profile-connections.service.ts | lines: 6, 8
+- VALIDATOR | apps/backend/src/modules/relationships/profile-connections.service.ts | lines: 10
+- AUTH_RBAC | apps/backend/src/modules/relationships/profile-connections.service.ts | lines: 3, 6, 36, 39, 51
+- CONTROLLER_SERVICE | apps/backend/src/modules/relationships/relationship.service.ts | lines: 1, 6, 8
+- VALIDATOR | apps/backend/src/modules/relationships/relationship.service.ts | lines: 11
+- AUTH_RBAC | apps/backend/src/modules/relationships/relationship.service.ts | lines: 4, 6, 28, 42, 51, 58, 60, 62, 65, 75, 83, 85
+- MESSENGER_NOTIFICATION | apps/backend/src/modules/relationships/relationship.service.ts | lines: 1, 47
+- CONTROLLER_SERVICE | apps/backend/src/modules/reports/report.authorization.ts | lines: 4
+- AUTH_RBAC | apps/backend/src/modules/reports/report.authorization.ts | lines: 4, 8
+- CONTROLLER_SERVICE | apps/backend/src/modules/reports/report.repository.ts | lines: 5, 7, 9
+- VALIDATOR | apps/backend/src/modules/reports/report.repository.ts | lines: 10
+- AUTH_RBAC | apps/backend/src/modules/reports/report.repository.ts | lines: 5, 8, 17, 22, 49, 54
+- CONTROLLER_SERVICE | apps/backend/src/modules/reports/report.service.ts | lines: 3
+- VALIDATOR | apps/backend/src/modules/reports/report.validator.ts | lines: 3, 6
+- CONTROLLER_SERVICE | apps/backend/src/modules/reports/report-target.repository.ts | lines: 5
+- VALIDATOR | apps/backend/src/modules/resources/controller.ts | lines: 3, 4
+- AUTH_RBAC | apps/backend/src/modules/resources/controller.ts | lines: 2
+- CONTROLLER_SERVICE | apps/backend/src/modules/resources/dto.ts | lines: 1, 3
+- CONTROLLER_SERVICE | apps/backend/src/modules/resources/image.service.ts | lines: 3, 5, 7
+- REALTIME | apps/backend/src/modules/resources/policy.ts | lines: 19, 24, 36
+- CONTROLLER_SERVICE | apps/backend/src/modules/resources/repository.ts | lines: 4
+- AUTH_RBAC | apps/backend/src/modules/resources/repository.ts | lines: 4, 46, 57, 58, 90, 97, 141, 154, 208, 221
+- REALTIME | apps/backend/src/modules/resources/repository.ts | lines: 7, 126
+- GET /resources/categories | router | apps/backend/src/modules/resources/routes.ts:526
+- GET /resources | router | apps/backend/src/modules/resources/routes.ts:527
+- GET /resources/review/queue | router | apps/backend/src/modules/resources/routes.ts:528
+- GET /resources/review/registrations | router | apps/backend/src/modules/resources/routes.ts:529
+- GET /resources/review/:resourceId | router | apps/backend/src/modules/resources/routes.ts:530
+- GET /me/resources | router | apps/backend/src/modules/resources/routes.ts:532
+- GET /me | router | apps/backend/src/modules/resources/routes.ts:533
+- GET /me | router | apps/backend/src/modules/resources/routes.ts:543
+- POST /resources | router | apps/backend/src/modules/resources/routes.ts:544
+- GET /me/resource-requests | router | apps/backend/src/modules/resources/routes.ts:553
+- API_ROUTE | apps/backend/src/modules/resources/routes.ts | lines: 61, 67, 74, 83, 93, 102, 111, 121, 133, 144, 160, 170
+- CONTROLLER_SERVICE | apps/backend/src/modules/resources/routes.ts | lines: 1, 2, 5, 6, 8, 16, 19, 22, 30
+- AUTH_RBAC | apps/backend/src/modules/resources/routes.ts | lines: 4, 45, 48, 155, 158, 203, 206, 249, 390, 391, 392
+- REALTIME | apps/backend/src/modules/resources/routes.ts | lines: 7, 152, 180, 184, 546
+- CONTROLLER_SERVICE | apps/backend/src/modules/resources/service.ts | lines: 2, 4, 6, 16, 18, 29
+- VALIDATOR | apps/backend/src/modules/resources/service.ts | lines: 21, 32
+- AUTH_RBAC | apps/backend/src/modules/resources/service.ts | lines: 118, 436, 507
+- REALTIME | apps/backend/src/modules/resources/service.ts | lines: 30, 147, 150, 170, 191, 213, 214, 218, 301
+- VALIDATOR | apps/backend/src/modules/resources/validator.ts | lines: 1, 2
+- CONTROLLER_SERVICE | apps/backend/src/modules/roles/roles.controller.ts | lines: 23, 26, 29, 58, 61
+- VALIDATOR | apps/backend/src/modules/roles/roles.controller.ts | lines: 14, 16, 17, 40, 73, 78
+- AUTH_RBAC | apps/backend/src/modules/roles/roles.controller.ts | lines: 10, 11, 38, 70
+- AUTH_RBAC | apps/backend/src/modules/roles/roles.dto.ts | lines: 6, 7, 14, 15, 37, 39, 101, 103, 104, 109, 110, 124
+- CONTROLLER_SERVICE | apps/backend/src/modules/roles/roles.repository.ts | lines: 28
+- AUTH_RBAC | apps/backend/src/modules/roles/roles.repository.ts | lines: 28, 49, 51, 156, 159, 164, 166, 168, 207, 224, 226, 247
+- API_ROUTE | apps/backend/src/modules/roles/roles.routes.ts | lines: 107, 127, 319
+- CONTROLLER_SERVICE | apps/backend/src/modules/roles/roles.routes.ts | lines: 32, 33, 34, 120, 144
+- VALIDATOR | apps/backend/src/modules/roles/roles.routes.ts | lines: 12, 189
+- AUTH_RBAC | apps/backend/src/modules/roles/roles.routes.ts | lines: 19, 20, 23, 24, 28, 29, 112, 116, 117, 132, 136, 137
+- CONTROLLER_SERVICE | apps/backend/src/modules/roles/roles.service.ts | lines: 28, 32, 41
+- VALIDATOR | apps/backend/src/modules/roles/roles.service.ts | lines: 20, 70, 90, 246, 306
+- AUTH_RBAC | apps/backend/src/modules/roles/roles.service.ts | lines: 12, 13, 21, 24, 25, 26, 28, 31, 32, 66, 73, 74
+- AUTH_RBAC | apps/backend/src/modules/roles/roles.types.ts | lines: 18, 19
+- VALIDATOR | apps/backend/src/modules/roles/roles.validator.ts | lines: 3, 53, 76, 79, 86, 89, 93, 96, 100, 102
+- GET /search | router | apps/backend/src/modules/search/community-search.routes.ts:7
+- API_ROUTE | apps/backend/src/modules/search/community-search.routes.ts | lines: 7
+- CONTROLLER_SERVICE | apps/backend/src/modules/search/community-search.routes.ts | lines: 4
+- AUTH_RBAC | apps/backend/src/modules/search/community-search.routes.ts | lines: 1, 2, 7
+- CONTROLLER_SERVICE | apps/backend/src/modules/search/community-search.service.ts | lines: 5, 6, 7
+- VALIDATOR | apps/backend/src/modules/search/community-search.service.ts | lines: 3
+- VALIDATOR | apps/backend/src/modules/support/controller.ts | lines: 3, 4
+- AUTH_RBAC | apps/backend/src/modules/support/controller.ts | lines: 2
+- REALTIME | apps/backend/src/modules/support/direct-publish.policy.ts | lines: 5, 10, 15, 18
+- CONTROLLER_SERVICE | apps/backend/src/modules/support/dto.ts | lines: 2
+- CONTROLLER_SERVICE | apps/backend/src/modules/support/image.service.ts | lines: 3, 5, 7
+- CONTROLLER_SERVICE | apps/backend/src/modules/support/repository.ts | lines: 4
+- AUTH_RBAC | apps/backend/src/modules/support/repository.ts | lines: 4, 18, 47, 54, 103, 116, 170, 183
+- REALTIME | apps/backend/src/modules/support/repository.ts | lines: 86
+- GET /support/categories | router | apps/backend/src/modules/support/routes.ts:175
+- GET /me/support/requests | router | apps/backend/src/modules/support/routes.ts:178
+- GET /me/support/requests/:requestId | router | apps/backend/src/modules/support/routes.ts:179
+- GET /me/support/requests/:requestId/images/:mediaId | router | apps/backend/src/modules/support/routes.ts:189
+- GET /me/support/pledges | router | apps/backend/src/modules/support/routes.ts:204
+- GET /support/coordinator/requests | router | apps/backend/src/modules/support/routes.ts:207
+- GET /support/coordinator/requests/:requestId | router | apps/backend/src/modules/support/routes.ts:208
+- GET /support/coordinator/pledges | router | apps/backend/src/modules/support/routes.ts:209
+- API_ROUTE | apps/backend/src/modules/support/routes.ts | lines: 46, 72, 96, 126, 152, 163, 175, 176, 177, 178, 179, 180
+- CONTROLLER_SERVICE | apps/backend/src/modules/support/routes.ts | lines: 1, 2, 3, 6, 7, 15, 18, 21, 29
+- AUTH_RBAC | apps/backend/src/modules/support/routes.ts | lines: 5, 34, 35, 36, 37, 38
+- REALTIME | apps/backend/src/modules/support/routes.ts | lines: 193, 194
+- CONTROLLER_SERVICE | apps/backend/src/modules/support/service.ts | lines: 2, 4, 6, 17, 19, 30
+- VALIDATOR | apps/backend/src/modules/support/service.ts | lines: 22, 33
+- AUTH_RBAC | apps/backend/src/modules/support/service.ts | lines: 27, 37, 40, 41, 125, 503, 572, 619, 679, 692, 800, 804
+- REALTIME | apps/backend/src/modules/support/service.ts | lines: 34, 156, 179, 180, 187, 189, 206, 215, 221, 222, 224, 232
+- VALIDATOR | apps/backend/src/modules/support/validator.ts | lines: 1, 2
+- REALTIME | apps/backend/src/modules/support/validator.ts | lines: 17
+- CONTROLLER_SERVICE | apps/backend/src/modules/users/profile-image.service.ts | lines: 3, 4, 5, 7, 40
+- VALIDATOR | apps/backend/src/modules/users/profile-image.service.ts | lines: 10, 33
+- AUTH_RBAC | apps/backend/src/modules/users/profile-image.service.ts | lines: 7, 29, 34, 41, 57, 59
+- REALTIME | apps/backend/src/modules/users/profile-image.service.ts | lines: 9, 54
+- CONTROLLER_SERVICE | apps/backend/src/modules/users/profile-image-publication.policy.ts | lines: 3, 20
+- AUTH_RBAC | apps/backend/src/modules/users/profile-image-publication.policy.ts | lines: 19
+- REALTIME | apps/backend/src/modules/users/profile-image-publication.policy.ts | lines: 21, 27
+- API_CLIENT | apps/backend/src/modules/users/user-profile.controller.ts | lines: 25, 47, 68
+- CONTROLLER_SERVICE | apps/backend/src/modules/users/user-profile.controller.ts | lines: 22, 23, 27, 28, 49, 70, 71
+- VALIDATOR | apps/backend/src/modules/users/user-profile.controller.ts | lines: 17, 70
+- AUTH_RBAC | apps/backend/src/modules/users/user-profile.controller.ts | lines: 3, 10, 12, 27, 55, 56, 69, 77, 78
+- CONTROLLER_SERVICE | apps/backend/src/modules/users/user-profile.dto.ts | lines: 2, 28
+- AUTH_RBAC | apps/backend/src/modules/users/user-profile.dto.ts | lines: 42, 43, 44, 45, 46, 49, 73
+- CONTROLLER_SERVICE | apps/backend/src/modules/users/user-profile.repository.ts | lines: 2, 7, 8, 16, 17, 56, 82, 131, 133, 134, 200, 215
+- VALIDATOR | apps/backend/src/modules/users/user-profile.repository.ts | lines: 167
+- AUTH_RBAC | apps/backend/src/modules/users/user-profile.repository.ts | lines: 2, 7, 8, 9, 113, 133, 142, 143, 167, 171, 172, 230
+- REALTIME | apps/backend/src/modules/users/user-profile.repository.ts | lines: 24, 139, 164
+- GET /users/suggestions | router | apps/backend/src/modules/users/user-profile.routes.ts:24
+- GET /users/discover | router | apps/backend/src/modules/users/user-profile.routes.ts:31
+- GET /me/relationship-counts | router | apps/backend/src/modules/users/user-profile.routes.ts:37
+- GET /users/:userId/relationship-counts | router | apps/backend/src/modules/users/user-profile.routes.ts:41
+- GET /me/profile/images/:slot | router | apps/backend/src/modules/users/user-profile.routes.ts:51
+- GET /users/:userId/profile/images/:slot | router | apps/backend/src/modules/users/user-profile.routes.ts:59
+- API_ROUTE | apps/backend/src/modules/users/user-profile.routes.ts | lines: 24, 31, 37, 41, 46, 51, 59, 69, 76, 83
+- API_CLIENT | apps/backend/src/modules/users/user-profile.routes.ts | lines: 3
+- CONTROLLER_SERVICE | apps/backend/src/modules/users/user-profile.routes.ts | lines: 7, 13, 14, 15, 16, 18, 20, 68, 72, 79, 82, 86
+- VALIDATOR | apps/backend/src/modules/users/user-profile.routes.ts | lines: 6
+- AUTH_RBAC | apps/backend/src/modules/users/user-profile.routes.ts | lines: 5, 9, 10, 11, 24, 31, 37, 41, 46, 51, 59, 71
+- CONTROLLER_SERVICE | apps/backend/src/modules/users/user-profile.service.ts | lines: 2, 20, 21, 40, 43, 59
+- VALIDATOR | apps/backend/src/modules/users/user-profile.service.ts | lines: 13, 35
+- AUTH_RBAC | apps/backend/src/modules/users/user-profile.service.ts | lines: 2, 26, 31, 34, 36, 78, 94, 105
+- VALIDATOR | apps/backend/src/modules/users/user-profile.types.ts | lines: 27
+- CONTROLLER_SERVICE | apps/backend/src/modules/users/user-profile-security.policy.ts | lines: 7, 80
+- AUTH_RBAC | apps/backend/src/modules/users/user-profile-security.policy.ts | lines: 5, 29, 30, 33, 39, 62, 63, 64, 66, 67, 69, 70
+- CONTROLLER_SERVICE | apps/backend/src/modules/users/user-profile-update.service.ts | lines: 2, 13, 15, 17, 20
+- VALIDATOR | apps/backend/src/modules/users/user-profile-update.service.ts | lines: 6, 20
+- AUTH_RBAC | apps/backend/src/modules/users/user-profile-update.service.ts | lines: 2, 48
+- REALTIME | apps/backend/src/modules/users/user-profile-update.service.ts | lines: 89, 90, 92
+- CONTROLLER_SERVICE | apps/backend/src/modules/volunteers/routes.ts | lines: 3, 4
+- AUTH_RBAC | apps/backend/src/modules/volunteers/routes.ts | lines: 2, 8, 9
+- CONTROLLER_SERVICE | apps/backend/src/modules/volunteers/service.ts | lines: 5
+- VALIDATOR | apps/backend/src/modules/volunteers/service.ts | lines: 10
+- AUTH_RBAC | apps/backend/src/modules/volunteers/service.ts | lines: 5, 38, 45, 70
+- VALIDATOR | apps/backend/src/modules/volunteers/validator.ts | lines: 1, 2
+- USE /auth | apiV1Router | apps/backend/src/routes/api-v1.routes.ts:101
+- API_ROUTE | apps/backend/src/routes/api-v1.routes.ts | lines: 85, 88, 89, 90, 92, 93, 94, 95, 101, 107, 113, 119
+- CONTROLLER_SERVICE | apps/backend/src/routes/api-v1.routes.ts | lines: 86, 134
+- AUTH_RBAC | apps/backend/src/routes/api-v1.routes.ts | lines: 29, 30, 110, 113, 134
+- REALTIME | apps/backend/src/routes/api-v1.routes.ts | lines: 80
+- MESSENGER_NOTIFICATION | apps/backend/src/routes/api-v1.routes.ts | lines: 53, 162
+- GET /health | healthRouter | apps/backend/src/routes/health.routes.ts:7
+- GET /health/database | healthRouter | apps/backend/src/routes/health.routes.ts:20
+- API_ROUTE | apps/backend/src/routes/health.routes.ts | lines: 7, 20
+- CONTROLLER_SERVICE | apps/backend/src/routes/health.routes.ts | lines: 14
+- GET /mutual-aid/availability | router | apps/backend/src/routes/mutual-aid-directory.routes.ts:39
+- API_ROUTE | apps/backend/src/routes/mutual-aid-directory.routes.ts | lines: 32, 39, 62
+- CONTROLLER_SERVICE | apps/backend/src/routes/mutual-aid-directory.routes.ts | lines: 11, 18, 20
+- AUTH_RBAC | apps/backend/src/routes/mutual-aid-directory.routes.ts | lines: 17, 34, 39, 77
+- REALTIME | apps/backend/src/routes/mutual-aid-directory.routes.ts | lines: 14, 19, 53, 54, 56, 57
+- POST /mutual-aid/reports | router | apps/backend/src/routes/mutual-aid-report.routes.ts:74
+- API_ROUTE | apps/backend/src/routes/mutual-aid-report.routes.ts | lines: 74, 178, 190, 204
+- CONTROLLER_SERVICE | apps/backend/src/routes/mutual-aid-report.routes.ts | lines: 10, 11
+- VALIDATOR | apps/backend/src/routes/mutual-aid-report.routes.ts | lines: 5, 12
+- AUTH_RBAC | apps/backend/src/routes/mutual-aid-report.routes.ts | lines: 8, 10, 15, 53, 74, 78, 151, 178, 181, 190, 193, 204
+- CONTROLLER_SERVICE | apps/backend/src/scripts/auth-account-rate-limit-check.ts | lines: 16
+- API_CLIENT | apps/backend/src/scripts/auth-audit-check.ts | lines: 403, 406, 441, 476, 477
+- CONTROLLER_SERVICE | apps/backend/src/scripts/auth-audit-check.ts | lines: 47, 51, 56, 60
+- VALIDATOR | apps/backend/src/scripts/auth-audit-check.ts | lines: 967
+- AUTH_RBAC | apps/backend/src/scripts/auth-audit-check.ts | lines: 25, 26, 27, 30, 31, 34, 35, 39, 59, 60, 78, 81
+- CONTROLLER_SERVICE | apps/backend/src/scripts/auth-authorization-check.ts | lines: 53
+- VALIDATOR | apps/backend/src/scripts/auth-authorization-check.ts | lines: 26, 200, 217, 239, 261, 283, 554
+- AUTH_RBAC | apps/backend/src/scripts/auth-authorization-check.ts | lines: 15, 16, 17, 18, 19, 22, 23, 27, 30, 34, 35, 36
+- API_CLIENT | apps/backend/src/scripts/auth-concurrency-check.ts | lines: 139, 142
+- CONTROLLER_SERVICE | apps/backend/src/scripts/auth-concurrency-check.ts | lines: 17, 21, 26
+- AUTH_RBAC | apps/backend/src/scripts/auth-concurrency-check.ts | lines: 20, 21, 24, 25, 50, 59, 65, 146, 148, 154, 160, 176
+- CONTROLLER_SERVICE | apps/backend/src/scripts/auth-final-policy-audit-check.ts | lines: 3, 8, 9, 10, 61, 65, 70, 74, 75, 77, 82, 86
+- VALIDATOR | apps/backend/src/scripts/auth-final-policy-audit-check.ts | lines: 4, 31, 37, 50
+- AUTH_RBAC | apps/backend/src/scripts/auth-final-policy-audit-check.ts | lines: 3, 4, 7, 10, 14, 17, 18, 23, 27, 29, 30, 33
+- CONTROLLER_SERVICE | apps/backend/src/scripts/auth-final-session-race-check.ts | lines: 4, 5, 6, 7, 8, 9
+- AUTH_RBAC | apps/backend/src/scripts/auth-final-session-race-check.ts | lines: 5, 6, 7, 8, 13, 22, 30, 31, 32, 33, 34, 37
+- API_CLIENT | apps/backend/src/scripts/auth-http-check.ts | lines: 84, 160, 162, 202, 229, 324
+- CONTROLLER_SERVICE | apps/backend/src/scripts/auth-http-check.ts | lines: 20, 25, 30, 34
+- AUTH_RBAC | apps/backend/src/scripts/auth-http-check.ts | lines: 23, 24, 33, 34, 38, 274, 286, 414, 415, 421, 492, 500
+- API_CLIENT | apps/backend/src/scripts/auth-lifecycle-check.ts | lines: 107, 110
+- CONTROLLER_SERVICE | apps/backend/src/scripts/auth-lifecycle-check.ts | lines: 25, 29, 34, 46
+- VALIDATOR | apps/backend/src/scripts/auth-lifecycle-check.ts | lines: 411, 415, 1206, 1210, 1214, 1218
+- AUTH_RBAC | apps/backend/src/scripts/auth-lifecycle-check.ts | lines: 20, 21, 28, 29, 32, 33, 38, 45, 46, 65, 83, 131
+- API_CLIENT | apps/backend/src/scripts/auth-multi-session-check.ts | lines: 128, 131
+- CONTROLLER_SERVICE | apps/backend/src/scripts/auth-multi-session-check.ts | lines: 17, 21, 26, 34
+- AUTH_RBAC | apps/backend/src/scripts/auth-multi-session-check.ts | lines: 20, 21, 24, 25, 33, 34, 54, 66, 72, 96, 101, 135
+- CONTROLLER_SERVICE | apps/backend/src/scripts/auth-security-check.ts | lines: 30, 35, 38, 39, 654, 656, 658, 661
+- AUTH_RBAC | apps/backend/src/scripts/auth-security-check.ts | lines: 23, 24, 25, 27, 28, 29, 110, 116, 169, 174, 181, 204
+- API_CLIENT | apps/backend/src/scripts/auth-security-test.helpers.ts | lines: 112, 142, 146
+- API_CLIENT | apps/backend/src/scripts/auth-server-security-check.ts | lines: 240, 243, 252, 285, 287, 341, 404, 645, 662, 664, 708, 710
+- AUTH_RBAC | apps/backend/src/scripts/auth-server-security-check.ts | lines: 20, 436, 452
+- REALTIME | apps/backend/src/scripts/auth-server-security-check.ts | lines: 780, 795, 799, 831
+- VALIDATOR | apps/backend/src/scripts/auth-test.config.ts | lines: 60, 63, 82, 85, 158, 161, 292, 294, 300
+- API_CLIENT | apps/backend/src/scripts/auth-test.helpers.ts | lines: 51, 244, 308, 309, 340, 341
+- CONTROLLER_SERVICE | apps/backend/src/scripts/auth-test.helpers.ts | lines: 23, 27, 31
+- VALIDATOR | apps/backend/src/scripts/auth-test.helpers.ts | lines: 72, 170, 173, 219, 222, 245, 298, 338
+- AUTH_RBAC | apps/backend/src/scripts/auth-test.helpers.ts | lines: 30, 31, 35, 66, 265, 269, 563, 566, 608, 611, 612, 628
+- AUTH_RBAC | apps/backend/src/scripts/auth-test.types.ts | lines: 41, 47
+- API_CLIENT | apps/backend/src/scripts/auth-test-runner.ts | lines: 619, 621
+- CONTROLLER_SERVICE | apps/backend/src/scripts/auth-test-runner.ts | lines: 287, 289, 294, 296, 745, 747, 862
+- VALIDATOR | apps/backend/src/scripts/auth-test-runner.ts | lines: 513, 516, 569, 572, 735, 853, 1552, 1560
+- AUTH_RBAC | apps/backend/src/scripts/auth-test-runner.ts | lines: 300, 305, 306, 307, 378, 380, 396, 397, 398
+- AUTH_RBAC | apps/backend/src/scripts/db-check.ts | lines: 82, 84, 97, 119, 142, 143, 145, 146, 147
+- AUTH_RBAC | apps/backend/src/scripts/login-db-check.ts | lines: 7, 12, 32, 35, 40, 42, 56, 65, 67, 76, 79, 84
+- CONTROLLER_SERVICE | apps/backend/src/scripts/login-repository-check.ts | lines: 17, 22, 28, 32, 59, 96, 160
+- AUTH_RBAC | apps/backend/src/scripts/login-repository-check.ts | lines: 26, 31, 145, 150, 156, 172, 173, 175, 178, 212, 213, 227
+- CONTROLLER_SERVICE | apps/backend/src/scripts/login-service-check.ts | lines: 30, 35, 40, 47, 51, 53, 103, 124, 127, 136, 170
+- VALIDATOR | apps/backend/src/scripts/login-service-check.ts | lines: 9
+- AUTH_RBAC | apps/backend/src/scripts/login-service-check.ts | lines: 33, 34, 44, 46, 209, 213, 231, 287, 291, 299, 332, 347
+- VALIDATOR | apps/backend/src/scripts/login-validation-check.ts | lines: 4, 7, 8, 38, 49, 56, 65, 74, 88, 97, 108, 117
+- CONTROLLER_SERVICE | apps/backend/src/scripts/mfa-bootstrap.ts | lines: 5
+- API_CLIENT | apps/backend/src/scripts/rbac-security-check.ts | lines: 1741, 1747, 1748, 1774, 1775, 1814, 1815, 1841, 1842
+- CONTROLLER_SERVICE | apps/backend/src/scripts/rbac-security-check.ts | lines: 39, 65, 72, 76, 82, 88, 1031, 1179, 1213
+- VALIDATOR | apps/backend/src/scripts/rbac-security-check.ts | lines: 43, 44, 45, 48, 49, 50, 373, 377, 396, 410, 438, 450
+- AUTH_RBAC | apps/backend/src/scripts/rbac-security-check.ts | lines: 25, 26, 27, 30, 31, 38, 39, 48, 49, 50, 58, 59
+- API_CLIENT | apps/backend/src/scripts/registration-check.ts | lines: 26, 89, 90
+- CONTROLLER_SERVICE | apps/backend/src/scripts/registration-check.ts | lines: 13, 18
+- API_CLIENT | apps/backend/src/scripts/registration-token-check.ts | lines: 130, 166, 196, 221
+- CONTROLLER_SERVICE | apps/backend/src/scripts/registration-token-check.ts | lines: 15, 19
+- VALIDATOR | apps/backend/src/scripts/registration-token-check.ts | lines: 79
+- AUTH_RBAC | apps/backend/src/scripts/registration-token-check.ts | lines: 638, 643, 668, 669, 679
+- CONTROLLER_SERVICE | apps/backend/src/scripts/session-management-check.ts | lines: 32, 37, 42, 46, 47, 53, 57, 133
+- VALIDATOR | apps/backend/src/scripts/session-management-check.ts | lines: 233
+- AUTH_RBAC | apps/backend/src/scripts/session-management-check.ts | lines: 35, 36, 50, 51, 52, 53, 56, 57, 83, 96, 114, 136
+- API_CLIENT | apps/backend/src/scripts/verification-check.ts | lines: 23, 85, 123, 124, 141, 142
+- AUTH_RBAC | apps/backend/src/scripts/verification-check.ts | lines: 811, 814, 815, 827, 828, 831
+- API_CLIENT | apps/backend/src/scripts/verification-security-check.ts | lines: 26, 64
+- CONTROLLER_SERVICE | apps/backend/src/scripts/verification-security-check.ts | lines: 15, 19
+- CONTROLLER_SERVICE | apps/backend/src/server.ts | lines: 1, 35, 36, 91, 94
+- VALIDATOR | apps/backend/src/server.ts | lines: 19, 46, 52, 56, 59, 62, 99
+- REALTIME | apps/backend/src/server.ts | lines: 114, 128, 185, 190, 219
+- CONTROLLER_SERVICE | apps/backend/src/services/security-audit.service.ts | lines: 3, 44, 106, 107
+- AUTH_RBAC | apps/backend/src/services/security-audit.service.ts | lines: 3, 5, 21, 26, 31, 88, 93, 94
+- REALTIME | apps/backend/src/sockets/index.ts | lines: 7, 11, 19, 30, 92
+- MESSENGER_NOTIFICATION | apps/backend/src/sockets/index.ts | lines: 2, 3, 10, 11, 80, 83, 92, 95
+- CONTROLLER_SERVICE | apps/backend/src/sockets/notification.socket.ts | lines: 2, 3
+- AUTH_RBAC | apps/backend/src/sockets/notification.socket.ts | lines: 2, 3, 48, 53, 58, 59, 65, 93, 94, 99, 101, 111
+- REALTIME | apps/backend/src/sockets/notification.socket.ts | lines: 1, 8, 11, 17, 28, 75, 89, 97, 115
+- MESSENGER_NOTIFICATION | apps/backend/src/sockets/notification.socket.ts | lines: 8, 11, 15, 17, 21, 28, 55, 58, 75, 97, 98, 99
+- AUTH_RBAC | apps/backend/src/utils/crypto.ts | lines: 12, 20
+- CONTROLLER_SERVICE | apps/backend/tests/auth-foundation.test.ts | lines: 6, 7
+- AUTH_RBAC | apps/backend/tests/auth-foundation.test.ts | lines: 7, 11, 26, 28, 33, 37, 41, 42, 43, 44, 48, 52
+- API_CLIENT | apps/backend/tests/integration/group-settings.qa.mts | lines: 30, 39
+- AUTH_RBAC | apps/backend/tests/integration/group-settings.qa.mts | lines: 9, 55, 65, 66, 101, 112, 126
+- API_CLIENT | apps/backend/tests/integration/local-account-realtime.qa.mts | lines: 73
+- AUTH_RBAC | apps/backend/tests/integration/local-account-realtime.qa.mts | lines: 96, 118, 133, 250, 260, 270, 271, 272, 273, 274, 275, 287
+- REALTIME | apps/backend/tests/integration/local-account-realtime.qa.mts | lines: 5, 40, 55, 99, 112, 138, 157, 159, 160, 175, 187, 210
+- MESSENGER_NOTIFICATION | apps/backend/tests/integration/local-account-realtime.qa.mts | lines: 138, 139, 141, 145, 146, 148, 149, 150, 151, 152, 157, 159
+- CONTROLLER_SERVICE | apps/backend/tests/integration/nova-status.test.mts | lines: 59
+- AUTH_RBAC | apps/backend/tests/integration/nova-status.test.mts | lines: 40
+- USE /enabled | app | apps/backend/tests/integration/organization-branding-route.test.mts:37
+- USE /read-only | app | apps/backend/tests/integration/organization-branding-route.test.mts:41
+- USE /invalid-r2 | app | apps/backend/tests/integration/organization-branding-route.test.mts:45
+- USE /no-draft | app | apps/backend/tests/integration/organization-branding-route.test.mts:49
+- API_ROUTE | apps/backend/tests/integration/organization-branding-route.test.mts | lines: 37, 41, 45, 49, 52
+- API_CLIENT | apps/backend/tests/integration/organization-branding-route.test.mts | lines: 62
+- AUTH_RBAC | apps/backend/tests/integration/organization-branding-route.test.mts | lines: 6, 34
+- CONTROLLER_SERVICE | apps/backend/tests/integration/profile-image-publication.test.mts | lines: 5
+- REALTIME | apps/backend/tests/integration/profile-image-publication.test.mts | lines: 3, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25
+- API_CLIENT | apps/backend/tests/integration/public-location-directory.test.mts | lines: 93, 94, 96, 103, 104, 105, 106, 107, 108
+- REALTIME | apps/backend/tests/integration/public-location-directory.test.mts | lines: 67, 107
+- API_CLIENT | apps/backend/tests/integration/public-organization-directory.test.mts | lines: 79, 80, 83, 84
+- USE /disabled | app | apps/backend/tests/integration/resource-cancellation-route.test.mts:37
+- USE /enabled | app | apps/backend/tests/integration/resource-cancellation-route.test.mts:39
+- API_ROUTE | apps/backend/tests/integration/resource-cancellation-route.test.mts | lines: 37, 39, 40, 41
+- API_CLIENT | apps/backend/tests/integration/resource-cancellation-route.test.mts | lines: 49, 50, 51, 52, 57
+- AUTH_RBAC | apps/backend/tests/integration/resource-cancellation-route.test.mts | lines: 28, 52, 53, 54
+- REALTIME | apps/backend/tests/integration/resource-cancellation-route.test.mts | lines: 13, 50, 51, 56, 62, 74
+- REALTIME | apps/web/package.json | lines: 18
+- AUTH_RBAC | apps/web/src/App.tsx | lines: 5, 7, 14, 20
+- MESSENGER_NOTIFICATION | apps/web/src/components/ui/Icon.tsx | lines: 30
+- AUTH_RBAC | apps/web/src/contexts/AuthContext.tsx | lines: 20, 21, 32, 44, 46, 74, 77, 79, 83, 87, 88, 104
+- REALTIME | apps/web/src/contexts/AuthContext.tsx | lines: 73, 77, 88
+- CONTROLLER_SERVICE | apps/web/src/features/admin/AdminAccountMenu.tsx | lines: 36
+- AUTH_RBAC | apps/web/src/features/admin/AdminAccountMenu.tsx | lines: 11, 33, 37, 41, 53, 58, 86, 103
+- CONTROLLER_SERVICE | apps/web/src/features/admin/AdminDashboardStatistics.tsx | lines: 17
+- AUTH_RBAC | apps/web/src/features/admin/admin-integration.model.ts | lines: 8, 9, 15, 25, 26
+- REALTIME | apps/web/src/features/admin/admin-integration.model.ts | lines: 10
+- MESSENGER_NOTIFICATION | apps/web/src/features/admin/admin-integration.model.ts | lines: 10
+- AUTH_RBAC | apps/web/src/features/admin/AdminIntegrationPanels.tsx | lines: 5, 9, 11
+- CONTROLLER_SERVICE | apps/web/src/features/admin/AdminNovaChat.tsx | lines: 96, 100, 131, 133, 151, 154, 170, 182, 372
+- MESSENGER_NOTIFICATION | apps/web/src/features/admin/AdminNovaChat.tsx | lines: 175
+- CONTROLLER_SERVICE | apps/web/src/features/admin/AdminNovaProviders.tsx | lines: 84, 86, 94, 96, 163, 194
+- AUTH_RBAC | apps/web/src/features/admin/admin-users-model.ts | lines: 37, 43, 46, 50, 52, 61
+- CONTROLLER_SERVICE | apps/web/src/features/admin/AdminUserTools.tsx | lines: 10
+- AUTH_RBAC | apps/web/src/features/admin/AdminUserTools.tsx | lines: 20
+- AUTH_RBAC | apps/web/src/features/admin/AssignMemberRole.tsx | lines: 1
+- CONTROLLER_SERVICE | apps/web/src/features/admin/BatchPostMediaPreview.tsx | lines: 16
+- AUTH_RBAC | apps/web/src/features/admin/rbac-labels.ts | lines: 1, 16, 20, 34
+- AUTH_RBAC | apps/web/src/features/admin/RolePermissions.tsx | lines: 1, 15, 16, 25, 32, 33
+- CONTROLLER_SERVICE | apps/web/src/features/admin/useAdminRead.ts | lines: 10, 11, 12, 13, 14
+- AUTH_RBAC | apps/web/src/features/advanced/advanced-preview.model.ts | lines: 29, 33, 34
+- AUTH_RBAC | apps/web/src/features/advanced/AdvancedPreviewPage.tsx | lines: 16, 19, 20
+- REALTIME | apps/web/src/features/advanced/AdvancedPreviewPage.tsx | lines: 12
+- CONTROLLER_SERVICE | apps/web/src/features/advanced/AdvancedRuntimePanels.tsx | lines: 12, 15, 16
+- MESSENGER_NOTIFICATION | apps/web/src/features/advanced/messaging-runtime.model.ts | lines: 5, 10, 12
+- CONTROLLER_SERVICE | apps/web/src/features/advanced/MessagingRuntime.tsx | lines: 9, 16, 17, 18, 19, 20, 21
+- AUTH_RBAC | apps/web/src/features/advanced/MessagingRuntime.tsx | lines: 4, 12, 13
+- REALTIME | apps/web/src/features/advanced/MessagingRuntime.tsx | lines: 2, 12, 13, 22
+- MESSENGER_NOTIFICATION | apps/web/src/features/advanced/MessagingRuntime.tsx | lines: 5, 7, 17, 18, 19, 20, 21, 22
+- VALIDATOR | apps/web/src/features/auth/auth-form.ts | lines: 102, 105, 131, 134, 157, 160, 185, 192, 195, 211, 214
+- VALIDATOR | apps/web/src/features/auth/auth-state.adapter.ts | lines: 39, 42, 98
+- AUTH_RBAC | apps/web/src/features/auth/auth-state.adapter.ts | lines: 18, 21, 23, 48, 49, 52, 53, 54, 66, 68, 86, 89
+- AUTH_RBAC | apps/web/src/features/auth/LogoutButton.tsx | lines: 6, 10, 11, 16, 20, 21
+- REALTIME | apps/web/src/features/auth/LogoutButton.tsx | lines: 16, 21
+- CONTROLLER_SERVICE | apps/web/src/features/auth/mfa/AdminMfaFlow.tsx | lines: 37, 68, 79, 82, 86, 96, 102
+- VALIDATOR | apps/web/src/features/auth/mfa/AdminMfaFlow.tsx | lines: 4, 6, 16, 27, 75
+- AUTH_RBAC | apps/web/src/features/auth/mfa/AdminMfaFlow.tsx | lines: 44
+- REALTIME | apps/web/src/features/auth/mfa/AdminMfaFlow.tsx | lines: 16
+- API_CLIENT | apps/web/src/features/auth/mfa/mfa-api.ts | lines: 27, 30, 34
+- AUTH_RBAC | apps/web/src/features/auth/mfa/mfa-api.ts | lines: 49
+- VALIDATOR | apps/web/src/features/auth/mfa/MfaSetupQr.tsx | lines: 4, 30
+- VALIDATOR | apps/web/src/features/auth/ResendVerificationForm.tsx | lines: 6, 18
+- API_CLIENT | apps/web/src/features/auth/session-manager.ts | lines: 282
+- VALIDATOR | apps/web/src/features/auth/session-manager.ts | lines: 4, 7, 170
+- AUTH_RBAC | apps/web/src/features/auth/session-manager.ts | lines: 7, 9, 17, 24, 25, 42, 43, 44, 46, 53, 65, 106
+- REALTIME | apps/web/src/features/auth/session-manager.ts | lines: 49, 165, 178, 218, 267, 337
+- AUTH_RBAC | apps/web/src/features/community/AccountAvatar.tsx | lines: 3, 8, 34, 38, 39, 40
+- REALTIME | apps/web/src/features/community/AccountAvatar.tsx | lines: 6, 11, 34
+- AUTH_RBAC | apps/web/src/features/community/AccountMenu.tsx | lines: 9
+- AUTH_RBAC | apps/web/src/features/community/account-menu-links.ts | lines: 12, 17, 21
+- AUTH_RBAC | apps/web/src/features/community/AccountName.tsx | lines: 50
+- REALTIME | apps/web/src/features/community/AccountName.tsx | lines: 3, 17
+- CONTROLLER_SERVICE | apps/web/src/features/community/AdminPostInspection.tsx | lines: 9, 17
+- AUTH_RBAC | apps/web/src/features/community/background-read-gate.ts | lines: 4
+- MESSENGER_NOTIFICATION | apps/web/src/features/community/background-read-gate.ts | lines: 10
+- AUTH_RBAC | apps/web/src/features/community/CommunityRightSidebar.tsx | lines: 26, 28, 31
+- AUTH_RBAC | apps/web/src/features/community/connection-state.ts | lines: 4, 5
+- AUTH_RBAC | apps/web/src/features/community/FloatingNova.tsx | lines: 9, 11
+- MESSENGER_NOTIFICATION | apps/web/src/features/community/FloatingNova.tsx | lines: 10
+- CONTROLLER_SERVICE | apps/web/src/features/community/FollowSuggestions.tsx | lines: 21, 29
+- AUTH_RBAC | apps/web/src/features/community/FollowSuggestions.tsx | lines: 54
+- CONTROLLER_SERVICE | apps/web/src/features/community/HeaderSearch.tsx | lines: 76, 79, 80, 82, 96
+- AUTH_RBAC | apps/web/src/features/community/HeaderSearch.tsx | lines: 5, 14, 18, 19, 25, 41, 42, 44
+- REALTIME | apps/web/src/features/community/HeaderSearch.tsx | lines: 25
+- CONTROLLER_SERVICE | apps/web/src/features/community/LivePostActions.tsx | lines: 25, 64
+- AUTH_RBAC | apps/web/src/features/community/LivePostActions.tsx | lines: 11, 20, 23, 57
+- AUTH_RBAC | apps/web/src/features/community/live-social-api.ts | lines: 2, 20
+- CONTROLLER_SERVICE | apps/web/src/features/community/MemberDiscovery.tsx | lines: 19, 27
+- AUTH_RBAC | apps/web/src/features/community/MemberDiscovery.tsx | lines: 47
+- MESSENGER_NOTIFICATION | apps/web/src/features/community/organization-sidebar-fix.css | lines: 87, 91, 96, 100, 103, 113, 116, 119
+- CONTROLLER_SERVICE | apps/web/src/features/community/PostLikePeople.tsx | lines: 34, 38
+- AUTH_RBAC | apps/web/src/features/community/PostLikePeople.tsx | lines: 6, 24, 50, 51, 57
+- CONTROLLER_SERVICE | apps/web/src/features/community/PostVideo.tsx | lines: 15
+- AUTH_RBAC | apps/web/src/features/community/PostVideo.tsx | lines: 2, 6, 9
+- CONTROLLER_SERVICE | apps/web/src/features/community/ProfileAbout.tsx | lines: 32
+- CONTROLLER_SERVICE | apps/web/src/features/community/ProfileConnections.tsx | lines: 16, 26, 63, 65
+- CONTROLLER_SERVICE | apps/web/src/features/community/ProfileContactPhone.tsx | lines: 51, 55, 65, 68, 78, 85, 107, 109, 122, 125, 136, 142
+- AUTH_RBAC | apps/web/src/features/community/ProfileContactPhone.tsx | lines: 247, 248, 371, 372, 376, 383, 384
+- REALTIME | apps/web/src/features/community/ProfileContactPhone.tsx | lines: 371
+- AUTH_RBAC | apps/web/src/features/community/ProfileLink.tsx | lines: 11, 13
+- CONTROLLER_SERVICE | apps/web/src/features/community/ProfileMediaGallery.tsx | lines: 29, 30, 31, 32, 33, 47, 50, 52, 53, 59, 65
+- AUTH_RBAC | apps/web/src/features/community/profile-sync.ts | lines: 2, 10, 11, 12
+- REALTIME | apps/web/src/features/community/profile-sync.ts | lines: 10, 26, 30
+- CONTROLLER_SERVICE | apps/web/src/features/community/PublicPostImage.tsx | lines: 9
+- AUTH_RBAC | apps/web/src/features/community/PublicPostImage.tsx | lines: 3, 4
+- CONTROLLER_SERVICE | apps/web/src/features/community/SearchFollowAction.tsx | lines: 20
+- AUTH_RBAC | apps/web/src/features/community/search-follow-state.ts | lines: 3, 4
+- AUTH_RBAC | apps/web/src/features/community/SharedPostCard.tsx | lines: 2, 11, 12
+- CONTROLLER_SERVICE | apps/web/src/features/community/SharePostDialog.tsx | lines: 20
+- REALTIME | apps/web/src/features/community/socket-recovery.ts | lines: 1, 15, 16
+- API_CLIENT | apps/web/src/features/community/workspace-api.ts | lines: 83, 177
+- AUTH_RBAC | apps/web/src/features/community/workspace-api.ts | lines: 8, 12, 47, 48, 49, 50, 54, 55, 56, 57, 58, 62
+- REALTIME | apps/web/src/features/community/workspace-api.ts | lines: 56
+- AUTH_RBAC | apps/web/src/features/community/WorkspaceFrame.tsx | lines: 44, 45, 46, 55
+- MESSENGER_NOTIFICATION | apps/web/src/features/community/WorkspaceFrame.tsx | lines: 8, 9, 31, 33, 56, 127
+- CONTROLLER_SERVICE | apps/web/src/features/friends/FriendControls.tsx | lines: 16
+- MESSENGER_NOTIFICATION | apps/web/src/features/friends/FriendControls.tsx | lines: 1, 2
+- CONTROLLER_SERVICE | apps/web/src/features/friends/FriendDirectory.tsx | lines: 14, 16
+- MESSENGER_NOTIFICATION | apps/web/src/features/friends/FriendDirectory.tsx | lines: 1
+- AUTH_RBAC | apps/web/src/features/friends/friends-navigation.ts | lines: 6, 7, 8
+- CONTROLLER_SERVICE | apps/web/src/features/groups/CreateGroupForm.tsx | lines: 20
+- API_CLIENT | apps/web/src/features/groups/group-admin-api.ts | lines: 90
+- VALIDATOR | apps/web/src/features/groups/group-admin-api.ts | lines: 2, 39
+- AUTH_RBAC | apps/web/src/features/groups/group-admin-api.ts | lines: 7, 29, 90
+- MESSENGER_NOTIFICATION | apps/web/src/features/groups/group-admin-api.ts | lines: 55, 58, 69, 70
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupAdminDashboard.tsx | lines: 21
+- AUTH_RBAC | apps/web/src/features/groups/GroupAdministration.tsx | lines: 40
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupAdvancedSettings.tsx | lines: 18, 19
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupBrandingEditor.tsx | lines: 37, 123, 125, 132, 136, 142
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupBrandingImage.tsx | lines: 23
+- AUTH_RBAC | apps/web/src/features/groups/GroupBrandingImage.tsx | lines: 45
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupCommentModeration.tsx | lines: 33, 37, 85, 89
+- AUTH_RBAC | apps/web/src/features/groups/GroupCommentModeration.tsx | lines: 119
+- API_CLIENT | apps/web/src/features/groups/group-detail-api.ts | lines: 36
+- AUTH_RBAC | apps/web/src/features/groups/group-detail-api.ts | lines: 3, 31, 35, 48
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupDiscovery.tsx | lines: 16, 18, 20
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupFeedVideo.tsx | lines: 82, 85, 86, 88, 89
+- MESSENGER_NOTIFICATION | apps/web/src/features/groups/group-header.css | lines: 61, 65
+- MESSENGER_NOTIFICATION | apps/web/src/features/groups/GroupHeader.tsx | lines: 1, 35, 70, 75
+- AUTH_RBAC | apps/web/src/features/groups/group-interactions.css | lines: 3
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupInvitationPanel.tsx | lines: 24, 28
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupInviteManager.tsx | lines: 13, 16
+- AUTH_RBAC | apps/web/src/features/groups/group-media-api.ts | lines: 2, 23, 24, 25, 96
+- VALIDATOR | apps/web/src/features/groups/group-member-identity.ts | lines: 4
+- AUTH_RBAC | apps/web/src/features/groups/group-member-identity.ts | lines: 4
+- AUTH_RBAC | apps/web/src/features/groups/GroupMemberIdentity.tsx | lines: 4, 19, 20
+- REALTIME | apps/web/src/features/groups/GroupMemberIdentity.tsx | lines: 19
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupMemberManagement.tsx | lines: 50, 55
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupMemberRestrictions.tsx | lines: 11, 12
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupMembers.tsx | lines: 43, 46
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupModerationHistory.tsx | lines: 40, 43
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupModerationMedia.tsx | lines: 16
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupNewsFeed.tsx | lines: 14, 15
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupNotificationPreference.tsx | lines: 10
+- MESSENGER_NOTIFICATION | apps/web/src/features/groups/GroupNotificationPreference.tsx | lines: 2, 5, 6, 7, 10, 11
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupPostCard.tsx | lines: 11
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupPostComments.tsx | lines: 14, 15
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupPostComposer.tsx | lines: 49
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupPostInteractions.tsx | lines: 12, 13
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupPostMedia.tsx | lines: 18
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupPostMenu.tsx | lines: 217, 220, 223, 235, 241, 254, 259, 262, 278, 284, 290
+- AUTH_RBAC | apps/web/src/features/groups/GroupPostMenu.tsx | lines: 38, 81, 88, 92, 111, 182
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupPostModeration.tsx | lines: 27, 30, 82
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupReports.tsx | lines: 26, 27
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupRoleManagement.tsx | lines: 33, 39
+- AUTH_RBAC | apps/web/src/features/groups/GroupRoleManagement.tsx | lines: 1, 97
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupRolePermissions.tsx | lines: 20, 23
+- AUTH_RBAC | apps/web/src/features/groups/GroupRolePermissions.tsx | lines: 4, 9, 15, 18, 21, 22, 25, 27
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupRules.tsx | lines: 14, 16
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupRulesManagement.tsx | lines: 34, 40
+- CONTROLLER_SERVICE | apps/web/src/features/groups/GroupSettings.tsx | lines: 27
+- CONTROLLER_SERVICE | apps/web/src/features/groups/MyGroups.tsx | lines: 29, 33, 36
+- MESSENGER_NOTIFICATION | apps/web/src/features/messenger/aid-completion-api.ts | lines: 11, 122, 126, 127, 142
+- CONTROLLER_SERVICE | apps/web/src/features/messenger/ConversationPreferences.tsx | lines: 6, 8, 9
+- MESSENGER_NOTIFICATION | apps/web/src/features/messenger/ConversationPreferences.tsx | lines: 2, 4, 5
+- CONTROLLER_SERVICE | apps/web/src/features/messenger/ConversationSearch.tsx | lines: 6
+- MESSENGER_NOTIFICATION | apps/web/src/features/messenger/ConversationSearch.tsx | lines: 4
+- CONTROLLER_SERVICE | apps/web/src/features/messenger/FloatingChat.tsx | lines: 24, 39
+- AUTH_RBAC | apps/web/src/features/messenger/FloatingChat.tsx | lines: 16, 17, 19
+- REALTIME | apps/web/src/features/messenger/FloatingChat.tsx | lines: 6, 13, 36, 38
+- MESSENGER_NOTIFICATION | apps/web/src/features/messenger/FloatingChat.tsx | lines: 4, 5, 6, 10, 16, 24, 27, 33, 36, 38, 39, 40
+- AUTH_RBAC | apps/web/src/features/messenger/floating-chat-store.ts | lines: 1, 10, 14
+- REALTIME | apps/web/src/features/messenger/floating-chat-store.ts | lines: 9, 14
+- CONTROLLER_SERVICE | apps/web/src/features/messenger/ForwardPicker.tsx | lines: 5
+- MESSENGER_NOTIFICATION | apps/web/src/features/messenger/ForwardPicker.tsx | lines: 2, 4, 5, 7
+- MESSENGER_NOTIFICATION | apps/web/src/features/messenger/group-chat-api.ts | lines: 4, 14, 17, 18
+- CONTROLLER_SERVICE | apps/web/src/features/messenger/GroupChatWorkspace.tsx | lines: 11, 16, 19, 20, 25, 26, 28, 29
+- REALTIME | apps/web/src/features/messenger/GroupChatWorkspace.tsx | lines: 7, 18
+- MESSENGER_NOTIFICATION | apps/web/src/features/messenger/GroupChatWorkspace.tsx | lines: 7, 18
+- MESSENGER_NOTIFICATION | apps/web/src/features/messenger/inbox-preferences.css | lines: 1, 2
+- MESSENGER_NOTIFICATION | apps/web/src/features/messenger/message-api.ts | lines: 5, 6, 15, 29, 36, 41
+- CONTROLLER_SERVICE | apps/web/src/features/messenger/MessageThread.tsx | lines: 21, 40, 43, 44, 46, 53, 54, 55, 60, 62, 69, 74
+- MESSENGER_NOTIFICATION | apps/web/src/features/messenger/MessageThread.tsx | lines: 1, 2, 3, 4, 13, 17, 18, 82, 89, 100, 102, 103
+- CONTROLLER_SERVICE | apps/web/src/features/messenger/MessengerAidCompletion.tsx | lines: 64, 79, 92, 94, 96, 98, 101, 206, 207, 215, 221, 231
+- MESSENGER_NOTIFICATION | apps/web/src/features/messenger/MessengerAidCompletion.tsx | lines: 41, 67, 72, 88, 104
+- MESSENGER_NOTIFICATION | apps/web/src/features/messenger/messenger-aid-context.css | lines: 1
+- CONTROLLER_SERVICE | apps/web/src/features/messenger/MessengerAidContext.tsx | lines: 270, 284, 294, 297, 302, 308, 313, 357, 359, 374, 388, 392
+- MESSENGER_NOTIFICATION | apps/web/src/features/messenger/MessengerAidContext.tsx | lines: 1, 17, 97, 105, 128, 151, 276, 563, 567, 591, 594, 623
+- CONTROLLER_SERVICE | apps/web/src/features/messenger/MessengerAidHistory.tsx | lines: 129, 146, 150, 168, 179, 185
+- MESSENGER_NOTIFICATION | apps/web/src/features/messenger/MessengerAidHistory.tsx | lines: 110, 137, 154
+- MESSENGER_NOTIFICATION | apps/web/src/features/messenger/messenger-api.ts | lines: 4, 5, 6, 12, 13, 14, 15, 18, 19, 23, 24, 26
+- API_CLIENT | apps/web/src/features/messenger/MessengerAttachment.tsx | lines: 12
+- CONTROLLER_SERVICE | apps/web/src/features/messenger/MessengerAttachment.tsx | lines: 21, 24
+- AUTH_RBAC | apps/web/src/features/messenger/MessengerAttachment.tsx | lines: 2, 8, 11
+- MESSENGER_NOTIFICATION | apps/web/src/features/messenger/MessengerAttachment.tsx | lines: 6, 7, 12, 20, 24
+- MESSENGER_NOTIFICATION | apps/web/src/features/messenger/messenger-layout.css | lines: 1, 23, 57, 67, 68, 76, 91
+- CONTROLLER_SERVICE | apps/web/src/features/messenger/MessengerRequests.tsx | lines: 9, 12, 16, 18, 19, 21, 22
+- AUTH_RBAC | apps/web/src/features/messenger/MessengerRequests.tsx | lines: 2, 9, 11
+- REALTIME | apps/web/src/features/messenger/MessengerRequests.tsx | lines: 9
+- MESSENGER_NOTIFICATION | apps/web/src/features/messenger/MessengerRequests.tsx | lines: 5, 7, 11, 12, 15, 23
+- CONTROLLER_SERVICE | apps/web/src/features/messenger/MessengerSafety.tsx | lines: 7, 9, 10, 15, 16, 17, 22, 24, 25
+- MESSENGER_NOTIFICATION | apps/web/src/features/messenger/MessengerSafety.tsx | lines: 4, 5, 21
+- MESSENGER_NOTIFICATION | apps/web/src/features/messenger/messenger-ui-fix.css | lines: 1, 28, 38
+- MESSENGER_NOTIFICATION | apps/web/src/features/messenger/preferences-api.ts | lines: 3, 5, 6, 7, 9
+- MESSENGER_NOTIFICATION | apps/web/src/features/messenger/reading-api.ts | lines: 4, 7, 8, 10
+- MESSENGER_NOTIFICATION | apps/web/src/features/messenger/request-api.ts | lines: 3, 6, 10, 12, 13, 14, 15, 16
+- MESSENGER_NOTIFICATION | apps/web/src/features/messenger/safety-api.ts | lines: 5, 7, 9, 10, 12, 14
+- CONTROLLER_SERVICE | apps/web/src/features/messenger/StartChatButton.tsx | lines: 11, 14
+- AUTH_RBAC | apps/web/src/features/messenger/StartChatButton.tsx | lines: 4, 9, 13, 14
+- REALTIME | apps/web/src/features/messenger/StartChatButton.tsx | lines: 9
+- MESSENGER_NOTIFICATION | apps/web/src/features/messenger/StartChatButton.tsx | lines: 6, 13, 14
+- AUTH_RBAC | apps/web/src/features/messenger/useMessengerRealtime.ts | lines: 3, 27, 49, 63
+- REALTIME | apps/web/src/features/messenger/useMessengerRealtime.ts | lines: 2, 6, 11, 18, 22, 41, 45, 52, 63, 64, 66, 74
+- MESSENGER_NOTIFICATION | apps/web/src/features/messenger/useMessengerRealtime.ts | lines: 6, 11, 13, 18, 34, 41, 52, 54, 55, 56, 68
+- CONTROLLER_SERVICE | apps/web/src/features/messenger/useReadReceipt.ts | lines: 11, 15
+- MESSENGER_NOTIFICATION | apps/web/src/features/messenger/useReadReceipt.ts | lines: 9, 13, 26, 27
+- CONTROLLER_SERVICE | apps/web/src/features/notifications/NotificationPanel.tsx | lines: 31
+- REALTIME | apps/web/src/features/notifications/NotificationPanel.tsx | lines: 29, 71, 73
+- MESSENGER_NOTIFICATION | apps/web/src/features/notifications/NotificationPanel.tsx | lines: 1, 7, 8, 23, 24, 25, 26, 29, 31, 32, 33, 34
+- REALTIME | apps/web/src/features/notifications/notification-presentation.ts | lines: 163, 164, 165
+- MESSENGER_NOTIFICATION | apps/web/src/features/notifications/notification-presentation.ts | lines: 3, 32, 57, 62, 204, 206
+- MESSENGER_NOTIFICATION | apps/web/src/features/notifications/notifications.css | lines: 1
+- AUTH_RBAC | apps/web/src/features/notifications/notification-socket.ts | lines: 3, 19, 20, 31, 47
+- REALTIME | apps/web/src/features/notifications/notification-socket.ts | lines: 2, 10, 12, 36, 39, 47, 49, 55, 60, 64
+- MESSENGER_NOTIFICATION | apps/web/src/features/notifications/notification-socket.ts | lines: 7, 36, 39, 42
+- REALTIME | apps/web/src/features/organizations/campaign-sync.ts | lines: 40, 88
+- CONTROLLER_SERVICE | apps/web/src/features/organizations/organization-branding-capability.ts | lines: 21, 22, 26, 28
+- AUTH_RBAC | apps/web/src/features/organizations/organization-navigation.ts | lines: 15, 16, 17
+- REALTIME | apps/web/src/features/organizations/production-organization.api.ts | lines: 165, 185, 193, 205
+- AUTH_RBAC | apps/web/src/layouts/AdminCenterLayout.tsx | lines: 20, 21, 23, 29, 30, 41, 127, 128
+- AUTH_RBAC | apps/web/src/layouts/auth-live.css | lines: 1
+- MESSENGER_NOTIFICATION | apps/web/src/layouts/CommunityLayout.tsx | lines: 8, 12, 16
+- API_CLIENT | apps/web/src/pages/admin/AdminAccountsWorkspace.tsx | lines: 17
+- AUTH_RBAC | apps/web/src/pages/admin/AdminAccountsWorkspace.tsx | lines: 7, 16
+- API_CLIENT | apps/web/src/pages/admin/AdminAidMedia.tsx | lines: 29
+- CONTROLLER_SERVICE | apps/web/src/pages/admin/AdminAidMedia.tsx | lines: 19, 20, 22, 23, 42, 51, 53, 81
+- AUTH_RBAC | apps/web/src/pages/admin/AdminAidMedia.tsx | lines: 2, 26, 27, 28, 33, 34
+- CONTROLLER_SERVICE | apps/web/src/pages/admin/AdminAidReports.tsx | lines: 16, 18, 19, 20, 21, 22, 26, 28, 29, 30, 31, 36
+- CONTROLLER_SERVICE | apps/web/src/pages/admin/AdminCampaignEvidenceInspection.tsx | lines: 6, 11, 12
+- CONTROLLER_SERVICE | apps/web/src/pages/admin/AdminEvidenceInspection.tsx | lines: 15, 18, 19, 20, 21, 25, 32, 34, 35, 36, 220, 230
+- AUTH_RBAC | apps/web/src/pages/admin/AdminIntegrationPage.tsx | lines: 8, 9
+- CONTROLLER_SERVICE | apps/web/src/pages/admin/AdminLocationActions.tsx | lines: 346, 356, 496
+- REALTIME | apps/web/src/pages/admin/AdminLocationActions.tsx | lines: 463
+- CONTROLLER_SERVICE | apps/web/src/pages/admin/AdminLocationReviews.tsx | lines: 366, 376, 398, 404, 412, 422, 430, 454, 456, 486, 508, 524
+- REALTIME | apps/web/src/pages/admin/AdminLocationReviews.tsx | lines: 30, 74, 500
+- CONTROLLER_SERVICE | apps/web/src/pages/admin/AdminLocationVerification.tsx | lines: 96, 104, 216, 481
+- REALTIME | apps/web/src/pages/admin/AdminLocationVerification.tsx | lines: 236
+- AUTH_RBAC | apps/web/src/pages/admin/AdminManagementRoute.tsx | lines: 35, 41
+- CONTROLLER_SERVICE | apps/web/src/pages/admin/AdminMedia.tsx | lines: 48, 49, 71, 76
+- AUTH_RBAC | apps/web/src/pages/admin/AdminMedia.tsx | lines: 79, 769
+- CONTROLLER_SERVICE | apps/web/src/pages/admin/AdminMessengerReports.tsx | lines: 23, 24, 25, 26
+- MESSENGER_NOTIFICATION | apps/web/src/pages/admin/AdminMessengerReports.tsx | lines: 3, 5, 21, 24, 25, 26
+- CONTROLLER_SERVICE | apps/web/src/pages/admin/AdminOrganizationReviewPage.tsx | lines: 14
+- AUTH_RBAC | apps/web/src/pages/admin/AdminOrganizationReviewPage.tsx | lines: 308, 310, 311
+- AUTH_RBAC | apps/web/src/pages/admin/AdminOverview.tsx | lines: 610, 612, 615, 616, 670, 676, 677, 679, 680
+- CONTROLLER_SERVICE | apps/web/src/pages/admin/AdminQueue.tsx | lines: 17, 18, 19, 20, 21, 22, 23, 24
+- AUTH_RBAC | apps/web/src/pages/admin/AdminQueue.tsx | lines: 43, 44, 45
+- MESSENGER_NOTIFICATION | apps/web/src/pages/admin/AdminQueue.tsx | lines: 6, 13, 14, 31, 35, 36, 45
+- CONTROLLER_SERVICE | apps/web/src/pages/admin/AdminReportDirectory.tsx | lines: 19, 27
+- CONTROLLER_SERVICE | apps/web/src/pages/admin/AdminReviewDecisionForm.tsx | lines: 10, 14, 15, 16
+- AUTH_RBAC | apps/web/src/pages/admin/AdminRoles.tsx | lines: 1, 3, 18, 19, 25, 34, 35, 41, 46, 54, 57, 59
+- CONTROLLER_SERVICE | apps/web/src/pages/admin/AdminUserDirectory.tsx | lines: 40
+- AUTH_RBAC | apps/web/src/pages/admin/AdminUserDirectory.tsx | lines: 14, 61, 86, 100
+- CONTROLLER_SERVICE | apps/web/src/pages/admin/CommunityModerationWorkspace.tsx | lines: 35, 92, 93
+- AUTH_RBAC | apps/web/src/pages/admin/CommunityModerationWorkspace.tsx | lines: 341
+- AUTH_RBAC | apps/web/src/pages/admin/OwnAudit.tsx | lines: 45
+- API_CLIENT | apps/web/src/pages/auth/AdminMfaPage.tsx | lines: 16
+- AUTH_RBAC | apps/web/src/pages/auth/AdminMfaPage.tsx | lines: 19, 28
+- VALIDATOR | apps/web/src/pages/auth/ForgotPasswordPage.tsx | lines: 11, 51, 73
+- AUTH_RBAC | apps/web/src/pages/auth/ForgotPasswordPage.tsx | lines: 10, 66
+- API_CLIENT | apps/web/src/pages/auth/LoginPage.tsx | lines: 34
+- VALIDATOR | apps/web/src/pages/auth/LoginPage.tsx | lines: 11, 27
+- AUTH_RBAC | apps/web/src/pages/auth/LoginPage.tsx | lines: 4, 15, 20, 46, 54, 62
+- VALIDATOR | apps/web/src/pages/auth/RegisterPage.tsx | lines: 9, 22
+- VALIDATOR | apps/web/src/pages/auth/ResetPasswordPage.tsx | lines: 10, 19, 69
+- AUTH_RBAC | apps/web/src/pages/auth/ResetPasswordPage.tsx | lines: 9, 61
+- VALIDATOR | apps/web/src/pages/auth/VerifyEmailPage.tsx | lines: 10, 23
+- CONTROLLER_SERVICE | apps/web/src/pages/community/AidContactButton.tsx | lines: 27, 31
+- AUTH_RBAC | apps/web/src/pages/community/AidContactButton.tsx | lines: 5, 23, 24, 32
+- MESSENGER_NOTIFICATION | apps/web/src/pages/community/AidContactButton.tsx | lines: 3, 4, 6, 9, 19, 22, 24, 29, 37, 42, 43, 46
+- MESSENGER_NOTIFICATION | apps/web/src/pages/community/aid-editor-v2.css | lines: 8
+- MESSENGER_NOTIFICATION | apps/web/src/pages/community/aid-messenger-v2.css | lines: 249
+- CONTROLLER_SERVICE | apps/web/src/pages/community/AidSocialActions.tsx | lines: 17, 18, 19
+- CONTROLLER_SERVICE | apps/web/src/pages/community/CommunityFeedWorkspace.tsx | lines: 73, 75, 81, 138
+- AUTH_RBAC | apps/web/src/pages/community/CommunityFeedWorkspace.tsx | lines: 18, 29, 32, 46, 83, 161
+- CONTROLLER_SERVICE | apps/web/src/pages/community/CommunityPostDetailWorkspace.tsx | lines: 12
+- AUTH_RBAC | apps/web/src/pages/community/CommunityPostDetailWorkspace.tsx | lines: 4, 10, 16, 17
+- API_CLIENT | apps/web/src/pages/community/CommunityReadPage.tsx | lines: 25
+- CONTROLLER_SERVICE | apps/web/src/pages/community/CommunityReadPage.tsx | lines: 18, 26, 30, 32, 36
+- AUTH_RBAC | apps/web/src/pages/community/CommunityReadPage.tsx | lines: 4, 23, 24
+- CONTROLLER_SERVICE | apps/web/src/pages/community/CommunitySearchWorkspace.tsx | lines: 30, 34, 35, 42, 46, 50, 55, 62
+- AUTH_RBAC | apps/web/src/pages/community/CommunitySearchWorkspace.tsx | lines: 6, 24, 56, 69, 80, 97, 99, 120, 125, 131
+- CONTROLLER_SERVICE | apps/web/src/pages/community/ConnectionManagement.tsx | lines: 21, 22, 26, 52
+- AUTH_RBAC | apps/web/src/pages/community/ConnectionManagement.tsx | lines: 45, 97
+- AUTH_RBAC | apps/web/src/pages/community/FriendsPage.tsx | lines: 37, 39, 40, 48
+- CONTROLLER_SERVICE | apps/web/src/pages/community/HandoverWorkspace.tsx | lines: 20, 61, 62, 63, 64, 65
+- AUTH_RBAC | apps/web/src/pages/community/HandoverWorkspace.tsx | lines: 73, 74
+- CONTROLLER_SERVICE | apps/web/src/pages/community/LocationDirectory.tsx | lines: 181, 230, 435, 469, 611
+- CONTROLLER_SERVICE | apps/web/src/pages/community/MemberProfile.tsx | lines: 33, 61, 70, 92
+- AUTH_RBAC | apps/web/src/pages/community/MemberProfile.tsx | lines: 129, 131
+- API_CLIENT | apps/web/src/pages/community/MutualAidAttachments.tsx | lines: 18
+- CONTROLLER_SERVICE | apps/web/src/pages/community/MutualAidAttachments.tsx | lines: 12, 13, 15, 24, 42
+- AUTH_RBAC | apps/web/src/pages/community/MutualAidAttachments.tsx | lines: 3, 10, 17
+- REALTIME | apps/web/src/pages/community/MutualAidAttachments.tsx | lines: 6, 9, 27, 28, 30
+- REALTIME | apps/web/src/pages/community/mutual-aid-v2.css | lines: 45, 46
+- CONTROLLER_SERVICE | apps/web/src/pages/community/MutualAidWorkspace.tsx | lines: 101, 110, 116, 143, 1549, 1552, 1669, 1678, 1680, 1689, 1692, 1698
+- VALIDATOR | apps/web/src/pages/community/MutualAidWorkspace.tsx | lines: 8848
+- AUTH_RBAC | apps/web/src/pages/community/MutualAidWorkspace.tsx | lines: 60, 664, 1121, 1569, 1671, 1963, 2100, 3590, 5282, 5523, 5525, 5820
+- REALTIME | apps/web/src/pages/community/MutualAidWorkspace.tsx | lines: 51, 55, 243, 274, 2212, 3187, 3193, 3211, 3216, 3217, 3224, 3225
+- MESSENGER_NOTIFICATION | apps/web/src/pages/community/MutualAidWorkspace.tsx | lines: 20, 76, 243, 274, 601, 618, 1419, 1509, 1719, 1728, 1988, 2000
+- API_CLIENT | apps/web/src/pages/community/NovaChatWorkspace.tsx | lines: 170
+- CONTROLLER_SERVICE | apps/web/src/pages/community/NovaChatWorkspace.tsx | lines: 21, 29, 65, 87, 93, 97, 135, 158, 201, 641
+- AUTH_RBAC | apps/web/src/pages/community/NovaChatWorkspace.tsx | lines: 4, 144, 151, 168, 169, 178, 179, 679, 680
+- MESSENGER_NOTIFICATION | apps/web/src/pages/community/NovaChatWorkspace.tsx | lines: 94, 171
+- MESSENGER_NOTIFICATION | apps/web/src/pages/community/nova-redesign.css | lines: 527
+- CONTROLLER_SERVICE | apps/web/src/pages/community/PersonalProfile.tsx | lines: 45, 117, 137, 140, 141, 142
+- AUTH_RBAC | apps/web/src/pages/community/PersonalProfile.tsx | lines: 249, 250
+- API_CLIENT | apps/web/src/pages/community/PublicAidMedia.tsx | lines: 32
+- CONTROLLER_SERVICE | apps/web/src/pages/community/PublicAidMedia.tsx | lines: 18, 38, 105, 117, 130, 150, 153, 177, 183
+- AUTH_RBAC | apps/web/src/pages/community/PublicAidMedia.tsx | lines: 4, 15, 36, 60
+- CONTROLLER_SERVICE | apps/web/src/pages/community/VolunteerCenter.tsx | lines: 54, 61, 81, 131, 132, 133, 134, 135
+- AUTH_RBAC | apps/web/src/pages/community/VolunteerCenter.tsx | lines: 143, 144
+- CONTROLLER_SERVICE | apps/web/src/pages/community/VolunteerCoordinator.tsx | lines: 19, 44
+- MESSENGER_NOTIFICATION | apps/web/src/pages/dev/components/UiExamples.tsx | lines: 18
+- MESSENGER_NOTIFICATION | apps/web/src/pages/dev/DesignSystemPreview.tsx | lines: 28
+- MESSENGER_NOTIFICATION | apps/web/src/pages/dev/layoutExamples.ts | lines: 13
+- MESSENGER_NOTIFICATION | apps/web/src/pages/dev/LayoutShowcase.tsx | lines: 58
+- CONTROLLER_SERVICE | apps/web/src/pages/groups/GroupDetailPage.tsx | lines: 34, 37, 56, 60
+- AUTH_RBAC | apps/web/src/pages/groups/GroupDetailPage.tsx | lines: 27, 118, 120
+- AUTH_RBAC | apps/web/src/pages/groups/GroupListPage.tsx | lines: 13, 19, 31, 32
+- AUTH_RBAC | apps/web/src/pages/home/home-page.css | lines: 40
+- AUTH_RBAC | apps/web/src/pages/home/HomePage.tsx | lines: 76, 101
+- MESSENGER_NOTIFICATION | apps/web/src/pages/home/HomePage.tsx | lines: 44
+- CONTROLLER_SERVICE | apps/web/src/pages/messages/MessengerPage.tsx | lines: 47, 49, 53, 74, 83, 84, 85
+- AUTH_RBAC | apps/web/src/pages/messages/MessengerPage.tsx | lines: 108, 111, 112
+- REALTIME | apps/web/src/pages/messages/MessengerPage.tsx | lines: 18, 120, 121
+- MESSENGER_NOTIFICATION | apps/web/src/pages/messages/MessengerPage.tsx | lines: 1, 2, 3, 4, 5, 6, 7, 8, 13, 18, 19, 20
+- AUTH_RBAC | apps/web/src/pages/notifications/NotificationCenter.tsx | lines: 20, 29, 30
+- MESSENGER_NOTIFICATION | apps/web/src/pages/notifications/NotificationCenter.tsx | lines: 3, 10, 15, 18, 28, 36
+- REALTIME | apps/web/src/pages/organizations/campaign-activity.css | lines: 112, 122, 130
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/CampaignActivityDrafts.tsx | lines: 83, 90, 131
+- REALTIME | apps/web/src/pages/organizations/CampaignActivityDrafts.tsx | lines: 25, 70, 146, 164, 213, 261, 265, 267, 303, 370
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/CampaignCardActions.tsx | lines: 48, 54, 57, 63, 69
+- REALTIME | apps/web/src/pages/organizations/CampaignCardActions.tsx | lines: 6, 86, 92, 94, 131, 138, 139, 304
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/CampaignContentForm.tsx | lines: 85, 134, 136, 168, 179, 185, 195, 199
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/CampaignCoverImage.tsx | lines: 45, 53, 71, 107, 130, 158
+- AUTH_RBAC | apps/web/src/pages/organizations/CampaignCoverImage.tsx | lines: 118
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/CampaignDemoDonation.tsx | lines: 242, 274, 284, 292, 300, 500, 507, 517, 524, 530, 536, 542
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/CampaignDraftForm.tsx | lines: 143, 205, 207, 220, 235, 238, 244, 254, 258
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/CampaignGallery.tsx | lines: 107, 120, 142, 156, 161, 261, 277, 306, 316, 321, 326
+- AUTH_RBAC | apps/web/src/pages/organizations/CampaignGallery.tsx | lines: 2, 9, 10, 13, 14
+- REALTIME | apps/web/src/pages/organizations/CampaignGallery.tsx | lines: 9
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/CampaignGalleryManager.tsx | lines: 77, 87, 121, 135, 146, 167, 194, 219, 251
+- REALTIME | apps/web/src/pages/organizations/CampaignGalleryManager.tsx | lines: 69, 172, 382
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/CampaignManagementCard.tsx | lines: 142, 177, 222
+- REALTIME | apps/web/src/pages/organizations/CampaignManagementCard.tsx | lines: 111, 132, 156, 164, 175, 197, 206, 209, 214, 243, 269, 285
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/CampaignManagementPage.tsx | lines: 44
+- AUTH_RBAC | apps/web/src/pages/organizations/CampaignManagementPage.tsx | lines: 621, 622, 627, 629, 633
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/CampaignMediaEditor.tsx | lines: 181, 191, 207, 215, 233, 239, 245, 255, 267, 307, 309, 331
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/CampaignProgressPage.tsx | lines: 15
+- AUTH_RBAC | apps/web/src/pages/organizations/CampaignProgressPage.tsx | lines: 28
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/CampaignPublicView.tsx | lines: 192, 203, 211, 220, 225
+- REALTIME | apps/web/src/pages/organizations/CampaignPublicView.tsx | lines: 5, 479
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/CampaignPublishedActivity.tsx | lines: 62, 78, 104, 110, 116, 122
+- REALTIME | apps/web/src/pages/organizations/CampaignPublishedActivity.tsx | lines: 244
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/CampaignRegistrationPage.tsx | lines: 20
+- AUTH_RBAC | apps/web/src/pages/organizations/CampaignRegistrationPage.tsx | lines: 63
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/CampaignVerificationSubmit.tsx | lines: 38, 57, 59, 71, 74, 80, 90, 94
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/CampaignVolunteerDemo.tsx | lines: 79, 115, 122, 127, 133, 140, 146, 194, 196, 206, 217, 234
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/CampaignVolunteerManagement.tsx | lines: 107, 123, 126, 175, 185, 191
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/CampaignVolunteerParticipants.tsx | lines: 105, 115, 118, 124, 130
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/FollowedOrganizations.tsx | lines: 103, 109, 126, 131, 137, 143, 149, 166, 168, 180, 193, 207
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/ManagementAction.tsx | lines: 8, 12
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/OrganizationActionMenu.tsx | lines: 46, 53, 56, 67, 73
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/OrganizationBranding.tsx | lines: 56, 63, 69, 74, 77, 81, 86, 98, 99, 110, 114, 121
+- REALTIME | apps/web/src/pages/organizations/OrganizationBranding.tsx | lines: 40, 47, 49, 154, 218
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/OrganizationCenterPage.tsx | lines: 34, 91, 113, 115, 136, 156, 164, 174, 178
+- AUTH_RBAC | apps/web/src/pages/organizations/OrganizationCenterPage.tsx | lines: 642, 643
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/OrganizationDashboardPage.tsx | lines: 18
+- AUTH_RBAC | apps/web/src/pages/organizations/OrganizationDashboardPage.tsx | lines: 76
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/OrganizationDraftForm.tsx | lines: 72, 73, 97, 107, 110, 119, 174
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/OrganizationEvidenceForm.tsx | lines: 69, 104, 581, 599, 601, 614, 617, 625, 631, 634
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/OrganizationFollow.tsx | lines: 50, 54, 61, 65, 69, 74, 82, 83, 94, 99, 103, 108
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/OrganizationManagementCenter.tsx | lines: 89, 92, 95, 104, 115, 239, 250, 259, 273, 281
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/OrganizationMembershipPage.tsx | lines: 24, 80, 140, 142, 166, 170, 178, 186, 190
+- AUTH_RBAC | apps/web/src/pages/organizations/OrganizationMembershipPage.tsx | lines: 624, 626
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/OrganizationOwnerTools.tsx | lines: 54, 59, 62, 66, 72, 75, 84, 85, 98, 103, 107, 111
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/OrganizationQuickCreate.tsx | lines: 58, 61, 64, 70, 76, 84, 93, 97, 101, 106, 126, 132
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/OrganizationRemoval.tsx | lines: 35, 45, 50, 60, 68
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/OrganizationResourcesPage.tsx | lines: 15
+- AUTH_RBAC | apps/web/src/pages/organizations/OrganizationResourcesPage.tsx | lines: 26
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/OrganizationVerificationForm.tsx | lines: 8, 12
+- CONTROLLER_SERVICE | apps/web/src/pages/organizations/PublicOrganizationPage.tsx | lines: 133, 151, 175, 191, 212, 219, 222, 279, 286, 294, 303, 308
+- AUTH_RBAC | apps/web/src/pages/organizations/PublicOrganizationPage.tsx | lines: 853, 857, 861, 878, 884, 1382, 1383, 1391, 1392
+- AUTH_RBAC | apps/web/src/pages/RoutePlaceholder.tsx | lines: 14, 23, 27, 36, 37, 39
+- AUTH_RBAC | apps/web/src/pages/settings/AccountSettingsPage.tsx | lines: 6, 9, 14
+- CONTROLLER_SERVICE | apps/web/src/pages/settings/SessionManagementPage.tsx | lines: 38, 44, 46, 47, 52, 55, 57
+- AUTH_RBAC | apps/web/src/pages/settings/SessionManagementPage.tsx | lines: 2, 9, 15, 16, 17, 18, 21, 23, 24, 25, 28, 37
+- AUTH_RBAC | apps/web/src/routes/access-policy.ts | lines: 10, 13, 15, 28, 30, 31, 32, 33, 34, 39, 40, 41
+- MESSENGER_NOTIFICATION | apps/web/src/routes/access-policy.ts | lines: 41
+- AUTH_RBAC | apps/web/src/routes/AppRouter.tsx | lines: 10, 62, 80, 123, 134
+- MESSENGER_NOTIFICATION | apps/web/src/routes/AppRouter.tsx | lines: 19, 26, 89, 112
+- VALIDATOR | apps/web/src/routes/auth-state.ts | lines: 1
+- AUTH_RBAC | apps/web/src/routes/auth-state.ts | lines: 6, 8, 12, 16, 17
+- MESSENGER_NOTIFICATION | apps/web/src/routes/navigation.ts | lines: 14, 21
+- MESSENGER_NOTIFICATION | apps/web/src/routes/paths.ts | lines: 29, 30
+- AUTH_RBAC | apps/web/src/routes/ProtectedRoute.tsx | lines: 18
+- MESSENGER_NOTIFICATION | apps/web/src/routes/route-config.ts | lines: 32, 33
+- REALTIME | apps/web/src/routes/use-location.ts | lines: 4, 17
+- API_CLIENT | apps/web/src/services/auth.api.ts | lines: 46, 171
+- VALIDATOR | apps/web/src/services/auth.api.ts | lines: 40
+- AUTH_RBAC | apps/web/src/services/auth.api.ts | lines: 17, 18, 19, 37, 38, 48, 50, 66, 99, 100, 104, 105
+- AUTH_RBAC | apps/web/src/services/auth-response.validator.ts | lines: 3, 4, 5, 44, 56, 75, 76, 77, 78, 82, 90, 94
+- API_CLIENT | apps/web/src/services/password-reset-otp.api.ts | lines: 7
+- VALIDATOR | apps/web/tests/auth-form.test.mts | lines: 3, 6, 7, 11, 12
+- REALTIME | apps/web/tests/socket-recovery.test.mts | lines: 5, 6, 9, 11, 13, 23, 35, 39
+- REALTIME | apps/web/vite.config.ts | lines: 22
+- VALIDATOR | package.json | lines: 29
+- REALTIME | package.json | lines: 22
+- API_CLIENT | packages/api-contracts/index.d.ts | lines: 189
+- CONTROLLER_SERVICE | packages/api-contracts/index.d.ts | lines: 2, 19
+- VALIDATOR | packages/api-contracts/index.d.ts | lines: 56, 58
+- AUTH_RBAC | packages/api-contracts/index.d.ts | lines: 9, 29, 30, 32, 37, 42, 43, 44, 45, 46, 218, 264
+- AUTH_RBAC | packages/api-contracts/profile-details.d.ts | lines: 1
+- REALTIME | vercel.json | lines: 14, 15
+
+## Remaining API review
+- Resolve mounted router prefixes.
+- Review authentication and RBAC middleware order.
+- Resolve handlers, DTOs, Zod validators and response shapes.
+- Compare frontend API clients with backend contracts.
+- Verify realtime transport and authorization.
+- Confirm production flag dependencies.
+- HTTP tests: NOT RUN

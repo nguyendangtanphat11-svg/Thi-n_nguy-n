@@ -11,7 +11,7 @@ import * as s from './service.js';
 import {aidV2WriteRoutesEnabled}
   from '../mutual-aid/aid-workflow-v2.guard.js';
 
-import {createSupportRegistrationV2}
+import {createSupportRegistrationV2,revokeSupportContactV2}
   from '../mutual-aid/aid-registration-v2.service.js';
 
 import {reviewSupportV2}
@@ -43,6 +43,18 @@ export function createSupportRouter() {
 
     if(aidV2WriteRoutesEnabled()){
 
+      router.get(request+'/v2/content',
+        ...communityReadMiddleware('read','required'),aidV2NoStore,
+        action(req=>s.publishedSupportContentV2(actor(req),id(req))));
+      router.patch(request+'/v2/content',
+        ...communityWriteMiddleware('postWrite','json'),aidV2NoStore,
+        action(req=>s.publishedSupportContentV2(actor(req),id(req),req.body??null)));
+
+      router.post(request+'/v2/close',
+        ...communityWriteMiddleware('postWrite','none'),
+        aidV2NoStore,
+        action(req=>s.stopAcceptingSupportV2(actor(req),id(req))));
+
       router.post(
 
         request+'/v2/registrations',
@@ -68,6 +80,10 @@ export function createSupportRouter() {
         )
 
       );
+
+      router.post(pledge+'/v2/contact/revoke',
+        ...write,aidV2NoStore,
+        action(req=>revokeSupportContactV2(actor(req),id(req,'pledgeId'),req.body)));
 
       router.post(
 

@@ -5,10 +5,8 @@ import {CommunityError} from '../../errors/community.error.js';
 import {profileTransaction} from '../organizations/profile.repository.js';
 import {managedContext,managedCampaign} from './campaign.repository.js';
 import {registrationContext} from './campaign-registration.repository.js';
-import {latestVerification} from '../organizations/verification.repository.js';
-import {latestCampaignVerification} from './campaign-verification.repository.js';
 import {MAX_PROGRESS_STATISTICS_ROWS} from './campaign-progress-statistics.dto.js';
-import {campaignProgressWriteEnabled,canReadCampaignProgress,eligibleForProgressEntry} from './campaign-progress.policy.js';
+import {campaignProgressWriteEnabled,canReadCampaignProgress,canWriteCampaignProgress} from './campaign-progress.policy.js';
 import {campaignProgressQuerySchema,campaignUpdateCreateSchema} from './campaign-progress.validator.js';
 import {campaignProgressDto,type ProgressRow} from './campaign-progress.dto.js';
 import {campaignUpdatePage,campaignUpdateRow,appendCampaignUpdate,auditCampaignUpdate} from './campaign-update.repository.js';
@@ -26,10 +24,12 @@ function dto(row:ProgressRow,campaignId:bigint){
 export function listCampaignUpdates(actor:CommunityActor,organizationId:bigint,campaignId:bigint,input:unknown){
  const q=campaignProgressQuerySchema.parse(input),limit=Number(q.limit);
  return profileTransaction(actor,async(tx,p)=>{
-  await updateContext(tx,p,organizationId,campaignId);
+  const {managed,row}=await updateContext(tx,p,organizationId,campaignId);
   const rows=await campaignUpdatePage(tx,campaignId,{...q,limit});
   const page=rows.slice(0,limit),hasMore=rows.length>limit;
-  return {items:page.map(r=>dto(r,campaignId)),hasMore,nextCursor:hasMore?String(page[page.length-1]!.id):null};
+  const canCreate=campaignProgressWriteEnabled()&&canWriteCampaignProgress('UPDATE',p,managed.m,
+   await registrationContext(tx,{organization:managed.row,campaign:row}));
+  return {items:page.map(r=>dto(r,campaignId)),hasMore,nextCursor:hasMore?String(page[page.length-1]!.id):null,canCreate};
  });
 }
 export function campaignUpdateDetail(actor:CommunityActor,organizationId:bigint,campaignId:bigint,updateId:bigint){
@@ -47,20 +47,7 @@ export function createCampaignUpdate(actor:CommunityActor,organizationId:bigint,
   const {managed,row}=await updateContext(tx,p,organizationId,campaignId);
   const ctx=await registrationContext(tx,{organization:managed.row,campaign:row});
 
-  if(process.env.NODE_ENV==='production'){
-
-   const officialOrg=await latestVerification(tx,organizationId);
-   const officialCampaign=await latestCampaignVerification(tx,campaignId);
-
-   if(
-    officialOrg?.review_note!=='PRODUCTION_INDEPENDENT_REVIEW'||
-    officialCampaign?.review_note!=='ORGANIZATION_DIRECT_PRODUCTION'
-   ){
-    throw new CommunityError('FORBIDDEN');
-   }
-
-  }
-  if(!ctx.areaAndCategoryEligible||!eligibleForProgressEntry('UPDATE',p,ctx.organization,managed.m,ctx.campaign,ctx.organizationVerification,ctx.campaignVerification,ctx.now))throw new CommunityError('FORBIDDEN');
+  if(!canWriteCampaignProgress('UPDATE',p,managed.m,ctx))throw new CommunityError('FORBIDDEN');
   // The organization lock serializes all official appends.
   const total=await tx.campaign_updates.count({
    where:{campaign_id:campaignId}

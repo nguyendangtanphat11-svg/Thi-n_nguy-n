@@ -1,0 +1,12 @@
+# CHAT04 C04-02B - Close V2 intake
+- Date: 2026-12-12 03:35:16 +07:00
+- Scope: CLOSED intake state for personal V2 posts; no migration, seed, business data write by script, commit, push, deploy.
+- Patch: APPLIED (11 files)
+- Backend typecheck: PASS
+- Frontend typecheck: PASS
+- Backend build: PASS
+- Frontend build: PASS
+- Target git diff check: PASS
+- Runtime: NOT RUN (DB status constraints, owner/other user, repeat close, pending review, approved release/completion, partial/full, listing exclusion, concurrency).
+- Existing pending and approved registrations are preserved; existing review/expiry/quantity guards remain; new V2 registration rejects CLOSED.
+- Production/MySQL-TiDB parity: NOT RUN; MASTER: PENDING

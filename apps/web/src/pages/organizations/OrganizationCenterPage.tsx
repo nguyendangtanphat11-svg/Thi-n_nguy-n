@@ -1,3 +1,4 @@
+import '../community/volunteer-r6.css';
 import {request as presentationRequest} from '../../features/community/workspace-api';
 import {getApiErrorMessage as presentationError} from '../../services/api-error';
 import {useRef as usePresentationRef} from 'react';
@@ -441,7 +442,7 @@ function Profile({scope,id,back,canSubmit}:{scope:string;id:string;back:()=>void
   )
 )&&
 <OrganizationBranding
-    key={profile.data.updatedAt}
+    key={'branding:'+profile.data.updatedAt}
     scope={scope}
     id={id}
     name={profile.data.name}
@@ -465,7 +466,7 @@ function Profile({scope,id,back,canSubmit}:{scope:string;id:string;back:()=>void
 
   <ApprovedOrganizationPresentation
 
-   key={profile.data.updatedAt}
+   key={'presentation:'+profile.data.updatedAt}
 
    scope={scope}
 
@@ -578,7 +579,8 @@ function History({result,retry}:{result:Read<VerificationHistory>|undefined;retr
  return <section className="cco-panel cco-history"><h2>Lịch sử xác minh</h2>{!result?<Loading/>:'failed'in result?<Failed retry={retry}/>:<>{result.data.items.length===0?<p>Chưa có hồ sơ xác minh.</p>:<ol>{result.data.items.map(v=><li key={v.id}><strong>{verificationLabels[v.status]}</strong><small>Gửi lúc {displayDate(v.createdAt)}</small>{v.reviewedAt&&<small>Xét duyệt: {displayDate(v.reviewedAt)}</small>}{v.expiresAt&&<small>Hết hạn: {displayDate(v.expiresAt)}</small>}{v.reason&&<p>{reasonLabels[v.reason]}</p>}</li>)}</ol>}{result.data.hasMore&&<p className="cco-note">Hiển thị tối đa 50 hồ sơ gần nhất theo giới hạn API.</p>}</>}</section>;
 }
 function Center({scope,canCreate}:{scope:string;canCreate:boolean}){
- const [creating,setCreating]=useState(false);const [notice,setNotice]=useState('');
+ const [creating,setCreating]=useState(()=>canCreate&&new URLSearchParams(window.location.search).get('create')==='1');const [notice,setNotice]=useState('');
+ useEffect(()=>{const url=new URL(window.location.href);if(url.searchParams.has('create')){url.searchParams.delete('create');window.history.replaceState(window.history.state,'',url);}},[]);
  const [selected,select]=useState<string|null>(null);const [cursor,setCursor]=useState<string|null>(null);const [stack,setStack]=useState<(string|null)[]>([]);const [revision,refresh]=useState(0);const [search,setSearch]=useState('');const [status,setStatus]=useState<OrganizationStatus|'ALL'>('ALL');
  const result=useRead<Page<OrganizationProfile>>(JSON.stringify([scope,cursor,revision]),s=>organizationApi.mine(scope,{cursor,limit:20},s));
  if(creating&&canCreate)return <OrganizationDraftForm scope={scope} onCancel={()=>{setCreating(false);setCursor(null);setStack([]);refresh(n=>n+1);}} onSaved={saved=>{setCreating(false);setCursor(null);setStack([]);setSearch('');setStatus('ALL');refresh(n=>n+1);setNotice('Đã tạo hồ sơ nháp. Hãy bổ sung và gửi hồ sơ xác minh.');select(saved.id);}}/>;
@@ -640,7 +642,7 @@ function Center({scope,canCreate}:{scope:string;canCreate:boolean}){
 }
 export default function OrganizationCenterPage({match,auth}:{match:RouteMatch;auth:AuthState}){
  if(auth.status!=='authenticated'||auth.roles.includes('ADMIN'))return null;
- return <WorkspaceFrame match={match} auth={auth}><div className="cco-shell" key={JSON.stringify([auth.userId,auth.sessionId,match.pathname])}><OrganizationHome scope={auth.sessionId} canCreate={auth.permissions.includes('verification.submit')}/></div></WorkspaceFrame>;
+ return <WorkspaceFrame match={match} auth={auth}><div className="cco-shell ccorg-v2-page" key={JSON.stringify([auth.userId,auth.sessionId,match.pathname])}><OrganizationHome scope={auth.sessionId} canCreate={auth.permissions.includes('verification.submit')}/></div></WorkspaceFrame>;
 }
 
 
@@ -664,12 +666,13 @@ function OrganizationHome(
 
  });
 
- return <>
-   <header className="org-simple-header">
+  return <>
+    <header className="org-simple-header">
 
   {tab!=='mine'&&<h1>Tổ chức</h1>}
 
   <div className="org-simple-tools">
+    {canCreate&&tab!=='mine'&&<a className="ccorg-r9-create" href="/organizations?view=mine&create=1">+ Tạo tổ chức</a>}
 
     <select
       aria-label="Lọc tổ chức"
@@ -702,18 +705,7 @@ function OrganizationHome(
 
     </select>
 
-    {canCreate&&tab!=='mine'&&
 
-      <button
-        type="button"
-        className="ccw-button ccw-primary"
-        onClick={()=>setTab('mine')}>
-
-        Tổ chức của tôi
-
-      </button>
-
-    }
 
   </div>
 
@@ -725,7 +717,16 @@ function OrganizationHome(
    {tab==='following'&&
      <FollowedOrganizations key={scope} scope={scope}/>}
 
-   {tab==='mine'&&
-     <Center scope={scope} canCreate={canCreate}/>}
+   {tab==='mine'&&<>
+     <details className="ccorg-r6-tools">
+       <summary>Thành viên, đăng ký và công cụ quản lý</summary>
+       <nav aria-label="Công cụ tổ chức">
+         <a href="/organization-memberships">Thành viên của tôi</a>
+         <a href="/campaign-registrations">Đăng ký chiến dịch</a>
+         {canCreate&&<><a href="/organization-resources">Nguồn lực tổ chức</a><a href="/campaign-progress">Tiến độ &amp; báo cáo</a><a href="/organization-dashboard">Tổng quan quản lý</a></>}
+       </nav>
+     </details>
+     <Center scope={scope} canCreate={canCreate}/>
+   </>}
  </>;
 }

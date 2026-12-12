@@ -25,6 +25,7 @@ import './aid-composer-v6.css';
 import './my-activities-list.css';
 import './my-activities-dashboard.css';
 import {AidSocialActions} from './AidSocialActions';
+import {VolunteerProgress} from './VolunteerCoordinator';
 import {AccountAvatar} from '../../features/community/AccountAvatar';
 import {useAccountName} from '../../features/community/AccountName';
 import {FeedIcon} from '../../features/community/FeedIcon';
@@ -39,20 +40,23 @@ import {WorkspaceFrame} from '../../features/community/WorkspaceFrame';
 import type {AuthState} from '../../routes/auth-state';
 import type {RouteMatch} from '../../routes/match-route';
 import {UnitField,QuantityField,ConditionField,DescriptionField,MutualAidMediaPicker} from './MutualAidFormFields';
-import {uploadAttachment,OwnAttachments,type AttachmentAvailability} from './MutualAidAttachments';
+import {uploadAttachment,OwnAttachments,PublishedAidAttachments,type AttachmentAvailability} from './MutualAidAttachments';
 import './mutual-aid.css';
 import './mutual-aid-v2.css';
 import './my-activities-v3.css';
 import './aid-editor-v2.css';
 import {AidContactButton,openDirectAidChat} from './AidContactButton';
 import {PublicAidMedia,AidCatalogCover} from './PublicAidMedia';
+import './charity-marketplace-v2.css';
+import './charity-map-first-v2.css';
 
 type Kind='support'|'resource'|'volunteer'|'handover';
 type Flags=Record<Kind,boolean>&{supportDirectPublish?:boolean;aidReports?:boolean;publicOrganizations?:boolean;publicLocationCategories?:boolean;locationCommunityWrite?:boolean;resourceMultiItem?:boolean;resourceWrite?:boolean;resourceDirectPublish?:boolean};
 type Option={id:string;name:string};
 type Item={id:string;name:string;unit:string;needed:string;reserved:string;received:string;remaining:string};
 type ResourceLine={id:string;name:string;unit:string;quantity:string};
-type Row={workflowVersion?:number;aidProgress?:unknown;aidCoverage?:string;wholePackage?:boolean;isOwner?:boolean;packageStatus?:string;createdAt?:string;id:string;title?:string;name?:string;unit?:string;status:string;description?:string|null;categoryId?:string;areaId?:string|null;applicantDisplayName?:string;applicantUserId?:string;message?:string|null;canContact?:boolean;canPublish?:boolean;
+type PublicResourceProgressItem={itemId:string;name:string;unit:string;total:string;reserved:string;completed:string;available:string};
+type Row={itemProgress?:PublicResourceProgressItem[]|null;workflowVersion?:number;aidProgress?:unknown;aidCoverage?:string;wholePackage?:boolean;isOwner?:boolean;packageStatus?:string;createdAt?:string;id:string;title?:string;name?:string;unit?:string;status:string;description?:string|null;categoryId?:string;areaId?:string|null;applicantDisplayName?:string;applicantUserId?:string;message?:string|null;canContact?:boolean;canPublish?:boolean;
  priority?:string;available?:string;updatedAt?:string;availableUntil?:string|null;items?:Item[];requestId?:string;
  resourceId?:string;taskId?:string;kind?:string;sourceId?:string;conditionNote?:string|null;images?:(string|{id:string})[];
  updates?:{id:string;content:string}[];quantity?:string;total?:string;reserved?:string;delivered?:string;assigneeId?:string};
@@ -61,6 +65,7 @@ type Context={scope:string|null;flags:Flags;areas:Option[];permissions:readonly 
 const base={support:'/support/requests',resource:'/resources',volunteer:'/volunteer/tasks',handover:'/me/handovers'};
 const names={support:'Yêu cầu hỗ trợ',resource:'Vật phẩm cho tặng',volunteer:'Tình nguyện',handover:'Bàn giao'};
 const statusLabels:Record<string,string>={
+ CLOSED:'Đã ngừng tiếp nhận',
  WAITING_AGREEMENT:'Đang chờ thống nhất',
  PARTIALLY_SUPPORTED:'Đã có người hỗ trợ một phần',
  FULLY_SUPPORTED:'Đã có người hỗ trợ',
@@ -388,6 +393,7 @@ function displayAidQuantity(value:string|number,unit=''){
  return unit?amount+' '+unit:amount;
 }
 function aidDisplayState(row:Row){
+  if(row.status==='CLOSED')return 'CLOSED';
  const active=[
   'APPROVED',
   'AVAILABLE',
@@ -484,60 +490,26 @@ function AidShareAction({href}:{href:string}){
   {manualUrl&&<input aria-label="Liên kết để chia sẻ" readOnly value={manualUrl} onFocus={event=>event.currentTarget.select()} onClick={event=>event.currentTarget.select()}/>}
  </div>;
 }
-function AidItemProgressV7({
- name,needed,reserved,received,unit
-}:{
- name:string;
- needed:string;
- reserved:string;
- received:string;
- unit:string;
+function AidItemProgressV7({name,needed,reserved,received,unit,kind='support'}:{
+ name:string;needed:string;reserved:string;received:string;unit:string;kind?:'support'|'resource';
 }){
- const valid=(value:string)=>
-  /^\d+(\.\d{1,3})?$/.test(value);
-
- if(![needed,reserved,received].every(valid))
-  return null;
-
- const total=units(needed);
- const held=units(reserved);
- const actual=units(received);
-
- if(total<=0n||held<0n||actual<0n||
-    held+actual>total)return null;
-
+ const valid=(value:string)=>/^\d+(\.\d{1,3})?$/.test(value);
+ if(![needed,reserved,received].every(valid))return null;
+ const total=units(needed),held=units(reserved),actual=units(received);
+ if(total<=0n||held<0n||actual<0n||held+actual>total)return null;
  const remaining=total-held-actual;
  const actualPercent=Number(actual)*100/Number(total);
  const heldPercent=Number(held)*100/Number(total);
-
- return <div className="aidv7-progress">
-  <div className="aidv7-progress-title">
-   <strong>{name}</strong>
-   <span>{displayAidQuantity(needed,unit)}</span>
+ const remainingValue=(remaining/1000n).toString()+'.'+(remaining%1000n).toString().padStart(3,'0');
+ const doneLabel=kind==='resource'?'Đã trao':'Đã nhận';
+ const percent=actual>0n&&actualPercent<0.1?'< 0,1%':actualPercent<100&&actualPercent>=99.9?'> 99,9%':new Intl.NumberFormat('vi-VN',{maximumFractionDigits:1}).format(actualPercent)+'%';
+ return <div className="aidv7-progress ccma-progress-r5">
+  <div className="aidv7-progress-title"><strong>{name}</strong><span>{percent}</span></div>
+  <div className="aidv7-progress-track" role="img" aria-label={name+': '+doneLabel+' '+displayAidQuantity(received,unit)+', giữ chỗ '+displayAidQuantity(reserved,unit)+', còn đăng ký '+displayAidQuantity(remainingValue,unit)}>
+   <span className="aidv7-progress-received" style={{width:actualPercent+'%'}}/>
+   <span className="aidv7-progress-reserved" style={{width:heldPercent+'%'}}/>
   </div>
-  <div className="aidv7-progress-track"
-   role="img"
-   aria-label={
-    name+
-    ': đã nhận '+displayAidQuantity(received,unit)+
-    ', giữ chỗ '+displayAidQuantity(reserved,unit)
-   }>
-   <span className="aidv7-progress-received"
-    style={{width:actualPercent+'%'}}/>
-   <span className="aidv7-progress-reserved"
-    style={{width:heldPercent+'%'}}/>
-  </div>
-  <div className="aidv7-progress-values">
-   <span>Đã nhận: {displayAidQuantity(received)}</span>
-   <span>Giữ chỗ: {displayAidQuantity(reserved)}</span>
-   <strong>
-    Chưa được phân bổ: {displayAidQuantity(
-     (remaining/1000n).toString()+'.'+
-     (remaining%1000n).toString().padStart(3,'0'),
-     unit
-    )}
-   </strong>
-  </div>
+  <div className="ccma-progress-legend"><span><i data-part="done"/>{doneLabel}: <b>{displayAidQuantity(received,unit)}</b></span><span><i data-part="held"/>Giữ chỗ: <b>{displayAidQuantity(reserved,unit)}</b></span><span><i data-part="left"/>Còn đăng ký: <b>{displayAidQuantity(remainingValue,unit)}</b></span><span>Tổng: <b>{displayAidQuantity(needed,unit)}</b></span></div>
  </div>;
 }
 
@@ -562,6 +534,7 @@ type AidRegistrationItemV2={
 };
 
 type AidRegistrationSourceV2={
+ canClose?:boolean;
 
  id:string;
 
@@ -574,6 +547,7 @@ type AidRegistrationSourceV2={
  isOwner:boolean;
 
  canRegister:boolean;
+ canShareVerifiedEmail?:boolean;
 
  items:AidRegistrationItemV2[];
 
@@ -652,6 +626,8 @@ function AidRegistrationFormV2({
  const [reason,setReason]=useState('');
 
  const [areaId,setAreaId]=useState('');
+  const [confirmed,setConfirmed]=useState(false);
+  const [shareVerifiedEmail,setShareVerifiedEmail]=useState(false);
 
  const lock=useRef(false);
 
@@ -839,6 +815,8 @@ function AidRegistrationFormV2({
 
   setError('');
 
+  if(!confirmed){setError('Vui lòng xác nhận thông tin trước khi gửi.');return;}
+
   if(!selected.length||selected.length>50){
 
    setError('Chọn ít nhất một vật phẩm.');
@@ -921,6 +899,9 @@ function AidRegistrationFormV2({
 
      areaId,
 
+     confirmedInformation:confirmed,
+     ...(row.canShareVerifiedEmail===true&&shareVerifiedEmail&&{shareVerifiedEmail:true}),
+
      items:selected.map(item=>({
 
       itemId:item.itemId,
@@ -966,6 +947,9 @@ function AidRegistrationFormV2({
    setIntro('');
 
    setReason('');
+
+   setConfirmed(false);
+   setShareVerifiedEmail(false);
 
    refresh(value=>value+1);
 
@@ -1155,6 +1139,7 @@ function AidRegistrationFormV2({
     :<form
 
       className="aidreg2-form"
+      onChange={event=>{if(!(event.target instanceof HTMLInputElement&&event.target.name==='ccmaConfirmR5'))setConfirmed(false);}}
 
       onSubmit={event=>{
 
@@ -1166,6 +1151,7 @@ function AidRegistrationFormV2({
 
      >
 
+      <div className="aidreg3-columns"><section className="aidreg3-items">
       <div className="aidreg2-section-title">
 
        <strong>Vật phẩm đăng ký</strong>
@@ -1184,7 +1170,7 @@ function AidRegistrationFormV2({
 
         onClick={selectAll}
 
-       >Chọn toàn bộ</button>
+       >Chọn toàn bộ số lượng</button>
 
        <button
 
@@ -1244,7 +1230,7 @@ function AidRegistrationFormV2({
 
           <small>
 
-           Còn {item.available} {item.unit}
+           Còn {displayAidQuantity(item.available,item.unit)}
 
           </small>
 
@@ -1300,9 +1286,10 @@ function AidRegistrationFormV2({
 
       </div>
 
+      </section><section className="aidreg3-profile">
       <div className="aidreg2-section-title">
 
-       <strong>Hồ sơ đăng ký</strong>
+       <strong>Thông tin đăng ký</strong>
 
       </div>
 
@@ -1420,6 +1407,9 @@ function AidRegistrationFormV2({
 
       </div>
 
+      {row?.canShareVerifiedEmail===true&&<label className="ccma-registration-confirm"><input type="checkbox" checked={shareVerifiedEmail} disabled={busy||uncertain} onChange={e=>setShareVerifiedEmail(e.target.checked)}/><span>Tùy chọn: đồng ý cho chủ bài xem email tài khoản đã xác minh sau khi đăng ký được chấp nhận, trong thời gian thực hiện. Có thể thu hồi trong Hoạt động của tôi. Không cần cung cấp email để đăng ký.</span></label>}
+      <label className="ccma-registration-confirm"><input type="checkbox" name="ccmaConfirmR5" checked={confirmed} disabled={busy||uncertain} onChange={e=>setConfirmed(e.target.checked)} required/><span>Tôi xác nhận thông tin và số lượng đăng ký là chính xác. Tôi hiểu việc gửi đăng ký không đồng nghĩa với đã được chấp nhận hoặc xác minh danh tính.</span></label>
+      </section></div>
       {error&&
 
        <p role="alert" className="aidreg2-error">
@@ -1459,6 +1449,7 @@ function AidRegistrationFormV2({
        <span>
 
         Đã chọn {selected.length} loại vật phẩm
+        {selected.length>0&&<ul className="ccma-registration-summary">{selected.map(item=><li key={item.itemId}>{item.name}: {positive(quantities[item.itemId]??'')?displayAidQuantity(quantities[item.itemId]??'',item.unit):'Chưa hợp lệ'}</li>)}</ul>}
 
        </span>
 
@@ -1475,6 +1466,8 @@ function AidRegistrationFormV2({
          uncertain||
 
          !selected.length||
+
+         !confirmed||
 
          !areas.length||
 
@@ -1716,7 +1709,7 @@ function LegacyAidMessengerProposalV2({
   className={'aidm2-window'+
    (minimized?' aidm2-minimized':'')}
   role="region"
-  aria-label="Messenger tương trợ"
+  aria-label="Đăng ký thiện nguyện"
   aria-busy={busy}>
 
   <header className="aidm2-header">
@@ -1725,8 +1718,8 @@ function LegacyAidMessengerProposalV2({
    </span>
 
    <div className="aidm2-header-copy">
-    <strong>Messenger tương trợ</strong>
-    <small>Trao đổi về bài viết</small>
+    <strong>{kind==='support'?'Đăng ký hỗ trợ':'Đăng ký nhận'}</strong>
+    <small>Thông tin hoạt động</small>
    </div>
 
    <button type="button"
@@ -2269,7 +2262,7 @@ export function AidFeedCard({row,kind,categories,ctx}:{row:Row;kind:DiscoveryKin
  row.reserved!==undefined&&
  row.delivered!==undefined&&
  <AidItemProgressV7
-  name="Tiến độ cho tặng"
+  name="Tiến độ cho tặng" kind="resource"
   needed={row.total}
   reserved={row.reserved}
   received={row.delivered}
@@ -2559,129 +2552,21 @@ function SavedAidPostsV11({
 // QA-MA-003
 
 function AidComposer({ctx}:{ctx:Context}){
-
  const [savedOpen,setSavedOpen]=useState(false);
-
- const name=useAccountName();
-
- const actions=[
-  {
-   kind:'support',
-   href:'/support/requests/new',
-   label:'Cần hỗ trợ',
-   description:'Đăng nhu cầu hỗ trợ'
-  },
-  {
-   kind:'resource',
-   href:'/resources/new',
-   label:'Cho tặng',
-   description:'Chia sẻ vật phẩm'
-  },
-  {
-   kind:'volunteer',
-   href:'/mutual-aid/volunteers',
-   label:'Tình nguyện',
-   description:'Khám phá nhiệm vụ'
-  }
- ] as const;
-
- return <section className="ccw-panel aidv5-feed-composer ccma-create-v3">
-
-  <header className="ccma-create-header">
-
-   <div className="ccma-create-heading">
-
-    <AccountAvatar
-     own={!!ctx.scope}
-     name={name||'Cộng đồng'}
-    />
-
-    <div>
-     <h1>Trung tâm tương trợ</h1>
-     <small>Kết nối và sẻ chia cùng cộng đồng</small>
-    </div>
-
+ const personal=!!ctx.scope&&!ctx.roles.includes('ADMIN');
+ return <section className="ccma-market-heading">
+  <div><h1>Hoạt động thiện nguyện</h1></div>
+  <div className="ccma-market-toolbar"><div className="ccma-market-tools"><a className="ccma-market-current" href="/mutual-aid" aria-current="page">Khám phá</a>
+   {personal&&<><button type="button" className="ccw-button ccw-outline" onClick={()=>setSavedOpen(true)}><FeedIcon name="bookmark"/> Đã lưu</button></>}
    </div>
-
-   {ctx.scope&&!ctx.roles.includes('ADMIN')&&
-
-    <button
-     type="button"
-     className="ccma-saved-shortcut"
-     onClick={()=>setSavedOpen(true)}
-    >
-     <FeedIcon name="bookmark"/>
-     <span>Đã lưu</span>
-    </button>
-
-   }
-
-  </header>
-
-  <nav
-   className="ccma-create-grid"
-   aria-label="Chức năng tương trợ"
-  >
-
-   {actions.map(action=>{
-
-    const available=action.kind==='resource'?ctx.flags.resourceWrite:ctx.flags[action.kind];
-
-    const content=<>
-
-     <div className="ccma-create-icon">
-      <DiscoveryIcon kind={action.kind}/>
-     </div>
-
-     <strong>{action.label}</strong>
-
-     <small>
-      {available
-       ?action.description
-       :'Chưa khả dụng'}
-     </small>
-
-    </>;
-
-    if(!available&&action.kind!=='volunteer'){
-
-     return <div
-      key={action.kind}
-      className="ccma-create-tile"
-      data-kind={action.kind}
-      aria-disabled="true"
-     >
-      {content}
-     </div>;
-
-    }
-
-    return <a
-     key={action.kind}
-     href={action.href}
-     className="ccma-create-tile"
-     data-kind={action.kind}
-    >
-     {content}
-    </a>;
-
-   })}
-
-  </nav>
-
-  {savedOpen&&ctx.scope&&
-   !ctx.roles.includes('ADMIN')&&
-
-   <SavedAidPostsV11
-    key={ctx.scope}
-    scope={ctx.scope}
-    onClose={()=>setSavedOpen(false)}
-   />
-
-  }
-
+   {!ctx.roles.includes('ADMIN')&&<details className="ccma-market-create"><summary>+ Đăng hoạt động</summary><nav aria-label="Đăng hoạt động">
+    {ctx.flags.support?<a href="/support/requests/new">Đăng yêu cầu hỗ trợ</a>:<span>Yêu cầu hỗ trợ chưa khả dụng</span>}
+    {ctx.flags.resourceWrite?<a href="/resources/new">Đăng vật phẩm cho tặng</a>:<span>Cho tặng chưa khả dụng</span>}
+    {ctx.flags.volunteer&&<a href="/mutual-aid/volunteers">Khám phá nhiệm vụ tình nguyện</a>}
+   </nav></details>}
+  </div>
+  {savedOpen&&personal&&ctx.scope&&<SavedAidPostsV11 key={ctx.scope} scope={ctx.scope} onClose={()=>setSavedOpen(false)}/>}
  </section>;
-
 }
 
 function Listing({ctx,kind,areaId}:{ctx:Context;kind:DiscoveryKind;areaId?:string}) {
@@ -2727,7 +2612,7 @@ const feedLabels={support:'Cần hỗ trợ',resource:'Cho tặng',volunteer:'T�
 type FeedFilter={q:string;areaId:string;category:string;progress:string};
 const emptyFilter:FeedFilter={q:'',areaId:'',category:'',progress:''};
 
-function useFeedSource(ctx:Context,kind:DiscoveryKind,selected:DiscoveryKind|'all',filter:FeedFilter,cursor:string){
+function useFeedSource(ctx:Context,kind:DiscoveryKind,selected:DiscoveryKind|'all',filter:FeedFilter,cursor:string,revision=0){
  const [categoryKind,categoryId]=filter.category.split(':');
  const enabled=ctx.flags[kind]&&(selected==='all'||selected===kind)&&(!categoryKind||categoryKind===kind)&&(!filter.progress||kind!=='volunteer');
  const params=new URLSearchParams({limit:selected==='all'?'6':'12',
@@ -2736,13 +2621,28 @@ function useFeedSource(ctx:Context,kind:DiscoveryKind,selected:DiscoveryKind|'al
   ...(kind!=='volunteer'&&filter.progress&&{progress:filter.progress}),
   ...(kind!=='volunteer'&&categoryKind===kind&&categoryId&&{categoryId}),
   ...(cursor&&{cursor})});
- const result=useRead<unknown>(ctx.scope,enabled?base[kind]+'?'+params:null);
+ const result=useRead<unknown>(ctx.scope,enabled?base[kind]+'?'+params:null,revision);
  try{return {kind,enabled,error:result.error,page:result.data?asPage(result.data):undefined};}
  catch(error){return {kind,enabled,error:getApiErrorMessage(error),page:undefined};}
 }
 
-
 // QA-MA-001
+
+// Read-only public progress; never infer item balances from the parent quantity.
+function ResourcePublicProgress({row,compact=false}:{row:Row;compact?:boolean}){
+  const items=row.itemProgress;
+  if(!Array.isArray(items)||!items.length)
+    return <small>Chưa có dữ liệu tiến độ xác thực.</small>;
+  const valid=items.every(i=>i&&typeof i.itemId==='string'&&typeof i.name==='string'&&typeof i.unit==='string'&&
+    [i.total,i.reserved,i.completed,i.available].every(v=>typeof v==='string'&&/^\d+(\.\d{1,3})?$/.test(v))&&
+    units(i.total)>0n&&units(i.reserved)+units(i.completed)+units(i.available)===units(i.total));
+  if(!valid)return <small>Chưa có dữ liệu tiến độ xác thực.</small>;
+  return <>
+    {(compact?items.slice(0,1):items).map(i=><AidItemProgressV7 key={i.itemId} name={i.name}
+      kind="resource" needed={i.total} reserved={i.reserved} received={i.completed} unit={i.unit}/>)}
+    {compact&&items.length>1&&<small>Còn {items.length-1} loại vật phẩm khác · xem chi tiết</small>}
+  </>;
+}
 
 function AidCatalogCard({
   row,kind,categories,ctx
@@ -2799,13 +2699,14 @@ function AidCatalogCard({
           <div className="ccma-catalog-cover">
             <div className="ccma-catalog-placeholder">
               <DiscoveryIcon kind={kind}/>
-              <small>Tình nguyện trực tuyến</small>
+              <small>Hoạt động tình nguyện</small>
             </div>
           </div>
 
         :
 
-          <AidCatalogCover
+          <MarketCatalogCoverR5
+            key={JSON.stringify([ctx.scope,kind,row.id])}
             scope={ctx.scope}
             kind={kind}
             id={row.id}
@@ -2843,11 +2744,6 @@ function AidCatalogCard({
         </div>
 
         <h2>{title}</h2>
-
-        <p className="ccma-catalog-description">
-          {row.description?.trim()||
-            'Xem thông tin và vật phẩm trong bài đăng.'}
-        </p>
 
         <div className="ccma-catalog-location">
 
@@ -2900,31 +2796,17 @@ function AidCatalogCard({
           }
 
           {kind==='resource'&&row.wholePackage&&
-            <div className="ccma-catalog-package">
-              <strong>
-                {resourceLines(row).length} loại vật phẩm
-              </strong>
-              <small>Gói vật phẩm cho tặng</small>
+            <div className="ccma-catalog-package ccma-package-r5">
+              {resourceLines(row).slice(0,2).map(item=><span key={item.id}><strong>{item.name}</strong><small>Tổng: {displayAidQuantity(item.quantity,item.unit)}</small></span>)}
+              {resourceLines(row).length>2&&<small>+ {resourceLines(row).length-2} loại khác</small>}
+              <small>Xem chi tiết để kiểm tra số lượng khả dụng.</small>
             </div>
           }
 
-          {kind==='resource'&&
-            !row.wholePackage&&
-            row.total!==undefined&&
-            row.reserved!==undefined&&
-            row.delivered!==undefined&&
-
-            <AidItemProgressV7
-              name="Tiến độ cho tặng"
-              needed={row.total}
-              reserved={row.reserved}
-              received={row.delivered}
-              unit={row.unit??''}
-            />
-          }
+          {kind==='resource'&&<ResourcePublicProgress row={row} compact/>}
 
           {row.available!==undefined&&
-            !(kind==='resource'&&row.wholePackage)&&
+            kind!=='resource'&&
             <small className="ccma-catalog-stock">
               Còn {displayAidQuantity(
                 row.available,
@@ -2967,164 +2849,60 @@ function AidCatalogCard({
 function Center({ctx}:{ctx:Context}){
  const [kind,setKind]=useState<DiscoveryKind|'all'>('all');
  const [filter,setFilter]=useState(emptyFilter);
+ const [draft,setDraft]=useState(emptyFilter);
+ const [sort,setSort]=useState<'newest'|'oldest'>('newest');
+ const [revision,refresh]=useState(0);
  const [cursor,setCursor]=useState({support:'',resource:'',volunteer:''});
- const supportCategories=useRead<Option[]>(ctx.scope,ctx.flags.support?categoryPath('support'):null);
- const resourceCategories=useRead<Option[]>(ctx.scope,ctx.flags.resource?categoryPath('resource'):null);
+ const [trail,setTrail]=useState<Record<DiscoveryKind,string[]>>({support:[],resource:[],volunteer:[]});
+ const supportCategories=useRead<Option[]>(ctx.scope,ctx.flags.support?categoryPath('support'):null,revision);
+ const resourceCategories=useRead<Option[]>(ctx.scope,ctx.flags.resource?categoryPath('resource'):null,revision);
  const sources=[
-  useFeedSource(ctx,'support',kind,filter,cursor.support),
-  useFeedSource(ctx,'resource',kind,filter,cursor.resource),
-
+  useFeedSource(ctx,'support',kind,filter,cursor.support,revision),
+  useFeedSource(ctx,'resource',kind,filter,cursor.resource,revision),
+  useFeedSource(ctx,'volunteer',kind,filter,cursor.volunteer,revision)
  ].filter(source=>source.enabled);
  const categories={support:supportCategories.data??[],resource:resourceCategories.data??[],volunteer:[]};
-
-// QA-MA-004.1
-
-const hiddenStates=new Set([
- 'COMPLETED',
- 'FULLY_SUPPORTED',
- 'CANCELLED',
- 'REJECTED',
- 'EXPIRED',
- 'HIDDEN',
- 'CLOSED',
- 'ARCHIVED',
- 'DELETED',
- 'FULFILLED'
-]);
-
-const rows=sources.flatMap(source=>
-
- (source.page?.items??[])
-
- .filter(row=>{
-
-  const state=aidFeedStatusV8(
-   row,source.kind
-  ).state;
-
-  if(hiddenStates.has(row.status)||
-     hiddenStates.has(state)){
-   return false;
-  }
-
-  if(source.kind==='volunteer'){
-   return row.status==='OPEN';
-  }
-
-  if(source.kind==='resource'&&
-     row.availableUntil){
-
-   const expires=Date.parse(
-    row.availableUntil
-   );
-
-   if(Number.isFinite(expires)&&
-      expires<=Date.now()){
-    return false;
-   }
-
-  }
-
+ const hiddenStates=new Set(['COMPLETED','FULLY_SUPPORTED','CANCELLED','REJECTED','EXPIRED','HIDDEN','CLOSED','ARCHIVED','DELETED','FULFILLED']);
+ const rows=sources.flatMap(source=>(source.page?.items??[]).filter(row=>{
+  const state=aidFeedStatusV8(row,source.kind).state;
+  if(hiddenStates.has(row.status)||hiddenStates.has(state))return false;
+  if(source.kind==='volunteer')return row.status==='OPEN';
+  if(source.kind==='resource'&&row.availableUntil){const expires=Date.parse(row.availableUntil);if(Number.isFinite(expires)&&expires<=Date.now())return false;}
   return true;
-
- })
-
- .map(row=>({
-  row,
-  kind:source.kind
- }))
-
-);
-
- rows.sort((a,b)=>(b.row.createdAt??'').localeCompare(a.row.createdAt??''));
+ }).map(row=>({row,kind:source.kind})));
+ rows.sort((a,b)=>{const x=Date.parse(a.row.createdAt??''),y=Date.parse(b.row.createdAt??'');if(!Number.isFinite(x))return Number.isFinite(y)?1:0;if(!Number.isFinite(y))return -1;return sort==='newest'?y-x:x-y;});
  const loading=sources.some(source=>!source.page&&!source.error);
- function apply(value:FeedFilter){setFilter(value);setCursor({support:'',resource:'',volunteer:''});}
- return <div className="ccma-center ccma-newsfeed ccma-catalog">
-
+ function apply(value:FeedFilter){setFilter(value);setDraft(value);setCursor({support:'',resource:'',volunteer:''});setTrail({support:[],resource:[],volunteer:[]});}
+ function next(source:DiscoveryKind,value:string){setTrail(old=>({...old,[source]:[...old[source],cursor[source]]}));setCursor(old=>({...old,[source]:value}));}
+ function previous(source:DiscoveryKind){const history=trail[source];if(!history.length)return;setCursor(old=>({...old,[source]:history[history.length-1]??''}));setTrail(old=>({...old,[source]:history.slice(0,-1)}));}
+ return <div className="ccma-center ccma-newsfeed ccma-catalog ccma-market-v2">
   <AidComposer ctx={ctx}/>
-  <div className="ccw-panel ccma-feed-controls">
-   <div className="ccma-filter-heading"><div><h2>Khám phá tương trợ</h2><p>Tìm nhu cầu hỗ trợ và vật phẩm cho tặng.</p></div><span>Mới nhất</span></div>
-
-<nav aria-label="Loại bài đăng" className="ccma-feed-tabs">
-
- {(['all',...discoveryKinds] as const).map(value=>
-
-  <button
-   key={value}
-   type="button"
-   className="ccw-button ccw-outline"
-   aria-pressed={kind===value}
-   onClick={()=>{
-
-    setKind(value);
-
-    apply({
-     ...filter,
-     category:'',
-     progress:''
-    });
-
-   }}
-  >
-   {value==='all'
-    ?'Tất cả'
-    :value==='volunteer'
-     ?'Tình nguyện'
-     :feedLabels[value]}
-  </button>
-
- )}
-
-</nav>
-
-   <form key={JSON.stringify([kind,filter])} className="ccma-feed-filters ccw-form" onSubmit={event=>{
-    event.preventDefault();const data=new FormData(event.currentTarget);
-    apply({q:String(data.get('q')??'').trim(),areaId:String(data.get('areaId')??''),category:String(data.get('category')??''),progress:String(data.get('progress')??'')});
-   }}>
-    <label>Tìm bài đăng<input name="q" type="search" placeholder="Nhập tên vật phẩm hoặc nhu cầu…" defaultValue={filter.q} maxLength={100}/></label>
-    <button className="ccw-button ccw-outline">Tìm</button>
-    {(filter.q||filter.areaId||filter.category||filter.progress)&&<button type="button" className="ccw-button ccw-quiet ccma-clear-filter" onClick={()=>apply(emptyFilter)}>Xóa lọc</button>}
-    {kind!=='volunteer'&&
-     <label className="ccma-feed-progress-filter">
-      Trạng thái tương trợ
-      <select
-       name="progress"
-       value={filter.progress}
-       onChange={event=>apply({
-        ...filter,
-        progress:event.target.value
-       })}>
-       <option value="">Tất cả trạng thái đang mở</option>
-       <option value="OPEN">Chưa có cam kết giữ chỗ</option>
-       <option value="RESERVED">Đang có cam kết giữ chỗ</option>
-       <option value="RECEIVED">Đã nhận hoặc trao một phần</option>
-      </select>
-     </label>}<details className="ccma-advanced-filter" open={filter.areaId||filter.category?true:undefined}>
-     <summary>Bộ lọc nâng cao</summary>
-     <div className="ccma-advanced-fields">
-    {kind!=='volunteer'&&<label>Danh mục<select name="category" defaultValue={filter.category}>
-     <option value="">Tất cả danh mục</option>
-     {(['support','resource'] as const).filter(value=>kind==='all'||value===kind).map(value=>
-      categories[value].length>0&&<optgroup key={value} label={feedLabels[value]}>{categories[value].map(category=>
-       <option key={category.id} value={value+':'+category.id}>{category.name}</option>)}</optgroup>)}
-    </select></label>}
-    <label>Địa bàn<select name="areaId" defaultValue={filter.areaId}><option value="">Tất cả địa bàn</option><Options values={ctx.areas}/></select></label>
+  <section className="ccma-market-controls" aria-label="Khám phá và lọc hoạt động">
+   <nav aria-label="Loại hoạt động" className="ccma-market-tabs">
+    {(['all',...discoveryKinds] as const).map(value=><button key={value} type="button" aria-pressed={kind===value} onClick={()=>{setKind(value);apply({...filter,category:'',progress:''});}}>{value==='all'?'Tất cả':feedLabels[value]}</button>)}
+   </nav>
+   <form className="ccma-market-filters" onSubmit={event=>{event.preventDefault();apply({...draft,q:draft.q.trim()});}}>
+    <label className="ccma-market-search"><span className="ccma-market-field-label">Tìm kiếm</span><input name="q" type="search" value={draft.q} onChange={e=>setDraft(old=>({...old,q:e.target.value}))} maxLength={100} placeholder="Tên hoạt động, vật phẩm…"/></label>
+    <button className="ccw-button ccw-primary ccma-market-search-submit" type="submit">Tìm kiếm</button>
+    <details className="ccma-market-advanced"><summary><span aria-hidden="true">☷</span> Bộ lọc{(draft.areaId||draft.category||draft.progress||sort!=='newest')&&<span className="ccma-filter-dot" aria-label="Đang lọc"/>}</summary><div className="ccma-market-advanced-panel">
+    {kind!=='volunteer'&&<label><span className="ccma-market-field-label">Danh mục</span><select name="category" value={draft.category} onChange={e=>apply({...draft,category:e.target.value})}><option value="">Tất cả danh mục</option>{(['support','resource'] as const).filter(value=>kind==='all'||value===kind).map(value=>categories[value].length>0&&<optgroup key={value} label={feedLabels[value]}>{categories[value].map(category=><option key={category.id} value={value+':'+category.id}>{category.name}</option>)}</optgroup>)}</select></label>}
+    <label><span className="ccma-market-field-label">Địa bàn</span><select name="areaId" value={draft.areaId} onChange={e=>apply({...draft,areaId:e.target.value})}><option value="">Tất cả địa bàn</option><Options values={ctx.areas}/></select></label>
+    {kind!=='volunteer'&&<label><span className="ccma-market-field-label">Trạng thái</span><select name="progress" value={draft.progress} onChange={e=>apply({...draft,progress:e.target.value})}><option value="">Tất cả đang mở</option><option value="OPEN">Chưa có cam kết giữ chỗ</option><option value="RESERVED">Đang có cam kết giữ chỗ</option><option value="RECEIVED">Đã nhận hoặc trao một phần</option></select></label>}
+    <label><span className="ccma-market-field-label">Sắp xếp trang hiện tại</span><select aria-label="Sắp xếp trang hiện tại" value={sort} onChange={e=>setSort(e.target.value==='oldest'?'oldest':'newest')}><option value="newest">Mới nhất (trang này)</option><option value="oldest">Cũ nhất (trang này)</option></select></label>
     </div></details>
+    {(draft.q||draft.areaId||draft.category||draft.progress||filter.q||filter.areaId||filter.category||filter.progress)&&<button className="ccw-button ccw-outline" type="button" onClick={()=>apply(emptyFilter)}>Xóa lọc</button>}
    </form>
-  </div>
+   {kind==='all'&&(filter.progress||filter.category)&&<p className="ccma-market-note">Bộ lọc danh mục / tiến độ chỉ áp dụng cho loại hoạt động được API hỗ trợ.</p>}
+   {(supportCategories.error||resourceCategories.error)&&<p role="alert" className="ccma-market-note">Không tải được một số danh mục. <button type="button" onClick={()=>refresh(n=>n+1)}>Thử lại</button></p>}
+  </section>
+  <div className="ccma-market-results"><h2>Hoạt động</h2><span>{loading?'Đang tải…':`${rows.length} hoạt động trên trang này`}</span></div>
   {kind!=='all'&&!ctx.flags[kind]&&<Closed kind={kind}/>}
-  {!sources.length&&kind==='all'&&<p className="ccw-panel">Bảng tin chưa khả dụng trong môi trường này.</p>}
-  {sources.map(source=>source.error&&<p role="alert" className="ccw-panel" key={source.kind}>{feedLabels[source.kind]} · {source.error}</p>)}
-  {loading&&<p role="status" className="ccma-skeleton">Đang tải bài đăng…</p>}
-  {!loading&&sources.length>0&&!rows.length&&!sources.some(source=>source.error)&&<p className="ccw-panel">Không có bài đăng đang mở phù hợp trên trang này.</p>}
-  <div className="ccma-discovery-grid">{rows.map(item=><AidCatalogCard key={item.kind+':'+item.row.id} row={item.row} kind={item.kind}
-   categories={categories[item.kind]} ctx={ctx}/>)}</div>
-  {sources.some(source=>source.page?.nextCursor||cursor[source.kind])&&<nav className="ccma-actions" aria-label="Phân trang bảng tin">
-   {sources.map(source=><div className="ccma-actions" key={source.kind}>
-    {cursor[source.kind]&&<button type="button" className="ccw-button ccw-outline" onClick={()=>setCursor(previous=>({...previous,[source.kind]:''}))}>Trang đầu · {feedLabels[source.kind]}</button>}
-    {source.page?.nextCursor&&<button type="button" className="ccw-button ccw-outline" onClick={()=>setCursor(previous=>({...previous,[source.kind]:source.page?.nextCursor??''}))}>Trang sau · {feedLabels[source.kind]}</button>}
-   </div>)}
-  </nav>}
+  {!sources.length&&kind==='all'&&<p className="ccw-panel">Không có nguồn hoạt động khả dụng với bộ lọc hiện tại.</p>}
+  {sources.map(source=>source.error&&<div role="alert" className="ccma-market-error" key={source.kind}><span>{feedLabels[source.kind]} · {source.error}</span><button type="button" className="ccw-button ccw-outline" onClick={()=>refresh(n=>n+1)}>Thử lại</button></div>)}
+  {loading&&<p role="status" className="ccma-market-note">Đang tải hoạt động…</p>}
+  {!loading&&sources.length>0&&!rows.length&&!sources.some(source=>source.error)&&<div className="ccma-market-empty"><DiscoveryIcon kind={kind==='all'?'support':kind}/><h3>Chưa có hoạt động phù hợp</h3><p>Thử thay đổi bộ lọc hoặc xem trang tiếp theo nếu có.</p><button type="button" className="ccw-button ccw-outline" onClick={()=>apply(emptyFilter)}>Xóa bộ lọc</button></div>}
+  <div className="ccma-discovery-grid">{rows.map(item=><AidCatalogCard key={item.kind+':'+item.row.id} row={item.row} kind={item.kind} categories={categories[item.kind]} ctx={ctx}/>)}</div>
+  {sources.some(source=>source.page?.nextCursor||trail[source.kind].length>0)&&<nav className="ccma-market-pager" aria-label="Phân trang theo loại hoạt động">{sources.map(source=>(source.page?.nextCursor||trail[source.kind].length>0)&&<div key={source.kind}><span>{feedLabels[source.kind]} · Trang {trail[source.kind].length+1}</span><button type="button" className="ccw-button ccw-outline" disabled={!trail[source.kind].length||!source.page&& !source.error} onClick={()=>previous(source.kind)}>Trước</button><button type="button" className="ccw-button ccw-outline" disabled={!source.page?.nextCursor} onClick={()=>{if(source.page?.nextCursor)next(source.kind,source.page.nextCursor);}}>Sau</button></div>)}</nav>}
  </div>;
 }
 
@@ -3189,7 +2967,7 @@ function Editor({ctx,kind,existing}:{ctx:Context;kind:'support'|'resource';exist
   const previous=kind==='resource'&&existing?resourceLines(existing):[];
   return previous.length?previous.map((item,key)=>({key,name:item.name,unit:item.unit,quantity:item.quantity})):[{key:0,name:'',unit:'',quantity:'1'}];
  });const nextKey=useRef(items.length);
- const [publicMedia,setPublicMedia]=useState(false); const [files,setFiles]=useState<File[]>([]),[mediaStep,setMediaStep]=useState(0),[progress,setProgress]=useState('');
+ const [publicMedia,setPublicMedia]=useState(true); const [files,setFiles]=useState<File[]>([]),[mediaStep,setMediaStep]=useState(0),[progress,setProgress]=useState('');
  const [recordId,setRecordId]=useState<string|null>(existing?.id??null),[saved,setSaved]=useState(false),[published,setPublished]=useState(false),[uncertain,setUncertain]=useState(false);
  const [error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
  const lock=useRef(false);
@@ -3207,6 +2985,7 @@ function Editor({ctx,kind,existing}:{ctx:Context;kind:'support'|'resource';exist
    if(kind==='resource'&&!multiResource&&(!positive(val('quantity'))||!val('unit'))){setError('Kiểm tra số lượng và đơn vị vật phẩm.');return;}
    if(kind==='support'&&!existing&&items.some(i=>!i.name.trim()||!i.unit.trim()||!positive(i.quantity))){setError('Điền đầy đủ dòng nhu cầu và số lượng dương.');return;}
   }
+  if(files.length>mediaStep&&publicMedia&&media.data?.enabled&&media.data.directPublish!==true){setError('Công khai ảnh/video chưa được bật trên máy chủ. Vui lòng thử lại khi chức năng khả dụng; chưa lưu bài ở bước này.');return;}
   if(files.length>mediaStep&&!media.data?.enabled){setError('Upload chưa khả dụng. Có thể gỡ tệp trước khi lưu hồ sơ hoặc kiểm tra hồ sơ đã lưu.');return;}
   lock.current=true;setBusy(true);setError('');setNotice('');let id=recordId,done=published;let stage='Lưu thông tin hồ sơ';
   try{
@@ -3463,9 +3242,11 @@ function Editor({ctx,kind,existing}:{ctx:Context;kind:'support'|'resource';exist
             disabled={busy||saved||uncertain||!media.data?.enabled}
             onChange={e=>setPublicMedia(e.currentTarget.checked)}
         />
-        <span>Công khai ảnh và video trong bài viết</span>
+        <span>Công khai ảnh và video trong bài viết (mặc định)</span>
     </label>
 
+    <p className="ccw-muted">Ảnh và video mới được chọn sẽ công khai khi đăng bài. Chỉ tải nội dung bạn đồng ý chia sẻ; bỏ chọn nếu muốn lưu riêng tư.</p>
+    {!existing&&(kind==='support'?ctx.flags.supportDirectPublish!==true:ctx.flags.resourceDirectPublish!==true)&&<p role="status" className="ccw-muted">Máy chủ chưa bật đăng trực tiếp cho loại bài này. Bài có thể được lưu ở trạng thái chờ.</p>}
     <MutualAidMediaPicker
      files={files}
      onChange={setFiles}
@@ -3548,7 +3329,6 @@ function AidReport({scope,kind,id}:{scope:string;kind:'support'|'resource';id:st
 
 // QA-MA-002
 
-type AidDetailTabV2='story'|'items'|'progress';
 
 function AidPublicDetailV2({
   ctx,kind,id,row,categories,onChanged
@@ -3561,10 +3341,15 @@ function AidPublicDetailV2({
   onChanged:()=>void;
 }){
 
-  const [tab,setTab]=
-    useState<AidDetailTabV2>('story');
 
   const [proposal,setProposal]=useState(false);
+  // CHAT04_C0405C: owner edit panel stays on the public detail route.
+  const [inlineEditLoaded,setInlineEditLoaded]=useState(false);
+  const [inlineGalleryRevision,refreshInlineGallery]=useState(0);
+  const [cancelBusy,setCancelBusy]=useState(false);
+  const [cancelError,setCancelError]=useState('');
+  const [cancelled,setCancelled]=useState(false);
+  const cancelLock=useRef(false);
 
   const scope=ctx.scope;
 
@@ -3583,6 +3368,9 @@ function AidPublicDetailV2({
   )?.name??'Chưa xác định khu vực';
 
   const owner=row.isOwner===true;
+  const canInlineEdit=!!scope&&owner&&row.workflowVersion===2&&
+    !ctx.roles.includes('ADMIN')&&row.status===(kind==='support'?'APPROVED':'AVAILABLE')&&
+    (kind==='support'?ctx.flags.supportDirectPublish===true:ctx.flags.resourceWrite===true);
 
   const permitted=!!scope&&
     !ctx.roles.includes('ADMIN')&&
@@ -3627,15 +3415,24 @@ function AidPublicDetailV2({
 
      );
 
-  const tabs:{
-    key:AidDetailTabV2;
-    label:string;
-  }[]=[
-    {key:'story',label:'Giới thiệu'},
-    {key:'items',label:'Vật phẩm'},
-    {key:'progress',label:'Tiến độ'}
-  ];
 
+  // Reuse the existing cancellation endpoints. Server remains authoritative.
+  const canCancel=!!scope&&owner&&!ctx.roles.includes('ADMIN')&&
+    (kind==='support'?ctx.flags.supportDirectPublish===true:ctx.flags.resourceWrite===true)&&
+    (kind==='support'?['PENDING','APPROVED'].includes(row.status):['PENDING','AVAILABLE'].includes(row.status))&&
+    !['COMPLETED','CANCELLED'].includes(state.state)&&
+    !(kind==='support'&&(row.items??[]).some(item=>positive(item.received)))&&
+    !(kind==='resource'&&row.delivered&&positive(row.delivered));
+  async function cancelPost(){
+    if(!scope||!canCancel||cancelLock.current||cancelled)return;
+    if(!window.confirm('Hủy bài đăng này? Nếu đủ điều kiện, bài sẽ không nhận đăng ký mới và các đăng ký đang chờ có thể bị từ chối. Lịch sử vẫn được giữ.'))return;
+    cancelLock.current=true;setCancelBusy(true);setCancelError('');
+    try{
+      await request(path+(kind==='support'&&row.status!=='PENDING'?'/withdraw':'/cancel'),scope,'POST');
+      setCancelled(true);
+    }catch(e){setCancelError(isApiError(e)&&e.status===409?'Hệ thống chưa cho phép hủy bài ở trạng thái hiện tại (409). Chưa có thay đổi được xác nhận. Nếu đã có người nhận/hỗ trợ, cần xử lý theo quy định kết thúc hoạt động; lịch sử đã hoàn thành phải được giữ.':getApiErrorMessage(e));}
+    finally{cancelLock.current=false;setCancelBusy(false);}
+  }
   function closeProposal(){
 
     setProposal(false);
@@ -3643,7 +3440,8 @@ function AidPublicDetailV2({
 
   }
 
-  return <main className="ccma-detail-v2">
+  if(cancelled)return <section className="ccma-market-cancel-success"><h1>Đã hủy bài đăng</h1><p role="status">Bài đăng đã được hủy. Bạn vẫn có thể kiểm tra lịch sử trong Hoạt động của tôi.</p><a className="ccw-button ccw-primary" href="/mutual-aid">Về thiện nguyện</a><a className="ccw-button ccw-outline" href="/registrations">Hoạt động của tôi</a></section>;
+  return <section className="ccma-detail-v2 ccma-market-detail-r2 ccma-market-detail-r3">
 
     <div className="ccma-detail-topbar">
 
@@ -3651,7 +3449,7 @@ function AidPublicDetailV2({
         className="ccma-detail-back">
 
         <span aria-hidden="true">←</span>
-        Trung tâm tương trợ
+        Thiện nguyện
 
       </a>
 
@@ -3662,6 +3460,7 @@ function AidPublicDetailV2({
     <header className="ccma-detail-title">
 
       <h1>{title}</h1>
+      <p className="ccma-market-detail-meta">{area}{row.createdAt&&<> · {new Date(row.createdAt).toLocaleDateString('vi-VN')}</>}</p>
 
       <div className="ccma-detail-tags">
 
@@ -3677,56 +3476,28 @@ function AidPublicDetailV2({
 
     </header>
 
+    {canInlineEdit&&scope&&<details className="ccma-detail-panel" onToggle={event=>{
+      if(event.currentTarget.open)setInlineEditLoaded(true);
+      else refreshInlineGallery(v=>v+1);
+    }}>
+      <summary className="ccw-button ccw-outline">Chỉnh sửa bài đăng</summary>
+      {inlineEditLoaded&&<div className="ccma-section">
+        <PublishedAidContentEditor key={'inline-content:'+scope+':'+kind+':'+id} ctx={ctx} kind={kind} id={id} onSaved={onChanged}/>
+        <PublishedAidAttachments key={'inline-media:'+scope+':'+kind+':'+id} scope={scope} kind={kind} id={id} revision={0} onMediaChanged={()=>refreshInlineGallery(v=>v+1)}/>
+      </div>}
+    </details>}
     <div className="ccma-detail-layout">
 
-      {/* LEFT COLUMN */}
-
       <div className="ccma-detail-left">
-
-        <section
-          className="ccma-detail-gallery"
-          aria-label="Hình ảnh và video"
-        >
-
-          <div className="ccma-detail-no-media">
-            <DiscoveryIcon kind={kind}/>
-            <small>Ảnh và video bài tương trợ</small>
-          </div>
-
-          <PublicAidMedia
-            scope={scope}
-            kind={kind}
-            id={id}
-            title={title}
-          />
-
+        <section className="ccma-detail-gallery" aria-label="Hình ảnh và video">
+          <MarketImageGallery key={(scope??'guest')+':'+kind+':'+id+':'+inlineGalleryRevision} scope={scope} kind={kind} id={id} title={title}/>
         </section>
-
         <section className="ccma-detail-panel">
 
-          <nav
-            className="ccma-detail-tabs"
-            aria-label="Thông tin bài tương trợ"
-          >
-
-            {tabs.map(item=>
-
-              <button
-                type="button"
-                key={item.key}
-                aria-pressed={tab===item.key}
-                onClick={()=>setTab(item.key)}
-              >
-                {item.label}
-              </button>
-
-            )}
-
-          </nav>
 
           <div className="ccma-detail-content">
 
-            {tab==='story'&&<>
+            <section className="ccma-detail-inline-section">
 
               <h2>
                 {kind==='support'
@@ -3761,9 +3532,9 @@ function AidPublicDetailV2({
                 </div>
               }
 
-            </>}
+            </section>
 
-            {tab==='items'&&<>
+            <section className="ccma-detail-inline-section">
 
               <h2>
                 {kind==='support'
@@ -3865,76 +3636,13 @@ function AidPublicDetailV2({
 
               }
 
-            </>}
-
-            {tab==='progress'&&<>
-
-              <h2>Tiến độ tương trợ</h2>
-
-              <div className="ccma-detail-note">
-
-                <strong>{state.label}</strong>
-
-                <p>
-                  Số lượng thực nhận và số lượng giữ chỗ
-                  được theo dõi riêng. Đề nghị được chấp nhận
-                  chưa đồng nghĩa với việc đã hoàn thành.
-                </p>
-
-              </div>
-
-              {kind==='support'&&
-
-                (row.items??[]).map(item=>
-
-                  <AidItemProgressV7
-                    key={item.id}
-                    name={item.name}
-                    needed={item.needed}
-                    reserved={item.reserved}
-                    received={item.received}
-                    unit={item.unit}
-                  />
-
-                )
-
-              }
-
-              {kind==='resource'&&
-                !row.wholePackage&&
-                row.total!==undefined&&
-                row.reserved!==undefined&&
-                row.delivered!==undefined&&
-
-                <AidItemProgressV7
-                  name="Tiến độ cho tặng"
-                  needed={row.total}
-                  reserved={row.reserved}
-                  received={row.delivered}
-                  unit={row.unit??''}
-                />
-
-              }
-
-              {kind==='resource'&&row.wholePackage&&
-                <p>
-                  Gói gồm {resourceLines(row).length}
-                  {' '}loại vật phẩm.
-                </p>
-              }
-
-            </>}
+            </section>
 
           </div>
 
         </section>
-
       </div>
-
-      {/* RIGHT COLUMN */}
-
       <aside className="ccma-detail-right">
-
         <section className="ccma-detail-panel
                             ccma-detail-action-panel">
 
@@ -3950,6 +3658,7 @@ function AidPublicDetailV2({
             </strong>
 
           </div>
+
 
           <div className="ccma-detail-progress-list">
 
@@ -3981,23 +3690,10 @@ function AidPublicDetailV2({
               </div>
             }
 
-            {kind==='resource'&&
-              !row.wholePackage&&
-              row.total!==undefined&&
-              row.reserved!==undefined&&
-              row.delivered!==undefined&&
-
-              <AidItemProgressV7
-                name="Tiến độ cho tặng"
-                needed={row.total}
-                reserved={row.reserved}
-                received={row.delivered}
-                unit={row.unit??''}
-              />
-
-            }
+            {kind==='resource'&&<ResourcePublicProgress row={row}/>}
 
             {kind==='resource'&&
+              row.workflowVersion!==2&&
               !row.wholePackage&&
               row.available!==undefined&&
 
@@ -4021,14 +3717,11 @@ function AidPublicDetailV2({
 
             {owner?
 
-              <a
-                className="ccma-detail-primary"
-                href={
-                  '/registrations?kind='+kind+'&id='+id
-                }
-              >
-                Quản lý bài viết &amp; đăng ký
-              </a>
+              <>
+              <a className="ccma-detail-primary" href={'/registrations?kind='+kind+'&id='+id}>Xem người đăng ký</a>
+              {canCancel&&<button type="button" className="ccma-market-danger" disabled={cancelBusy} onClick={()=>void cancelPost()}>{cancelBusy?'Đang hủy…':'Hủy bài đăng'}</button>}
+              {cancelError&&<p role="alert" className="ccma-market-note">{cancelError}</p>}
+              </>
 
             :!canRegister?
 
@@ -4073,7 +3766,7 @@ function AidPublicDetailV2({
               >
 
                 {kind==='support'
-                  ?'Đề nghị hỗ trợ'
+                  ?'Đăng ký hỗ trợ'
                   :'Đăng ký nhận vật phẩm'}
 
               </button>
@@ -4088,25 +3781,9 @@ function AidPublicDetailV2({
 
           </div>
 
-          <div className="ccma-detail-social">
-
-            <AidSocialActions
-              key={(scope??'guest')+':'+kind+':'+id}
-              scope={
-                ctx.roles.includes('ADMIN')
-                  ?null
-                  :scope
-              }
-              kind={kind}
-              id={id}
-            >
-              <span/>
-            </AidSocialActions>
-
-          </div>
+          <div className="ccma-detail-social"><MarketSaveAction key={(scope??'guest')+':'+kind+':'+id} ctx={ctx} kind={kind} id={id}/></div>
 
         </section>
-
         <section className="ccma-detail-panel
                             ccma-detail-information">
 
@@ -4171,23 +3848,167 @@ function AidPublicDetailV2({
           }
 
         </section>
-
       </aside>
 
     </div>
 
+    <MarketRelatedActivities key={kind+":"+id} ctx={ctx} kind={kind} id={id} categoryId={row.categoryId}/>
+
     {proposal&&canRegister&&permitted&&
 
-      <AidMessengerProposalV2 workflowVersion={row.workflowVersion} ctx={ctx}
-        kind={kind}
-        id={id}
-        onClose={closeProposal}
-      />
+      <MarketRegistrationDialog title={kind==='support'?'Đăng ký hỗ trợ':'Đăng ký nhận'} onClose={closeProposal}>
+        <AidMessengerProposalV2 workflowVersion={row.workflowVersion} ctx={ctx} kind={kind} id={id} onClose={closeProposal}/>
+      </MarketRegistrationDialog>
 
     }
 
-  </main>;
+  </section>;
 
+}
+function MarketRegistrationDialog({title,onClose,children}:{title:string;onClose:()=>void;children:ReactNode}){
+ const dialog=useRef<HTMLDialogElement>(null);
+ useEffect(()=>{
+  const node=dialog.current;
+  if(!node)return;
+  if(!node.open)node.showModal();
+  return()=>{if(node.open)node.close();};
+ },[]);
+ return <dialog ref={dialog} className="ccma-market-register-dialog" aria-label={title} onCancel={e=>{e.preventDefault();if(!dialog.current?.querySelector('[aria-busy="true"]'))onClose();}}>{children}</dialog>;
+}
+type MarketGalleryImage = {id:string;mimeType:'image/jpeg'|'image/png'};
+type MarketMediaRowR5 = {id:string;mimeType:string};
+type MarketMediaResultR5 = {src:string}|{error:string};
+// One shared read lane, no persisted cache or permission bypass.
+let marketMediaLaneR5:Promise<void>=Promise.resolve();
+function marketMediaReadR5(scope:string|null,path:string,signal:AbortSignal):Promise<unknown>{
+ const job=marketMediaLaneR5.then(async()=>{
+  if(signal.aborted)throw new DOMException('Aborted','AbortError');
+  return readAid(path,scope,signal);
+ });
+ marketMediaLaneR5=job.then(()=>undefined,()=>undefined).then(()=>new Promise<void>(resolve=>setTimeout(resolve,250)));
+ return job;
+}
+function marketMediaListR5(data:unknown):MarketMediaRowR5[]{
+ if(!data||typeof data!=='object'||!('items' in data)||!Array.isArray(data.items)||data.items.length>10||!data.items.every((m:unknown)=>!!m&&typeof m==='object'&&'id' in m&&isId(m.id)&&'mimeType' in m&&['image/jpeg','image/png','video/mp4'].includes(String(m.mimeType))))throw new Error('Danh sách ảnh không hợp lệ.');
+ return data.items as MarketMediaRowR5[];
+}
+function marketMediaErrorR5(error:unknown):string{
+ return (isApiError(error)?'HTTP '+(error.status??'—')+' · '+error.code+' · ':'')+getApiErrorMessage(error);
+}
+function marketGalleryImageSrc(data:unknown,mime:string):string|null{
+ if(!data||typeof data!=='object'||!('mimeType' in data)||data.mimeType!==mime||!('imageBase64' in data)||typeof data.imageBase64!=='string'||!data.imageBase64.length||data.imageBase64.length>12000000||!(/^[A-Za-z0-9+/]+={0,2}$/.test(data.imageBase64)))return null;
+ return 'data:'+mime+';base64,'+data.imageBase64;
+}
+async function marketImageR5(scope:string|null,path:string,item:MarketGalleryImage,signal:AbortSignal):Promise<string>{
+ const data=await marketMediaReadR5(scope,path+'/'+item.id+'/image',signal);
+ const src=marketGalleryImageSrc(data,item.mimeType);
+ if(!src)throw new Error('Phản hồi ảnh không hợp lệ.');
+ return src;
+}
+function MarketCatalogCoverR5({scope,kind,id,title}:{scope:string|null;kind:'support'|'resource';id:string;title:string}){
+ const marker=useRef<HTMLDivElement>(null);
+ const [near,setNear]=useState(false),[state,setState]=useState<{src?:string;empty?:boolean;video?:boolean;error?:string}>({});
+ useEffect(()=>{
+  const el=marker.current;if(!el||near)return;
+  if(typeof IntersectionObserver==='undefined'){setNear(true);return;}
+  const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){setNear(true);observer.disconnect();}},{rootMargin:'100px'});
+  observer.observe(el);return()=>observer.disconnect();
+ },[near]);
+ useEffect(()=>{
+  if(!near)return;
+  const ctrl=new AbortController(),path='/mutual-aid/'+kind+'/'+id+'/public-media';
+  setState({});
+  void (async()=>{
+   try{
+    const list=marketMediaListR5(await marketMediaReadR5(scope,path,ctrl.signal));
+    const images=list.filter((m):m is MarketGalleryImage=>m.mimeType==='image/jpeg'||m.mimeType==='image/png');
+    if(!images.length){if(!ctrl.signal.aborted)setState(list.some(m=>m.mimeType==='video/mp4')?{video:true}:{empty:true});return;}
+    let last='Không tải được ảnh.';
+    for(const item of images){
+     if(ctrl.signal.aborted)return;
+     try{const src=await marketImageR5(scope,path,item,ctrl.signal);if(!ctrl.signal.aborted)setState({src});return;}
+     catch(e){last=marketMediaErrorR5(e);if(isApiError(e)&&(e.status===429||e.status===401||e.status===403))break;}
+    }
+    if(!ctrl.signal.aborted)setState({error:last});
+   }catch(e){if(!ctrl.signal.aborted)setState({error:marketMediaErrorR5(e)});}
+  })();
+  return()=>ctrl.abort();
+ },[scope,kind,id,near]);
+ return <div ref={marker} className="ccma-catalog-cover ccma-media-cover-r5">
+  {state.video?<AidCatalogCover scope={scope} kind={kind} id={id} title={title}/>:state.src?<img src={state.src} alt={title} decoding="async" onError={()=>setState({error:'Trình duyệt không giải mã được ảnh.'})}/>:<div className="ccma-catalog-placeholder" title={state.error??undefined}><DiscoveryIcon kind={kind}/><small>{state.error?'Không tải được ảnh':state.empty?'Chưa có ảnh công khai':'Đang tải ảnh…'}</small></div>}
+ </div>;
+}
+function MarketImageGallery({scope,kind,id,title}:{scope:string|null;kind:'support'|'resource';id:string;title:string}){
+ const path='/mutual-aid/'+kind+'/'+id+'/public-media';
+ const [chosen,choose]=useState(0),[revision,retry]=useState(0),[expanded,expand]=useState(false);
+ const [list,setList]=useState<MarketMediaRowR5[]>(),[listError,setListError]=useState('');
+ const [results,setResults]=useState<Record<string,MarketMediaResultR5>>({});
+ useEffect(()=>{
+  const ctrl=new AbortController();setList(undefined);setListError('');setResults({});
+  void marketMediaReadR5(scope,path,ctrl.signal).then(data=>{if(!ctrl.signal.aborted)setList(marketMediaListR5(data));}).catch(e=>{if(!ctrl.signal.aborted)setListError(marketMediaErrorR5(e));});
+  return()=>ctrl.abort();
+ },[scope,path,revision]);
+ const hasVideo=list?.some(m=>m.mimeType==='video/mp4')??false;
+ const images=(list??[]).filter((m):m is MarketGalleryImage=>m.mimeType==='image/jpeg'||m.mimeType==='image/png');
+ useEffect(()=>{
+  if(!list||list.some(m=>m.mimeType==='video/mp4'))return;
+  const ctrl=new AbortController();
+  void (async()=>{
+   for(const item of list.filter((m):m is MarketGalleryImage=>m.mimeType==='image/jpeg'||m.mimeType==='image/png')){
+    if(ctrl.signal.aborted)return;
+    try{const src=await marketImageR5(scope,path,item,ctrl.signal);if(!ctrl.signal.aborted)setResults(old=>({...old,[item.id]:{src}}));}
+    catch(e){if(!ctrl.signal.aborted)setResults(old=>({...old,[item.id]:{error:marketMediaErrorR5(e)}}));}
+   }
+  })();
+  return()=>ctrl.abort();
+ },[scope,path,list]);
+ const index=Math.min(chosen,Math.max(0,images.length-1)),current=images[index];
+ const result=current?results[current.id]:undefined;
+ const src=result&&'src' in result?result.src:null;
+ const move=(delta:number)=>choose(n=>(n+delta+images.length)%images.length);
+ const decodeError=(mediaId:string)=>setResults(old=>({...old,[mediaId]:{error:'Trình duyệt không giải mã được ảnh.'}}));
+ if(listError)return <div className="ccma-gallery-empty-r4" role="alert"><p>Không tải được danh sách ảnh.</p><small>{listError}</small><button type="button" onClick={()=>retry(n=>n+1)}>Thử lại</button></div>;
+ if(!list)return <div className="ccma-gallery-empty-r4" role="status">Đang tải ảnh…</div>;
+ if(hasVideo)return <PublicAidMedia scope={scope} kind={kind} id={id} title={title}/>;
+ if(!images.length)return <div className="ccma-gallery-empty-r4"><DiscoveryIcon kind={kind}/><p>Chưa có ảnh công khai</p></div>;
+ return <div className="ccma-gallery-r4">
+  <div className="ccma-gallery-stage-r4">
+   {src&&current?<button type="button" className="ccma-gallery-open-r4" aria-label="Phóng to ảnh" onClick={()=>expand(true)}><img key={current.id} src={src} alt={title+' — ảnh '+(index+1)} onError={()=>decodeError(current.id)}/></button>:<div role={result&&'error' in result?'alert':'status'} className="ccma-gallery-empty-r4">{result&&'error' in result?<><p>Không tải được ảnh này.</p><small>{result.error}</small><button type="button" onClick={()=>retry(n=>n+1)}>Thử lại</button></>:'Đang tải ảnh…'}</div>}
+   {images.length>1&&<><button className="ccma-gallery-prev-r4" type="button" aria-label="Ảnh trước" onClick={()=>move(-1)}>‹</button><button className="ccma-gallery-next-r4" type="button" aria-label="Ảnh sau" onClick={()=>move(1)}>›</button><span className="ccma-gallery-count-r4">{index+1} / {images.length}</span></>}
+  </div>
+  {images.length>1&&<div className="ccma-gallery-thumbs-r4" aria-label="Chọn ảnh">{images.map((item,i)=>{const entry=results[item.id];return <button key={item.id} type="button" className="ccma-gallery-thumb-r4" aria-pressed={i===index} aria-label={'Xem ảnh '+(i+1)} onClick={()=>choose(i)}>{entry&&'src' in entry?<img src={entry.src} alt="" onError={()=>decodeError(item.id)}/>:<span>{entry?'Lỗi':'…'}</span>}</button>;})}</div>}
+  {expanded&&src&&<MarketRegistrationDialog title="Xem ảnh hoạt động" onClose={()=>expand(false)}><div className="ccma-gallery-expanded-r4"><button type="button" aria-label="Đóng ảnh" onClick={()=>expand(false)}>×</button><img src={src} alt={title}/></div></MarketRegistrationDialog>}
+ </div>;
+}
+function MarketSaveAction({ctx,kind,id}:{ctx:Context;kind:'support'|'resource';id:string}){
+ const scope=ctx.scope;
+ const path='/mutual-aid/'+kind+'/'+id+'/interactions';
+ const enabled=!!scope&&!ctx.roles.includes('ADMIN');
+ const [revision,refresh]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const lock=useRef(false);
+ const result=useRead<{saved:boolean}>(scope,enabled?path:null,revision);
+ const saved=result.data?.saved;
+ async function toggle(){
+  if(!scope||!enabled||typeof saved!=='boolean'||lock.current)return;
+  lock.current=true;setBusy(true);setError('');
+  try{const response=await request(path,scope,'POST',{action:'SAVE',active:!saved});if(!response||typeof response!=='object'||!('saved' in response)||response.saved!==!saved)throw new Error('Chưa xác nhận được trạng thái lưu.');}
+  catch(e){setError(getApiErrorMessage(e));}finally{refresh(n=>n+1);lock.current=false;setBusy(false);}
+ }
+ if(!enabled)return null;
+ return <div className="ccma-market-save"><button type="button" className="ccw-button ccw-outline" aria-pressed={saved===true} disabled={busy||typeof saved!=='boolean'||!!result.error} onClick={()=>void toggle()}><FeedIcon name="bookmark"/>{busy?'Đang lưu…':saved===true?'Đã lưu':'Lưu hoạt động'}</button>{(error||result.error)&&<p role="status">{error||result.error} <button type="button" onClick={()=>refresh(n=>n+1)}>Thử lại</button></p>}</div>;
+}
+function MarketRelatedActivities({ctx,kind,id,categoryId}:{ctx:Context;kind:'support'|'resource';id:string;categoryId?:string|undefined}){
+ const [revision,refresh]=useState(0);
+ const sources=[useFeedSource(ctx,'support','all',emptyFilter,'',revision),useFeedSource(ctx,'resource','all',emptyFilter,'',revision),useFeedSource(ctx,'volunteer','all',emptyFilter,'',revision)].filter(source=>source.enabled);
+ const supportCategories=useRead<Option[]>(ctx.scope,ctx.flags.support?categoryPath('support'):null,revision);
+ const resourceCategories=useRead<Option[]>(ctx.scope,ctx.flags.resource?categoryPath('resource'):null,revision);
+ const categories={support:supportCategories.data??[],resource:resourceCategories.data??[],volunteer:[]};
+ const closed=new Set(['COMPLETED','FULLY_SUPPORTED','CANCELLED','REJECTED','EXPIRED','HIDDEN','CLOSED','ARCHIVED','DELETED','FULFILLED']);
+ const rows=sources.flatMap(source=>(source.page?.items??[]).filter(row=>!(source.kind===kind&&row.id===id)&&!closed.has(row.status)&&!closed.has(aidFeedStatusV8(row,source.kind).state)&&(source.kind!=='volunteer'||row.status==='OPEN')&&(source.kind!=='resource'||!row.availableUntil||Date.parse(row.availableUntil)>Date.now())).map(row=>({row,kind:source.kind})));
+ const score=(item:typeof rows[number])=>item.kind===kind?(item.row.categoryId===categoryId&&categoryId?2:1):0;
+ rows.sort((a,b)=>score(b)-score(a));
+ const loading=sources.some(source=>!source.page&&!source.error);
+ return <section className="ccma-center ccma-market-v2 ccma-related-r3" aria-label="Hoạt động khác"><div className="ccma-related-head"><h2>Hoạt động thiện nguyện khác</h2><a href="/mutual-aid">Xem tất cả →</a></div>{sources.some(s=>s.error)&&<p role="alert">Không tải được một số hoạt động. <button type="button" onClick={()=>refresh(n=>n+1)}>Thử lại</button></p>}{loading&&<p role="status">Đang tải hoạt động…</p>}{!loading&&!rows.length&&!sources.some(s=>s.error)&&<p>Chưa có hoạt động khác phù hợp.</p>}<div className="ccma-discovery-grid">{rows.slice(0,3).map(item=><AidCatalogCard key={item.kind+':'+item.row.id} ctx={ctx} row={item.row} kind={item.kind} categories={categories[item.kind]}/>)}</div></section>;
 }
 
 
@@ -4225,6 +4046,8 @@ type AidOwnerDetailV2={
  title:string;
 
  role:'OWNER'|'APPLICANT';
+ sharedContactEmail?:string|null;
+ canRevokeContact?:boolean;
 
  status:string;
 
@@ -4235,6 +4058,8 @@ type AidOwnerDetailV2={
   reason:string;
 
   areaId:string;
+
+  confirmedAt?:string;
 
  }|null;
 
@@ -4493,6 +4318,43 @@ function OwnAidThumbnailV2({
 
 }
 
+// CHAT04_C0405A: metadata only, independent from the draft editor.
+type PublishedAidContent={id:string;canEdit:boolean;title:string;description:string|null;conditionNote?:string|null;expectedUpdatedAt:string};
+function PublishedAidContentEditor({ctx,kind,id,onSaved}:{ctx:Context;kind:'support'|'resource';id:string;onSaved:()=>void}){
+ const scope=ctx.scope;
+ const path=base[kind]+'/'+id+'/v2/content';
+ const [revision,reload]=useState(0),[draft,setDraft]=useState<PublishedAidContent|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const lock=useRef(false);
+ const data=useRead<PublishedAidContent>(scope,scope?path:null,revision);
+ const row=data.data;
+ async function save(e:React.FormEvent<HTMLFormElement>){
+  e.preventDefault();if(!scope||!row?.canEdit||!draft||lock.current)return;
+  const form=new FormData(e.currentTarget),val=(key:string)=>String(form.get(key)??'').trim();
+  const payload=kind==='support'?{expectedUpdatedAt:draft.expectedUpdatedAt,title:val('title'),description:val('description')}:{expectedUpdatedAt:draft.expectedUpdatedAt,description:val('description')||null,conditionNote:val('conditionNote')||null};
+  lock.current=true;setBusy(true);setError('');setNotice('');
+  try{
+   const result=await request(path,scope,'PATCH',payload) as PublishedAidContent;
+   if(result?.id!==id||typeof result.expectedUpdatedAt!=='string')throw new Error('Không xác nhận được phản hồi lưu.');
+   setDraft(null);setNotice('Đã lưu nội dung bài đăng.');reload(v=>v+1);onSaved();
+  }catch(e){setError(isApiError(e)&&e.status===409?'Bài đăng đã thay đổi hoặc đã có đăng ký. Vui lòng tải lại trước khi chỉnh sửa.':getApiErrorMessage(e));}
+  finally{lock.current=false;setBusy(false);}
+ }
+ return <section className="ccma-form-section">
+  <h3>Chỉnh sửa bài đăng</h3>
+  {data.error?<p role="alert">{data.error}</p>:!row?<p role="status">Đang kiểm tra quyền chỉnh sửa…</p>:!row.canEdit?<p className="ccw-muted">Bài đã có đăng ký hoặc trạng thái không cho phép sửa nội dung. Lịch sử và số lượng được bảo toàn.</p>:!draft?<button type="button" className="ccw-button ccw-outline" onClick={()=>{setError('');setNotice('');setDraft(row);}}>Chỉnh sửa nội dung</button>:
+   <form key={draft.expectedUpdatedAt} onSubmit={save} aria-busy={busy}>
+    <fieldset disabled={busy}>
+     {kind==='support'?<label>Tiêu đề<input name="title" required maxLength={200} defaultValue={draft.title}/></label>:<p><strong>{row.title}</strong> · Tên vật phẩm không thay đổi ở chức năng này.</p>}
+     <label>Mô tả<textarea name="description" required={kind==='support'} maxLength={4000} defaultValue={draft.description??''}/></label>
+     {kind==='resource'&&<label>Tình trạng vật phẩm<textarea name="conditionNote" maxLength={255} defaultValue={draft.conditionNote??''}/></label>}
+     <p className="ccw-muted">Không thay đổi vật phẩm, số lượng, đơn vị, địa bàn hoặc trạng thái tiếp nhận. Không nhập thông tin liên hệ riêng tư vào nội dung công khai.</p>
+     <div className="ccma-actions"><button type="submit" className="ccw-button ccw-primary" disabled={busy}>Lưu thay đổi</button><button type="button" className="ccw-button ccw-outline" onClick={()=>{setDraft(null);setError('');reload(v=>v+1);}}>Hủy chỉnh sửa / tải lại</button></div>
+    </fieldset>
+   </form>}
+  {error&&<p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}
+ </section>;
+}
+
 function AidOwnerManagementV2({
 
  ctx,kind,id
@@ -4586,6 +4448,19 @@ function AidOwnerManagementV2({
   row=>row.id===selected
 
  );
+
+  async function closeIntake(){
+   if(!scope||!source.data?.canClose||lock.current||busy)return;
+   if(!window.confirm('Ngừng tiếp nhận đăng ký mới? Các đăng ký đã gửi vẫn có thể được xử lý; số lượng và lịch sử được giữ nguyên.'))return;
+   lock.current=true;setBusy(true);setError('');setNotice('');
+   try{
+    const result=await request(path+'/v2/close',scope,'POST') as {id?:string;status?:string;workflowVersion?:number};
+    if(result.id!==id||result.status!=='CLOSED'||result.workflowVersion!==2)throw new Error('Chưa xác nhận được trạng thái. Vui lòng làm mới.');
+    setNotice('Đã ngừng tiếp nhận đăng ký mới.');
+   }catch(e){setError(getApiErrorMessage(e));}
+   finally{lock.current=false;setBusy(false);refresh(v=>v+1);}
+  }
+
 
  function changeFilter(value:string){
 
@@ -4808,6 +4683,10 @@ function AidOwnerManagementV2({
  if(!scope)return <p>Vui lòng đăng nhập.</p>;
 
  return <section className="aidown2">
+   {/* CHAT04_C0405B: owner-only V2 gallery management; no item or registration changes. */}
+   {scope&&source.data&&source.data.status===(kind==='support'?'APPROVED':'AVAILABLE')&&!ctx.roles.includes('ADMIN')&&<PublishedAidAttachments key={scope+':'+kind+':'+id} scope={scope} kind={kind} id={id} revision={revision}/>}
+   {source.data&&['APPROVED','AVAILABLE'].includes(source.data.status)&&!ctx.roles.includes('ADMIN')&&(kind==='support'?ctx.flags.supportDirectPublish===true:ctx.flags.resourceWrite===true)&&
+    <PublishedAidContentEditor key={scope+':'+kind+':'+id} ctx={ctx} kind={kind} id={id} onSaved={()=>refresh(v=>v+1)}/>}
 
   <header className="aidown2-heading">
 
@@ -4893,6 +4772,8 @@ function AidOwnerManagementV2({
 
      </div>
 
+     {source.data.canClose===true&&<button type="button" className="ccw-button ccw-outline" disabled={busy} onClick={()=>void closeIntake()}>Ngừng tiếp nhận</button>}
+     {source.data.status==='CLOSED'&&<p role="status" className="aidown2-success">Đã ngừng tiếp nhận đăng ký mới. Các hồ sơ hiện có vẫn được xử lý.</p>}
      <h3>Tiến độ vật phẩm</h3>
 
      {source.data.status==='COMPLETED'&&
@@ -5123,9 +5004,12 @@ function AidOwnerManagementV2({
 
           <div className="aidown2-detail">
 
-           {current.profile?
+            {current.sharedContactEmail&&current.role==='OWNER'&&['APPROVED','IN_PROGRESS'].includes(current.status)&&<div className="aidown2-profile"><strong>Email liên hệ được chia sẻ</strong><p>{current.sharedContactEmail}</p><small>Chỉ sử dụng cho hoạt động này; không công khai hoặc chuyển tiếp.</small></div>}
+            {current.profile?
 
             <div className="aidown2-profile">
+
+              <small>{current.profile.confirmedAt?'Người đăng ký đã tự xác nhận thông tin.':'Hồ sơ cũ: chưa có bản ghi xác nhận.'}</small>
 
              <strong>Giới thiệu bản thân</strong>
 
@@ -5633,6 +5517,14 @@ catch(e){
    setImage({id:imgId,src:'data:'+value.mimeType+';base64,'+value.imageBase64});
   }catch(e){setError(getApiErrorMessage(e));}finally{lock.current=false;setBusy(false);}
  }
+ if(own&&!review&&row?.workflowVersion===2&&row.status==='PENDING'&&scope&&!ctx.roles.includes('ADMIN')&&(kind==='support'||ctx.flags.resourceWrite)){
+  return <section className="ccma-section">
+   {editing?<><button type="button" className="ccw-button ccw-outline" onClick={()=>{if(document.querySelector('.aidv5-form[aria-busy="true"]'))return;edit(false);refresh(x=>x+1);}}>Quay lại chi tiết</button><Editor key={kind+':'+id} ctx={ctx} kind={kind} existing={row}/></>:<>
+    <div className="ccma-actions"><button type="button" className="ccw-button ccw-outline" onClick={()=>edit(true)}>Chỉnh sửa bài viết</button></div>
+    <AidOwnerManagementV2 key={JSON.stringify([scope,kind,id])} ctx={ctx} kind={kind} id={id}/>
+   </>}
+  </section>;
+ }
  if(own&&!review&&row?.workflowVersion===2){
 
   return <AidOwnerManagementV2
@@ -5774,8 +5666,8 @@ catch(e){
  <button className="ccw-button ccw-outline" disabled={busy} onClick={()=>void run(path+'/cancel','POST',undefined,'Hủy hồ sơ này?')}>Hủy bài viết</button>
  {kind==='resource'&&row.canPublish&&<button type="button" className="ccw-button ccw-primary" disabled={busy} onClick={()=>void run(path+'/publish','POST',undefined,'Đăng vật phẩm cho tặng trực tiếp?','Đã đăng vật phẩm cho tặng.')}>Đăng vật phẩm</button>}</div>}
  {own&&kind==='support'&&ctx.flags.supportDirectPublish===true&&row.status==='PENDING'&&<button type="button" disabled={busy} className="ccw-button ccw-primary" onClick={()=>void run(path+'/publish','POST',undefined,'Đăng yêu cầu hỗ trợ trực tiếp?')}>Đăng yêu cầu</button>}
- {own&&kind==='support'&&ctx.flags.supportDirectPublish===true&&row.status==='APPROVED'&&!cancellationUnavailable&&!!pledgeList.data&&!pledgeList.error&&<button type="button" disabled={busy} className="ccw-button ccw-outline" onClick={()=>void run(path+'/withdraw','POST',undefined,'Xóa bài viết và hủy các đăng ký liên quan chưa bàn giao? Người đăng ký sẽ được thông báo. Lịch sử vẫn được lưu.')}>Hủy bài viết</button>}
- {own&&kind==='resource'&&ctx.flags.resourceWrite&&row.status==='AVAILABLE'&&!cancellationUnavailable&&!!pledgeList.data&&!pledgeList.error&&<button className="ccw-button ccw-outline" disabled={busy} onClick={()=>void run(path+'/cancel','POST',undefined,'Hủy vật phẩm này?')}>Hủy vật phẩm</button>}
+ {own&&kind==='support'&&ctx.flags.supportDirectPublish===true&&row.status==='APPROVED'&&!cancellationUnavailable&&!!pledgeList.data&&!pledgeList.error&&<button type="button" disabled={busy} className="ccw-button ccw-outline" onClick={()=>void run(path+'/withdraw','POST',undefined,'Hủy bài viết và xử lý các đăng ký liên quan nếu đủ điều kiện? Lịch sử vẫn được lưu.')}>Hủy bài viết</button>}
+ {own&&kind==='resource'&&ctx.flags.resourceWrite&&row.status==='AVAILABLE'&&!cancellationUnavailable&&!!pledgeList.data&&!pledgeList.error&&<button className="ccw-button ccw-outline" disabled={busy} onClick={()=>void run(path+'/cancel','POST',undefined,'Hủy bài cho tặng? Nếu đủ điều kiện, các đăng ký đang chờ có thể bị từ chối. Lịch sử vẫn được giữ.')}>Hủy vật phẩm</button>}
  {review&&row.status==='PENDING'&&<div className="ccma-actions">{['APPROVED','REJECTED'].map(decision=><button key={decision} className="ccw-button ccw-outline" disabled={busy}
  onClick={()=>void run(path+'/reviews','POST',{decision,...(kind==='resource'&&{expectedUpdatedAt:row.updatedAt})},'Xác nhận quyết định xét duyệt?')}>{decision==='APPROVED'?'Phê duyệt':'Từ chối'}</button>)}</div>}
  {!own&&!review&&row.isOwner&&<a className="ccw-button ccw-primary" href={'/registrations?kind='+kind+'&id='+id}>Quản lý bài viết &amp; đăng ký</a>}
@@ -6086,11 +5978,11 @@ catch(e){
 }
 
 const tabDefs=[
- {id:'support',label:'Yêu cầu của tôi',kind:'support',path:'/me/support/requests'},
- {id:'resource',label:'Vật phẩm của tôi',kind:'resource',path:'/me/resources'},
+ {id:'support',label:'Bài cần hỗ trợ của tôi',kind:'support',path:'/me/support/requests'},
+ {id:'resource',label:'Bài cho tặng của tôi',kind:'resource',path:'/me/resources'},
  {id:'pledges',label:'Đăng ký hỗ trợ',kind:'support',path:'/me/support/pledges'},
  {id:'receiving',label:'Đăng ký nhận vật phẩm',kind:'resource',path:'/me/resource-requests'},
- {id:'volunteer',label:'Nhiệm vụ tình nguyện',kind:'volunteer',path:'/me/volunteer-registrations'},
+ {id:'volunteer',label:'Đăng ký tình nguyện',kind:'volunteer',path:'/me/volunteer-registrations'},
 
  {id:'reviewSupport',label:'Xét duyệt yêu cầu',kind:'support',path:'/support/coordinator/requests',permission:'coordination.review_support'},
  {id:'reviewPledges',label:'Xét duyệt cam kết',kind:'support',path:'/support/coordinator/pledges',permission:'coordination.review_pledge'},
@@ -6633,70 +6525,42 @@ type ActivityTabV4=(typeof tabDefs)[number];
 
 
 function ActivitiesNavigationV4({
- tabs,active,overview,onOverview,onSelect
+ tabs,active,overview,onSelect,canManageVolunteer
 }:{
  tabs:readonly ActivityTabV4[];
  active:ActivityTabV4;
  overview:boolean;
  onOverview:()=>void;
  onSelect:(tab:ActivityTabV4)=>void;
+ canManageVolunteer:boolean;
 }){
  const personal=tabs.filter(t=>!("permission" in t));
  const review=tabs.filter(t=>"permission" in t);
-
- return (
-  <nav className="ccav5-nav"
-   aria-label="Danh mục hoạt động">
-
-   <small className="ccav5-nav-label">
-    HOẠT ĐỘNG CÁ NHÂN
-   </small>
-
-   <button
-    type="button"
-    aria-current={overview?"page":undefined}
-    onClick={onOverview}
-   >
-    <span className="ccav5-nav-symbol">▦</span>
-    <span>Tổng quan</span>
-   </button>
-
-   {personal.map(tab=>(
-    <button
-     type="button"
-     key={tab.id}
-     aria-current={!overview&&active.id===tab.id
-       ?"page":undefined}
-     onClick={()=>onSelect(tab)}
-    >
-     <span className="ccav5-nav-symbol">
-      <DiscoveryIcon kind={tab.kind}/>
-     </span>
-     <span>{tab.label}</span>
-    </button>
-   ))}
-
-   {review.length>0&&(
-    <>
-     <small className="ccav5-nav-label">
-      XÉT DUYỆT
-     </small>
-
-     {review.map(tab=>(
-      <button
-       type="button"
-       key={tab.id}
-       aria-current={!overview&&active.id===tab.id
-         ?"page":undefined}
-       onClick={()=>onSelect(tab)}
-      >
-       <span>{tab.label}</span>
-      </button>
-     ))}
-    </>
-   )}
-  </nav>
- );
+ const posts=personal.filter(t=>t.id==='support'||t.id==='resource');
+ const registrations=personal.filter(t=>t.id==='pledges'||t.id==='receiving'||t.id==='volunteer');
+ const isReview="permission" in active;
+ const isRegistration=registrations.some(t=>t.id===active.id);
+ const current=isRegistration?registrations:posts;
+ const labels:Record<string,string>={support:'Cần hỗ trợ',resource:'Cho tặng',pledges:'Đăng ký hỗ trợ',receiving:'Đăng ký nhận',volunteer:'Đăng ký tình nguyện'};
+ const selectFirst=(group:readonly ActivityTabV4[])=>{if(group[0])onSelect(group[0]);};
+ return <nav aria-label="Hoạt động cá nhân" className="cc04-activities-navigation" style={{display:'grid',gap:12,minWidth:0}}>
+   <div className="ccw-panel" style={{display:'flex',flexWrap:'wrap',gap:8,padding:12}}>
+    <button type="button" aria-pressed={!overview&&!isReview&&!isRegistration} className={'ccw-button '+(!overview&&!isReview&&!isRegistration?'ccw-primary':'ccw-outline')} style={{flex:'1 1 180px'}} onClick={()=>selectFirst(posts)}>Bài đăng của tôi</button>
+    <button type="button" aria-pressed={!overview&&!isReview&&isRegistration} className={'ccw-button '+(!overview&&!isReview&&isRegistration?'ccw-primary':'ccw-outline')} style={{flex:'1 1 180px'}} onClick={()=>selectFirst(registrations)}>Đăng ký của tôi</button>
+   </div>
+   {!isReview&&<div style={{display:'flex',flexWrap:'wrap',alignItems:'center',gap:8}}>
+    {current.map(t=><button key={t.id} type="button" aria-pressed={!overview&&active.id===t.id} className={'ccw-button '+(!overview&&active.id===t.id?'ccw-primary':'ccw-outline')} onClick={()=>onSelect(t)}>{labels[t.id]??t.label}</button>)}
+    {!isRegistration&&canManageVolunteer&&<a className="ccw-button ccw-outline" href="/mutual-aid/volunteers?mine=1#volunteer-management">Nhiệm vụ tình nguyện do tôi tạo</a>}
+    {isRegistration&&<a className="ccw-button ccw-outline" href="/history">Lịch sử hoạt động</a>}
+   </div>}
+   {review.length>0&&<label style={{display:'flex',flexWrap:'wrap',alignItems:'center',gap:8}}>
+    <span>Quản lý xét duyệt</span>
+    <select aria-label="Quản lý xét duyệt" value={isReview?active.id:''} onChange={event=>{const target=review.find(t=>t.id===event.target.value);if(target)onSelect(target);else selectFirst(posts);}}>
+     <option value="">Hoạt động cá nhân</option>
+     {review.map(t=><option key={t.id} value={t.id}>{t.label}</option>)}
+    </select>
+   </label>}
+ </nav>;
 }
 
 
@@ -7112,9 +6976,20 @@ function AidPersonalRegistrationV2({
 
  );
 
- const row=detail.data;
+  const row=detail.data;
 
- async function cancel(){
+  async function revokeContact(){
+   if(!scope||!row||row.role!=='APPLICANT'||row.canRevokeContact!==true||lock.current)return;
+   lock.current=true;setBusy(true);setError('');
+   try{
+    const result=await request(path+'/contact/revoke',scope,'POST',{}) as {id?:string;revoked?:boolean};
+    if(result.id!==id||result.revoked!==true)throw new Error('Chưa xác định được kết quả thu hồi.');
+    onChanged();
+   }catch(e){setError(getApiErrorMessage(e));}
+   finally{lock.current=false;setBusy(false);refresh(v=>v+1);}
+  }
+
+  async function cancel(){
 
   if(
 
@@ -7308,6 +7183,8 @@ function AidPersonalRegistrationV2({
 
      <div className="aidown2-profile">
 
+       <small>{row.profile.confirmedAt?'Bạn đã tự xác nhận thông tin.':'Hồ sơ cũ: chưa có bản ghi xác nhận.'}</small>
+
       <strong>Hồ sơ đã gửi</strong>
 
       <p>{row.profile.introduction}</p>
@@ -7335,11 +7212,13 @@ function AidPersonalRegistrationV2({
 
     }
 
-    {row.status==='APPROVED'&&
+     {row.canRevokeContact===true&&<div className="aidown2-profile"><strong>Quyền chia sẻ email</strong><p>Bạn đã đồng ý chia sẻ email tài khoản cho hoạt động này khi đủ điều kiện. Thu hồi sẽ ngừng hiển thị email ở các lượt đọc tiếp theo; không thể xóa bản sao mà người khác đã lưu.</p><button type="button" className="ccw-button ccw-outline" disabled={busy} onClick={()=>void revokeContact()}>Thu hồi chia sẻ email</button></div>}
 
-     scope&&
+     {row.status==='APPROVED'&&
 
-     ctx.permissions.includes('message.use')&&
+      scope&&
+
+      ctx.permissions.includes('message.use')&&
 
      <AidContactButton
 
@@ -7411,19 +7290,54 @@ function AidPersonalRegistrationV2({
 
 }
 
+// CHAT04_C0407_OWN_REPORTS: only the reporter's content-report history.
+type OwnAidReportV2={id:string;kind:'SUPPORT'|'RESOURCE';targetId:string;reason:string;status:string;createdAt:string};
+function OwnAidReportsV2({scope}:{scope:string}){
+ const [open,setOpen]=useState(false);
+ const [cursor,setCursor]=useState('');
+ const [revision,refresh]=useState(0);
+ const result=useRead<{items:OwnAidReportV2[];nextCursor:string|null}>(scope,open?'/me/mutual-aid/reports?limit=15'+(cursor?'&cursor='+encodeURIComponent(cursor):''):null,revision);
+ const page=result.data;
+ const reasonLabels:Record<string,string>={FRAUD:'Lừa đảo',SPAM:'Spam',UNSAFE_CONTENT:'Nội dung không an toàn',MISLEADING:'Thông tin sai lệch',OTHER:'Khác'};
+ const statuses:Record<string,string>={PENDING:'Đang xem xét',UPHELD:'Báo cáo có căn cứ',DISMISSED:'Báo cáo bị bác bỏ'};
+ const valid=!!page&&Array.isArray(page.items)&&(page.nextCursor===null||isId(page.nextCursor))&&page.items.every(r=>!!r&&isId(r.id)&&isId(r.targetId)&&['SUPPORT','RESOURCE'].includes(r.kind)&&typeof r.reason==='string'&&typeof r.status==='string'&&typeof r.createdAt==='string'&&Number.isFinite(Date.parse(r.createdAt)));
+ return <section className="ccw-panel ccma-section">
+  <button type="button" className="ccw-button ccw-outline" aria-expanded={open} onClick={()=>{setOpen(v=>!v);setCursor('');refresh(v=>v+1);}}>Báo cáo nội dung của tôi</button>
+  {open&&<>
+   <p>Báo cáo nội dung không tự thay đổi kết quả trao nhận hoặc số lượng đã ghi nhận.</p>
+   <button type="button" className="ccw-button ccw-outline" onClick={()=>refresh(v=>v+1)}>Làm mới</button>
+   <Feedback error={result.error} loading={!page&&!result.error}>
+    {page&&!valid&&<p role="alert">Phản hồi danh sách báo cáo không hợp lệ.</p>}
+    {valid&&page&&<>
+     {!page.items.length&&<p>Không có báo cáo trên trang này.</p>}
+     {page.items.map(r=><article className="ccw-panel ccma-section" key={r.id}>
+      <strong>{r.kind==='SUPPORT'?'Bài cần hỗ trợ':'Bài cho tặng'} #{r.targetId}</strong>
+      <p>{reasonLabels[r.reason]??'Khác'} · {statuses[r.status]??'Trạng thái khác'}</p>
+      <small>{new Date(r.createdAt).toLocaleString('vi-VN')}</small>
+     </article>)}
+     {cursor&&<button type="button" className="ccw-button ccw-outline" onClick={()=>setCursor('')}>Trang đầu</button>}
+     {page.nextCursor&&<button type="button" className="ccw-button ccw-outline" onClick={()=>setCursor(page.nextCursor??'')}>Trang sau</button>}
+    </>}
+   </Feedback>
+  </>}
+ </section>;
+}
 function Activities({ctx}:{ctx:Context}){
  const params=new URLSearchParams(location.search);
  const tabs=tabDefs.filter(t=>!('permission' in t)||(ctx.permissions.includes(t.permission)&&ctx.roles.includes(t.kind==='support'?'COORDINATOR':'ADMIN')));
  const [tab,setTab]=useState(()=>tabs.find(t=>t.id===params.get('kind'))??tabs[0]!);
- const [overview,setOverview]=useState(()=>!tabs.some(t=>t.id===params.get('kind')));
+ const [overview,setOverview]=useState(false);
  const [id,setId]=useState<string|null>(()=>isId(params.get('id'))?params.get('id'):null);
  const [cursor,setCursor]=useState(''),[revision,refresh]=useState(0),[error,setError]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
  const [activityStatus,setActivityStatus]=useState('');
  const [receiptFilter,setReceiptFilter]=useState('');
+ const [volunteerProgressId,setVolunteerProgressId]=useState<string|null>(null);
  const statusOptions:Record<string,[string,string][]>={
+  volunteer:[['PENDING','Chờ phản hồi'],['APPROVED','Đã chấp nhận'],['COMPLETED','Hoàn thành'],['REJECTED','Bị từ chối'],['CANCELLED','Đã hủy']],
   support:[
    ['PENDING','Chờ duyệt'],
    ['APPROVED','Đã duyệt'],
+   ['CLOSED','Đã ngừng tiếp nhận'],
    ['IN_PROGRESS','Đang thực hiện'],
    ['COMPLETED','Hoàn thành'],
    ['REJECTED','Bị từ chối'],
@@ -7432,6 +7346,7 @@ function Activities({ctx}:{ctx:Context}){
   resource:[
    ['PENDING','Chờ duyệt'],
    ['AVAILABLE','Đang cho tặng'],
+   ['CLOSED','Đã ngừng tiếp nhận'],
    ['RESERVED','Đã giữ chỗ'],
    ['IN_PROGRESS','Đang thực hiện'],
    ['COMPLETED','Hoàn thành'],
@@ -7486,6 +7401,7 @@ function Activities({ctx}:{ctx:Context}){
   finally{setBusy(false);}
  }
  function resetActivityNavigation(){
+  setVolunteerProgressId(null);
   setReceiptFilter('');
   setId(null);
   setCursor('');
@@ -7544,27 +7460,30 @@ function Activities({ctx}:{ctx:Context}){
 
    <header className="ccav5-heading">
     <div>
-     <small>TRUNG TÂM TƯƠNG TRỢ</small>
+     <small>THIỆN NGUYỆN</small>
      <h1>Hoạt động của tôi</h1>
      <p>Theo dõi và quản lý hoạt động thiện nguyện.</p>
     </div>
 
     <a href="/mutual-aid">
-     Về bảng tin
+     Khám phá thiện nguyện
     </a>
    </header>
 
-   <div className="ccav5-layout">
+   <div className="ccav5-layout" style={{display:'grid',gridTemplateColumns:'minmax(0,1fr)',gap:16}}>
   <ActivitiesNavigationV4
  tabs={tabs}
  active={tab}
  overview={overview}
  onOverview={openOverviewV4}
  onSelect={selectActivityV4}
+ canManageVolunteer={ctx.flags.volunteer&&ctx.roles.includes('ADMIN')&&ctx.permissions.includes('coordination.assign')}
    />
 
 
 <section className="ccav5-content">
+ {ctx.scope&&ctx.flags.aidReports&&!ctx.roles.includes('ADMIN')&&!id&&!('permission' in tab)&&<OwnAidReportsV2 key={ctx.scope} scope={ctx.scope}/>}
+
 
  {!overview&&tab.id==='volunteer'&&!id&&
 
@@ -7603,7 +7522,7 @@ function Activities({ctx}:{ctx:Context}){
 }}/>:!ctx.flags[tab.kind]?<Closed kind={tab.kind}/>:<>
  {!id&&<div className="ccal-list-heading">
  <div>
-  <h2>{tab.id==='volunteer'?'Nhiệm vụ tương trợ':tab.label}</h2>
+  <h2>{tab.label}</h2>
   <small>Quản lý và theo dõi hoạt động của bạn</small>
  </div>
  <span>{page?`${visibleActivityRows.length}/${page.items.length} mục trên trang`:''}</span>
@@ -7706,7 +7625,12 @@ function Activities({ctx}:{ctx:Context}){
   <a className="ccal-source-link" href={sourceLink(row)!}>
    Xem bài đăng gốc
   </a>}
- {tab.id==='reviewRegistrations'?(isId(row.resourceId)&&<a href={'/registrations?kind=reviewResource&id='+row.resourceId}>Mở vật phẩm nguồn</a>):tab.id==='volunteer'?<a href="/mutual-aid/volunteers">Quản lý bài viết &amp; đăng ký</a>:
+ {tab.id==='reviewRegistrations'?(isId(row.resourceId)&&<a href={'/registrations?kind=reviewResource&id='+row.resourceId}>Mở vật phẩm nguồn</a>):tab.id==='volunteer'?<div className="ccma-actions">
+ {isId(row.taskId)&&<a className="ccw-button ccw-outline" href={'/mutual-aid/volunteers?task='+row.taskId}>Xem nhiệm vụ</a>}
+ <button type="button" className="ccw-button ccw-outline" onClick={()=>setVolunteerProgressId(current=>current===row.id?null:row.id)}>{volunteerProgressId===row.id?'Ẩn tiến độ':'Xem tiến độ'}</button>
+ {['PENDING','APPROVED'].includes(row.status)&&<button type="button" className="ccw-button ccw-outline" disabled={busy} onClick={()=>void change('/volunteer/registrations/'+row.id+'/cancel')}>Hủy đăng ký</button>}
+ {ctx.scope&&volunteerProgressId===row.id&&<VolunteerProgress key={ctx.scope+':'+row.id} scope={ctx.scope} id={row.id} canUpdate={row.status==='APPROVED'}/>}
+ </div>:
  <button type="button" disabled={busy} className="ccw-button ccw-outline" aria-label={'Xem chi tiết đăng ký #'+row.id} onClick={()=>setId(row.id)}>Xem chi tiết</button>}</article>)}</div>}
  {page?.nextCursor&&<button className="ccw-button ccw-outline" onClick={()=>{setId(null);setCursor(page.nextCursor??'');}}>Trang sau</button>}
  {cursor&&<button className="ccw-button ccw-outline" onClick={()=>{setId(null);setCursor('');}}>Trang đầu</button>}
@@ -7752,6 +7676,8 @@ type MapDirectoryKindV75=
 
 type MapPublicRowV75={
  id:string;
+ areaId:string;
+ areaName:string;
  name:string;
  description:string;
  status:string;
@@ -7781,197 +7707,38 @@ function mapPublicTextV75(
 }
 
 function useMapPublicDirectoryV75(
- ctx:Context,
- kind:MapKindV2,
- areaId:string,
- revision:number
+ ctx:Context, kind:MapKindV2, areaId:string, revision:number, queryInput=''
 ){
-
- const directoryKind:MapDirectoryKindV75|null=
-
-  kind==='organization'||kind==='campaign'
-
-   ?kind
-
-   :null;
-
- const area=ctx.areas.find(
-  entry=>entry.id===areaId
- );
-
- const enabled=Boolean(
-
-  ctx.flags.publicOrganizations&&
-
-  directoryKind&&
-
-  area&&
-
-  isId(areaId)&&
-
-  !/\bDEV\b/i.test(area.name)
-
- );
-
- const searchKey=JSON.stringify([
-  ctx.scope,directoryKind,areaId
- ]);
-
- const [searchState,setSearchState]=useState({
-  key:'',
-  query:''
- });
-
- const query=searchState.key===searchKey
-  ?searchState.query
-  :'';
-
- const root=directoryKind==='organization'
-  ?'/organizations'
-  :'/campaigns';
-
- const params=new URLSearchParams({
-  areaId,
-  ...(query&&{q:query})
- });
-
- const path=enabled
-  ?'/public'+root+'?'+params.toString()
-  :null;
-
- const data=useRead<unknown>(
-  ctx.scope,path,revision
- );
-
+ const directoryKind:MapDirectoryKindV75|null=kind==='organization'||kind==='campaign'?kind:null;
+ const area=ctx.areas.find(entry=>entry.id===areaId);
+ const enabled=Boolean(ctx.flags.publicOrganizations&&directoryKind&&ctx.areas.length&&(!areaId||area));
+ const query=queryInput.trim().slice(0,100);
+ const root=directoryKind==='organization'?'/organizations':'/campaigns';
+ const params=new URLSearchParams({...(areaId&&{areaId}),...(query&&{q:query})});
+ const path=enabled?'/public'+root+(params.size?'?'+params.toString():''):null;
+ const data=useRead<unknown>(ctx.scope,path,revision);
  const rows:MapPublicRowV75[]=[];
-
  let invalid=false;
- let partial=false;
-
+ // Existing public directory endpoints are bounded; no exact system total.
+ let partial=true;
  if(enabled&&data.data!==undefined){
-
   const value=data.data;
-
-  if(
-   !mapPublicObjectV75(value)||
-   !Array.isArray(value.items)
-  ){
-
-   invalid=true;
-
-  }else{
-
+  if(!mapPublicObjectV75(value)||!Array.isArray(value.items))invalid=true;
+  else{
    const seen=new Set<string>();
-
-   partial=
-
-    value.items.length>50||
-
-    isId(value.nextCursor);
-
    for(const item of value.items.slice(0,50)){
-
-    if(
-     !mapPublicObjectV75(item)||
-     typeof item.id!=='string'||
-     !isId(item.id)||
-     typeof item.name!=='string'||
-     !item.name.trim()
-    ){
-
-     invalid=true;
-
-     continue;
-
-    }
-
+    if(!mapPublicObjectV75(item)||typeof item.id!=='string'||!isId(item.id)||typeof item.name!=='string'||!item.name.trim()){invalid=true;continue;}
     if(seen.has(item.id))continue;
-
-    // If the API includes an explicit area,
-    // it must match the selected area.
-
-    if(
-     item.areaId!==undefined&&
-     item.areaId!==areaId
-    ){
-
-     invalid=true;
-
-     continue;
-
-    }
-
+    if(typeof item.areaId!=='string'||!isId(item.areaId))continue;
+    const publicArea=ctx.areas.find(entry=>entry.id===item.areaId);
+    if(!publicArea||(areaId&&publicArea.id!==areaId))continue;
     seen.add(item.id);
-
-    rows.push({
-
-     id:item.id,
-
-     name:mapPublicTextV75(item.name,200),
-
-     description:mapPublicTextV75(
-      item.description
-     ),
-
-     status:mapPublicTextV75(item.status,40),
-
-     startsAt:mapPublicTextV75(
-      item.startsAt,40
-     ),
-
-     endsAt:mapPublicTextV75(
-      item.endsAt,40
-     )
-
-    });
-
+    rows.push({id:item.id,areaId:publicArea.id,areaName:publicArea.name,name:mapPublicTextV75(item.name,200),description:mapPublicTextV75(item.description),status:mapPublicTextV75(item.status,40),startsAt:mapPublicTextV75(item.startsAt,40),endsAt:mapPublicTextV75(item.endsAt,40)});
    }
-
   }
-
  }
-
- const error=data.error??
-
-  (invalid?'Phản hồi danh bạ không hợp lệ.':undefined);
-
- function search(value:string){
-
-  setSearchState({
-
-   key:searchKey,
-
-   query:value.trim().slice(0,100)
-
-  });
-
- }
-
- return {
-
-  kind:directoryKind,
-
-  enabled,
-
-  rows:error?[]:rows,
-
-  error,
-
-  loading:enabled&&
-   data.data===undefined&&!data.error,
-
-  partial,
-
-  query,
-
-  search,
-
-  areaName:area?.name??'',
-
-  root
-
- };
-
+ const error=data.error??(invalid?'Phản hồi danh bạ không hợp lệ.':undefined);
+ return {kind:directoryKind,enabled,rows:error?[]:rows,error,loading:enabled&&data.data===undefined&&!data.error,partial,query,areaName:area?.name??'Toàn quốc',root};
 }
 
 type MapPublicDirectoryV75=
@@ -8182,54 +7949,6 @@ function MapDirectory({
 
    </header>
 
-   <form onSubmit={event=>{
-
-    event.preventDefault();
-
-    const form=new FormData(
-     event.currentTarget
-    );
-
-    directory.search(
-     String(form.get('query')??'')
-    );
-
-   }}>
-
-    <label>
-
-     Tìm theo tên
-
-     <input
-
-      name="query"
-
-      type="search"
-
-      defaultValue={directory.query}
-
-      maxLength={100}
-
-      placeholder="Nhập tên hồ sơ..."
-
-     />
-
-    </label>
-
-    <button
-
-     className="ccld-button ccld-primary"
-
-     type="submit"
-
-    >
-
-     Tìm kiếm
-
-    </button>
-
-   </form>
-
    {!directory.enabled&&(
 
     <p>Chưa có danh bạ tại địa bàn này.</p>
@@ -8275,7 +7994,7 @@ function MapDirectory({
 
       kind={kind}
 
-      areaName={directory.areaName}
+      areaName={item.areaName}
 
       root={directory.root}
 
@@ -8365,7 +8084,7 @@ function MapPublicSummaryV75({
 
      kind={kind}
 
-     areaName={directory.areaName}
+     areaName={item.areaName}
 
      root={directory.root}
 
@@ -10883,12 +10602,7 @@ function normalizeMapContextV76(
 
    isId(area.id)&&
 
-   !/\bDEV\b/i.test(area.name)&&
-
-   approvedAreaPointV76(
-    import.meta.env.VITE_GOOGLE_MAPS_PUBLIC_AREA_POINTS,
-    area.id
-   )!==null
+   !/\bDEV\b/i.test(area.name)
 
   )
 
@@ -10916,7 +10630,7 @@ function normalizeMapGroupsV76(
 
   const rows:Row[]=[];
 
-  let unassigned=0;
+  let unassigned=group.unassigned;
 
   for(const row of group.rows){
 
@@ -11023,13 +10737,16 @@ function CommunityMap({
 
  });
 
+ const [panelOpenV2,setPanelOpenV2]=useState(false);
+ const panelBodyV2=useRef<HTMLDivElement>(null);
  const [areaId,selectArea]=useState('');
  const [areaQuery,setAreaQuery]=useState('');
  const [kind,selectKind]=useState<MapKindV2>('all');
+ useEffect(()=>{if(panelOpenV2&&panelBodyV2.current)panelBodyV2.current.scrollTop=0;},[areaId,kind,panelOpenV2]);
 
  const rawLocationDirectoryV76=useLocationDirectory(
   ctx.scope,
-  kind==='location'
+  Boolean(ctx.flags.publicLocationCategories&&(kind==='location'||kind==='all'))
  );
 
  const locationDirectory=normalizeMapLocationsV76(
@@ -11051,6 +10768,7 @@ function CommunityMap({
   }
 
   selectArea(value);
+  if(value)setPanelOpenV2(true);
 
   setAreaQuery('');
 
@@ -11148,7 +10866,7 @@ function CommunityMap({
  const locationLabels:Record<string,string>=
   Object.create(null);
 
- if(kind==='location'){
+ if(ctx.flags.publicLocationCategories&&(kind==='location'||kind==='all')){
 
   const allowed=new Set(
    ctx.areas.map(area=>area.id)
@@ -11163,7 +10881,7 @@ function CommunityMap({
     count:
      (markerCounts[item.areaId]?.count??0)+1,
 
-    kind:'location'
+    kind
 
    };
 
@@ -11232,30 +10950,22 @@ function CommunityMap({
 
  }
 
- const publicDirectoryV75=useMapPublicDirectoryV75(
-  ctx,kind,areaId,mapRevision
- );
-
- if(
-  publicDirectoryV75.enabled&&
-  publicDirectoryV75.kind&&
-  publicDirectoryV75.rows.length>0
- ){
-
-  markerCounts[areaId]={
-
-   count:publicDirectoryV75.rows.length,
-
-   kind:publicDirectoryV75.kind
-
-  };
-
-  locationLabels[areaId] =
-    ctx.areas.find(
-      entry => entry.id === areaId
-    )?.name ?? "Khu vực hoạt động";
-
+ // CCV2-MAP-DATA-09.4: two bounded public directory reads, no per-area fan-out.
+ const orgDirectoryV94=useMapPublicDirectoryV75(ctx,kind==='all'||kind==='organization'?'organization':kind==='campaign'?'all':kind,kind==='all'?'':areaId,mapRevision,mapFilter.q);
+ const campaignDirectoryV94=useMapPublicDirectoryV75(ctx,kind==='all'||kind==='campaign'?'campaign':kind==='organization'?'all':kind,kind==='all'?'':areaId,mapRevision,mapFilter.q);
+ const publicDirectoryV75=kind==='campaign'?campaignDirectoryV94:orgDirectoryV94;
+ const publicDirectoriesV94=[orgDirectoryV94,campaignDirectoryV94].filter(directory=>directory.enabled);
+ for(const directory of publicDirectoriesV94){
+  for(const row of directory.rows){
+   markerCounts[row.areaId]={count:(markerCounts[row.areaId]?.count??0)+1,kind};
+   locationLabels[row.areaId]=row.areaName;
+  }
  }
+ const approvedMapAreasV94=ctx.areas.filter(entry=>approvedAreaPointV76(import.meta.env.VITE_GOOGLE_MAPS_PUBLIC_AREA_POINTS,entry.id)!==null);
+ const pointIdsV94=new Set(approvedMapAreasV94.map(entry=>entry.id));
+ const unplottedV94=Object.entries(markerCounts).reduce((sum,[id,value])=>sum+(pointIdsV94.has(id)?0:value.count),0);
+ const shownDirectoriesV94=publicDirectoriesV94.map(directory=>({...directory,rows:directory.rows.filter(row=>!areaId||row.areaId===areaId),areaName:ctx.areas.find(entry=>entry.id===areaId)?.name??'Toàn quốc'}));
+ const selectedPublicDirectoryV94=shownDirectoriesV94.find(directory=>directory.kind===kind)??publicDirectoryV75;
 
  const statisticsPartial=
   countedGroups.some(group=>group.partial);
@@ -11320,29 +11030,31 @@ function CommunityMap({
    :[])
  ];
 
- return <main className="ccmap2">
-
-  <header className="ccmap2-header">
-
-   <div>
-
-    <small>KHÁM PHÁ CỘNG ĐỒNG</small>
-
-    <h1>Bản đồ cộng đồng</h1>
-
-    <p>
-     Kết nối những hoạt động thiện nguyện
-     theo khu vực.
-    </p>
-
-   </div>
-
-   <a href="/mutual-aid">
-    Bảng tin thiện nguyện →
-   </a>
-
-  </header>
-
+ // CCV2-MAP-FIRST-09.3: presentation only; existing data adapters retained.
+ function submitMapSearchV2(value:string){
+  const q=value.trim().slice(0,100);
+  const exact=q?ctx.areas.find(entry=>normalize(entry.name)===normalize(q)):undefined;
+  const match=exact??(q&&filteredAreas.filter(entry=>normalize(entry.name).includes(normalize(q))).length===1?filteredAreas.find(entry=>normalize(entry.name).includes(normalize(q))):undefined);
+  setPanelOpenV2(true);
+  if(match){
+   selectMapAreaV76(match.id);
+   setMapFilter(previous=>({...previous,q:''}));
+   if(ctx.flags.publicLocationCategories&&(kind==='all'||kind==='location'))locationDirectory.search('', '');
+   return;
+  }
+  if(ctx.flags.publicLocationCategories&&(kind==='all'||kind==='location'))locationDirectory.search(q,'');
+  setMapFilter(previous=>({...previous,q}));
+ }
+ return <main className="ccmap2 ccmap-v2-first ccmap-v2-rebuild">
+  <div className="ccmap-rebuild-heading"><div><h1>Bản đồ thiện nguyện</h1><p>Khám phá hoạt động theo địa bàn Việt Nam</p></div><a href="/mutual-aid">Khám phá thiện nguyện →</a></div>
+  <div className="ccmap-v2-toolbar">
+   <form className="ccmap-v2-search" onSubmit={event=>{event.preventDefault();submitMapSearchV2(areaQuery);}}>
+    <input type="search" value={areaQuery} onChange={event=>{setAreaQuery(event.target.value);if(event.target.value.trim())setPanelOpenV2(true);}} placeholder="Tìm địa bàn hoặc hoạt động" aria-label="Tìm địa bàn hoặc hoạt động" maxLength={100}/>
+    <button type="submit" aria-label="Tìm kiếm">Tìm</button>
+   </form>
+   <button type="button" className="ccmap-v2-toggle" aria-expanded={panelOpenV2} aria-controls="ccmap-v2-panel" onClick={()=>setPanelOpenV2(value=>!value)}>{panelOpenV2?'Thu gọn':'Danh sách'}</button>
+   <button type="button" className="ccmap-v2-toggle" onClick={()=>{selectMapAreaV76('');setMapFilter(emptyMapFilterV5);if(ctx.flags.publicLocationCategories&&(kind==='all'||kind==='location'))locationDirectory.search('','');}}>Xóa bộ lọc</button>
+   <div className="ccmap-v2-tabs-wrap">
   <nav
    className="ccmap2-tabs"
    aria-label="Loại hoạt động"
@@ -11353,14 +11065,233 @@ function CommunityMap({
      key={tab.id}
      type="button"
      aria-pressed={kind===tab.id}
-     onClick={()=>{(locationDirectory.selectLocation(null),selectKind(tab.id));setMapFilter(previous=>({...emptyMapFilterV5,q:previous.q}));}}
+     onClick={()=>{locationDirectory.selectLocation(null);selectKind(tab.id);setPanelOpenV2(true);setMapFilter(previous=>({...emptyMapFilterV5,q:previous.q}));if(ctx.flags.publicLocationCategories&&(tab.id==='all'||tab.id==='location')&&locationDirectory.query!==mapFilter.q)locationDirectory.search(mapFilter.q,'');}}
     >
      {tab.label}
     </button>
    )}
 
   </nav>
+   </div>
+  </div>
+  <div className="ccmap-v2-stage" data-panel-open={panelOpenV2}>
+   <section className="ccmap2-map" aria-label="Bản đồ thiện nguyện">
+    <div className="ccmap2-map-canvas">
+ <NationalAidMap
+  areas={approvedMapAreasV94}
+  selectedId={areaId}
+  onSelect={selectMapAreaV76}
+  activityCounts={markerCounts}
 
+  areaLabels={locationLabels}
+ />
+    </div>
+    <div className="ccmap-v2-foot">
+<div className="ccmap2-legend">
+
+     {tabs.filter(tab=>tab.id!=='all').map(tab=>
+      <span key={tab.id} data-kind={tab.id}>
+       <i aria-hidden="true"/>
+       {tab.label}
+      </span>
+     )}
+
+    </div>
+<p className="ccmap2-privacy">
+
+     Bản đồ chỉ sử dụng tọa độ đại diện
+     của khu vực hành chính, không hiển thị
+     vị trí nhà riêng của người dùng.
+
+    </p>
+    </div>
+   </section>
+   <aside id="ccmap-v2-panel" className="ccmap-v2-panel" hidden={!panelOpenV2} aria-label="Kết quả bản đồ">
+    <header className="ccmap-v2-panel-head">
+     <div><strong>{area?.name??'Khám phá thiện nguyện'}</strong><small>{kind==='all'?'Hoạt động và danh bạ đã tải':tabs.find(tab=>tab.id===kind)?.label}</small></div>
+     <button type="button" onClick={()=>setPanelOpenV2(false)} aria-label="Thu gọn danh sách">×</button>
+    </header>
+    <div ref={panelBodyV2} className="ccmap-v2-panel-body" tabIndex={0} aria-label="Danh sách hoạt động có thể cuộn">
+     <label className="ccmap-v2-area">Địa bàn
+      <select value={areaId} disabled={loading||!ctx.areas.length} onChange={event=>selectMapAreaV76(event.target.value)}>
+       <option value="">{loading?'Đang tải địa bàn...':'Toàn quốc'}</option>
+       <Options values={ctx.areas}/>
+      </select>
+     </label>
+     {areaQuery.trim()&&filteredAreas.some(entry=>normalize(entry.name).includes(normalize(areaQuery.trim())))&&<div className="ccmap-v2-suggestions">
+      {filteredAreas.filter(entry=>normalize(entry.name).includes(normalize(areaQuery.trim()))).slice(0,6).map(entry=><button type="button" key={entry.id} onClick={()=>{selectMapAreaV76(entry.id);setMapFilter(previous=>({...previous,q:''}));if(ctx.flags.publicLocationCategories&&(kind==='all'||kind==='location'))locationDirectory.search('','');}}>{entry.name}</button>)}
+     </div>}
+     {mapFilter.q&&<small>Đang tìm: {mapFilter.q} <button type="button" onClick={()=>{setAreaQuery('');setMapFilter(previous=>({...previous,q:''}));if(ctx.flags.publicLocationCategories&&(kind==='all'||kind==='location'))locationDirectory.search('','');}}>Xóa</button></small>}
+     {unplottedV94>0&&<p role="status">{unplottedV94} kết quả đã tải chưa có tọa độ đại diện, chỉ hiển thị trong danh sách.</p>}
+     {countsAvailable&&<details className="ccmap-v2-extra"><summary>Bộ lọc nâng cao</summary>
+    {countsAvailable&&
+
+     <section className="ccmap2-area-picker ccmap5-filters">
+
+      <h2>Bộ lọc hoạt động</h2>
+
+      <form
+       key={JSON.stringify([kind,mapFilter])}
+       onSubmit={event=>{
+
+        event.preventDefault();
+
+        const data=new FormData(
+         event.currentTarget
+        );
+
+        const val=(key:string)=>
+         String(data.get(key)??'').trim();
+
+        const categoryId=val('categoryId');
+        const priority=val('priority');
+        const progress=val('progress');
+
+        setMapFilter({
+
+         q:mapFilter.q,
+
+         categoryId:
+          (kind==='support'||kind==='resource')&&
+          categories.data?.some(
+           category=>category.id===categoryId
+          )
+           ?categoryId:'',
+
+         priority:
+          kind==='support'&&
+          ['NORMAL','HIGH','URGENT'].includes(priority)
+           ?priority:'',
+
+         progress:
+          (kind==='support'||kind==='resource')&&
+          ['OPEN','RESERVED','RECEIVED'].includes(progress)
+           ?progress:''
+
+        });
+
+
+
+       }}
+      >
+
+       {(kind==='support'||kind==='resource')&&
+
+        <>
+
+         <label>
+
+          Danh mục
+
+          <select
+           name="categoryId"
+           defaultValue={mapFilter.categoryId}
+          >
+
+           <option value="">Tất cả danh mục</option>
+
+           <Options values={categories.data??[]}/>
+
+          </select>
+
+         </label>
+
+         {categories.error&&
+
+          <small role="alert">
+           Không tải được danh mục.
+          </small>
+
+         }
+
+         <label>
+
+          Tiến độ tương trợ
+
+          <select
+           name="progress"
+           defaultValue={mapFilter.progress}
+          >
+
+           <option value="">Tất cả tiến độ</option>
+
+           <option value="OPEN">
+            Chưa có cam kết giữ chỗ
+           </option>
+
+           <option value="RESERVED">
+            Đang có cam kết giữ chỗ
+           </option>
+
+           <option value="RECEIVED">
+            Đã nhận hoặc trao một phần
+           </option>
+
+          </select>
+
+         </label>
+
+        </>
+
+       }
+
+       {kind==='support'&&
+
+        <label>
+
+         Mức độ ưu tiên
+
+         <select
+          name="priority"
+          defaultValue={mapFilter.priority}
+         >
+
+          <option value="">Tất cả</option>
+
+          <option value="NORMAL">Bình thường</option>
+
+          <option value="HIGH">Ưu tiên cao</option>
+
+          <option value="URGENT">Khẩn cấp</option>
+
+         </select>
+
+        </label>
+
+       }
+
+       <div className="ccmap5-filter-actions">
+
+        <button
+         type="submit"
+         className="ccw-button ccw-primary"
+        >
+         Áp dụng
+        </button>
+
+        <button
+         type="button"
+         className="ccw-button ccw-outline"
+         onClick={()=>{
+
+          setMapFilter(previous=>({...emptyMapFilterV5,q:previous.q}));
+
+
+
+         }}
+        >
+         Xóa bộ lọc
+        </button>
+
+       </div>
+
+      </form>
+
+     </section>
+
+    }
+     </details>}
+     {countsAvailable&&<details className="ccmap-v2-extra"><summary>Dữ liệu tương trợ đã tải</summary>
   {countsAvailable&&
 
    <section
@@ -11499,240 +11430,7 @@ function CommunityMap({
    </section>
 
   }
-
-  <div className="ccmap2-layout">
-
-   <aside className="ccmap2-sidebar">
-
-    <section className="ccmap2-area-picker">
-
-     <h2>Khám phá khu vực</h2>
-
-     <label>
-
-      Tìm địa bàn
-
-      <input
-       type="search"
-       value={areaQuery}
-       onChange={e=>setAreaQuery(e.target.value)}
-       placeholder="Nhập tên tỉnh, thành phố..."
-       maxLength={100}
-      />
-
-     </label>
-
-     <label>
-
-      Khu vực hoạt động
-
-      <select
-       value={areaId}
-       disabled={loading||!ctx.areas.length}
-       onChange={event=>
-        selectMapAreaV76(event.target.value)
-       }
-      >
-
-       <option value="">
-        {loading?'Đang tải địa bàn...':'Toàn quốc'}
-       </option>
-
-       <Options values={filteredAreas}/>
-
-      </select>
-
-     </label>
-
-     {!loading&&!ctx.areas.length&&
-      <p>Chưa có địa bàn hoạt động.</p>}
-
-     {areaQuery&&!filteredAreas.length&&
-      <p>Không tìm thấy địa bàn phù hợp.</p>}
-
-    </section>
-
-    {countsAvailable&&
-
-     <section className="ccmap2-area-picker ccmap5-filters">
-
-      <h2>Bộ lọc hoạt động</h2>
-
-      <form
-       key={JSON.stringify([kind,mapFilter])}
-       onSubmit={event=>{
-
-        event.preventDefault();
-
-        const data=new FormData(
-         event.currentTarget
-        );
-
-        const val=(key:string)=>
-         String(data.get(key)??'').trim();
-
-        const categoryId=val('categoryId');
-        const priority=val('priority');
-        const progress=val('progress');
-
-        setMapFilter({
-
-         q:val('q').slice(0,100),
-
-         categoryId:
-          (kind==='support'||kind==='resource')&&
-          categories.data?.some(
-           category=>category.id===categoryId
-          )
-           ?categoryId:'',
-
-         priority:
-          kind==='support'&&
-          ['NORMAL','HIGH','URGENT'].includes(priority)
-           ?priority:'',
-
-         progress:
-          (kind==='support'||kind==='resource')&&
-          ['OPEN','RESERVED','RECEIVED'].includes(progress)
-           ?progress:''
-
-        });
-
-
-
-       }}
-      >
-
-       <label>
-
-        Tìm kiếm hoạt động
-
-        <input
-         type="search"
-         name="q"
-         maxLength={100}
-         defaultValue={mapFilter.q}
-         placeholder="Tên bài viết, vật phẩm..."
-        />
-
-       </label>
-
-       {(kind==='support'||kind==='resource')&&
-
-        <>
-
-         <label>
-
-          Danh mục
-
-          <select
-           name="categoryId"
-           defaultValue={mapFilter.categoryId}
-          >
-
-           <option value="">Tất cả danh mục</option>
-
-           <Options values={categories.data??[]}/>
-
-          </select>
-
-         </label>
-
-         {categories.error&&
-
-          <small role="alert">
-           Không tải được danh mục.
-          </small>
-
-         }
-
-         <label>
-
-          Tiến độ tương trợ
-
-          <select
-           name="progress"
-           defaultValue={mapFilter.progress}
-          >
-
-           <option value="">Tất cả tiến độ</option>
-
-           <option value="OPEN">
-            Chưa có cam kết giữ chỗ
-           </option>
-
-           <option value="RESERVED">
-            Đang có cam kết giữ chỗ
-           </option>
-
-           <option value="RECEIVED">
-            Đã nhận hoặc trao một phần
-           </option>
-
-          </select>
-
-         </label>
-
-        </>
-
-       }
-
-       {kind==='support'&&
-
-        <label>
-
-         Mức độ ưu tiên
-
-         <select
-          name="priority"
-          defaultValue={mapFilter.priority}
-         >
-
-          <option value="">Tất cả</option>
-
-          <option value="NORMAL">Bình thường</option>
-
-          <option value="HIGH">Ưu tiên cao</option>
-
-          <option value="URGENT">Khẩn cấp</option>
-
-         </select>
-
-        </label>
-
-       }
-
-       <div className="ccmap5-filter-actions">
-
-        <button
-         type="submit"
-         className="ccw-button ccw-primary"
-        >
-         Áp dụng
-        </button>
-
-        <button
-         type="button"
-         className="ccw-button ccw-outline"
-         onClick={()=>{
-
-          setMapFilter(emptyMapFilterV5);
-
-
-
-         }}
-        >
-         Xóa bộ lọc
-        </button>
-
-       </div>
-
-      </form>
-
-     </section>
-
-    }
-
+     </details>}
     {countsAvailable?
 
      <MapAllActivitiesV2
@@ -11747,14 +11445,13 @@ function CommunityMap({
 
      <MapLocationCategoriesV6 ctx={ctx}/>
 
-    :area&&
-     (kind==='organization'||kind==='campaign')?
+    :(kind==='organization'||kind==='campaign')?
 
      <MapDirectory
 
       key={areaId+':'+kind}
 
-      directory={publicDirectoryV75}
+      directory={selectedPublicDirectoryV94}
 
       onRefresh={()=>refreshMap(v=>v+1)}
 
@@ -11766,8 +11463,9 @@ function CommunityMap({
 
     </div>}
 
-    {kind==='location'&&(
-
+    {kind==='all'&&shownDirectoriesV94.map(directory=><details key={directory.kind+':'+areaId} className="ccmap-v2-extra" open={Boolean(directory.rows.length)||undefined}><summary>{directory.kind==='organization'?'Tổ chức':'Chiến dịch'} · {directory.rows.length} hồ sơ đã tải</summary><MapDirectory directory={directory} onRefresh={()=>refreshMap(v=>v+1)}/></details>)}
+    {ctx.flags.publicLocationCategories&&(kind==='location'||kind==='all')&&(
+  <details className="ccmap-v2-extra" open={kind==='location'||undefined}><summary>Địa điểm · {locationDirectory.items.filter(item=>!areaId||item.areaId===areaId).length} hồ sơ đã tải</summary>
   <LocationDirectory
 
    scope={ctx.scope}
@@ -11781,51 +11479,11 @@ function CommunityMap({
    onChoose={choosePublicLocation}
 
   />
-
+  </details>
  )}
 
- </aside>
 
-   <section
-    className="ccmap2-map"
-    aria-label="Bản đồ khu vực"
-   >
-
-    <div className="ccmap2-map-heading">
-
-     <div>
-
-      <small>BẢN ĐỒ THIỆN NGUYỆN</small>
-
-      <h2>
-       {area?.name??'Khám phá theo địa bàn'}
-      </h2>
-
-     </div>
-
-     {area&&
-      <button
-       type="button"
-       onClick={()=>{
-        selectMapAreaV76('');
-        setAreaQuery('');
-       }}
-      >
-       Đổi khu vực
-      </button>}
-
-    </div>
-
-    <div className="ccmap2-map-canvas">
-
- <NationalAidMap
-  areas={ctx.areas}
-  selectedId={areaId}
-  onSelect={selectMapAreaV76}
-  activityCounts={markerCounts}
-
-  areaLabels={locationLabels}
- />
+     {areaId&&<details className="ccmap-v2-extra"><summary>Xem nhanh tại địa bàn</summary>
   <MapActivitySummaryV7
 
   ctx={ctx}
@@ -11837,11 +11495,7 @@ function CommunityMap({
   groups={activityGroups}
 
  />
- <MapPublicSummaryV75
-
-  directory={publicDirectoryV75}
-
- />
+ {(kind==='organization'||kind==='campaign')&&<MapPublicSummaryV75 directory={selectedPublicDirectoryV94}/>}
 
 {kind==='location'&&(
 
@@ -11856,32 +11510,16 @@ function CommunityMap({
   />
 
  )}
-
-
-</div>
-<div className="ccmap2-legend">
-
-     {tabs.filter(tab=>tab.id!=='all'&&tab.id!=='location').map(tab=>
-      <span key={tab.id} data-kind={tab.id}>
-       <i aria-hidden="true"/>
-       {tab.label}
-      </span>
-     )}
-
+     </details>}
     </div>
-
-    <p className="ccmap2-privacy">
-
-     Bản đồ chỉ sử dụng tọa độ đại diện
-     của khu vực hành chính, không hiển thị
-     vị trí nhà riêng của người dùng.
-
-    </p>
-
-   </section>
-
+   </aside>
   </div>
-
+  <section className="ccmap-rebuild-help" aria-label="Hướng dẫn sử dụng bản đồ">
+   <h2>Khám phá theo địa bàn</h2>
+   <p>Chọn vòng tròn trên bản đồ để xem hoạt động. Số trên marker là kết quả đã tải, không phải tổng số trong hệ thống.</p>
+   <p>Lăn chuột để cuộn trang; giữ Ctrl và lăn chuột hoặc dùng nút + / − để zoom. Trên điện thoại, dùng hai ngón tay để thu phóng bản đồ.</p>
+   <a href="/mutual-aid">Xem toàn bộ hoạt động thiện nguyện →</a>
+  </section>
  </main>;
 }
 
@@ -11899,16 +11537,9 @@ function Body({match,auth}:{match:RouteMatch;auth:AuthState}){
  else if(match.id==='newRequest'||match.id==='newResource')
  content=<>
   <Center ctx={ctx}/>
-  <Modal
-   open={true}
-   title="Tạo bài viết thiện nguyện"
-   onClose={()=>{
-    if(document.querySelector('.aidv5-form[aria-busy="true"]'))return;
-    window.location.assign('/mutual-aid');
-   }}
-  >
-   <Editor ctx={ctx} kind={kind}/>
-  </Modal>
+  <MarketRegistrationDialog title="Đăng hoạt động thiện nguyện" onClose={()=>{if(!document.querySelector('.aidv5-form[aria-busy="true"]'))window.location.assign('/mutual-aid');}}>
+   <div className="ccma-create-r3"><header><h2>Đăng hoạt động thiện nguyện</h2><button type="button" aria-label="Đóng" onClick={()=>{if(!document.querySelector('.aidv5-form[aria-busy="true"]'))window.location.assign('/mutual-aid');}}>×</button></header><Editor ctx={ctx} kind={kind}/></div>
+  </MarketRegistrationDialog>
  </>;
  else{
   const id=match.params.requestId??match.params.resourceId;
@@ -11917,7 +11548,7 @@ function Body({match,auth}:{match:RouteMatch;auth:AuthState}){
  return <div className={match.id==='map'?'ccma-shell ccma-map-shell':'ccma-shell'}>{areas.error&&<p role="alert">{areas.error}</p>}{content}</div>;
 }
 export default function MutualAidWorkspace({match,auth}:{match:RouteMatch;auth:AuthState}){
- return <WorkspaceFrame match={match} auth={auth} fullWidth={match.id==='map'} rightSidebar={match.id==='mutualAid'?<aside className="ccma-v2-rail ccma-social-rail"><h2>Hoạt động của tôi</h2>
+ return <WorkspaceFrame match={match} auth={auth} fullWidth={match.id==='map'||match.id==='mutualAid'||match.id==='request'||match.id==='resource'||match.id==='newRequest'||match.id==='newResource'} rightSidebar={match.id==='mutualAid'?<aside className="ccma-v2-rail ccma-social-rail"><h2>Hoạt động của tôi</h2>
  {auth.status==='authenticated'&&<>
   <a href="/registrations?kind=support">Bài đăng của tôi</a>
   <a href="/registrations?kind=pledges">Đăng ký của tôi</a>

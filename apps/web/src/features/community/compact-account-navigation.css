@@ -1,0 +1,19 @@
+/* CHAT 06 R7: only the new groups; no global profile/sidebar overrides. */
+.ccr7-group {min-width:0; box-sizing:border-box; color:#19352b;}
+.ccr7-group>summary {display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;padding:8px 12px;box-sizing:border-box;cursor:pointer;font-size:13px;font-weight:600;list-style:none;border-radius:8px;}
+.ccr7-group>summary::-webkit-details-marker {display:none;}
+.ccr7-chevron {width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-right:3px;margin-top:-4px;flex:none;}
+.ccr7-group[open]>summary .ccr7-chevron {transform:rotate(225deg);margin-top:3px;}
+.ccr7-group>summary:hover,.ccr7-group[open]>summary,.ccr7-group[data-active=true]>summary {background:#e5f1e9;color:#176b50;}
+.ccr7-group>summary:focus-visible {outline:2px solid #176b50;outline-offset:2px;}
+.ccr7-group-items {display:grid;gap:3px;padding:4px 0 6px 8px;}
+.ccr7-group-items>:is(a,button) {text-align:left;justify-content:flex-start;white-space:normal;max-width:100%;}
+.ccr7-group-items>:is(a,button):focus-visible {outline:2px solid #176b50;outline-offset:2px;}
+.cc-account-panel:has(.ccr7-group) {max-height:calc(100dvh - 100px);overflow-y:auto;overscroll-behavior:contain;}
+.ccr7-more {flex:none;align-self:flex-start;max-width:100%;}
+.ccr7-more>summary {min-height:42px;white-space:normal;}
+.ccr7-more .ccr7-group-items {min-width:min(175px,100%);padding:6px;background:#fff;border:1px solid #dce6df;border-radius:8px;box-shadow:0 5px 15px #19352b0d;}
+.ccr7-more .ccr7-group-items>:is(a,button) {width:100%;min-height:38px;}
+@media(max-width:640px){.ccr7-more>summary{font-size:12px;}.cc-account-panel:has(.ccr7-group){max-height:calc(100dvh - 88px);}}
+/* The expanded list takes document space instead of being clipped by a scrolling tab strip. */
+:where(nav,div):has(>.ccr7-more) {display:flex;flex-wrap:wrap;align-items:flex-start;overflow:visible;gap:3px;}

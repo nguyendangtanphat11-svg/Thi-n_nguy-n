@@ -86,6 +86,13 @@ function Destination({ pathname, auth }: { pathname: string; auth: AuthState }) 
     case 'forgotPassword': return <AuthLayout><ForgotPassword /></AuthLayout>;
     case 'resetPassword': return <AuthLayout><ResetPassword /></AuthLayout>;
   }
+  if (auth.status === 'guest' && (match.id === 'campaigns' || match.id === 'organizations')) {
+    const params = new URLSearchParams(window.location.search);
+    const privateView = match.id === 'campaigns'
+      ? params.get('manage') === '1'
+      : ['mine', 'following'].includes(params.get('view') ?? '') || params.get('create') === '1';
+    if (!privateView) return <PublicOrganization match={match} auth={auth} />;
+  }
   const page = (match.id === 'messages' || match.id === 'conversation') ? <MessengerPage match={match} auth={auth} />
     : match.id === 'map' ? <MutualAid match={match} auth={auth} />
     : match.id === 'nova' && import.meta.env.VITE_NOVA_CHAT_ENABLED === 'true' ? <NovaChat match={match} auth={auth} />

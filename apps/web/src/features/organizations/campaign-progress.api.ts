@@ -26,7 +26,7 @@ function record(v:unknown,campaignId:string,kind:Kind,expectedId?:string):Progre
 }
 function limit(f:ProgressFilter){const n=f.limit??20;return Number.isInteger(n)&&n>=1&&n<=50?n:fail();}
 function query(f:ProgressFilter){const q=new URLSearchParams({limit:String(limit(f))});if(f.beforeId!=null)q.set('beforeId',id(f.beforeId));return q;}
-function page(v:unknown,campaignId:string,kind:Kind,f:ProgressFilter):Page<ProgressRecord>{const r=rec(v),n=limit(f);if(!Array.isArray(r.items)||r.items.length>n||typeof r.hasMore!=='boolean')return fail();const items=r.items.map(x=>record(x,campaignId,kind));let prev=f.beforeId??null;for(const x of items){if(prev!==null&&BigInt(x.id)>=BigInt(id(prev)))return fail();prev=x.id;}const next=r.nextCursor===null?null:id(r.nextCursor);if(r.hasMore!==(next!==null)||(next!==null&&(items.length!==n||next!==prev)))return fail();return {items,nextCursor:next};}
+function page(v:unknown,campaignId:string,kind:Kind,f:ProgressFilter):Page<ProgressRecord>&{canCreate:boolean}{const r=rec(v),n=limit(f);if(!Array.isArray(r.items)||r.items.length>n||typeof r.hasMore!=='boolean')return fail();const items=r.items.map(x=>record(x,campaignId,kind));let prev=f.beforeId??null;for(const x of items){if(prev!==null&&BigInt(x.id)>=BigInt(id(prev)))return fail();prev=x.id;}const next=r.nextCursor===null?null:id(r.nextCursor);if(r.hasMore!==(next!==null)||(next!==null&&(items.length!==n||next!==prev)))return fail();return {items,nextCursor:next,canCreate:r.canCreate===true};}
 function counts<K extends string>(v:unknown,keys:readonly K[],total:number,unavailable:number):Record<K,number>{const r=rec(v);if(Object.keys(r).length!==keys.length)return fail();const pairs=keys.map(k=>[k,count(r[k],total)] as const);if(pairs.reduce((n,p)=>n+BigInt(p[1]),BigInt(unavailable))!==BigInt(total))return fail();return Object.fromEntries(pairs) as Record<K,number>;}
 function stats(v:unknown,orgId:string,campaignId:string):ProgressStatistics{
  const r=rec(v);if(id(r.organizationId)!==orgId||id(r.campaignId)!==campaignId)return fail();const m=rec(r.registrations),u=rec(r.updates),p=rec(r.reports);const total=count(m.total),unknown=count(m.unknown,total),ut=count(u.total,2000),pt=count(p.total,2000),uu=count(u.unavailable,ut),pu=count(p.unavailable,pt);
@@ -42,6 +42,13 @@ function get(scope:string,path:string,signal?:AbortSignal){if(!scope.trim())retu
 export const campaignProgressApi={
  async list(scope:string,orgId:string,campaignId:string,kind:Kind,f:ProgressFilter={},signal?:AbortSignal){return page(await get(scope,`${base(orgId,campaignId)}/${segment(kind)}?${query(f)}`,signal),campaignId,kind,f);},
  async detail(scope:string,orgId:string,campaignId:string,kind:Kind,entryId:string,signal?:AbortSignal){return record(await get(scope,`${base(orgId,campaignId)}/${segment(kind)}/${id(entryId)}`,signal),campaignId,kind,entryId);},
+ async create(scope:string,orgId:string,campaignId:string,kind:Kind,value:string,signal:AbortSignal){
+  const path=`${base(orgId,campaignId)}/${segment(kind)}`;
+  const input=kind==='UPDATE'?{milestone:choice(value,MILESTONES)}:{outcome:choice(value,OUTCOMES)};
+  const saved=record(await request(path,scope,'POST',input,signal),campaignId,kind);
+  const outcome=saved.entry?.kind==='UPDATE'?saved.entry.milestone:saved.entry?.outcome;
+  if(outcome!==value)return fail();
+ },
  async statistics(scope:string,orgId:string,campaignId:string,signal?:AbortSignal){return stats(await get(scope,`${base(orgId,campaignId)}/progress/statistics`,signal),orgId,campaignId);},
 };
 export function entryLabel(row:ProgressRecord):string{return row.entry?.kind==='UPDATE'?milestoneLabels[row.entry.milestone]:row.entry?.kind==='REPORT'?outcomeLabels[row.entry.outcome]:'Nội dung không khả dụng';}

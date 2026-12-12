@@ -1,0 +1,12 @@
+# CHAT04 C04-05B - Published V2 gallery management (limited scope)
+- Date: 2026-12-12 04:28:49 +07:00
+- Scope: personal published OPEN V2 support/resource gallery; explicit private/public upload, visibility, detach. Existing storage and authorization; no migration, data write by script, commit, push or deploy.
+- Patch: NOT RUN (CheckOnly)
+- Backend typecheck: PASS
+- Frontend typecheck: PASS
+- Backend build: PASS
+- Frontend build: PASS
+- Target git diff check: PASS
+- Runtime media upload, guest access before/after hide, old URL, direct publish flags, ownership, concurrency, evidence isolation, storage/R2 and cancellation regression: NOT RUN.
+- Detach does not delete media_files or bytes; exact gallery link required; status/quantity/registration unchanged. No reorder/cover setting; closed/completed gallery management and post content editing with registrations remain PENDING.
+- Production: NOT RUN; MASTER: PENDING.

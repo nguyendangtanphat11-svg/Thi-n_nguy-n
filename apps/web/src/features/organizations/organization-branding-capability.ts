@@ -31,3 +31,5 @@ export function useOrganizationOwnerBranding(scope:string|null){
   const capability=loaded?.scope===scope?loaded.capability:undefined;
   return {...(capability??unavailable),loading:!!scope&&!capability};
 }
+
+export const organizationOwnerBrandingAvailable=import.meta.env.DEV;

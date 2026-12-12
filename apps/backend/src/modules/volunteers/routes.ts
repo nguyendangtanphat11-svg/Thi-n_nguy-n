@@ -24,6 +24,7 @@ export function createVolunteerRouter(){
   r.get('/volunteer/coordinator/summary',...auth,action(req=>s.summary(actor(req))));
   r.get(managed+'/:taskId',...auth,action(req=>s.managedDetail(actor(req),id(req,'taskId'))));
   r.get(managed,...auth,action(req=>s.tasks(req.query,actor(req)),page));
+  r.get('/me/volunteer-tasks',...auth,(_req,res,next)=>{res.setHeader('Cache-Control','private, no-store');res.vary('Authorization');next();},action(req=>s.tasks(req.query,actor(req),true),page));
   r.post('/volunteer/tasks',...write,action(req=>s.saveTask(actor(req),req.body),created));
   r.patch(t,...write,action(req=>s.saveTask(actor(req),req.body,id(req,'taskId'))));
   r.post(t+'/state',...write,action(req=>s.transition(actor(req),id(req,'taskId'),req.body)));

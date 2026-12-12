@@ -1,4 +1,6 @@
-import {aidV2DevelopmentEnabled,aidV2ProductionEnabled} from './aid-workflow-v2.guard.js';
+import {aidV2DevelopmentEnabled,aidV2ProductionEnabled,aidV2WriteRoutesEnabled} from './aid-workflow-v2.guard.js';
+import {directPublishEnabled} from '../support/direct-publish.policy.js';
+import {resourceDirectPublishEnabled} from '../resources/policy.js';
 
 // QA-MA-005.7
 import {z} from 'zod';
@@ -39,10 +41,11 @@ import {readResource as transaction}
 
 import {
   aidBalanceV2,
-  parseAidProfileV2
+  parseAidProfileV2,
+  mayRevealAidEmail
 } from './aid-registration-v2.policy.js';
 
-import {readResourceItemBalanceV2}
+import {readResourceItemBalanceV2,aidVerifiedContactEnabled}
   from './aid-registration-v2.service.js';
 
 import {quantityToMillis}
@@ -119,6 +122,19 @@ async function blocked(
     select:{id:true}
   });
 
+}
+
+async function verifiedContactAvailable(tx:Tx,actor:bigint){
+  return aidVerifiedContactEnabled()&&aidV2WriteRoutesEnabled()&&!!await tx.users.findFirst({
+    where:{id:actor,status:'ACTIVE',deleted_at:null,email_verified_at:{not:null},email:{not:null}},select:{id:true}
+  });
+}
+
+async function sharedEmailForOwner(tx:Tx,owner:bigint,applicant:bigint,status:string,consent:string|undefined,hide:boolean):Promise<string|null>{
+  if(!aidVerifiedContactEnabled()||hide||!consent||!['APPROVED','IN_PROGRESS'].includes(status)||!await activeUser(tx,owner))return null;
+  const account=await tx.users.findFirst({where:{id:applicant,status:'ACTIVE',deleted_at:null,email_verified_at:{not:null},email:{not:null}},select:{email:true,email_verified_at:true}});
+  if(!account?.email||!account.email_verified_at)return null;
+  return mayRevealAidEmail(status,consent,account.email_verified_at.toISOString(),hide,true)?account.email:null;
 }
 
 async function activeUser(
@@ -294,12 +310,16 @@ export function readSupportItemsV2(
 
       isOwner,
 
+      canClose:isOwner&&aidV2WriteRoutesEnabled()&&directPublishEnabled()&&['APPROVED','IN_PROGRESS'].includes(source.status),
+
       items,
 
       activeRegistration:existing?{
         id:String(existing.id),
         status:existing.status
       }:null,
+
+      canShareVerifiedEmail:!isOwner&&await verifiedContactAvailable(tx,user.userId),
 
       canRegister:
         !isOwner&&open&&!!category&&!!area&&
@@ -478,12 +498,16 @@ export function readResourceItemsV2(
 
       isOwner,
 
+      canClose:isOwner&&aidV2WriteRoutesEnabled()&&resourceDirectPublishEnabled()&&['AVAILABLE','RESERVED','IN_PROGRESS'].includes(source.status),
+
       items,
 
       activeRegistration:existing?{
         id:String(existing.id),
         status:existing.status
       }:null,
+
+      canShareVerifiedEmail:!isOwner&&await verifiedContactAvailable(tx,user.userId),
 
       canRegister:
         !isOwner&&open&&!!category&&!!area&&
@@ -595,7 +619,10 @@ export function readSupportRegistrationV2(
 
       createdAt:row.created_at.toISOString(),
 
-      profile:hideProfile?null:profile,
+      profile:hideProfile?null:{schemaVersion:profile.schemaVersion,introduction:profile.introduction,reason:profile.reason,areaId:profile.areaId,confirmedAt:profile.confirmedAt},
+
+      canRevokeContact:isApplicant&&profile.contactEmailVerifiedAt!==undefined&&aidV2WriteRoutesEnabled(),
+      sharedContactEmail:isOwner?await sharedEmailForOwner(tx,owner,applicant,row.status,profile.contactEmailVerifiedAt,hideProfile):null,
 
       items:lines.map(line=>({
 
@@ -732,7 +759,10 @@ export function readResourceRegistrationV2(
 
       createdAt:row.created_at.toISOString(),
 
-      profile:hideProfile?null:profile,
+      profile:hideProfile?null:{schemaVersion:profile.schemaVersion,introduction:profile.introduction,reason:profile.reason,areaId:profile.areaId,confirmedAt:profile.confirmedAt},
+
+      canRevokeContact:isApplicant&&profile.contactEmailVerifiedAt!==undefined&&aidV2WriteRoutesEnabled(),
+      sharedContactEmail:isOwner?await sharedEmailForOwner(tx,owner,applicant,row.status,profile.contactEmailVerifiedAt,hideProfile):null,
 
       items:lines.map(line=>({
         ...line,
@@ -913,10 +943,10 @@ async function listOwnerRegistrationsV2(
 
   const active=kind==='SUPPORT'
 
-    ?['APPROVED','IN_PROGRESS']
+    ?['APPROVED','IN_PROGRESS','CLOSED']
       .includes(source.status)
 
-    :['AVAILABLE','RESERVED','IN_PROGRESS']
+    :['AVAILABLE','RESERVED','IN_PROGRESS','CLOSED']
       .includes(source.status);
 
   const candidates=page.items.map(row=>({

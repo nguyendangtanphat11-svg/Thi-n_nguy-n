@@ -10,7 +10,8 @@ import { AccountAvatar } from '../../features/community/AccountAvatar';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { CommunityPostDto, CommunityOwnPostDto, CommunityPostCategoryDto, CommunityCreatePostRequestDto } from '@community-connect/api-contracts';
 import {PostVideo} from '../../features/community/PostVideo';
-import {PostLinks,safeWebUrl} from '../../features/community/PostLinks';
+import {safeWebUrl} from '../../features/community/PostLinks';
+import {CollapsiblePostText} from '../../features/community/CollapsiblePostText';
 import { useAuth } from '../../hooks/useAuth';
 import {useAccountName} from '../../features/community/AccountName';
 import { LivePostActions } from '../../features/community/LivePostActions';
@@ -26,14 +27,14 @@ type Draft = {title:string; content:string; categoryId:string};
 const blank = ():Draft => ({title:'',content:'',categoryId:''});
 const statuses:Record<string,string> = {PENDING:'Chờ duyệt',APPROVED:'Công khai',REJECTED:'Từ chối',HIDDEN:'Đã ẩn'};
 const date = (value:string) => Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat('vi-VN',{dateStyle:'medium',timeStyle:'short'}).format(new Date(value)) : 'Không rõ thời gian';
-export function PostCard({scope,post,owner,onEdit,onDelete,busy,inlineActions=false}: {scope:SessionScope;post:CommunityPostDto;owner?:CommunityOwnPostDto;onEdit?:(p:CommunityOwnPostDto)=>void;onDelete?:(p:CommunityOwnPostDto)=>void;busy:boolean;inlineActions?:boolean}) {
+export function PostCard({scope,post,owner,onEdit,onDelete,busy,inlineActions=false,collapseContent=true}: {scope:SessionScope;post:CommunityPostDto;owner?:CommunityOwnPostDto;onEdit?:(p:CommunityOwnPostDto)=>void;onDelete?:(p:CommunityOwnPostDto)=>void;busy:boolean;inlineActions?:boolean;collapseContent?:boolean}) {
   const accountName=useAccountName();
   const { auth } = useAuth();
   const ownAuthor = !!owner || (auth.status === 'authenticated' && post.author?.userId === auth.userId);
   const author = (ownAuthor ? accountName : '') || post.author?.displayName?.trim() || (owner ? 'Bài viết của bạn' : 'Thành viên cộng đồng');
   return <article className="ccw-panel ccw-post ccf-post-card">
     <div className="ccw-post-head"><ProfileLink own={ownAuthor} userId={post.author?.userId} label={`Xem hồ sơ ${author}`}><AccountAvatar own={ownAuthor} userId={post.author?.userId} name={author}/></ProfileLink><div className="ccw-post-author"><strong><ProfileLink own={ownAuthor} userId={post.author?.userId}>{author}</ProfileLink>{post.sharedPost&&<span className="cc-share-label"> đã chia sẻ một bài viết</span>}</strong><small>{date(post.createdAt)} · {post.category.name}{!owner&&<> · <FeedIcon name="globe"/></>}</small></div>{owner && <span className="ccw-status" data-state={owner.status}>{statuses[owner.status] ?? owner.status}</span>}{owner && <details className="ccf-post-menu"><summary aria-label="Tùy chọn bài viết"><FeedIcon name="more"/></summary><div><span className="ccw-muted ccw-id">ID: {owner.id}</span>{owner.status==='APPROVED'&&<a className="ccw-button ccw-outline" href={`/posts/${owner.id}`}>Xem bài viết</a>}{onEdit&&(!post.sharedPost||(REPOST_UI_ENABLED&&owner.status==='APPROVED'))&&<button type="button" className="ccw-button ccw-quiet" onClick={()=>onEdit(owner)} disabled={busy}>Chỉnh sửa</button>}{onDelete&&<button type="button" className="ccw-button ccw-danger" onClick={()=>onDelete(owner)} disabled={busy}>Xóa</button>}</div></details>}</div>
-    {!post.sharedPost&&<h3>{owner ? post.title : <a href={`/posts/${post.id}`}>{post.title}</a>}</h3>}{post.content.trim()&&<PostLinks text={post.content} video/>}{post.sharedPost&&<SharedPostCard scope={scope} shared={post.sharedPost}/>}
+    {!post.sharedPost&&<h3>{owner ? post.title : <a href={`/posts/${post.id}`}>{post.title}</a>}</h3>}{post.content.trim()&&<CollapsiblePostText text={post.content} video enabled={collapseContent}/>}{post.sharedPost&&<SharedPostCard scope={scope} shared={post.sharedPost} collapseContent={collapseContent}/>}
     {(!owner||owner.status==='APPROVED')&&post.media.length>0&&<div className="ccw-post-images">{post.media.map(m=>m.media.mimeType==='video/mp4'?<PostVideo key={m.media.id} scope={scope} postId={post.id} mediaId={m.media.id}/>:<PublicImage key={JSON.stringify([scope,post.id,m.media.id])} scope={scope} postId={post.id} mediaId={m.media.id}/>)}</div>}
     {(!owner||owner.status==='APPROVED')&&inlineActions&&<LivePostActions scope={scope} postId={post.id} inline canShare={post.sharedPost?.state!=='UNAVAILABLE'}/>}
 
@@ -125,7 +126,7 @@ export function FeedBody({scope,canPost,tab,embedded=false}: {scope:SessionScope
       const result=editing ? await workspaceApi.update(scope,editing,body) : await workspaceApi.create(scope,{...body,...(ids.length?{mediaIds:ids}:{})});
       setFiles([]);setUploaded([]);
       listRequest.current?.abort();setPosts([]);setCursor(null);setLoading(true);setDraft(blank());setEditing(null);setExpanded(false);setCategoryFilter('');if(!embedded)navigate(result.status==='APPROVED'?'/feed':'/feed?view=own');reload(v=>v+1);
-      setNotice(result.status==='PENDING' ? `Đã gửi bài viết #${result.id} đến ADMIN kiểm duyệt. Bài chỉ hiển thị công khai sau khi được duyệt.` : `Đã ${editing?'cập nhật':'gửi'} bài viết #${result.id}. Trạng thái: ${statuses[result.status]??result.status}.`);
+      setNotice(result.status==='PENDING' ? `Đã gửi bài viết #${result.id}. Bài viết đang chờ xử lý và chưa hiển thị công khai.` : `Đã ${editing?'cập nhật':'gửi'} bài viết #${result.id}. Trạng thái: ${statuses[result.status]??result.status}.`);
     } catch(e){setFormError(getApiErrorMessage(e));} finally{lock.current=false;setBusy(false);}
   }
   async function remove(post:CommunityOwnPostDto) {

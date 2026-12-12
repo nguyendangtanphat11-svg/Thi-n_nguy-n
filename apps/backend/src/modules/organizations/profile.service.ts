@@ -1,5 +1,10 @@
-import {organizationEvidenceDevelopmentEnabled as orgPresentationDevelopmentEnabled}
- from './organization-http.config.js';
+import {
+  organizationEvidenceDevelopmentEnabled as orgPresentationDevelopmentEnabled,
+  organizationHttpEnabled,
+  organizationPendingClosureEnabled,
+} from './organization-http.config.js';
+import type { Prisma } from '../../generated/prisma/client.js';
+import type { PrincipalFacts } from './foundation.types.js';
 // ORG-FIX.02
 import { z } from 'zod';
 import { CommunityError } from '../../errors/community.error.js';
@@ -12,6 +17,26 @@ import { profileTransaction, selection, lockOrganization, ownerMember, assertAre
 
 const editSchema = organizationDraftSchema.extend({expectedUpdatedAt:z.iso.datetime({precision:3})});
 const dto = (row:OrganizationRow) => ({...organizationSummaryDto(row),description:row.description});
+const ownerSelection={
+  ...selection,
+  organization_verifications:{orderBy:{id:'desc'},take:1,select:{id:true,status:true}},
+  _count:{select:{organization_members:true,campaigns:true}},
+} as const;
+type OwnerRow=Prisma.organizationsGetPayload<{select:typeof ownerSelection}>;
+
+function removalAction(row:OwnerRow,p:PrincipalFacts){
+  if(row.created_by!==p.userId||p.roles.includes('ADMIN'))return null;
+  if(row.status==='APPROVED'){
+    return organizationHttpEnabled(process.env)&&p.permissions.includes('verification.submit')?'ARCHIVE_UNUSED':null;
+  }
+  if(row.status!=='PENDING'||!organizationPendingClosureEnabled(process.env)||
+    row._count.organization_members!==1||row._count.campaigns!==0)return null;
+  const verification=row.organization_verifications[0];
+  if(verification)return verification.status==='PENDING'?'WITHDRAW_SUBMISSION':null;
+  return process.env.NODE_ENV==='production'?'ARCHIVE_DRAFT':'DELETE_DRAFT';
+}
+
+const ownerDto=(row:OwnerRow,p:PrincipalFacts)=>({...dto(row),removalAction:removalAction(row,p)});
 
 // These functions are deliberately unmounted in 10.3.1.
 export function createDraft(actor:CommunityActor,input:unknown) {
@@ -64,18 +89,56 @@ export function editDraft(actor:CommunityActor,id:bigint,input:unknown) {
 export function ownDetail(actor:CommunityActor,id:bigint) {
   return profileTransaction(actor,async(tx,p)=>{
     await ownerMember(tx,id,p.userId);
-    const row=await tx.organizations.findUnique({where:{id},select:selection});
+    const row=await tx.organizations.findUnique({where:{id},select:ownerSelection});
     if(!row) throw new CommunityError('NOT_FOUND');
-    return dto(row);
+    return ownerDto(row,p);
   });
 }
 export function ownList(actor:CommunityActor,input:unknown) {
   const q=organizationPageSchema.parse(input),w=buildCommunityPageWindow(q);
   return profileTransaction(actor,async(tx,p)=>{
     const rows=await tx.organizations.findMany({where:{organization_members:{some:{user_id:p.userId,status:'ACTIVE',member_role:'OWNER'}},
-      ...(w.beforeId!==null&&{id:{lt:w.beforeId}})},select:selection,orderBy:{id:'desc'},take:w.take});
+      ...(w.beforeId!==null&&{id:{lt:w.beforeId}})},select:ownerSelection,orderBy:{id:'desc'},take:w.take});
     const page=finishCommunityPage(rows,q,r=>r.id);
-    return {...page,items:page.items.map(dto)};
+    return {...page,items:page.items.map(row=>ownerDto(row,p))};
+  });
+}
+
+const closePendingSchema=z.strictObject({
+  action:z.enum(['ARCHIVE_DRAFT','WITHDRAW_SUBMISSION']),
+  expectedUpdatedAt:z.iso.datetime({precision:3}),
+});
+
+export function closePendingOrganization(actor:CommunityActor,id:bigint,input:unknown){
+  const x=closePendingSchema.parse(input);
+  return profileTransaction(actor,async(tx,p)=>{
+    const locked=await lockOrganization(tx,id);
+    await ownerMember(tx,id,p.userId);
+    if(locked.created_by!==p.userId||p.roles.includes('ADMIN'))throw new CommunityError('FORBIDDEN');
+    if(!organizationPendingClosureEnabled(process.env))throw new CommunityError('COMMUNITY_SERVICE_UNAVAILABLE');
+    if(locked.status!=='PENDING'||locked.updated_at.toISOString()!==x.expectedUpdatedAt)throw new CommunityError('CONFLICT');
+    const row=await tx.organizations.findUnique({where:{id},select:ownerSelection});
+    if(!row||removalAction(row,p)!==x.action)throw new CommunityError('CONFLICT');
+
+    const verification=row.organization_verifications[0];
+    if(verification){
+      assertOne(await tx.$executeRaw`
+        UPDATE organization_verifications SET status='REVOKED'
+        WHERE id=${verification.id} AND organization_id=${id} AND status='PENDING'
+      `);
+    }
+    assertOne(await tx.$executeRaw`
+      UPDATE organizations SET status='ARCHIVED',
+        updated_at=GREATEST(CURRENT_TIMESTAMP(3),updated_at+INTERVAL 1000 MICROSECOND)
+      WHERE id=${id} AND status='PENDING' AND updated_at=${locked.updated_at}
+    `);
+    const action=verification?'ORGANIZATION_WITHDRAW_SUBMISSION':'ORGANIZATION_ARCHIVE_DRAFT';
+    const details=JSON.stringify(verification?{verificationId:String(verification.id)}:{});
+    assertOne(await tx.$executeRaw`
+      INSERT INTO audit_logs (actor_id,entity_type,entity_id,action,details)
+      VALUES (${p.userId},'ORGANIZATION',${id},${action},${details})
+    `);
+    return {organizationId:String(id),status:'ARCHIVED'};
   });
 }
 
@@ -231,7 +294,7 @@ export function deleteOrganizationDraft(
 
     await ownerMember(tx,id,p.userId);
 
-    if(org.created_by!==p.userId){
+    if(org.created_by!==p.userId||p.roles.includes('ADMIN')){
 
       throw new CommunityError('FORBIDDEN');
 
@@ -250,6 +313,10 @@ export function deleteOrganizationDraft(
 
       throw new CommunityError('CONFLICT');
 
+    }
+
+    if(await tx.organization_verifications.findFirst({where:{organization_id:id},select:{id:true}})){
+      throw new CommunityError('CONFLICT');
     }
 
     const members=await tx.organization_members

@@ -7,6 +7,7 @@ import {communityIdSchema,communityPageQuerySchema} from '../community/community
 import {buildCommunityPageWindow,finishCommunityPage} from '../community/community-pagination.js';
 import {requireModerationTransactionAuthorization} from './moderation.authorization.js';
 import {mapInteractionDatabaseError} from '../interactions/interaction-error.policy.js';
+import {campaignAdminSuspensionEnabled} from '../campaigns/campaign-http.config.js';
 
 function gate(write=false){
   if(
@@ -277,6 +278,7 @@ export async function listAdminOrganizationRecords(
         },
         select:{
           id:true,
+          organization_id:true,
           title:true,
           description:true,
           status:true,
@@ -292,20 +294,27 @@ export async function listAdminOrganizationRecords(
 
       await requireModerationTransactionAuthorization(tx,actor); requireProductionOrganizationManagementRead();
 
+      const official=process.env.NODE_ENV==='production';
+      const moderatorCanSuspend=campaignAdminSuspensionEnabled(process.env)&&actor.kind==='AUTHENTICATED'&&
+        actor.principal.permissions.includes('verification.review');
       return {
         items:page.items.map(r=>({
           id:String(r.id),
+          organizationId:String(r.organization_id),
           name:r.title,
           description:r.description,
           status:r.status,
           owner:r.organizations.name,
           updatedAt:r.updated_at.toISOString(),
           counts:{
-            donations:r._count.campaign_demo_donations,
-            volunteers:r._count.campaign_demo_volunteers,
+            ...(official?{registrations:r._count.campaign_members}:{
+              donations:r._count.campaign_demo_donations,
+              volunteers:r._count.campaign_demo_volunteers
+            }),
             reports:r._count.campaign_reports,
             media:r._count.campaign_media
           },
+          canSuspend:moderatorCanSuspend&&['ACTIVE','APPROVED'].includes(r.status),
           canDelete:!campaignBlocked(r._count)
         })),
         nextCursor:page.nextCursor

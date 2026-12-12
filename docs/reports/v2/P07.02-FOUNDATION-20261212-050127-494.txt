@@ -1,0 +1,1256 @@
+﻿COMMUNITY CONNECT V2.0 - CHAT 06 - READ ONLY SOURCE CONTRACT
+Root: D:\Du An\thien nguyen
+HEAD: 484cef9
+Part: FOUNDATION
+Current working tree is preserved; missing optional handoff is not recreated.
+
+========== FILE: docs/reports/v2/UI-UX-SPEC.md ==========
+SHA256: 756D5CEAC89F48D72911233641BE81C86DC2EC55996205D040732B8AA8A0316A
+# COMMUNITY CONNECT V2.0 - UI/UX SPEC
+
+Status: DRAFT CONTRACT
+Owner: CHAT 01
+
+## Layouts
+
+- Shared Header: six primary sections.
+- Marketplace: conventional full-width website.
+- Community: existing social rails and feed.
+- Personal Management: dedicated account/activity workspace.
+- Full Workspace: Map, Nova and Messenger.
+- Admin and Auth: preserve specialized layouts.
+
+## Proposed design tokens
+
+- Font: Be Vietnam Pro.
+- Primary: #176B50.
+- Surface: #FFFFFF.
+- Secondary surface: #F5F7F6.
+- Maximum container: 1440px.
+- Section spacing: 48-64px.
+- Component spacing: 16-24px.
+- Radius: 8-12px.
+- Responsive breakpoints: 640, 768, 1024, 1280px.
+
+## Component reuse
+
+Reuse Button, IconButton, Input, Textarea, Select,
+FileUpload, Pagination, Tabs, Modal, ConfirmDialog,
+Loading, Skeleton, EmptyState, ErrorState, Avatar,
+AccountMenu and HeaderSearch.
+
+Do not globally restyle Community or Admin.
+
+## Accessibility
+
+Keyboard navigation, visible focus, semantic labels,
+responsive menus, accessible dialogs and error feedback.
+
+## Integration
+
+Shared Header must preserve auth-aware actions.
+Do not duplicate realtime subscriptions.
+Guest links must not bypass protected routes.
+Shared Footer must not obstruct immersive workspaces.
+========== END FILE ==========
+
+========== FILE: docs/reports/v2/REQUIREMENTS.md ==========
+SHA256: 56944C341C6AE95ADF08D7659F9962D3B6298A9268674AED32F69D727FC473F2
+# COMMUNITY CONNECT V2.0 - REQUIREMENTS
+
+Status: DRAFT FOR MASTER REVIEW
+Owner: CHAT 01
+
+## Product direction
+
+Charity Marketplace with supporting social features.
+Preserve existing Community Connect branding.
+
+## Shared navigation
+
+- Trang chu: /
+- Thien nguyen: /mutual-aid
+- Cong dong: /feed
+- To chuc: /organizations
+- Ban do: /map
+- Nova: /nova
+
+## Constraints
+
+- Preserve all existing route IDs and deep links.
+- Preserve authentication, RBAC and server-side validation.
+- No new commerce checkout, shopping cart or payment flow.
+- Social sidebars belong to Community.
+- No automatic enabling of production feature flags.
+- No unnecessary database schema changes.
+- No production data replacement using Local data.
+- Preserve existing uncommitted work.
+- MASTER owns integration and deployment approval.
+========== END FILE ==========
+
+========== FILE: docs/reports/v2/HANDOFF.md ==========
+SHA256: E372A555C4ABFD0276D2BC6BDD185C0BFF61F8875AACD6D5367D03F4C6567899
+# COMMUNITY CONNECT V2.0 - HANDOFF
+
+Status: PROPOSED / MASTER APPROVAL REQUIRED
+Baseline commit: 484cef961e8fd8d91cd09b2a796e74a791ac1654
+
+## Shared ownership
+
+CHAT 01:
+- apps/web/src/routes/
+- apps/web/src/layouts/
+- apps/web/src/components/
+- apps/web/src/styles/
+- Shared integration of WorkspaceFrame.
+
+CHAT 02:
+- Home page content.
+
+CHAT 03:
+- Charity marketplace discovery, details and forms.
+
+CHAT 04:
+- Mutual aid workflow and personal activities.
+
+CHAT 05:
+- Community, groups, profiles and friends.
+
+CHAT 06:
+- Organizations and campaigns.
+
+CHAT 07:
+- Charity map and location directory.
+
+CHAT 08:
+- Nova workspace.
+
+Shared file edits require coordination.
+Existing dirty files remain under their current owners.
+
+## Route compatibility contract
+
+The following is the existing route baseline.
+Layout changes below the page shell must preserve access policy.
+
+- adminGroupsManagement | /admin/groups | layout=admin | policy=admin
+- adminAidSupport | /admin/aid/support | layout=admin | policy=admin
+- adminAidResources | /admin/aid/resources | layout=admin | policy=admin
+- adminAidActivity | /admin/aid/activity | layout=admin | policy=admin
+- adminOrganizationDirectory | /admin/organizations/directory | layout=admin | policy=admin
+- adminCampaignDirectory | /admin/campaigns | layout=admin | policy=admin
+- adminCatalogManagement | /admin/catalogs | layout=admin | policy=admin
+- home | / | layout=plain | policy=public
+- login | /login | layout=auth | policy=public
+- adminLogin | /admin/login | layout=auth | policy=public
+- register | /register | layout=auth | policy=public
+- verifyEmail | /verify-email | layout=auth | policy=public
+- forgotPassword | /forgot-password | layout=auth | policy=public
+- resetPassword | /reset-password | layout=auth | policy=public
+- onboarding | /onboarding | layout=auth | policy=self
+- feed | /feed | layout=community | policy=public
+- groups | /groups | layout=community | policy=self
+- groupDetail | /groups/:groupId | layout=community | policy=self
+- post | /posts/:postId | layout=community | policy=public
+- profile | /profile | layout=community | policy=self
+- connections | /connections | layout=community | policy=self
+- friends | /friends | layout=community | policy=self
+- memberProfile | /profile/:userId | layout=community | policy=self
+- search | /search | layout=community | policy=public
+- privacy | /settings/privacy | layout=community | policy=self
+- messages | /messages | layout=community | policy=message
+- conversation | /messages/:conversationId | layout=community | policy=message
+- notifications | /notifications | layout=community | policy=self
+- volunteers | /mutual-aid/volunteers | layout=community | policy=public
+- mutualAid | /mutual-aid | layout=community | policy=public
+- newRequest | /support/requests/new | layout=community | policy=self
+- request | /support/requests/:requestId | layout=community | policy=public
+- newResource | /resources/new | layout=community | policy=self
+- resource | /resources/:resourceId | layout=community | policy=public
+- registrations | /registrations | layout=community | policy=self
+- appointment | /handovers/:handoverId/appointment | layout=community | policy=resource
+- handover | /handovers/:handoverId | layout=community | policy=resource
+- receipt | /handovers/:handoverId/receipt | layout=community | policy=resource
+- history | /history | layout=community | policy=self
+- map | /map | layout=community | policy=public
+- newIncident | /incidents/new | layout=community | policy=report
+- incident | /incidents/:incidentId | layout=community | policy=public
+- organizations | /organizations | layout=community | policy=self
+- organizationMemberships | /organization-memberships | layout=community | policy=self
+- campaigns | /campaigns | layout=community | policy=self
+- campaignRegistrations | /campaign-registrations | layout=community | policy=self
+- organizationResources | /organization-resources | layout=community | policy=self
+- campaignProgress | /campaign-progress | layout=community | policy=self
+- organizationDashboard | /organization-dashboard | layout=community | policy=self
+- organization | /organizations/:organizationId | layout=community | policy=public
+- campaign | /campaigns/:campaignId | layout=community | policy=public
+- orgDashboard | /org/:organizationId/dashboard | layout=organization | policy=organization
+- nova | /nova | layout=community | policy=self
+- admin | /admin | layout=admin | policy=admin
+- adminAdvancedPreview | /admin/advanced-preview | layout=admin | policy=admin
+- verifications | /admin/verifications | layout=admin | policy=admin
+- users | /admin/users | layout=admin | policy=admin
+- adminUserDirectory | /admin/users/directory | layout=admin | policy=admin
+- adminOrganizations | /admin/organizations | layout=admin | policy=admin
+- adminOrganizationReview | /admin/organization-review | layout=admin | policy=admin
+- moderation | /admin/moderation | layout=admin | policy=admin
+- adminComments | /admin/comments | layout=admin | policy=admin
+- adminReports | /admin/reports | layout=admin | policy=admin
+- adminRoles | /admin/roles | layout=admin | policy=admin
+- adminMedia | /admin/media | layout=admin | policy=admin
+- appeals | /admin/appeals | layout=admin | policy=admin
+- analytics | /admin/analytics | layout=admin | policy=admin
+- campaignAnalytics | /admin/analytics/campaigns | layout=admin | policy=admin
+- safetyAnalytics | /admin/analytics/safety | layout=admin | policy=admin
+- audit | /admin/audit | layout=admin | policy=admin
+- forbidden | /403 | layout=plain | policy=public
+- notFound | /404 | layout=plain | policy=public
+
+## Integration rules
+
+- No new router dependency required.
+- No route deletion during UI Foundation.
+- No API contract change required by CHAT 01 at this stage.
+- Organization directory guest access requires separate agreement.
+- Nova authentication and capability checks remain authoritative.
+- MASTER controls main push and production deployment.
+========== END FILE ==========
+
+========== FILE: docs/reports/v2/HANDOFF-CHAT-01.md ==========
+[MISSING - inspect current inventory]
+
+========== FILE: apps/web/src/layouts/SharedHeader.tsx ==========
+SHA256: 35A3A9D073EFD567FD1763EF05A4D0FD07E9B903F3F1828980F2DA1801B37DAF
+import { useEffect, useRef, useState } from 'react';
+import { Icon } from '../components/ui';
+import { AccountMenu } from '../features/community/AccountMenu';
+import { HeaderSearch } from '../features/community/HeaderSearch';
+import { useOwnAccountProfile } from '../features/community/AccountName';
+import { NotificationBell } from '../features/notifications/NotificationPanel';
+import type { AuthState } from '../routes/auth-state';
+import { allows } from '../routes/access-policy';
+import { matchRoute } from '../routes/match-route';
+import { getSiteSection, siteNavigation } from './site-layout-contract';
+// Shared header styles are scoped to the new shell; widgets import their own CSS.
+import '../styles/site-foundation.css';
+
+export function canOpenSiteLink(href: string, auth: AuthState): boolean {
+  const match = matchRoute(href);
+  return match !== null && allows(match, auth);
+}
+export function SiteBrand() {
+  return <a className="ccv2-brand" href="/" aria-label="Community Connect – Trang chủ">
+    <span className="ccv2-brand-mark"><Icon name="volunteer_activism" size="lg"/></span>
+    <span className="ccv2-brand-text"><strong>Community Connect</strong><small>Kết nối yêu thương</small></span>
+  </a>;
+}
+export function SharedHeader({auth,address,accountName,profileError}: {
+  auth: AuthState; address: string; accountName?: string; profileError?: string;
+}) {
+  const signed = auth.status === 'authenticated';
+  const admin = signed && auth.roles.includes('ADMIN');
+  const scope = signed ? auth.sessionId : null;
+  const own = useOwnAccountProfile(scope,signed?auth.userId:null,accountName===undefined && signed && auth.permissions.includes('profile.read'));
+  const name = accountName ?? (own.profile?.displayName?.trim() || own.profile?.fullName?.trim() || (admin?'Quản trị viên':'Tài khoản của bạn'));
+  const match = matchRoute(address.split(/[?#]/)[0] || '/');
+  const active = match ? getSiteSection(match.id) : undefined;
+  const [open,setOpen] = useState<string|null>(null);
+  const nav = useRef<HTMLElement>(null);
+  const header = useRef<HTMLElement>(null);
+  useEffect(()=>{
+    const element=header.current;
+    const shell=element?.parentElement;
+    if(!element || !shell) return;
+    const update=()=>shell.style.setProperty('--ccv2-header-height',`${Math.ceil(element.getBoundingClientRect().height)}px`);
+    update();
+    const observer=typeof ResizeObserver==='undefined'?undefined:new ResizeObserver(update);
+    observer?.observe(element);
+    window.addEventListener('resize',update);
+    return ()=>{observer?.disconnect();window.removeEventListener('resize',update);shell.style.removeProperty('--ccv2-header-height');};
+  },[]);
+  useEffect(()=>{setOpen(null);},[address,scope]);
+  useEffect(()=>{
+    if(!open) return;
+    const outside = (e:PointerEvent)=>{if(e.target instanceof Node && !nav.current?.contains(e.target))setOpen(null);};
+    const key = (e:KeyboardEvent)=>{if(e.key==='Escape'){setOpen(null);nav.current?.querySelector<HTMLButtonElement>('[aria-expanded="true"]')?.focus();}};
+    document.addEventListener('pointerdown',outside);document.addEventListener('keydown',key);
+    return ()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',key);};
+  },[open]);
+  return <header ref={header} className="ccf-header ccv2-header">
+    <div className="ccv2-header-inner">
+      <SiteBrand/>
+      <div className="ccv2-search"><HeaderSearch key={scope??auth.status} auth={auth} address={address}/></div>
+      <div className="ccv2-header-actions">
+        {signed ? <>
+          {!admin && canOpenSiteLink('/friends',auth) && <a className="cc-social-icon ccv2-friends" href="/friends" aria-label="Bạn bè" title="Bạn bè"><Icon name="groups"/></a>}
+          {!admin && canOpenSiteLink('/messages',auth) && <a className="cc-social-icon" href="/messages" aria-label="Messenger" title="Messenger"><Icon name="chat_bubble"/></a>}
+          {!admin && scope && canOpenSiteLink('/notifications',auth) && <NotificationBell key={scope} scope={scope}/>}
+          {canOpenSiteLink('/admin',auth) && <a className="cc-social-icon" href="/admin" aria-label="Quản trị" title="Quản trị"><Icon name="shield"/></a>}
+          <AccountMenu key={auth.sessionId} auth={auth} name={name} error={profileError??own.error}/>
+        </> : auth.status==='loading' ? <span role="status" className="ccv2-session">Đang tải…</span> : <>
+          <a className="ccv2-login" href="/login">Đăng nhập</a><a className="ccv2-register" href="/register">Đăng ký</a>
+        </>}
+      </div>
+      <nav ref={nav} className="ccv2-navigation" aria-label="Điều hướng chính" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setOpen(null);}}>
+        {siteNavigation.map(item=>{
+          const links = item.links.filter(link=>canOpenSiteLink(link.href,auth));
+          const permitted = !signed || canOpenSiteLink(item.href,auth);
+          const expanded = open===item.section;
+          return <div className="ccv2-nav-item" key={item.section} data-active={active===item.section}>
+            {permitted ? <a href={item.href} aria-current={match?.id===item.id?'page':active===item.section?'location':undefined}>{item.label}</a> : <span aria-disabled="true" title="Tài khoản không có quyền truy cập">{item.label}</span>}
+            {links.length>0 && <><button type="button" className="ccv2-nav-toggle" aria-label={'Mở danh mục '+item.label} aria-expanded={expanded} aria-controls={expanded?'ccv2-menu-'+item.section:undefined} onClick={()=>setOpen(expanded?null:item.section)}><Icon name="expand_more" size="sm"/></button>
+              {expanded && <div id={'ccv2-menu-'+item.section} className="ccv2-nav-dropdown">{links.map(link=><a key={link.href} href={link.href} onClick={()=>setOpen(null)}>{link.label}</a>)}</div>}</>}
+          </div>;
+        })}
+      </nav>
+    </div>
+  </header>;
+}
+========== END FILE ==========
+
+========== FILE: apps/web/src/layouts/SharedFooter.tsx ==========
+SHA256: D52EB997582A76C42AE67A8912D033F25898122F58278F9E4D98D34F9C8D8CCF
+import type { AuthState } from '../routes/auth-state';
+import { canOpenSiteLink, SiteBrand } from './SharedHeader';
+import { siteNavigation } from './site-layout-contract';
+
+export function SharedFooter({auth}:{auth:AuthState}) {
+  const signed = auth.status==='authenticated';
+  return <footer className="ccv2-footer"><div className="ccv2-container ccv2-footer-grid">
+    <div><SiteBrand/><p>Nền tảng kết nối cộng đồng và thiện nguyện.</p></div>
+    <div><h2>Khám phá</h2><nav aria-label="Khám phá nền tảng">{siteNavigation.filter(item=>!signed||canOpenSiteLink(item.href,auth)).map(item=><a key={item.id} href={item.href}>{item.label}</a>)}</nav></div>
+    <div><h2>Tài khoản</h2><nav aria-label="Quản lý tài khoản">{signed ? <>
+      {canOpenSiteLink('/profile',auth)&&<a href="/profile">Trang cá nhân</a>}
+      {canOpenSiteLink('/registrations',auth)&&<a href="/registrations">Hoạt động của tôi</a>}
+      {canOpenSiteLink('/settings/privacy',auth)&&<a href="/settings/privacy">Cài đặt &amp; quyền riêng tư</a>}
+      {canOpenSiteLink('/admin',auth)&&<a href="/admin">Quản trị</a>}
+    </>:<><a href="/login">Đăng nhập</a><a href="/register">Đăng ký</a></>}</nav></div>
+  </div><div className="ccv2-container ccv2-footer-bottom"><span>© {new Date().getFullYear()} Community Connect</span><span>Community Connect V2.0</span></div></footer>;
+}
+========== END FILE ==========
+
+========== FILE: apps/web/src/layouts/site-layout-contract.ts ==========
+SHA256: C31BB4EE034E380DA2C802A44FD2C6756D267BE7139E901D06C60E4CB703C801
+import type { RouteId } from '../routes/paths';
+
+export type SiteSection = 'home' | 'aid' | 'community' | 'organization' | 'map' | 'nova';
+export type SiteLayoutMode = 'marketplace' | 'community' | 'personal' | 'workspace';
+export const siteNavigation = [
+  { section: 'home', id: 'home', href: '/', label: 'Trang chủ', links: [] },
+  { section: 'aid', id: 'mutualAid', href: '/mutual-aid', label: 'Thiện nguyện', links: [
+    { href: '/mutual-aid', label: 'Khám phá thiện nguyện' },
+    { href: '/mutual-aid/volunteers', label: 'Tình nguyện' },
+    { href: '/support/requests/new', label: 'Đăng yêu cầu hỗ trợ' },
+    { href: '/resources/new', label: 'Đăng cho tặng' },
+    { href: '/registrations', label: 'Hoạt động của tôi' },
+    { href: '/history', label: 'Lịch sử hoạt động' },
+  ] },
+  { section: 'community', id: 'feed', href: '/feed', label: 'Cộng đồng', links: [
+    { href: '/feed', label: 'Bảng tin' }, { href: '/groups', label: 'Nhóm cộng đồng' },
+    { href: '/friends', label: 'Bạn bè' }, { href: '/profile', label: 'Trang cá nhân' },
+    { href: '/search', label: 'Tìm kiếm' },
+  ] },
+  { section: 'organization', id: 'organizations', href: '/organizations', label: 'Tổ chức', links: [
+    { href: '/organizations', label: 'Danh mục tổ chức' }, { href: '/campaigns', label: 'Chiến dịch' },
+    { href: '/organization-memberships', label: 'Thành viên tổ chức' },
+    { href: '/campaign-registrations', label: 'Đăng ký chiến dịch' },
+    { href: '/organization-resources', label: 'Nguồn lực tổ chức' },
+    { href: '/campaign-progress', label: 'Tiến độ chiến dịch' },
+    { href: '/organization-dashboard', label: 'Quản lý tổ chức' },
+  ] },
+  { section: 'map', id: 'map', href: '/map', label: 'Bản đồ', links: [] },
+  { section: 'nova', id: 'nova', href: '/nova', label: 'Nova', links: [] },
+] as const satisfies readonly { section: SiteSection; id: RouteId; href: string; label: string; links: readonly {href:string;label:string}[] }[];
+
+const aid: readonly RouteId[] = ['mutualAid','volunteers','newRequest','request','newResource','resource','registrations','history','appointment','handover','receipt'];
+const organizations: readonly RouteId[] = ['organizations','organization','campaigns','campaign','organizationMemberships','campaignRegistrations','organizationResources','campaignProgress','organizationDashboard','orgDashboard'];
+const map: readonly RouteId[] = ['map','newIncident','incident'];
+const personal: readonly RouteId[] = ['registrations','history','appointment','handover','receipt','privacy','notifications','organizationMemberships','campaignRegistrations','organizationResources','campaignProgress','organizationDashboard','orgDashboard'];
+const immersive: readonly RouteId[] = ['map','nova','messages','conversation'];
+
+// Presentation only. The existing registry, paths, guards and API remain authoritative.
+export function getSiteSection(id: RouteId): SiteSection | undefined {
+  if (id === 'home') return 'home';
+  if (id === 'nova') return 'nova';
+  if (aid.includes(id)) return 'aid';
+  if (organizations.includes(id)) return 'organization';
+  if (map.includes(id)) return 'map';
+  if (['feed','groups','groupDetail','post','profile','memberProfile','friends','connections','search'].includes(id)) return 'community';
+  return undefined;
+}
+export function getSiteLayout(id: RouteId): SiteLayoutMode {
+  if (immersive.includes(id)) return 'workspace';
+  if (personal.includes(id)) return 'personal';
+  if (id === 'home' || aid.includes(id) || organizations.includes(id) || map.includes(id)) return 'marketplace';
+  return 'community';
+}
+export function siteHasFooter(mode: SiteLayoutMode): boolean {
+  return mode === 'marketplace' || mode === 'personal';
+}
+========== END FILE ==========
+
+========== FILE: apps/web/src/styles/site-foundation.css ==========
+SHA256: E887F77613720BC1824E9851A5339C5120A29C5D51EF91D05E190051E8A6AA36
+/* V2.0 scope only. Do not change legacy component tokens or admin styles. */
+.ccv2-header,.ccv2-footer,.ccv2-shell{--ccv2-primary:#176b50;--ccv2-ink:#19352b;--ccv2-muted:#62746b;--ccv2-line:#e0e9e3;--ccv2-soft:#f5f7f6;--ccv2-max:1440px;--ccv2-gutter:clamp(12px,2.6vw,36px);--ccv2-radius:10px;--ccv2-section:clamp(32px,4vw,64px);}
+.ccv2-container{box-sizing:border-box;width:100%;max-width:1440px;padding-inline:clamp(12px,2.6vw,36px);margin-inline:auto;min-width:0;}
+.ccv2-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.6vw,24px);}
+.ccv2-section{padding-block:clamp(32px,4vw,64px);}
+.ccv2-header.ccf-header,.ccf-shell .ccf-header.ccv2-header{box-sizing:border-box;display:block;position:sticky;top:0;z-index:60;min-height:0;width:100%;padding:0;gap:0;background:#fff;color:var(--ccv2-ink);border:0;border-bottom:1px solid var(--ccv2-line);box-shadow:none;overflow:visible;}
+.ccv2-header-inner{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,360px) auto;grid-template-areas:'brand search actions' 'nav nav nav';align-items:center;gap:0 20px;max-width:1440px;margin:auto;padding-inline:var(--ccv2-gutter);min-width:0;}
+.ccv2-brand{grid-area:brand;display:inline-flex;align-items:center;gap:10px;width:fit-content;min-width:0;color:var(--ccv2-primary);text-decoration:none;line-height:1.25;}
+.ccv2-brand-mark{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:10px;background:#176b50;color:white;}
+.ccv2-brand-text{display:grid;gap:2px;min-width:0;}
+.ccv2-brand-text strong{font-size:16px;font-weight:750;letter-spacing:-.035em;white-space:nowrap;}
+.ccv2-brand-text small{font-size:10px;letter-spacing:.045em;color:#63786b;white-space:nowrap;}
+.ccv2-search{grid-area:search;min-width:0;padding-block:9px;}
+.ccv2-header .ccf-search-wrap{max-width:none;width:100%;}
+.ccv2-header .ccf-search-wrap .ccf-search{display:flex;align-items:center;min-height:40px;padding:2px 10px;gap:7px;border:1px solid var(--ccv2-line);border-radius:8px;background:#f5f7f6;}
+.ccv2-header .ccf-search input{min-width:0;width:100%;background:transparent;color:#19352b;border:0;font:inherit;font-size:13px;}
+.ccv2-header .ccf-search .ccf-search-submit{background:transparent;color:#176b50;padding:5px;border:0;display:grid;place-items:center;}
+.ccv2-header .ccf-search-submit svg{width:20px;height:20px;}
+.ccv2-header .ccf-search-panel{z-index:90;}
+.ccv2-header-actions{grid-area:actions;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding-block:9px;min-width:0;}
+.ccv2-header .cc-social-icon,.ccv2-header .ccw-avatar{width:40px;height:40px;min-width:40px;border-radius:50%;background:#edf4ef;color:#176b50;display:grid;place-items:center;}
+.ccv2-header .cc-account-trigger{padding:0;overflow:hidden;border:0;cursor:pointer;}
+.ccv2-header .cc-social-menu{position:relative;}
+.ccv2-header .cc-social-menu-panel{position:absolute;right:0;top:calc(100% + 9px);width:min(320px,calc(100vw - 24px));max-height:65dvh;overflow:auto;display:grid;gap:8px;background:#fff;border:1px solid #dce7e0;border-radius:12px;padding:12px;box-shadow:0 12px 28px #19352b16;}
+.ccv2-header .cc-social-menu-panel a{color:#19352b;text-decoration:none;padding:8px;border-radius:6px;}
+.ccv2-header .cc-social-menu-panel a:hover{background:#e2f0e7;}
+.ccv2-header .ccw-muted{color:#62746b;font-size:12px;}
+.ccv2-header .ccf-search:focus-within{border-color:#176b50;}
+.ccv2-header .cc-account-panel,.ccv2-header .ccn-dropdown{z-index:100;}
+.ccv2-header .ccv2-login,.ccv2-header .ccv2-register{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:7px 12px;border-radius:8px;font-size:13px;font-weight:650;white-space:nowrap;text-decoration:none;}
+.ccv2-header .ccv2-login{color:#176b50;}.ccv2-header .ccv2-register{color:white;background:#176b50;}
+.ccv2-navigation{grid-area:nav;display:flex;align-items:stretch;justify-content:center;gap:clamp(12px,3vw,46px);min-width:0;border-top:1px solid #edf1ee;}
+.ccv2-nav-item{position:relative;display:flex;align-items:center;justify-content:center;gap:0;min-width:0;border-bottom:2px solid transparent;}
+.ccv2-nav-item[data-active=true]{border-color:#176b50;}
+.ccv2-nav-item>a,.ccv2-nav-item>span{display:flex;align-items:center;min-height:44px;padding:5px 4px;color:#33483e;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;}
+.ccv2-nav-item[data-active=true]>a,.ccv2-nav-item>a:hover{color:#176b50;}.ccv2-nav-item>span[aria-disabled=true]{color:#87948d;}
+.ccv2-nav-toggle{display:grid;place-items:center;min-width:24px;min-height:40px;border:0;background:transparent;color:#62746b;cursor:pointer;}
+.ccv2-nav-dropdown{position:absolute;top:100%;left:0;z-index:80;display:grid;min-width:218px;width:max-content;max-width:min(290px,calc(100vw - 24px));max-height:60dvh;overflow:auto;padding:6px;background:#fff;border:1px solid #dce7e0;border-radius:10px;box-shadow:0 12px 28px #19352b16;}
+.ccv2-nav-dropdown a{display:flex;align-items:center;min-height:40px;padding:8px 10px;border-radius:6px;color:#19352b;text-decoration:none;font-size:13px;white-space:normal;}
+.ccv2-nav-dropdown a:hover,.ccv2-nav-dropdown a:focus-visible{background:#edf4ef;color:#176b50;}
+.ccv2-header :is(a,button,input):focus-visible,.ccv2-footer a:focus-visible{outline:2px solid #176b50;outline-offset:2px;}
+.ccf-shell.ccv2-shell:not(.ccv2-layout-community){background:#fff;}
+.ccf-shell.ccv2-shell.ccf-shared-panels:not(.ccv2-layout-community)>.ccf-body.ccf-three-columns{display:grid;grid-template-columns:minmax(0,1fr);gap:0;width:100%;min-width:0;max-width:1440px;margin-inline:auto;padding:clamp(12px,2.6vw,36px);box-sizing:border-box;}
+.ccf-shell.ccv2-shell.ccf-shared-panels:not(.ccv2-layout-community)>.ccf-body.ccf-three-columns>.ccf-main{grid-column:1;justify-self:stretch;width:100%;max-width:none;min-width:0;}
+.ccf-shell.ccv2-shell.ccv2-layout-workspace>.ccf-body.ccf-three-columns{max-width:none;padding:12px;}
+.ccf-shell.ccv2-shell.ccv2-layout-community :is(.ccf-left,.ccf-right){top:116px;max-height:calc(100dvh - 132px);}
+.ccv2-local-region{display:grid;gap:16px;min-width:0;margin-block:16px;}
+.ccv2-footer{padding-top:36px;background:#f5f7f6;border-top:1px solid #e0e9e3;color:#19352b;}
+.ccv2-footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:32px;padding-bottom:28px;}
+.ccv2-footer-grid h2{font-size:14px;margin:0 0 12px;font-weight:700;color:#19352b;}.ccv2-footer-grid p{font-size:13px;color:#62746b;margin:12px 0 0;}
+.ccv2-footer-grid nav{display:grid;gap:8px;}.ccv2-footer-grid nav a{font-size:13px;color:#52675b;text-decoration:none;width:fit-content;}.ccv2-footer-grid nav a:hover{text-decoration:underline;color:#176b50;}
+.ccv2-footer-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-block:16px;border-top:1px solid #e0e9e3;color:#62746b;font-size:12px;}
+@media(min-width:1280px){.ccv2-header-inner{grid-template-columns:auto minmax(140px,230px) minmax(0,1fr) auto;grid-template-areas:'brand search nav actions';min-height:72px;gap:0 14px;}.ccv2-navigation{gap:clamp(4px,.9vw,14px);border:0;}.ccv2-nav-item>a,.ccv2-nav-item>span{min-height:70px;padding-inline:2px;font-size:13px;}.ccv2-nav-toggle{min-width:20px;}.ccf-shell.ccv2-shell.ccv2-layout-community :is(.ccf-left,.ccf-right){top:88px;max-height:calc(100dvh - 104px);}}
+@media(max-width:1023px){.ccv2-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(max-width:767px){.ccv2-header.ccf-header,.ccf-shell .ccf-header.ccv2-header{position:relative;}.ccv2-header-inner{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'brand actions' 'search search' 'nav nav';gap:0 8px;}.ccv2-brand-mark{width:34px;height:34px;}.ccv2-brand-text strong{font-size:13px;white-space:normal;}.ccv2-brand-text small{display:none;}.ccv2-header-actions{gap:4px;}.ccv2-header .cc-social-icon,.ccv2-header .ccw-avatar{width:34px;height:34px;min-width:34px;}.ccv2-header .ccv2-friends{display:none;}.ccv2-search{padding:3px 0 8px;}.ccv2-header .ccf-search-panel{position:absolute;top:calc(100% + 6px);left:0;right:0;width:auto;}.ccv2-navigation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 5px;}.ccv2-nav-item>a,.ccv2-nav-item>span{font-size:12px;min-height:42px;padding-inline:1px;}.ccv2-nav-toggle{min-width:20px;}.ccv2-nav-item:nth-child(3n) .ccv2-nav-dropdown{left:auto;right:0;}.ccv2-nav-item:nth-child(3n + 2) .ccv2-nav-dropdown{left:50%;transform:translateX(-50%);}.ccv2-footer-grid{grid-template-columns:1fr 1fr;gap:24px;}.ccv2-footer-grid>div:first-child{grid-column:1/-1;}.ccv2-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.ccf-shell.ccv2-shell.ccv2-layout-community :is(.ccf-left,.ccf-right){top:auto;max-height:none;}}
+@media(max-width:359px){.ccv2-header .ccv2-register,.ccv2-header .ccv2-login{font-size:11px;padding-inline:7px;}.ccv2-grid{grid-template-columns:minmax(0,1fr);}}
+
+/* P01 visual regression: document flow for browsing pages.
+   Keep legacy selectors for existing feature styling but neutralize their fixed-height shell.
+   Messenger/Nova keep their own workspace sizing and scrolling. */
+.ccf-shell.ccv2-shell:is(.ccv2-layout-marketplace,.ccv2-layout-personal,.ccv2-layout-community,[data-ccv2-route="map"]) {
+  display:flex !important;
+  flex-direction:column;
+  height:auto !important;
+  min-height:100dvh !important;
+  max-height:none !important;
+  overflow:visible !important;
+  grid-template-rows:none;
+}
+.ccf-shell.ccv2-shell:is(.ccv2-layout-marketplace,.ccv2-layout-personal,.ccv2-layout-community,[data-ccv2-route="map"])>.ccf-body.ccf-three-columns {
+  flex:1 0 auto !important;
+  height:auto !important;
+  min-height:0 !important;
+  max-height:none !important;
+  overflow:visible !important;
+  align-content:start;
+  align-items:start;
+  scrollbar-gutter:auto;
+  grid-template-rows:auto;
+  grid-auto-rows:auto;
+}
+.ccf-shell.ccv2-shell:is(.ccv2-layout-marketplace,.ccv2-layout-personal,.ccv2-layout-community,[data-ccv2-route="map"])>.ccf-body.ccf-three-columns>.ccf-main {
+  height:auto !important;
+  min-height:0 !important;
+  max-height:none !important;
+  overflow:visible !important;
+  align-self:start;
+  box-sizing:border-box;
+}
+.ccf-shell.ccv2-shell>.ccv2-header {flex:0 0 auto;}
+.ccf-shell.ccv2-shell>.ccv2-footer {
+  position:static !important;
+  flex:0 0 auto;
+  width:100%;
+  margin:0;
+  height:auto;
+}
+.ccf-shell.ccv2-shell:is(.ccv2-layout-marketplace,.ccv2-layout-personal)>.ccf-body.ccf-three-columns {
+  width:100%;max-width:1440px;min-width:0;margin-inline:auto;
+  grid-template-columns:minmax(0,1fr) !important;
+  padding:clamp(16px,2.5vw,36px);
+}
+.ccf-shell.ccv2-shell:is(.ccv2-layout-marketplace,.ccv2-layout-personal,[data-ccv2-route="map"])>.ccf-body.ccf-three-columns>.ccf-main {
+  width:100%;max-width:none !important;grid-column:1 !important;min-width:0;
+}
+.ccf-shell.ccv2-shell[data-ccv2-route="map"]>.ccf-body.ccf-three-columns {
+  width:100%;max-width:none !important;min-width:0;
+  grid-template-columns:minmax(0,1fr) !important;
+  padding:clamp(8px,1.4vw,20px);
+}
+/* Sticky rails now use the real header height instead of a legacy fixed offset. */
+.ccf-shell.ccv2-shell.ccv2-layout-community>.ccf-body.ccf-three-columns {
+  width:100%;max-width:1920px;min-width:0;margin-inline:auto;
+  padding:20px clamp(12px,1.5vw,24px) 32px;
+}
+.ccf-shell.ccv2-shell.ccv2-layout-community>.ccf-body.ccf-three-columns>:is(.ccf-left,.ccf-right) {
+  position:sticky !important;
+  top:calc(var(--ccv2-header-height,72px) + 20px) !important;
+  align-self:start;
+  max-height:calc(100dvh - var(--ccv2-header-height,72px) - 36px) !important;
+  overflow-y:auto;
+  margin-top:0 !important;
+}
+.ccf-shell.ccv2-shell.ccv2-layout-community.ccf-full-workspace>.ccf-body.ccf-three-columns {
+  grid-template-columns:minmax(0,1fr) !important;
+}
+.ccf-shell.ccv2-shell.ccv2-layout-community.ccf-full-workspace>.ccf-body.ccf-three-columns>.ccf-main {
+  grid-column:1 !important;
+}
+/* Shared header: avoid old feed styles stretching or narrowing the search form. */
+.ccv2-header.ccf-header .ccv2-search .ccf-search-wrap {width:100%;max-width:none;min-width:0;}
+.ccv2-header.ccf-header .ccv2-search .ccf-search {width:100%;max-width:none;min-width:0;}
+.ccv2-header.ccf-header .ccv2-search .ccf-search input {flex:1 1 0;width:100%;min-width:0;padding-inline:0;}
+.ccv2-header.ccf-header .ccv2-search .ccf-search-submit {flex:0 0 auto;}
+.ccv2-header .ccv2-header-actions {flex-wrap:nowrap;}
+.ccv2-header .ccv2-nav-dropdown {z-index:110;}
+.ccv2-footer {padding-top:28px;}
+.ccv2-footer-grid {padding-bottom:22px;gap:clamp(16px,3vw,36px);}
+.ccv2-footer-grid>div:nth-child(2)>nav {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 14px;}
+@media(min-width:1280px){
+  .ccv2-header-inner {grid-template-columns:auto minmax(170px,260px) minmax(0,1fr) auto;gap:0 14px;}
+  .ccv2-navigation {gap:clamp(4px,.8vw,12px);}
+}
+@media(max-width:1200px){
+  .ccf-shell.ccv2-shell.ccv2-layout-community>.ccf-body.ccf-three-columns {padding:16px 12px 28px;}
+}
+@media(max-width:767px){
+  .ccf-shell.ccv2-shell.ccv2-layout-community>.ccf-body.ccf-three-columns {padding:12px 8px 24px;}
+  .ccv2-footer-grid>div:nth-child(2)>nav {grid-template-columns:minmax(0,1fr);}
+  .ccv2-header .ccv2-brand-text strong {overflow-wrap:anywhere;}
+}
+
+
+/* CHAT01_HEADER_SPACING_V2_BEGIN */
+/* Only desktop shared header; keep the existing tablet/mobile and page shells. */
+@media (min-width: 1280px) {
+  .ccv2-header.ccf-header .ccv2-header-inner {
+    width: 100%;
+    max-width: 1920px;
+    padding-inline: clamp(24px, 3vw, 64px);
+    grid-template-columns: max-content minmax(150px, 260px) minmax(0, 1fr) max-content;
+    grid-template-areas: 'brand search nav actions';
+    column-gap: clamp(12px, 1.1vw, 20px);
+    min-height: 72px;
+  }
+  .ccv2-header.ccf-header .ccv2-navigation {
+    justify-content: center;
+    gap: clamp(8px, 0.8vw, 14px);
+  }
+  .ccv2-header.ccf-header .ccv2-header-actions {
+    justify-self: end;
+    gap: 10px;
+  }
+}
+@media (min-width: 1600px) {
+  .ccv2-header.ccf-header .ccv2-header-inner {
+    grid-template-columns: max-content minmax(160px, 1fr) max-content minmax(0, 1fr) max-content;
+    grid-template-areas: 'brand search nav . actions';
+    column-gap: clamp(16px, 1.2vw, 24px);
+  }
+  .ccv2-header.ccf-header .ccv2-search {
+    width: 100%;
+    max-width: 340px;
+    justify-self: start;
+  }
+  .ccv2-header.ccf-header .ccv2-navigation {
+    gap: clamp(14px, 1.1vw, 22px);
+  }
+  .ccv2-header.ccf-header .ccv2-nav-item > a,
+  .ccv2-header.ccf-header .ccv2-nav-item > span {
+    font-size: 14px;
+    padding-inline: 3px;
+  }
+  .ccv2-header.ccf-header .ccv2-brand-text strong {
+    font-size: 17px;
+  }
+  .ccv2-header.ccf-header .ccv2-header-actions {
+    gap: 12px;
+  }
+}
+/* CHAT01_HEADER_SPACING_V2_END */
+
+/* CHAT01 HEADER ALIGN FIX START */
+.ccv2-site-header,
+.ccv2-shared-header {
+  width: 100%;
+}
+
+.ccv2-header-inner,
+.ccv2-shared-header__inner {
+  max-width: 1760px;
+  margin: 0 auto;
+  padding: 0 32px;
+  min-height: 84px;
+
+  display: grid;
+  grid-template-columns: minmax(320px, 1fr) auto minmax(320px, 1fr);
+  align-items: center;
+  column-gap: 24px;
+}
+
+.ccv2-header-left,
+.ccv2-shared-header__left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+  justify-self: start;
+}
+
+.ccv2-header-center,
+.ccv2-shared-header__center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  min-width: 0;
+}
+
+.ccv2-header-right,
+.ccv2-shared-header__right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-width: 0;
+  justify-self: end;
+}
+
+.ccv2-header-brand,
+.ccv2-shared-header__brand {
+  flex: 0 0 auto;
+}
+
+.ccv2-header-search,
+.ccv2-shared-header__search {
+  flex: 1 1 360px;
+  width: 100%;
+  max-width: 430px;
+  min-width: 260px;
+}
+
+.ccv2-header-nav,
+.ccv2-shared-header__nav,
+.ccv2-header-center nav,
+.ccv2-shared-header__center nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  white-space: nowrap;
+}
+
+.ccv2-header-actions,
+.ccv2-shared-header__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.ccv2-header-nav a,
+.ccv2-shared-header__nav a,
+.ccv2-header-center a,
+.ccv2-shared-header__center a {
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (max-width: 1360px) {
+  .ccv2-header-inner,
+  .ccv2-shared-header__inner {
+    grid-template-columns: minmax(280px, 1fr) auto minmax(240px, 1fr);
+    column-gap: 18px;
+    padding: 0 24px;
+  }
+
+  .ccv2-header-nav,
+  .ccv2-shared-header__nav,
+  .ccv2-header-center nav,
+  .ccv2-shared-header__center nav {
+    gap: 22px;
+  }
+
+  .ccv2-header-search,
+  .ccv2-shared-header__search {
+    max-width: 360px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .ccv2-header-inner,
+  .ccv2-shared-header__inner {
+    grid-template-columns: 1fr auto;
+    row-gap: 12px;
+    padding: 12px 20px;
+  }
+
+  .ccv2-header-left,
+  .ccv2-shared-header__left {
+    grid-column: 1 / 2;
+  }
+
+  .ccv2-header-right,
+  .ccv2-shared-header__right {
+    grid-column: 2 / 3;
+  }
+
+  .ccv2-header-center,
+  .ccv2-shared-header__center {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: 100%;
+  }
+
+  .ccv2-header-nav,
+  .ccv2-shared-header__nav,
+  .ccv2-header-center nav,
+  .ccv2-shared-header__center nav {
+    flex-wrap: wrap;
+    gap: 16px 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .ccv2-header-inner,
+  .ccv2-shared-header__inner {
+    grid-template-columns: 1fr;
+    row-gap: 10px;
+    padding: 10px 16px;
+  }
+
+  .ccv2-header-left,
+  .ccv2-shared-header__left,
+  .ccv2-header-center,
+  .ccv2-shared-header__center,
+  .ccv2-header-right,
+  .ccv2-shared-header__right {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+  }
+
+  .ccv2-header-left,
+  .ccv2-shared-header__left,
+  .ccv2-header-right,
+  .ccv2-shared-header__right {
+    justify-content: space-between;
+  }
+
+  .ccv2-header-search,
+  .ccv2-shared-header__search {
+    max-width: none;
+    min-width: 0;
+  }
+
+  .ccv2-header-nav,
+  .ccv2-shared-header__nav,
+  .ccv2-header-center nav,
+  .ccv2-shared-header__center nav {
+    justify-content: flex-start;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding-bottom: 4px;
+  }
+}
+/* CHAT01 HEADER ALIGN FIX END */
+========== END FILE ==========
+
+========== FILE: apps/web/src/routes/AppRouter.tsx ==========
+SHA256: 9F0A6847FA7BE02E96D432B22941CBB3D23F84F58DD1A50B70D77C29EE469F17
+import { lazy, Suspense, useEffect } from 'react';
+import { HomePage } from '../pages/home/HomePage';
+import ForbiddenPage from '../pages/errors/ForbiddenPage';
+import NotFoundPage from '../pages/errors/NotFoundPage';
+import { Loading } from '../components/feedback';
+import { AuthLayout } from '../layouts/AuthLayout';
+import { ProtectedRoute } from './ProtectedRoute';
+import { RoleGuard } from './RoleGuard';
+import { RouteErrorBoundary, routeModule } from './RouteErrorBoundary';
+import { unauthenticated, type AuthState } from './auth-state';
+import { matchRoute } from './match-route';
+import { registry } from './route-config';
+import { postLoginTarget } from './return-target';
+import { navigate } from './use-location';
+import { AdminCenterLayout } from '../layouts/AdminCenterLayout';
+import { findOrganizationRoute } from '../features/organizations/organization-navigation';
+import { canPreview } from '../features/advanced/advanced-preview.model';
+
+const MessengerPage = lazy(() => routeModule(import('../pages/messages/MessengerPage')));
+const NovaChat = lazy(() => routeModule(import('../pages/community/NovaChatWorkspace')));
+const AdvancedPreview = lazy(() => routeModule(import('../features/advanced/AdvancedPreviewPage')));
+const PublicOrganization = lazy(() => routeModule(import('../pages/organizations/PublicOrganizationPage')));
+const OrganizationWorkspace = lazy(() => routeModule(import('../features/organizations/OrganizationRoutePages').then(module => ({ default: module.OrganizationRoutePage }))));
+const AdminManagement = lazy(() => routeModule(import('../pages/admin/AdminManagementRoute')));
+const AdminOrganizationReview = lazy(() => routeModule(import('../pages/admin/AdminOrganizationReviewPage')));
+const NotificationCenter = lazy(() => routeModule(import('../pages/notifications/NotificationCenter')));
+const AccountSettings = lazy(() => routeModule(import('../pages/settings/AccountSettingsPage')));
+const SearchWorkspace = lazy(() => routeModule(import('../pages/community/CommunitySearchWorkspace')));
+const MemberProfile = lazy(() => routeModule(import('../pages/community/MemberProfile')));
+const FriendsPage = lazy(() => routeModule(import('../pages/community/FriendsPage')));
+const Connections = lazy(() => routeModule(import('../pages/community/ConnectionManagement')));
+const PersonalProfile = lazy(() => routeModule(import('../pages/community/PersonalProfile')));
+const GroupDetailPage = lazy(() => routeModule(import('../pages/groups/GroupDetailPage')));
+const GroupListPage = lazy(() => routeModule(import('../pages/groups/GroupListPage')));
+const FeedWorkspace = lazy(() => routeModule(import('../pages/community/CommunityFeedWorkspace')));
+const PostDetailWorkspace = lazy(() => routeModule(import('../pages/community/CommunityPostDetailWorkspace')));
+const AdminIntegration = lazy(() => routeModule(import('../pages/admin/AdminIntegrationPage')));
+const AdminOverview = lazy(() => routeModule(import('../pages/admin/AdminOverview')));
+const AdminUserDirectory = lazy(() => routeModule(import('../pages/admin/AdminUserDirectory')));
+const AdminAccountsWorkspace = lazy(() => routeModule(import('../pages/admin/AdminAccountsWorkspace')));
+const AdminMedia = lazy(() => routeModule(import('../pages/admin/AdminMedia')));
+const OwnAudit = lazy(() => routeModule(import('../pages/admin/OwnAudit')));
+const AdminRoles = lazy(() => routeModule(import('../pages/admin/AdminRoles')));
+const AdminQueue = lazy(() => routeModule(import('../pages/admin/AdminQueue')));
+const ModerationWorkspace = lazy(() => routeModule(import('../pages/admin/CommunityModerationWorkspace')));
+const Volunteers = lazy(() => routeModule(import('../pages/community/VolunteerCenter')));
+const Handovers = lazy(() => routeModule(import('../pages/community/HandoverWorkspace')));
+const MutualAid = lazy(() => routeModule(import('../pages/community/MutualAidWorkspace')));
+const Placeholder = lazy(() => routeModule(import('../pages/RoutePlaceholder')));
+const Login = lazy(() => routeModule(import('../pages/auth/LoginPage')));
+const AdminMfa = lazy(() => routeModule(import('../pages/auth/AdminMfaPage')));
+const Register = lazy(() => routeModule(import('../pages/auth/RegisterPage')));
+const VerifyEmail = lazy(() => routeModule(import('../pages/auth/VerifyEmailPage')));
+const ForgotPassword = lazy(() => routeModule(import('../pages/auth/ForgotPasswordPage')));
+const ResetPassword = lazy(() => routeModule(import('../pages/auth/ResetPasswordPage')));
+const previews = import.meta.env.DEV ? {
+  '/dev/design-system': lazy(() => routeModule(import('../pages/dev/DesignSystemPreview'))),
+  '/dev/components': lazy(() => routeModule(import('../pages/dev/components/ComponentShowcase'))),
+  '/dev/layouts': lazy(() => routeModule(import('../pages/dev/LayoutShowcase'))),
+} : null;
+
+function ResumeSession({ admin }: { admin: boolean }) {
+  useEffect(() => {
+    if (location.pathname === '/login') {
+      navigate(postLoginTarget(history.state?.returnTo, admin), true);
+    }
+  }, []);
+  return <Loading />;
+}
+
+function Destination({ pathname, auth }: { pathname: string; auth: AuthState }) {
+  if (import.meta.env.DEV && previews && Object.hasOwn(previews, pathname)) {
+    const Preview = previews[pathname as keyof typeof previews];
+    return <Preview />;
+  }
+  const match = matchRoute(pathname);
+  if (!match || match.id === 'notFound') return <NotFoundPage />;
+  if (match.id === 'forbidden') return <ForbiddenPage />;
+  if (match.id === 'home') return <HomePage />;
+  if (match.id === 'login' && auth.status === 'authenticated') return <ResumeSession admin={auth.roles.includes('ADMIN')} />;
+  switch (match.id) {
+    case 'login': return <AuthLayout><Login /></AuthLayout>;
+    case 'adminLogin': return <AuthLayout><AdminMfa /></AuthLayout>;
+    case 'register': return <AuthLayout><Register /></AuthLayout>;
+    case 'verifyEmail': return <AuthLayout><VerifyEmail /></AuthLayout>;
+    case 'forgotPassword': return <AuthLayout><ForgotPassword /></AuthLayout>;
+    case 'resetPassword': return <AuthLayout><ResetPassword /></AuthLayout>;
+  }
+  const page = (match.id === 'messages' || match.id === 'conversation') ? <MessengerPage match={match} auth={auth} />
+    : match.id === 'map' ? <MutualAid match={match} auth={auth} />
+    : match.id === 'nova' && import.meta.env.VITE_NOVA_CHAT_ENABLED === 'true' ? <NovaChat match={match} auth={auth} />
+    : canPreview(match.id, auth, import.meta.env.DEV) ? <AdvancedPreview match={match} auth={auth} />
+    : (match.id === 'organization' || match.id === 'campaign') ? <PublicOrganization match={match} auth={auth} />
+    : [
+        'adminGroupsManagement',
+        'adminAidSupport',
+        'adminAidResources',
+        'adminAidActivity',
+        'adminOrganizationDirectory',
+        'adminCampaignDirectory',
+        'adminCatalogManagement'
+      ].includes(match.id)
+      ? <AdminManagement match={match} auth={auth} />
+    : findOrganizationRoute(match.pathname) ? <OrganizationWorkspace match={match} auth={auth} />
+    : match.id === 'adminOrganizationReview' ? <AdminCenterLayout match={match} auth={auth}><AdminOrganizationReview auth={auth} /></AdminCenterLayout>
+    : match.id === 'feed' ? <FeedWorkspace match={match} auth={auth} />
+    : match.id === 'volunteers' ? <Volunteers match={match} auth={auth} />
+    : (match.id === 'handover' || match.id === 'receipt' || match.id === 'appointment' || match.id === 'history') ? <Handovers match={match} auth={auth} />
+    : ['mutualAid','newRequest','request','newResource','resource','registrations'].includes(match.id) ? <MutualAid match={match} auth={auth} />
+    : match.id === 'groups' ? <GroupListPage match={match} auth={auth} />
+    : match.id === 'groupDetail' ? <GroupDetailPage match={match} auth={auth} />
+    : match.id === 'notifications' ? <NotificationCenter match={match} auth={auth} />
+    : match.id === 'memberProfile' ? <MemberProfile match={match} auth={auth} />
+    : match.id === 'privacy' ? <AccountSettings match={match} auth={auth} />
+    : match.id === 'friends' ? <FriendsPage match={match} auth={auth} />
+    : match.id === 'connections' ? <Connections match={match} auth={auth} />
+    : match.id === 'profile' ? <PersonalProfile match={match} auth={auth} />
+    : match.id === 'search' ? <SearchWorkspace match={match} auth={auth} />
+    : match.id === 'post' ? <PostDetailWorkspace match={match} auth={auth} />
+    : match.id === 'analytics' && import.meta.env.DEV && import.meta.env.VITE_ADMIN_INTEGRATION_ENABLED === 'true' ? <AdminIntegration match={match} auth={auth} />
+    : match.id === 'admin' ? <AdminOverview match={match} auth={auth} />
+    : match.id === 'adminUserDirectory' ? <AdminUserDirectory match={match} auth={auth} />
+    : match.id === 'users' ? <AdminAccountsWorkspace key={auth.status === 'authenticated' ? auth.sessionId : auth.status} match={match} auth={auth} />
+    : match.id === 'adminMedia' ? <AdminMedia match={match} auth={auth} />
+    : match.id === 'audit' ? <OwnAudit match={match} auth={auth} />
+    : match.id === 'adminRoles' ? <AdminRoles match={match} auth={auth} />
+    : match.id === 'adminComments' || match.id === 'adminReports' ? <AdminQueue match={match} auth={auth} />
+    : match.id === 'moderation' ? <ModerationWorkspace match={match} auth={auth} />
+    : <Placeholder match={match} auth={auth} />;
+  if (registry[match.id].policy === 'public') return page;
+  return <ProtectedRoute auth={auth} target={pathname}><RoleGuard auth={auth} match={match}>{page}</RoleGuard></ProtectedRoute>;
+}
+
+export function AppRouter({ pathname, auth = unauthenticated }: { pathname: string; auth?: AuthState }) {
+  return <RouteErrorBoundary key={pathname}><Suspense fallback={<Loading />}>
+    <Destination pathname={pathname} auth={auth} />
+  </Suspense></RouteErrorBoundary>;
+}
+========== END FILE ==========
+
+========== FILE: apps/web/src/routes/route-config.ts ==========
+SHA256: DA147C4FF4858D335BF5434BC048DEA95A22B65072D230579BF8F7F191B85491
+import type { RouteId } from './paths';
+export type Policy = 'public' | 'self' | 'message' | 'report' | 'resource' | 'organization' | 'admin';
+type Layout = 'plain' | 'auth' | 'community' | 'organization' | 'admin';
+interface Definition { label: string; layout: Layout; policy: Policy }
+export const registry = {
+  adminGroupsManagement: { label: 'Nhóm cộng đồng', layout: 'admin', policy: 'admin' },
+  adminAidSupport: { label: 'Yêu cầu hỗ trợ', layout: 'admin', policy: 'admin' },
+  adminAidResources: { label: 'Vật phẩm cho tặng', layout: 'admin', policy: 'admin' },
+  adminAidActivity: { label: 'Đăng ký và hoạt động', layout: 'admin', policy: 'admin' },
+  adminOrganizationDirectory: { label: 'Danh sách tổ chức', layout: 'admin', policy: 'admin' },
+  adminCampaignDirectory: { label: 'Chiến dịch thiện nguyện', layout: 'admin', policy: 'admin' },
+  adminCatalogManagement: { label: 'Danh mục dữ liệu', layout: 'admin', policy: 'admin' },
+  home: { label: 'Trang chủ', layout: 'plain', policy: 'public' },
+  login: { label: 'Đăng nhập', layout: 'auth', policy: 'public' },
+  adminLogin: { label: 'Xác thực quản trị', layout: 'auth', policy: 'public' },
+  register: { label: 'Đăng ký tài khoản', layout: 'auth', policy: 'public' },
+  verifyEmail: { label: 'Xác minh email', layout: 'auth', policy: 'public' },
+  forgotPassword: { label: 'Quên mật khẩu', layout: 'auth', policy: 'public' },
+  resetPassword: { label: 'Đặt lại mật khẩu', layout: 'auth', policy: 'public' },
+  onboarding: { label: 'Thiết lập hồ sơ ban đầu', layout: 'auth', policy: 'self' },
+  groups: { label: 'Nhóm cộng đồng', layout: 'community', policy: 'self' },
+  groupDetail: { label: 'Chi tiết nhóm', layout: 'community', policy: 'self' },
+  feed: { label: 'Bảng tin cộng đồng', layout: 'community', policy: 'public' },
+  post: { label: 'Chi tiết bài viết và bình luận', layout: 'community', policy: 'public' },
+  profile: { label: 'Trang cá nhân và chỉnh sửa hồ sơ', layout: 'community', policy: 'self' },
+  friends: { label: 'Bạn bè', layout: 'community', policy: 'self' },
+  connections: { label: 'Bạn bè', layout: 'community', policy: 'self' },
+  memberProfile: { label: 'Hồ sơ thành viên', layout: 'community', policy: 'self' },
+  search: { label: 'Tìm kiếm toàn nền tảng', layout: 'community', policy: 'public' },
+  privacy: { label: 'Cài đặt quyền riêng tư và bảo mật', layout: 'community', policy: 'self' },
+  messages: { label: 'Tin nhắn', layout: 'community', policy: 'message' },
+  conversation: { label: 'Tin nhắn', layout: 'community', policy: 'message' },
+  notifications: { label: 'Trung tâm thông báo và cảnh báo', layout: 'community', policy: 'self' },
+  volunteers: { label: 'T?nh nguy?n', layout: 'community', policy: 'public' },
+  mutualAid: { label: 'Trung tâm tương trợ', layout: 'community', policy: 'public' },
+  newRequest: { label: 'Tạo yêu cầu hỗ trợ', layout: 'community', policy: 'self' },
+  request: { label: 'Chi tiết yêu cầu hỗ trợ và cam kết', layout: 'community', policy: 'public' },
+  newResource: { label: 'Đăng vật phẩm cho tặng', layout: 'community', policy: 'self' },
+  resource: { label: 'Chi tiết vật phẩm và đăng ký nhận', layout: 'community', policy: 'public' },
+  registrations: { label: 'Quản lý lượt đăng ký điều phối và tiếp nhận', layout: 'community', policy: 'self' },
+  appointment: { label: 'Lập lịch hẹn bàn giao', layout: 'community', policy: 'resource' },
+  handover: { label: 'Theo dõi tiến độ bàn giao', layout: 'community', policy: 'resource' },
+  receipt: { label: 'Biên bản trao nhận và đối soát', layout: 'community', policy: 'resource' },
+  history: { label: 'Lịch sử tương trợ và đánh giá', layout: 'community', policy: 'self' },
+  map: { label: 'Bản đồ an toàn cộng đồng', layout: 'community', policy: 'public' },
+  newIncident: { label: 'Gửi báo cáo sự cố', layout: 'community', policy: 'report' },
+  incident: { label: 'Chi tiết sự cố và xác minh cộng đồng', layout: 'community', policy: 'public' },
+  organizations: { label: 'Tổ chức của tôi', layout: 'community', policy: 'self' },
+  organizationMemberships: { label: 'Thành viên & đăng ký', layout: 'community', policy: 'self' },
+  campaigns: { label: 'Chiến dịch', layout: 'community', policy: 'self' },
+  campaignRegistrations: { label: 'Đăng ký chiến dịch', layout: 'community', policy: 'self' },
+  organizationResources: { label: 'Nguồn lực tổ chức', layout: 'community', policy: 'self' },
+  campaignProgress: { label: 'Tiến độ & báo cáo', layout: 'community', policy: 'self' },
+  organizationDashboard: { label: 'Tổng quan tổ chức', layout: 'community', policy: 'self' },
+  organization: { label: 'Hồ sơ tổ chức thiện nguyện', layout: 'community', policy: 'public' },
+  campaign: { label: 'Chi tiết chiến dịch thiện nguyện', layout: 'community', policy: 'public' },
+  orgDashboard: { label: 'Bảng điều khiển quản lý tổ chức', layout: 'organization', policy: 'organization' },
+  nova: { label: 'Trợ lý AI cộng đồng Nova', layout: 'community', policy: 'self' },
+  admin: { label: 'Bảng điều khiển quản trị và điều phối', layout: 'admin', policy: 'admin' },
+  adminAdvancedPreview: { label: 'Phase 11 — Xem thử', layout: 'admin', policy: 'admin' },
+  verifications: { label: 'Hàng đợi xác minh hồ sơ', layout: 'admin', policy: 'admin' },
+  adminUserDirectory: { label: 'Quản lý người dùng', layout: 'admin', policy: 'admin' },
+  users: { label: 'Quản lý người dùng và phân quyền', layout: 'admin', policy: 'admin' },
+  adminOrganizations: { label: 'Thẩm định tổ chức và chiến dịch', layout: 'admin', policy: 'admin' },
+  adminOrganizationReview: { label: 'Xác minh tổ chức & chiến dịch', layout: 'admin', policy: 'admin' },
+  adminComments: { label: 'Quản lý bình luận', layout: 'admin', policy: 'admin' },
+  adminMedia: { label: 'Media bài viết', layout: 'admin', policy: 'admin' },
+  adminRoles: { label: 'Vai trò và quyền', layout: 'admin', policy: 'admin' },
+  adminReports: { label: 'Báo cáo vi phạm', layout: 'admin', policy: 'admin' },
+  moderation: { label: 'Trung tâm kiểm duyệt nội dung', layout: 'admin', policy: 'admin' },
+  appeals: { label: 'Xét khiếu nại và lịch sử xử lý tài khoản', layout: 'admin', policy: 'admin' },
+  analytics: { label: 'Báo cáo phân tích tổng quan', layout: 'admin', policy: 'admin' },
+  campaignAnalytics: { label: 'Báo cáo tương trợ chiến dịch', layout: 'admin', policy: 'admin' },
+  safetyAnalytics: { label: 'Phân tích an toàn và sự cố dân sinh', layout: 'admin', policy: 'admin' },
+  audit: { label: 'Nhật ký kiểm toán hệ thống', layout: 'admin', policy: 'admin' },
+  forbidden: { label: 'Truy cập bị từ chối', layout: 'plain', policy: 'public' },
+  notFound: { label: 'Không tìm thấy trang', layout: 'plain', policy: 'public' },
+} as const satisfies Record<RouteId, Definition>;
+========== END FILE ==========
+
+========== FILE: apps/web/src/routes/access-policy.ts ==========
+SHA256: 71329FCEBA7F6BAAF847A8203545A10950176953E1A624C714B9406856EC3F16
+import { systemRoles, type AuthState } from './auth-state';
+import type { RouteMatch } from './match-route';
+import { registry } from './route-config';
+import { panels } from '../features/admin/admin-integration.model';
+import { findOrganizationRoute } from '../features/organizations/organization-navigation';
+
+export function allows(match: RouteMatch, auth: AuthState): boolean {
+  const policy = registry[match.id].policy;
+  if (policy === 'public') return true;
+  if (auth.status !== 'authenticated' || !auth.userId || !auth.sessionId || !auth.roles.length) return false;
+  if (!auth.roles.every(role => systemRoles.includes(role))) return false;
+  const admin = auth.roles.includes('ADMIN');
+  if (!admin && auth.permissions.includes('community.moderate')) return false;
+  // Only implemented ADMIN pages are in scope.
+  // Actual API permissions remain enforced by the server; later Phase 12 pages stay closed.
+  if (policy === 'admin') return admin && (
+    match.id === 'admin' ||
+    (
+      [
+        'adminGroupsManagement',
+        'adminAidSupport',
+        'adminAidResources',
+        'adminAidActivity',
+        'adminOrganizationDirectory',
+        'adminCampaignDirectory',
+        'adminCatalogManagement'
+      ].includes(match.id) &&
+      auth.permissions.includes('community.moderate')
+    ) ||
+    (match.id === 'analytics' && import.meta.env.DEV && import.meta.env.VITE_ADMIN_INTEGRATION_ENABLED === 'true' && panels(auth.permissions).length > 0) ||
+    (match.id === 'adminAdvancedPreview' && import.meta.env.DEV && (auth.permissions.includes('message.review_report') || auth.permissions.includes('verification.review') || auth.permissions.includes('coordination.review_incident'))) ||
+    (match.id === 'adminOrganizationReview' && auth.permissions.includes('verification.review')) ||
+    ((match.id === 'users' || match.id === 'adminUserDirectory' || match.id === 'adminRoles') && auth.permissions.includes('role.manage')) ||
+    (['moderation', 'adminComments', 'adminReports', 'audit', 'adminMedia'].includes(match.id) && auth.permissions.includes('community.moderate'))
+  );
+  // Phase 10 workspace is a signed-in user shell; organization membership is checked by each API.
+  if (findOrganizationRoute(match.pathname)) return !admin;
+  if (match.id === 'groups' || match.id === 'groupDetail') return !admin;
+  if (match.id === 'friends' || match.id === 'connections') return auth.permissions.includes('profile.read') || auth.permissions.includes('user.block');
+  if (match.id === 'profile' || match.id === 'memberProfile') return auth.permissions.includes('profile.read');
+  if (match.id === 'messages' || match.id === 'conversation') return !admin && auth.permissions.includes('message.use');
+  // Resource identity is authorized independently on every Handover endpoint.
+  if (['handover','receipt','appointment','history'].includes(match.id))
+    return auth.permissions.includes('handover.participate') || auth.permissions.includes('coordination.manage_handover');
+  switch (policy) {
+    case 'self': return true; // Shell only. Private DTOs must still be filtered by the server.
+    case 'message': return auth.permissions.includes('message.use');
+    case 'report': return auth.permissions.includes('incident.submit');
+    default: return false; // No verified resource, organization, area or administrative decision yet.
+  }
+}
+========== END FILE ==========
+
+========== FILE: apps/web/src/layouts/OrganizationLayout.tsx ==========
+SHA256: C8BE727EDF751A1E08E8BEEB64F69468B89484899A2E300936B78CFCBDCC7DE1
+import { Dropdown, Icon } from '../components/ui';
+import { WorkspaceShell, type WorkspaceProps } from './WorkspaceShell';
+
+export interface LayoutOrganization { id: string; name: string }
+export interface OrganizationLayoutProps extends WorkspaceProps {
+  organization?: LayoutOrganization;
+  organizations?: readonly LayoutOrganization[];
+  onOrganizationChange?: (id: string) => void;
+}
+export function OrganizationLayout({ organization, organizations = [], onOrganizationChange, ...props }: OrganizationLayoutProps) {
+  const canSwitch = onOrganizationChange && organizations.some(org => org.id !== organization?.id);
+  const context = organization && <div className="ly-org">
+    <span className="ly-org-mark"><Icon name="groups" size="lg" /></span>
+    {canSwitch ? <Dropdown label={organization.name} items={organizations.map(org => ({
+      id: org.id, label: org.name, disabled: org.id === organization.id, onSelect: () => onOrganizationChange(org.id),
+    }))} /> : <strong>{organization.name}</strong>}
+  </div>;
+  return <WorkspaceShell {...props} title="Tổ chức" context={context} mobileMenu />;
+}
+========== END FILE ==========
+
+========== FILE: apps/web/src/features/organizations/OrganizationRoutePages.tsx ==========
+SHA256: DDEBCE2F0C51225348F90DF08753CD9771AC82751E29987BE2ADD5CCAAB065EB
+import type {JSX} from 'react';
+import type {AuthState} from '../../routes/auth-state';
+import type {RouteMatch} from '../../routes/match-route';
+import OrganizationCenterPage from '../../pages/organizations/OrganizationCenterPage';
+import OrganizationMembershipPage from '../../pages/organizations/OrganizationMembershipPage';
+import CampaignManagementPage from '../../pages/organizations/CampaignManagementPage';
+import CampaignRegistrationPage from '../../pages/organizations/CampaignRegistrationPage';
+import OrganizationResourcesPage from '../../pages/organizations/OrganizationResourcesPage';
+import CampaignProgressPage from '../../pages/organizations/CampaignProgressPage';
+import OrganizationDashboardPage from '../../pages/organizations/OrganizationDashboardPage';
+import {canShowOrganizationNavigation,findOrganizationRoute} from './organization-navigation';
+import type {OrganizationPath} from './organization-navigation';
+import './organization-navigation.css';
+
+type PageProps={match:RouteMatch;auth:AuthState};
+export const organizationPageByPath={
+ '/organizations':OrganizationCenterPage,
+ '/organization-memberships':OrganizationMembershipPage,
+ '/campaigns':CampaignManagementPage,
+ '/campaign-registrations':CampaignRegistrationPage,
+ '/organization-resources':OrganizationResourcesPage,
+ '/campaign-progress':CampaignProgressPage,
+ '/organization-dashboard':OrganizationDashboardPage,
+} satisfies Record<OrganizationPath,(props:PageProps)=>JSX.Element|null>;
+// Register these paths with the existing protected route registry first.
+// Pages already contain WorkspaceFrame; do not nest another one around them.
+export function OrganizationRoutePage({match,auth}:PageProps){
+ if(!canShowOrganizationNavigation(auth))return null;
+ const route=findOrganizationRoute(match.pathname);
+ if(!route)return null;
+ const Page=organizationPageByPath[route.path];
+ return <Page key={route.path} match={match} auth={auth}/>;
+}
+========== END FILE ==========
+
+========== FILE: apps/web/src/features/organizations/organization-navigation.ts ==========
+SHA256: 8AF07434B6EA4654745EE5220D22B7229713A0FAF3B1FFFAB3AFD18DE463C309
+import type {AuthState} from '../../routes/auth-state';
+
+export const organizationRoutes = [
+ {id:'organizations',path:'/organizations',label:'Tổ chức của tôi'},
+ {id:'organization-memberships',path:'/organization-memberships',label:'Thành viên & đăng ký'},
+ {id:'campaigns',path:'/campaigns',label:'Chiến dịch'},
+ {id:'campaign-registrations',path:'/campaign-registrations',label:'Đăng ký chiến dịch'},
+ {id:'organization-resources',path:'/organization-resources',label:'Nguồn lực'},
+ {id:'campaign-progress',path:'/campaign-progress',label:'Tiến độ & báo cáo'},
+ {id:'organization-dashboard',path:'/organization-dashboard',label:'Tổng quan tổ chức'},
+] as const;
+export const adminOrganizationRoute = {id:'admin-organization-review',path:'/admin/organization-review',label:'Xác minh tổ chức & chiến dịch'} as const;
+export type OrganizationPath = typeof organizationRoutes[number]['path'];
+export function findOrganizationRoute(pathname:string){return organizationRoutes.find(r=>r.path===pathname);}
+export function canShowOrganizationNavigation(auth:AuthState){return auth.status==='authenticated'&&!auth.roles.includes('ADMIN');}
+// Visibility only. Existing ADMIN guard and server MFA/RBAC remain mandatory.
+export function canShowAdminOrganizationNavigation(auth:AuthState){return auth.status==='authenticated'&&auth.roles.includes('ADMIN')&&auth.permissions.includes('verification.review');}
+========== END FILE ==========
+
+========== FILE: apps/web/src/features/organizations/OrganizationNavigation.tsx ==========
+SHA256: DDF85514AC7C3C59178D6049E11C3C320F797DA1B9D216629CCC3A150364E86C
+// ORG-SIMPLE.01-FIX
+
+import type {AuthState}
+  from '../../routes/auth-state';
+
+import {
+  adminOrganizationRoute,
+  canShowOrganizationNavigation,
+  canShowAdminOrganizationNavigation
+} from './organization-navigation';
+
+import './organization-navigation.css';
+
+type Props={
+  auth:AuthState;
+  pathname:string;
+  navigate:(path:string)=>void;
+};
+
+const items=[
+  {
+    path:'/organizations',
+    label:'Tổ chức'
+  },
+  {
+    path:'/campaigns',
+    label:'Chiến dịch'
+  }
+] as const;
+
+export function OrganizationNavigation({
+  auth,
+  pathname,
+  navigate
+}:Props){
+
+  if(!canShowOrganizationNavigation(auth)){
+    return null;
+  }
+
+  return <nav
+    className="ccorg-nav ccorg-compact ccorg-simple"
+    aria-label="Tổ chức và chiến dịch">
+
+    <div className="ccorg-compact-main">
+
+      {items.map(item=>
+
+        <button
+
+          key={item.path}
+
+          type="button"
+
+          aria-current={
+            pathname===item.path||
+            pathname.startsWith(item.path+'/')
+              ?'page'
+              :undefined
+          }
+
+          onClick={()=>navigate(item.path)}>
+
+          {item.label}
+
+        </button>
+
+      )}
+
+    </div>
+
+  </nav>;
+
+}
+
+export function AdminOrganizationNavigation({
+  auth,
+  pathname,
+  navigate
+}:Props){
+
+  if(!canShowAdminOrganizationNavigation(auth)){
+    return null;
+  }
+
+  return <nav
+    className="ccorg-nav"
+    aria-label="Xác minh tổ chức">
+
+    <div className="ccorg-nav-items">
+
+      <button
+        type="button"
+        aria-current={
+          pathname===adminOrganizationRoute.path
+            ?'page'
+            :undefined
+        }
+        onClick={()=>navigate(
+          adminOrganizationRoute.path
+        )}>
+
+        {adminOrganizationRoute.label}
+
+      </button>
+
+    </div>
+
+  </nav>;
+
+}
+========== END FILE ==========
+No app edits, database queries, builds, tests, commits or deployments performed.

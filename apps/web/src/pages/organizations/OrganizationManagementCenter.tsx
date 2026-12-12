@@ -6,16 +6,9 @@ import {Dashboard as OrganizationOverview}
 import {Managed as OrganizationResources}
   from './OrganizationResourcesPage';
 
-// ORG-FIX.02
-import {request as archiveRequest}
-  from '../../features/community/workspace-api';
-
-import {ManagementAction as ArchiveAction}
-  from './ManagementAction';
-
 import {request} from '../../features/community/workspace-api';
 import {organizationOwnerBrandingAvailable} from '../../features/organizations/organization-branding-capability';
-import {ManagementAction} from './ManagementAction';
+import OrganizationLifecycleAction from './OrganizationLifecycleAction';
 
 // ORG-UI.03 - Organization management center
 
@@ -797,58 +790,6 @@ export default function OrganizationManagementCenter({
       }
 
 
-      {/* ORG-UI.03.3 - Organization archive */}
-
-      {activeTab==='settings'&&org.status==='APPROVED'&&
-
-        <section className="cco-panel">
-
-          <ArchiveAction
-            key={org.id+':'+org.updatedAt}
-            label="Xóa tổ chức khỏi công khai"
-            description="Lưu trữ tổ chức và hủy chiến dịch chưa hoạt động đủ điều kiện. Giữ lại hồ sơ và lịch sử."
-            run={async signal=>{
-
-              const result=await archiveRequest(
-
-                '/me/organizations/'+
-                  org.id+'/archive-unused',
-
-                scope,
-
-                'POST',
-
-                {
-                  expectedUpdatedAt:org.updatedAt
-                },
-
-                signal
-
-              );
-
-              if(
-                !result||
-                typeof result!=='object'||
-                !('organizationId'in result)||
-                result.organizationId!==org.id||
-                !('status'in result)||
-                result.status!=='ARCHIVED'
-              ){
-
-                throw Error(
-                  'Chưa xác nhận lưu trữ.'
-                );
-
-              }
-
-            }}
-            reload={back}
-          />
-
-        </section>
-
-      }
-
       {org.status==='ARCHIVED'&&
 
         <section className="cco-panel">
@@ -895,54 +836,13 @@ export default function OrganizationManagementCenter({
             ()=>changeTab('overview')
           )}
 
-          {/* ORG-UI.03.1 - Organization deletion */}
-
-          {org.status==='PENDING'&&
-
-            <section className="cco-panel">
-
-              <h2>Quản lý tổ chức</h2>
-
-              <ManagementAction
-                key={org.id+':'+org.updatedAt}
-                label="Xóa tổ chức nháp"
-                description="Chỉ xóa được tổ chức chưa gửi xác minh, chưa có chiến dịch hoặc thành viên khác. Thao tác không thể hoàn tác."
-                run={async signal=>{
-
-                  const result=await request(
-                    '/me/organizations/'+
-                    org.id+'/delete-draft',
-                    scope,
-                    'POST',
-                    {
-                      expectedUpdatedAt:
-                        org.updatedAt
-                    },
-                    signal
-                  );
-
-                  if(
-                    !result||
-                    typeof result!=='object'||
-                    !('deleted'in result)||
-                    result.deleted!==true||
-                    !('organizationId'in result)||
-                    result.organizationId!==org.id
-                  ){
-
-                    throw Error(
-                      'Chưa xác nhận kết quả xóa.'
-                    );
-
-                  }
-
-                }}
-                reload={back}
-              />
-
-            </section>
-
-          }
+          {(org.removalAction||org.status==='PENDING')&&<section className="cco-panel">
+            <h2>Quản lý tổ chức</h2>
+            {org.removalAction?<OrganizationLifecycleAction scope={scope} org={org} reload={changed=>{
+              if(changed)back();
+              else refresh(value=>value+1);
+            }}/>:<p>Hồ sơ hiện không đủ điều kiện để xóa, rút xác minh hoặc lưu trữ.</p>}
+          </section>}
 
         </>
 

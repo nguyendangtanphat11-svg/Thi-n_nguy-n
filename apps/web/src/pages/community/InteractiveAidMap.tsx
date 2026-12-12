@@ -251,6 +251,25 @@ type NationalMaps={
  };
 };
 
+
+function groupAreaMarkersV95<T extends {id:string;point:{lat:number;lng:number};count:number}>(rows:T[],zoom:number):T[][]{
+ if(!Number.isFinite(zoom)||zoom>=9)return rows.map(row=>[row]);
+ const scale=256*Math.pow(2,Math.max(0,zoom));
+ const project=(point:{lat:number;lng:number})=>{
+  const lat=Math.max(-85.05112878,Math.min(85.05112878,point.lat))*Math.PI/180;
+  return {x:(point.lng+180)/360*scale,y:(0.5-Math.log((1+Math.sin(lat))/(1-Math.sin(lat)))/(4*Math.PI))*scale};
+ };
+ const buckets:{x:number;y:number;items:T[]}[]=[];
+ // Stable anchor order, distance in map world pixels; one group per record.
+ for(const row of [...rows].sort((a,b)=>a.id.localeCompare(b.id))){
+  const p=project(row.point);
+  const hit=buckets.find(bucket=>Math.hypot(Math.min(Math.abs(bucket.x-p.x),scale-Math.abs(bucket.x-p.x)),bucket.y-p.y)<=48);
+  if(hit)hit.items.push(row);
+  else buckets.push({...p,items:[row]});
+ }
+ return buckets.map(bucket=>bucket.items);
+}
+
 export function NationalAidMap({
  areas,
  selectedId,
@@ -269,12 +288,23 @@ export function NationalAidMap({
  }>;
 }){
 
- const [opened,open]=useState(false);
+ const [opened,open]=useState(true);
+ // CCV2-MAP-09.6A: approximate camera extent, not a national border.
+ const vietnamViewV96={north:24,south:7,east:118,west:101};
+ // Mainland overview is a camera extent only, never a border or activity coordinate.
+ const vietnamFocusV2={north:23.5,south:8.3,east:109.7,west:102.0};
+ function focusVietnamV2(map:NationalMapInstance){
+  map.fitBounds(vietnamFocusV2,18);
+ }
  const [failed,setFailed]=useState(false);
  const [ready,setReady]=useState(false);
+ // CCV2-MAP-09.6B: separate page scrolling from direct map zoom.
+ const [directZoomV96B,setDirectZoomV96B]=useState(false);
+ const [mapZoomV95,setMapZoomV95]=useState(5);
+ const clusterAnchorsV95=useRef(new Set<string>());
 
  const [showOnlyMatches,setShowOnlyMatches]=
-  useState(false);
+  useState(true);
 
  const ref=useRef<HTMLDivElement>(null);
 
@@ -354,7 +384,7 @@ export function NationalAidMap({
    point:Point;
   }[];
 
-  if(!entries.length)return;
+  // A configured map can render even without approved activity points.
 
   let active=true;
 
@@ -383,6 +413,11 @@ export function NationalAidMap({
     },
 
     zoom:5,
+    minZoom:5,
+    maxZoom:18,
+    gestureHandling:'cooperative',
+    isFractionalZoomEnabled:true,
+    restriction:{latLngBounds:vietnamViewV96,strictBounds:false},
 
     mapId,
 
@@ -392,7 +427,7 @@ export function NationalAidMap({
 
     fullscreenControl:true,
 
-    mapTypeControl:true,
+    mapTypeControl:false,
 
     zoomControl:true,
 
@@ -401,6 +436,14 @@ export function NationalAidMap({
    });
 
    instance.current=map;
+   const zoomMap=map as NationalMapInstance&{getZoom?:()=>number;addListener?:(name:string,handler:()=>void)=>{remove:()=>void}};
+   const syncZoom=()=>{
+    const value=zoomMap.getZoom?.();
+    if(active&&typeof value==='number'&&Number.isFinite(value))setMapZoomV95(value);
+   };
+   const zoomListener=zoomMap.addListener?.('zoom_changed',syncZoom);
+   if(zoomListener)cleanups.push(()=>zoomListener.remove());
+   syncZoom();
 
    for(const entry of entries){
 
@@ -440,6 +483,12 @@ export function NationalAidMap({
 
     const handle=()=>{
 
+     if(clusterAnchorsV95.current.has(entry.id)){
+      const zoomMap=map as NationalMapInstance&{getZoom?:()=>number};
+      map.setCenter(entry.point);
+      map.setZoom(Math.min(9,(zoomMap.getZoom?.()??5)+2));
+      return;
+     }
      selectRef.current(entry.id);
 
     };
@@ -493,6 +542,7 @@ export function NationalAidMap({
 
    cleanups.forEach(clean=>clean());
 
+   clusterAnchorsV95.current.clear();
    markers.current=[];
 
    instance.current=null;
@@ -535,162 +585,66 @@ export function NationalAidMap({
 
    map.setZoom(9);
 
-  }else if(markers.current.length){
+  }else{
 
-   const lat=markers.current.map(
-    entry=>entry.point.lat
-   );
-
-   const lng=markers.current.map(
-    entry=>entry.point.lng
-   );
-
-   map.fitBounds({
-
-    north:Math.max(...lat),
-    south:Math.min(...lat),
-    east:Math.max(...lng),
-    west:Math.min(...lng)
-
-   },35);
+   focusVietnamV2(map);
 
   }
 
  },[selectedId,ready,pointKey]);
 
  useEffect(()=>{
-
-  if(!ready)return;
-
+  if(!ready||!instance.current)return;
+  const map=instance.current;
+  clusterAnchorsV95.current.clear();
+  const countOf=(id:string)=>{
+   const count=activityCounts?.[id]?.count;
+   return typeof count==='number'&&Number.isSafeInteger(count)&&count>0?count:0;
+  };
+  const candidates=markers.current.filter(entry=>entry.id!==selectedId&&countOf(entry.id)>0);
+  const clusters=groupAreaMarkersV95(candidates.map(entry=>({id:entry.id,point:entry.point,count:countOf(entry.id)})),mapZoomV95);
+  const grouped=new Map<string,{anchor:string;count:number;size:number}>();
+  for(const group of clusters){
+   if(group.length<2)continue;
+   const anchor=group[0]!.id;
+   const count=group.reduce((sum,member)=>sum+member.count,0);
+   clusterAnchorsV95.current.add(anchor);
+   for(const member of group)grouped.set(member.id,{anchor,count,size:group.length});
+  }
   for(const entry of markers.current){
-
-   const value=activityCounts?.[entry.id];
-
-   const count=value?.count;
-
-   const valid=
-    typeof count==='number'&&
-    Number.isSafeInteger(count)&&
-    count>0;
-
-   entry.marker.map=
-    showOnlyMatches&&!valid&&entry.id!==selectedId
-     ?null
-     :instance.current;
-
-   const areaName=
-    entry.element.dataset.areaName??'';
-
-   const placeName=areaLabels?.[entry.id];
-
-   
-
-  {
-   const nextMarkerValueV83=placeName
-
-    ?areaName+' · '+placeName+
-      (valid&&count>1?' +'+(count-1):'')
-
-    :areaName;
-
-   if(entry.element.dataset.mapLabel!==nextMarkerValueV83){
-
-    entry.element.dataset.mapLabel=nextMarkerValueV83;
-
-   }
-  }
-
-  
-
-   if(valid&&value){
-
-    
-
-  {
-   const nextMarkerValueV83=String(count);
-
-   if(entry.element.textContent!==nextMarkerValueV83){
-
-    entry.element.textContent=nextMarkerValueV83;
-
-   }
-  }
-
-  
-
-    
-
-  {
-   const nextMarkerValueV83=value.kind;
-
-   if(entry.element.dataset.countKind!==nextMarkerValueV83){
-
-    entry.element.dataset.countKind=nextMarkerValueV83;
-
-   }
-  }
-
-  
-
-    
-
-  {
-   const nextMarkerValueV83=(entry.element.dataset.areaName??'')+
-     ': '+count+' hoạt động đã tải';
-
-   if(entry.element.title!==nextMarkerValueV83){
-
-    entry.element.title=nextMarkerValueV83;
-
-   }
-  }
-
-  
-
+   const count=countOf(entry.id);
+   const group=grouped.get(entry.id);
+   const isAnchor=group?.anchor===entry.id;
+   const areaName=entry.element.dataset.areaName??'';
+   const visible=group?isAnchor:(!showOnlyMatches||count>0||entry.id===selectedId);
+   const target=visible?map:null;
+   if(entry.marker.map!==target)entry.marker.map=target;
+   if(isAnchor&&group){
+    entry.element.dataset.cluster='true';
+    entry.element.dataset.countKind='all';
+    entry.element.textContent=String(group.count);
+    entry.element.dataset.mapLabel=group.size+' địa bàn';
+    entry.element.title=group.count+' kết quả đã tải tại '+group.size+' địa bàn. Bấm để phóng to.';
    }else{
-
-    
-
-  {
-   const nextMarkerValueV83=entry.element.dataset.areaLabel??'';
-
-   if(entry.element.textContent!==nextMarkerValueV83){
-
-    entry.element.textContent=nextMarkerValueV83;
-
+    delete entry.element.dataset.cluster;
+    entry.element.dataset.mapLabel=areaName;
+    entry.element.textContent=count?String(count):(entry.element.dataset.areaLabel??'');
+    if(count)entry.element.dataset.countKind=activityCounts?.[entry.id]?.kind??'all';
+    else delete entry.element.dataset.countKind;
+    entry.element.title=count?areaName+': '+count+' kết quả đã tải':areaName;
    }
+   entry.marker.title=entry.element.title;
+   entry.marker.setAttribute('aria-label',entry.element.title);
   }
+ },[activityCounts,areaLabels,ready,pointKey,selectedId,showOnlyMatches,mapZoomV95]);
 
-  
-
-    delete entry.element.dataset.countKind;
-
-    
-
-  {
-   const nextMarkerValueV83=entry.element.dataset.areaName??'';
-
-   if(entry.element.title!==nextMarkerValueV83){
-
-    entry.element.title=nextMarkerValueV83;
-
-   }
-  }
-
-  
-
-   }
-
-  }
-
- },[
-  activityCounts,
-  areaLabels,
-  ready,
-  pointKey,
-  selectedId,
-  showOnlyMatches
- ]);
+ useEffect(()=>{
+  if(!ready||!instance.current)return;
+  const map=instance.current as NationalMapInstance & {
+   setOptions(options:{gestureHandling:'greedy'|'cooperative'}):void;
+  };
+  map.setOptions({gestureHandling:directZoomV96B?'greedy':'cooperative'});
+ },[ready,directZoomV96B,pointKey]);
 
  function clearMyAreaV1(){
 
@@ -724,27 +678,9 @@ export function NationalAidMap({
 
    map.setZoom(9);
 
-  }else if(markers.current.length){
+  }else{
 
-   const lat=markers.current.map(
-    entry=>entry.point.lat
-   );
-
-   const lng=markers.current.map(
-    entry=>entry.point.lng
-   );
-
-   map.fitBounds({
-
-    north:Math.max(...lat),
-
-    south:Math.min(...lat),
-
-    east:Math.max(...lng),
-
-    west:Math.min(...lng)
-
-   },35);
+   focusVietnamV2(map);
 
   }
 
@@ -824,6 +760,12 @@ export function NationalAidMap({
       lng:Math.round(longitude*10)/10
 
      };
+
+     if(point.lat<vietnamViewV96.south||point.lat>vietnamViewV96.north||
+        point.lng<vietnamViewV96.west||point.lng>vietnamViewV96.east){
+      if(isCurrent())setLocationNotice('Vị trí nằm ngoài phạm vi bản đồ. Bạn vẫn có thể chọn địa bàn tại Việt Nam.');
+      return;
+     }
 
      const value=await loadMaps(key);
 
@@ -947,7 +889,7 @@ export function NationalAidMap({
      {selectedId
       ?areas.find(a=>a.id===selectedId)?.name
       ??'Khu vực đã chọn'
-      :'Tổng quan địa bàn'}
+      :'Việt Nam'}
     </strong>
 
     <small>
@@ -956,12 +898,33 @@ export function NationalAidMap({
 
    </div>
 
-   {selectedId&&
+   {ready&&!failed&&<button
+    type="button"
+    className="ccmap-v96b-scroll-mode"
+    aria-pressed={!directZoomV96B}
+    onClick={()=>setDirectZoomV96B(value=>!value)}
+    title={directZoomV96B?'Chuyển sang cuộn trang':'Chuyển sang zoom bản đồ'}
+   >
+    {directZoomV96B?'Ưu tiên cuộn trang':'Zoom bằng con lăn'}
+   </button>}
+
+   {ready&&!failed&&
     <button
      type="button"
-     onClick={()=>onSelect('')}
+     onClick={()=>{
+      locationSequence.current++;
+      setLocating(false);
+      setLocationVisible(false);
+      setLocationNotice('');
+      if(myLocationMarker.current){
+       myLocationMarker.current.map=null;
+       myLocationMarker.current=null;
+      }
+      onSelect('');
+      if(instance.current)focusVietnamV2(instance.current);
+     }}
     >
-     Toàn quốc
+     Về Việt Nam
     </button>}
 
   </div>
@@ -979,7 +942,7 @@ export function NationalAidMap({
 
   }
 
-  {!enabled||!points.length||failed?
+  {!enabled||failed?
 
    <div className="ccmap3-placeholder">
 
@@ -992,7 +955,7 @@ export function NationalAidMap({
 
    
 
-    {enabled&&points.length>0&&failed&&(
+    {enabled&&failed&&(
 
      <button
       type="button"

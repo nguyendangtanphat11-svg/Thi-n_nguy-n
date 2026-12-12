@@ -1,0 +1,13 @@
+﻿# CHAT04 C04-06 - Volunteer management and registration parity (limited scope)
+- Date: 2026-12-12 05:08:28 +07:00
+- Scope: existing scoped ADMIN online task creation and review policy retained; own created task filter and personal registration status/progress/cancel. No migration, seed, business data write by script, commit, push or deploy.
+- Patch: NOT RUN (CheckOnly; all five markers present)
+- Backend typecheck: PASS
+- Frontend typecheck: PASS
+- Backend build: PASS
+- Frontend build: PASS
+- Target git diff check: PASS
+- Own task list retains existing eligible parent and area/MFA/RBAC requirements; not a complete historical task archive. Existing task management uses the volunteer center.
+- Registration query status applied before pagination; title and createdAt projected. Self-registration and duplicate registration including terminal status rejected. Existing unique key and slot approval guard retained.
+- Runtime auth/MFA, scope, status filter pagination, self/duplicate registration, last-slot race, cancellation, progress, notification and browser QA: NOT RUN.
+- General USER-created recruitment, task history after parent becomes non-eligible, and Production: PENDING. MASTER: PENDING.

@@ -2,17 +2,11 @@
 
 import {useState} from 'react';
 
-import {
-  request
-} from '../../features/community/workspace-api';
-
 import type {
   OrganizationProfile
 } from '../../features/organizations/organization-api.types';
 
-import {
-  ManagementAction
-} from './ManagementAction';
+import OrganizationLifecycleAction from './OrganizationLifecycleAction';
 
 import './organization-card-actions.css';
 
@@ -39,68 +33,6 @@ export default function OrganizationCardActions({
 }){
 
   const [open,setOpen]=useState(false);
-
-  const canDelete=org.status==='PENDING';
-
-  const canArchive=org.status==='APPROVED';
-
-  async function change(
-
-    operation:'delete-draft'|'archive-unused',
-
-    signal:AbortSignal
-
-  ){
-
-    const result=await request(
-
-      '/me/organizations/'+org.id+'/'+operation,
-
-      scope,
-
-      'POST',
-
-      {
-
-        expectedUpdatedAt:org.updatedAt
-
-      },
-
-      signal
-
-    ) as {
-
-      organizationId?:unknown;
-
-      deleted?:unknown;
-
-      status?:unknown;
-
-    };
-
-    if(
-
-      !result||
-
-      result.organizationId!==org.id||
-
-      (
-
-        operation==='delete-draft'
-
-        ?result.deleted!==true
-
-        :result.status!=='ARCHIVED'
-
-      )
-
-    ){
-
-      throw new Error('Unconfirmed result');
-
-    }
-
-  }
 
   return <div className="cc-org-card-actions">
 
@@ -134,55 +66,9 @@ export default function OrganizationCardActions({
 
       </button>
 
-      {canDelete&&
-
-        <ManagementAction
-
-          label="Xóa tổ chức"
-
-          description="Xóa vĩnh viễn bản nháp đủ điều kiện. Không thể hoàn tác."
-
-          run={signal=>
-
-            change('delete-draft',signal)
-
-          }
-
-          reload={reload}
-
-        />
-
-      }
-
-      {canArchive&&
-
-        <ManagementAction
-
-          label="Lưu trữ tổ chức"
-
-          description="Ẩn tổ chức chưa phát sinh hoạt động khỏi danh sách thông thường. Giữ lại hồ sơ xác minh và lịch sử."
-
-          run={signal=>
-
-            change('archive-unused',signal)
-
-          }
-
-          reload={reload}
-
-        />
-
-      }
-
-      {!canDelete&&!canArchive&&
-
-        <small>
-
-          Trạng thái hiện tại không hỗ trợ xóa nhanh.
-
-        </small>
-
-      }
+      {org.removalAction
+        ?<OrganizationLifecycleAction scope={scope} org={org} reload={reload}/>
+        :<small>Trạng thái hiện tại không có thao tác xóa hoặc lưu trữ nhanh.</small>}
 
     </div>}
 

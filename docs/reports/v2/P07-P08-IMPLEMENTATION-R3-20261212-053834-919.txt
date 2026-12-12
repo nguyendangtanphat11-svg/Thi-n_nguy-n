@@ -1,0 +1,201 @@
+CHAT 06 R3 | Campaign First Marketplace + demo QR
+HEAD: 484cef9
+Preflight: R1 or R2 target hashes; verify all payloads and target paths before writing.
+ALREADY APPLIED apps/backend/src/modules/organizations/public-directory.routes.ts
+ALREADY APPLIED apps/web/src/features/organizations/campaign-card-progress.ts
+ALREADY APPLIED apps/web/src/pages/organizations/CampaignCardProgress.tsx
+ALREADY APPLIED apps/web/tests/campaign-card-progress.test.mts
+UPDATED apps/web/src/features/organizations/OrganizationNavigation.tsx
+UPDATED apps/web/src/pages/organizations/CampaignDemoDonation.tsx
+UPDATED apps/web/src/pages/organizations/CampaignPublicView.tsx
+UPDATED apps/web/src/pages/organizations/OrganizationCenterPage.tsx
+UPDATED apps/web/src/pages/organizations/OrganizationMarketplaceNav.tsx
+UPDATED apps/web/src/pages/organizations/PublicOrganizationPage.tsx
+UPDATED apps/web/src/pages/organizations/organization-marketplace-v2.css
+Files updated: 7
+No DB/schema/flags/Shared Header/Router changes; no Git commit/push/deploy. R2 backend filters retained.
+--- Scoped git diff check ---
+warning: in the working copy of 'apps/backend/src/modules/organizations/public-directory.routes.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/src/features/organizations/OrganizationNavigation.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/src/pages/organizations/CampaignDemoDonation.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/src/pages/organizations/CampaignPublicView.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/src/pages/organizations/OrganizationCenterPage.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/web/src/pages/organizations/PublicOrganizationPage.tsx', LF will be replaced by CRLF the next time Git touches it
+Scoped git diff check: PASS (exit 0)
+--- Card progress unit tests ---
+Γ£ö simulation fundraising uses integer amounts (17.3794ms)
+Γ£ö simulation volunteer uses count, not currency (0.3787ms)
+Γ£ö zero progress is valid and over target is capped (0.2188ms)
+Γ£ö invalid or non simulation response is unavailable (0.1703ms)
+Γä╣ tests 4
+Γä╣ suites 0
+Γä╣ pass 4
+Γä╣ fail 0
+Γä╣ cancelled 0
+Γä╣ skipped 0
+Γä╣ todo 0
+Γä╣ duration_ms 153.397
+Card progress unit tests: PASS (exit 0)
+--- Web typecheck ---
+
+> @community-connect/web@0.1.0 typecheck
+> tsc --noEmit
+
+Web typecheck: PASS (exit 0)
+--- Web build ---
+
+> @community-connect/web@0.1.0 build
+> tsc --noEmit && vite build
+
+[36mvite v8.4.0 [32mbuilding client environment for production...[36m[39m
+transforming...
+Γ£ô 725 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                          0.48 kB Γöé gzip:   0.32 kB
+dist/assets/material-symbols-outlined-mzkY-kHI.ttf      11.61 kB
+dist/assets/BeVietnamPro-Regular-DxE1rDs9.ttf          132.94 kB
+dist/assets/BeVietnamPro-Medium-zLP32ZWI.ttf           135.98 kB
+dist/assets/BeVietnamPro-SemiBold-DEWu8_st.ttf         136.73 kB
+dist/assets/BeVietnamPro-Bold-C_pM0_D6.ttf             140.30 kB
+dist/assets/VolunteerCenter-PKj6QOqO.css                 0.61 kB Γöé gzip:   0.32 kB
+dist/assets/MessengerRequests-UudeuAHv.css               0.81 kB Γöé gzip:   0.37 kB
+dist/assets/AdminRoles-Dm7fEuL0.css                      0.84 kB Γöé gzip:   0.42 kB
+dist/assets/ForgotPasswordPage-D1812APk.css              0.88 kB Γöé gzip:   0.44 kB
+dist/assets/OwnAudit-3gfVTW-y.css                        1.19 kB Γöé gzip:   0.51 kB
+dist/assets/AdminIntegrationPanels-D-NEjM8N.css          1.24 kB Γöé gzip:   0.57 kB
+dist/assets/CommunityModerationWorkspace-Lwn6VrM4.css    1.25 kB Γöé gzip:   0.51 kB
+dist/assets/ConnectionManagement-CgnrQ5hA.css            1.30 kB Γöé gzip:   0.58 kB
+dist/assets/AdminMfaPage-l1eI7UUa.css                    1.60 kB Γöé gzip:   0.68 kB
+dist/assets/auth-flow-BWIVBeUq.css                       2.03 kB Γöé gzip:   0.73 kB
+dist/assets/community-search-BONNlJgM.css                2.22 kB Γöé gzip:   0.78 kB
+dist/assets/PostLikePeople-BlFwIO2z.css                  2.54 kB Γöé gzip:   0.88 kB
+dist/assets/AdvancedPreviewPage-C8FFdbKW.css             2.71 kB Γöé gzip:   1.04 kB
+dist/assets/OrganizationRoutePages-Dpsc7cc9.css          2.95 kB Γöé gzip:   1.07 kB
+dist/assets/AdminUserDirectory-QfjexcHg.css              3.17 kB Γöé gzip:   1.00 kB
+dist/assets/PersonalProfile-SCPQbwF1.css                 3.21 kB Γöé gzip:   0.98 kB
+dist/assets/CommunityFeedWorkspace-D0AOE7p_.css          3.82 kB Γöé gzip:   1.13 kB
+dist/assets/MessengerPage-C3BMxw6j.css                   4.14 kB Γöé gzip:   1.26 kB
+dist/assets/FriendDirectory-YnOXAUex.css                 4.15 kB Γöé gzip:   1.20 kB
+dist/assets/AdminMedia-CqTSxgdS.css                      5.89 kB Γöé gzip:   1.55 kB
+dist/assets/GroupListPage-Dp-2WRd_.css                   6.58 kB Γöé gzip:   1.67 kB
+dist/assets/PostLinks-Bhtou_QT.css                       7.63 kB Γöé gzip:   1.80 kB
+dist/assets/AdminOrganizationReviewPage-CB_ZBKD8.css     7.70 kB Γöé gzip:   1.97 kB
+dist/assets/AdminQueue-CHGqYrpN.css                      8.77 kB Γöé gzip:   2.14 kB
+dist/assets/FriendsPage-ODDiRGII.css                     9.36 kB Γöé gzip:   2.10 kB
+dist/assets/group-responsive-dES3ib7j.css               10.48 kB Γöé gzip:   2.59 kB
+dist/assets/NovaChatWorkspace-8NKDU80Z.css              10.74 kB Γöé gzip:   2.82 kB
+dist/assets/personal-profile-BP7P9Co5.css               14.09 kB Γöé gzip:   3.37 kB
+dist/assets/feed-refresh-1fnpvisr.css                   26.06 kB Γöé gzip:   4.80 kB
+dist/assets/charity-marketplace-v2-Csj15ym_.css         36.87 kB Γöé gzip:   6.19 kB
+dist/assets/GroupDetailPage-rNGyfkoE.css                59.49 kB Γöé gzip:  10.75 kB
+dist/assets/WorkspaceFrame-CMwlXJgV.css                 61.38 kB Γöé gzip:  11.41 kB
+dist/assets/PublicOrganizationPage-Dt091d3j.css        103.89 kB Γöé gzip:  18.08 kB
+dist/assets/MutualAidWorkspace-DTg0SW1A.css            148.95 kB Γöé gzip:  26.44 kB
+dist/assets/index-vL5BXavT.css                         175.80 kB Γöé gzip:  32.04 kB
+dist/assets/AdminIntegrationPanels-D7GrV4I2.js           0.05 kB Γöé gzip:   0.07 kB
+dist/assets/AdminIntegrationPage-2-nbX2Kc.js             0.26 kB Γöé gzip:   0.22 kB
+dist/assets/auth-flow-Dgjlomj4.js                        0.31 kB Γöé gzip:   0.18 kB
+dist/assets/NotificationCenter-DtaFHC3A.js               0.34 kB Γöé gzip:   0.26 kB
+dist/assets/production-organization.api-B3E4-wlT.js      0.72 kB Γöé gzip:   0.44 kB
+dist/assets/AccountSettingsPage-DjAYrlIm.js              1.02 kB Γöé gzip:   0.58 kB
+dist/assets/navigation-DeR7XJx_.js                       1.32 kB Γöé gzip:   0.78 kB
+dist/assets/CommunityPostDetailWorkspace-IIer9kUd.js     1.42 kB Γöé gzip:   0.78 kB
+dist/assets/safety-api-By5CnOhF.js                       1.56 kB Γöé gzip:   0.84 kB
+dist/assets/profile-relationships-BH4RQhYS.js            1.57 kB Γöé gzip:   0.74 kB
+dist/assets/Fields-Cyp1QIyG.js                           1.61 kB Γöé gzip:   0.70 kB
+dist/assets/request-api-D2vbXXO8.js                      1.66 kB Γöé gzip:   0.76 kB
+dist/assets/group-responsive-Bv8FcU5f.js                 2.25 kB Γöé gzip:   1.08 kB
+dist/assets/group-media-api-D2KLCMSY.js                  2.31 kB Γöé gzip:   1.20 kB
+dist/assets/auth-form-GY-GUCL6.js                        3.12 kB Γöé gzip:   1.43 kB
+dist/assets/AdminAccountsWorkspace-EoPdBGBW.js           3.13 kB Γöé gzip:   1.58 kB
+dist/assets/RegisterPage-D71ySs50.js                     3.32 kB Γöé gzip:   1.43 kB
+dist/assets/PostLikePeople-CFT6dGBT.js                   4.40 kB Γöé gzip:   1.88 kB
+dist/assets/AdminPostInspection-RovpKB_U.js              4.62 kB Γöé gzip:   1.86 kB
+dist/assets/ResetPasswordPage-CAj1lov2.js                5.02 kB Γöé gzip:   2.01 kB
+dist/assets/SessionManagementPage-D5v8Hfod.js            5.21 kB Γöé gzip:   2.02 kB
+dist/assets/LoginPage-pQ0BUB5G.js                        5.34 kB Γöé gzip:   2.22 kB
+dist/assets/MessengerRequests-IUZdDlyk.js                5.81 kB Γöé gzip:   2.11 kB
+dist/assets/PostLinks-CwqOduWD.js                        5.89 kB Γöé gzip:   2.69 kB
+dist/assets/VerifyEmailPage-Bsln6WOp.js                  5.93 kB Γöé gzip:   2.01 kB
+dist/assets/HandoverWorkspace-Bkiwcj-O.js                5.95 kB Γöé gzip:   2.30 kB
+dist/assets/FriendDirectory-Btzw1TIe.js                  6.43 kB Γöé gzip:   2.48 kB
+dist/assets/RoutePlaceholder-noli_nhP.js                 6.71 kB Γöé gzip:   2.77 kB
+dist/assets/FriendsPage-CAIKcltB.js                      7.20 kB Γöé gzip:   2.76 kB
+dist/assets/MemberProfile-CgPWoCNm.js                    7.40 kB Γöé gzip:   2.75 kB
+dist/assets/ForgotPasswordPage-CFCMKQgU.js               7.67 kB Γöé gzip:   2.95 kB
+dist/assets/OwnAudit-zczn-jTV.js                         7.77 kB Γöé gzip:   2.80 kB
+dist/assets/ConnectionManagement-DC6KL5ph.js             7.99 kB Γöé gzip:   3.14 kB
+dist/assets/charity-marketplace-v2-DZXfjx5n.js           8.72 kB Γöé gzip:   2.95 kB
+dist/assets/AdminOverview-B8YkaI3I.js                    8.84 kB Γöé gzip:   2.96 kB
+dist/assets/CommunitySearchWorkspace-DgCW68wR.js         8.99 kB Γöé gzip:   3.15 kB
+dist/assets/AdminRoles-CDoD7Rqd.js                      10.32 kB Γöé gzip:   3.58 kB
+dist/assets/VolunteerCenter-BZOGYsU7.js                 10.96 kB Γöé gzip:   3.64 kB
+dist/assets/AdvancedPreviewPage-BdceCvnC.js             12.30 kB Γöé gzip:   4.13 kB
+dist/assets/AdminMedia-Dgp-ngfa.js                      15.69 kB Γöé gzip:   4.98 kB
+dist/assets/AdminOrganizationReviewPage-B-rg69Gi.js     16.34 kB Γöé gzip:   5.18 kB
+dist/assets/AdminUserDirectory-BzuGqZRe.js              17.38 kB Γöé gzip:   5.46 kB
+dist/assets/CommunityModerationWorkspace-KJOZGoIp.js    21.53 kB Γöé gzip:   6.64 kB
+dist/assets/GroupListPage-Da_YY1SD.js                   24.08 kB Γöé gzip:   6.24 kB
+dist/assets/personal-profile-DUm3qR1W.js                27.23 kB Γöé gzip:   8.81 kB
+dist/assets/PersonalProfile-B1eSmGq7.js                 28.07 kB Γöé gzip:   8.44 kB
+dist/assets/MessengerPage-CVGOgqcy.js                   30.00 kB Γöé gzip:   8.19 kB
+dist/assets/AdminMfaPage-17lb6KR5.js                    32.88 kB Γöé gzip:  12.43 kB
+dist/assets/CommunityFeedWorkspace-ni6sqjmo.js          37.38 kB Γöé gzip:  11.02 kB
+dist/assets/AdminManagementRoute-CB0D_Glx.js            47.21 kB Γöé gzip:   9.78 kB
+dist/assets/OrganizationRoutePages-BoZa4XWo.js          54.04 kB Γöé gzip:  14.64 kB
+dist/assets/AdminQueue-CpoZv6nf.js                      62.69 kB Γöé gzip:  14.77 kB
+dist/assets/WorkspaceFrame-YwJd5j_W.js                  94.11 kB Γöé gzip:  26.05 kB
+dist/assets/NovaChatWorkspace-CYmKEate.js              131.60 kB Γöé gzip:  40.26 kB
+dist/assets/PublicOrganizationPage-j-fU_M-u.js         170.03 kB Γöé gzip:  42.23 kB
+dist/assets/GroupDetailPage-DP-5sPjd.js                191.12 kB Γöé gzip:  47.11 kB
+dist/assets/MutualAidWorkspace-6rFg8AfT.js             244.01 kB Γöé gzip:  61.37 kB
+dist/assets/index-BH3EO11y.js                          416.72 kB Γöé gzip: 127.44 kB
+
+[32mΓ£ô built in 1.64s[39m
+Web build: PASS (exit 0)
+--- Backend typecheck ---
+
+> @community-connect/backend@0.1.0 pretypecheck
+> npm run db:generate
+
+
+> @community-connect/backend@0.1.0 db:generate
+> prisma generate --config prisma7.config.ts
+
+Loaded Prisma config from prisma7.config.ts.
+System.Management.Automation.RemoteException
+Prisma schema loaded from prisma\schema.prisma.
+
+Γ£ö Generated Prisma Client (7.10.1) to .\src\generated\prisma in 1.69s
+
+
+> @community-connect/backend@0.1.0 typecheck
+> tsc --noEmit
+
+Backend typecheck: PASS (exit 0)
+--- Backend build ---
+
+> @community-connect/backend@0.1.0 prebuild
+> npm run db:generate
+
+
+> @community-connect/backend@0.1.0 db:generate
+> prisma generate --config prisma7.config.ts
+
+Loaded Prisma config from prisma7.config.ts.
+System.Management.Automation.RemoteException
+Prisma schema loaded from prisma\schema.prisma.
+
+Γ£ö Generated Prisma Client (7.10.1) to .\src\generated\prisma in 1.58s
+
+
+> @community-connect/backend@0.1.0 build
+> tsc
+
+Backend build: PASS (exit 0)
+Runtime API/RBAC/media/browser/E2E and Production: NOT RUN. Integration regression pending.
+New untracked files are hash verified but not covered by git diff --check.
+Remaining: public historical campaigns and contact/field/privacy contract require separate visibility review; real public production aggregates, runtime checks, production visibility audit, master handoff pending. R3 preserves Local demo guard and adds a two-step non-payment QR.
+Failed checks: 0
+Report: D:\Du An\thien nguyen\docs\reports\v2\P07-P08-IMPLEMENTATION-R3-20261212-053834-919.txt

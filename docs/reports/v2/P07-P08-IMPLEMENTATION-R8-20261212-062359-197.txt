@@ -1,0 +1,12 @@
+CHAT 06 R8 | Campaign card scale and typography parity
+UPDATED apps/web/src/pages/organizations/organization-marketplace-v2.css
+CSS append only; preserves R5.1 and other existing additions. No DB/API/QR/Shared Header/charity changes.
+
+> @community-connect/web@0.1.0 build
+> tsc --noEmit && vite build
+
+src/layouts/SharedHeader.tsx(73,65): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+Web build exit: 2
+Application browser and backend runtime: NOT RUN.
+Report: D:\Du An\thien nguyen\docs\reports\v2\P07-P08-IMPLEMENTATION-R8-20261212-062359-197.txt

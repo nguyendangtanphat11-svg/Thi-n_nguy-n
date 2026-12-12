@@ -26,6 +26,7 @@ import {requireModerationTransactionAuthorization} from '../moderation/moderatio
 import {audit} from '../support/repository.js';
 import {record} from '../resources/repository.js';
 import {isWholePackage} from './whole-package.js';
+import {requireRuntimeAidV2} from './aid-workflow-v2.guard.js';
 
 type Kind='support'|'resource';
 const mimes=['image/jpeg','image/png','video/mp4'];
@@ -92,7 +93,8 @@ function route(req:Request){
  if(Object.keys(req.query).length)throw new CommunityError('INVALID_REQUEST_BODY');
  return {kind,id:BigInt(mutualAidIdSchema.parse(req.params.recordId))} as const;
 }
-async function authorized<T>(actor:CommunityActor,kind:Kind,id:bigint,write:boolean,run:(tx:Prisma.TransactionClient,ownerId:bigint)=>Promise<T>){
+// CHAT04_C0405B: dedicated published-media write scope.
+async function authorized<T>(actor:CommunityActor,kind:Kind,id:bigint,write:boolean,run:(tx:Prisma.TransactionClient,ownerId:bigint)=>Promise<T>,publishedEdit=false){
  if(!kindEnabled(kind))throw new CommunityError('NOT_FOUND');
  if(write && !uploadEnabled())
       throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
@@ -119,9 +121,19 @@ async function authorized<T>(actor:CommunityActor,kind:Kind,id:bigint,write:bool
     }
   }
 
-  const parent=kind==='support'?await tx.support_requests.findFirst({where:{id,requester_id:user.userId},select:{status:true}}):await tx.donation_resources.findFirst({where:{id,donor_id:user.userId,organization_id:null,sponsor_id:null},select:{status:true}});
-  if(!parent)throw new CommunityError('NOT_FOUND');
-  if(write&&parent.status!=='PENDING')throw new CommunityError('CONFLICT');
+   if(write&&publishedEdit){
+    await requireRuntimeAidV2(tx);
+    const locked=kind==='support'
+      ?await tx.$queryRaw`SELECT id FROM support_requests WHERE id=${id} AND requester_id=${user.userId} FOR UPDATE`
+      :await tx.$queryRaw`SELECT id FROM donation_resources WHERE id=${id} AND donor_id=${user.userId} AND organization_id IS NULL AND sponsor_id IS NULL FOR UPDATE`;
+    if(!Array.isArray(locked)||locked.length!==1)throw new CommunityError('NOT_FOUND');
+   }
+   const parent=kind==='support'?await tx.support_requests.findFirst({where:{id,requester_id:user.userId},select:{status:true,workflow_version:true}}):await tx.donation_resources.findFirst({where:{id,donor_id:user.userId,organization_id:null,sponsor_id:null},select:{status:true,workflow_version:true}});
+   if(!parent)throw new CommunityError('NOT_FOUND');
+   if(write&&publishedEdit){
+    if(user.principal.user.roles.includes('ADMIN'))throw new CommunityError('FORBIDDEN');
+    if(parent.workflow_version!==2||parent.status!==(kind==='support'?'APPROVED':'AVAILABLE'))throw new CommunityError('CONFLICT');
+   }else if(write&&parent.status!=='PENDING')throw new CommunityError('CONFLICT');
   const result=await run(tx,user.userId);
   await requireCommunityActionSession(tx,fresh);
   if(!kindEnabled(kind))throw new CommunityError('NOT_FOUND');
@@ -158,7 +170,7 @@ function dto(row:Awaited<ReturnType<typeof links>>[number]['media']){
  return {id:String(row.id),mimeType:row.mime_type,status:row.status,visibility:row.visibility,fileSize:String(row.file_size),originalName};
 }
 const uploadBoundary:RequestHandler=(_req,res,next)=>{res.setHeader('Cache-Control','no-store');res.vary('Authorization');res.setHeader('Connection','close');next();};
-const upload=(publish=false):RequestHandler=>async(req,res,next)=>{
+const upload=(publish=false,publishedEdit=false):RequestHandler=>async(req,res,next)=>{
 
  if (!uploadEnabled()) {
       next(new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE"));
@@ -172,11 +184,11 @@ const upload=(publish=false):RequestHandler=>async(req,res,next)=>{
   if(publish&&!directMediaEnabled())throw new CommunityError('NOT_FOUND');
   const actor=getCommunityActor(req);
   const result=await withMediaUploadSlot(async()=>{
-   const ownerId=await authorized(actor,kind,id,true,async(tx,owner)=>{validateSlots(await links(tx,kind,id),false);return owner;});
+   const ownerId=await authorized(actor,kind,id,true,async(tx,owner)=>{validateSlots(await links(tx,kind,id),false);return owner;},publishedEdit);
    const file=await parseMediaMultipart(req,'POST',abort.signal);
    const video=file.metadata.declaredMimeType==='video/mp4';
    if(!['image/jpeg','image/png','video/mp4'].includes(file.metadata.declaredMimeType)||video&&!videoUploadEnabled())throw new CommunityError('UNSUPPORTED_MEDIA_TYPE');
-   await authorized(actor,kind,id,true,async(tx,owner)=>{if(owner!==ownerId)throw new CommunityError('FORBIDDEN');validateSlots(await links(tx,kind,id),video);});
+   await authorized(actor,kind,id,true,async(tx,owner)=>{if(owner!==ownerId)throw new CommunityError('FORBIDDEN');validateSlots(await links(tx,kind,id),video);},publishedEdit);
    // Keep canonical validation and private storage; public delivery requires explicit publication and an eligible parent.
    const receipt=await persistCommunityUpload(ownerId,'POST',file.metadata,file.bytes,abort.signal);
    let attempted=false;
@@ -184,11 +196,12 @@ const upload=(publish=false):RequestHandler=>async(req,res,next)=>{
     const value=await authorized(actor,kind,id,true,async(tx,owner)=>{
      if(owner!==ownerId||receipt.ownerId!==owner||abort.signal.aborted)throw new CommunityError('FORBIDDEN');
      const order=validateSlots(await links(tx,kind,id),video);
-     if(publish&&!directMediaEnabled())throw new CommunityError('NOT_FOUND');
-     if(video&&!videoUploadEnabled())throw new CommunityError('UNSUPPORTED_MEDIA_TYPE');
+      if(publish&&!directMediaEnabled())throw new CommunityError('NOT_FOUND');
+      if(publishedEdit&&publish&&!await eligibleParent(tx,kind,id,owner,'PUBLIC'))throw new CommunityError('CONFLICT');
+      if(video&&!videoUploadEnabled())throw new CommunityError('UNSUPPORTED_MEDIA_TYPE');
      attempted=true;
      const u=receipt.upload;
-     const media=await tx.media_files.create({data:{uploaded_by:owner,original_name:u.originalName,storage_key:u.key,storage_provider:u.provider,mime_type:u.mimeType,file_size:u.fileSize,visibility:publish?'PUBLIC':'PRIVATE',status:publish?'APPROVED':'PENDING'},select:selection});
+     const media=await tx.media_files.create({data:{uploaded_by:owner,original_name:u.originalName,storage_key:u.key,storage_provider:u.provider,mime_type:u.mimeType,file_size:u.fileSize,visibility:publish?'PUBLIC':'PRIVATE',status:publish||(publishedEdit&&directMediaEnabled())?'APPROVED':'PENDING'},select:selection});
      if(kind==='support'){
       await tx.support_request_media.create({data:{support_request_id:id,media_id:media.id,sort_order:order}});
       await audit(tx,owner,id,'MEDIA_UPLOAD');
@@ -209,9 +222,9 @@ const upload=(publish=false):RequestHandler=>async(req,res,next)=>{
       });
      }
      if(abort.signal.aborted)throw new CommunityError('INVALID_REQUEST_BODY');
-     return dto(media);
-    });
-    await retainCommunityUpload(receipt);return value;
+      return dto(media);
+     },publishedEdit);
+     await retainCommunityUpload(receipt);return value;
    }catch(error){
     try{if(attempted)await retainCommunityUpload(receipt);else await discardUncommittedCommunityUpload(receipt,'CONFIRMED_NOT_COMMITTED');}
     catch{console.error('[MUTUAL_AID_MEDIA] Storage reconciliation required.');}
@@ -367,7 +380,39 @@ export const mutualAidAttachmentsRouter=createCommunityRouter(router=>{
  router.get('/mutual-aid/attachments/availability',...read,(req,res,next)=>{try{if(Object.keys(req.query).length)throw new CommunityError('INVALID_REQUEST_BODY');res.json({enabled:uploadEnabled(),video:uploadEnabled()&&videoUploadEnabled(),readable:enabled(),resourceDirectPublish:resourceDirectPublishEnabled(),directPublish:directMediaEnabled()});}catch(e){next(e);}});
  const path='/mutual-aid/:kind/:recordId/attachments';
  router.post(path,uploadBoundary,communityRateLimits.mediaUpload.ip,requireAuthentication,communityRateLimits.mediaUpload.account,upload());
- router.post(path+'/public',uploadBoundary,communityRateLimits.mediaUpload.ip,requireAuthentication,communityRateLimits.mediaUpload.account,upload(true));
+  router.post(path+'/public',uploadBoundary,communityRateLimits.mediaUpload.ip,requireAuthentication,communityRateLimits.mediaUpload.account,upload(true));
+  router.post(path+'/manage',uploadBoundary,communityRateLimits.mediaUpload.ip,requireAuthentication,communityRateLimits.mediaUpload.account,upload(false,true));
+  router.post(path+'/manage/public',uploadBoundary,communityRateLimits.mediaUpload.ip,requireAuthentication,communityRateLimits.mediaUpload.account,upload(true,true));
+  router.patch(path+'/:mediaId/manage',...communityWriteMiddleware('postWrite','json'),noStore,async(req,res,next)=>{try{
+   const input=z.strictObject({action:z.enum(['PUBLIC','PRIVATE','REMOVE']),expectedVisibility:z.enum(['PUBLIC','PRIVATE']),expectedStatus:z.enum(['PENDING','APPROVED','REJECTED'])}).parse(req.body);
+   const {kind,id}=route(req),mid=mediaId(req),actor=getCommunityActor(req);
+   // Do not promote a rejected file. Explicit publication requires verified storage bytes.
+   const checked=input.action==='PUBLIC'?await authorized(actor,kind,id,true,async(tx,owner)=>{
+    if(!directMediaEnabled()||!await eligibleParent(tx,kind,id,owner,'PUBLIC'))throw new CommunityError('CONFLICT');
+    const m=await exactOwnerMedia(tx,kind,id,mid,owner);
+    if(m.status==='REJECTED'||m.visibility!==input.expectedVisibility||m.status!==input.expectedStatus)throw new CommunityError('CONFLICT');
+    if(m.mime_type==='video/mp4'&&!videoUploadEnabled())throw new CommunityError('UNSUPPORTED_MEDIA_TYPE');
+    return mediaCandidate(m);
+   },true):null;
+   if(checked)await readVerifiedCommunityBytes(checked);
+   const result=await authorized(actor,kind,id,true,async(tx,owner)=>{
+    const m=await exactOwnerMedia(tx,kind,id,mid,owner);
+    if(m.visibility!==input.expectedVisibility||m.status!==input.expectedStatus)throw new CommunityError('CONFLICT');
+    if(input.action==='PUBLIC'&&(!checked||m.status==='REJECTED'||!directMediaEnabled()||!await eligibleParent(tx,kind,id,owner,'PUBLIC')||!sameMediaAccessSnapshot(checked,mediaCandidate(m))||(m.mime_type==='video/mp4'&&!videoUploadEnabled())))throw new CommunityError('CONFLICT');
+    const visibility=input.action==='PUBLIC'?'PUBLIC':'PRIVATE';
+    const status=input.action==='PUBLIC'?'APPROVED':m.status;
+    if(visibility!==m.visibility||status!==m.status){
+     const changed=await tx.media_files.updateMany({where:{id:mid,uploaded_by:owner,visibility:m.visibility,status:m.status,deleted_at:null,...exactLink(kind,id)},data:{visibility,status}});
+     if(changed.count!==1)throw new CommunityError('CONFLICT');
+    }
+    if(input.action==='REMOVE'){
+     const removed=kind==='support'?await tx.support_request_media.deleteMany({where:{support_request_id:id,media_id:mid}}):await tx.resource_images.deleteMany({where:{resource_id:id,media_id:mid}});
+     if(removed.count!==1)throw new CommunityError('CONFLICT');
+    }
+    await tx.audit_logs.create({data:{actor_id:owner,entity_type:'MEDIA_FILE',entity_id:mid,action:input.action==='REMOVE'?'AID_MEDIA_DETACH':'AID_MEDIA_VISIBILITY',details:{kind,recordId:String(id),from:m.visibility,to:visibility,removed:input.action==='REMOVE'}},select:{id:true}});
+    return {id:String(mid),visibility,status,removed:input.action==='REMOVE'};
+   },true);res.json(result);
+  }catch(e){next(e);}});
  router.get(path,...read,async(req,res,next)=>{try{const {kind,id}=route(req);res.json(await authorized(getCommunityActor(req),kind,id,false,async(tx,owner)=>(await links(tx,kind,id)).filter(x=>visible(x.media,owner)).map(x=>dto(x.media))));}catch(e){next(e);}});
  router.get(path+'/:mediaId/image',...read,async(req,res,next)=>{try{const {kind,id}=route(req);const mid=BigInt(mutualAidIdSchema.parse(req.params.mediaId));const r=await bytes(getCommunityActor(req),kind,id,mid,false);res.json({mimeType:r.mime,imageBase64:r.content.toString('base64')});}catch(e){next(e);}});
  router.get(path+'/:mediaId/video',...read,async(req,res,next)=>{try{const {kind,id}=route(req);const mid=BigInt(mutualAidIdSchema.parse(req.params.mediaId));await sendCommunityVideo(req,res,async()=>(await bytes(getCommunityActor(req),kind,id,mid,true)).content);}catch(e){next(e);}});

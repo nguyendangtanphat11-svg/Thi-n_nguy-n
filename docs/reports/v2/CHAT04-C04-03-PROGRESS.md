@@ -1,0 +1,16 @@
+# CHAT04 C04-03 - Resource public progress
+- Date: 2026-12-12 03:19:43 +07:00
+- Scope: public read projection and Marketplace progress UI only.
+- No migration, data write, commit, push or deployment.
+- Source patch: APPLIED (2 files)
+- Backend typecheck: PASS
+- Frontend typecheck: PASS
+- Backend build: PASS
+- Frontend build: PASS
+- Target git diff check: PASS
+- Public HTTP contract smoke: PASS (list rows=2; known=2; unknown=0; detail sampled up to 5)
+- Non-null progress invariant: PASS (observed public rows only)
+- RBAC write, concurrent registrations, partial completion, DB reconciliation: NOT RUN
+- Authenticated UI/guest visual browser QA: NOT RUN
+- Production/MySQL-TiDB parity: NOT RUN
+- MASTER acceptance: PENDING

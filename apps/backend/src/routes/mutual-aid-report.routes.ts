@@ -71,6 +71,31 @@ function reportDto(row:Prisma.reportsGetPayload<{select:typeof reportSelect}>){
 
 export const mutualAidReportRouter=createCommunityRouter(router=>{
  if(!aidReportsEnabled())return;
+ // CHAT04_C0407_OWN_REPORTS: reporter-only history, independent of current source visibility.
+ router.get('/me/mutual-aid/reports',...communityReadMiddleware('read','required'),(_req,res,next)=>{
+  res.setHeader('Cache-Control','private, no-store');
+  res.vary('Authorization');
+  next();
+ },action(async req=>{
+  const query=mutualAidPageSchema.parse(req.query),window=buildCommunityPageWindow(query);
+  if(!aidReportsEnabled())throw new CommunityError('NOT_FOUND');
+  return getPrismaClient().$transaction(async tx=>{
+   const identity=requireCommunityActionIdentity(await requireCommunityActionSession(tx,actor(req)));
+   if(identity.principal.user.roles.includes('ADMIN'))throw new CommunityError('FORBIDDEN');
+   const rows=await tx.reports.findMany({where:{
+    reporter_id:identity.userId,post_id:null,comment_id:null,campaign_id:null,
+    OR:[
+     {support_request_id:{not:null},resource_id:null},
+     {resource_id:{not:null},support_request_id:null}
+    ],
+    ...(window.beforeId!==null&&{id:{lt:window.beforeId}})
+   },select:reportSelect,orderBy:{id:'desc'},take:window.take});
+   const fresh=requireCommunityActionIdentity(await requireCommunityActionSession(tx,actor(req)));
+   if(fresh.userId!==identity.userId||fresh.principal.user.roles.includes('ADMIN')||!aidReportsEnabled())throw new CommunityError('FORBIDDEN');
+   const page=finishCommunityPage(rows,query,row=>row.id);
+   return {...page,items:page.items.map(reportDto)};
+  });
+ },{query:true}));
  router.post('/mutual-aid/reports',...communityWriteMiddleware('interaction','json'),action(async req=>{
   const input=reportBody.parse(req.body),id=BigInt(input.id);
   try {

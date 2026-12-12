@@ -4,7 +4,14 @@ import type {Page} from './organization-api.types';
 export const REGISTRATION_STATUSES=['PENDING','APPROVED','REJECTED','CANCELLED','REMOVED'] as const;
 export type RegistrationStatus=typeof REGISTRATION_STATUSES[number];
 export const registrationStatusLabels:Record<RegistrationStatus,string>={PENDING:'Chờ xét duyệt',APPROVED:'Được phê duyệt',REJECTED:'Bị từ chối',CANCELLED:'Đã hủy',REMOVED:'Bị loại bỏ'};
-export interface CampaignRegistration {registrationId:string;campaignId:string;status:RegistrationStatus;createdAt:string}
+export interface CampaignRegistration {registrationId:string;campaignId:string;status:RegistrationStatus;createdAt:string;canApprove?:boolean}
+export interface CampaignEnrollment {
+ targetVolunteers:number;
+ registeredCount:number;
+ approvedCount:number;
+ status:RegistrationStatus|null;
+ accepting:boolean;
+}
 export interface RegistrationFilter {beforeId?:string|null;limit?:number;status?:RegistrationStatus}
 function fail():never{throw createInvalidResponseError();}
 function rec(v:unknown):Record<string,unknown>{return v!==null&&typeof v==='object'&&!Array.isArray(v)?v as Record<string,unknown>:fail();}
@@ -27,9 +34,26 @@ function page(v:unknown,f:RegistrationFilter,campaignId?:string):Page<CampaignRe
 }
 function get(scope:string,path:string,signal?:AbortSignal){if(!scope.trim())return fail();return request(path,scope,'GET',undefined,signal);}
 function managedPath(orgId:string,campaignId:string){return `/me/organizations/${id(orgId)}/campaigns/${id(campaignId)}/registrations`;}
+function enrollmentPath(campaignId:string){return `/me/campaign-registrations/${id(campaignId)}/enrollment`;}
+function count(value:unknown){return typeof value==='number'&&Number.isSafeInteger(value)&&value>=0?value:fail();}
 export const campaignRegistrationApi={
  async mine(scope:string,f:RegistrationFilter={},signal?:AbortSignal){return page(await get(scope,`/me/campaign-registrations?${query(f)}`,signal),f);},
  async detail(scope:string,campaignId:string,signal?:AbortSignal){return row(await get(scope,`/me/campaign-registrations/${id(campaignId)}`,signal),campaignId);},
  async managed(scope:string,orgId:string,campaignId:string,f:RegistrationFilter={},signal?:AbortSignal){return page(await get(scope,`${managedPath(orgId,campaignId)}?${query(f)}`,signal),f,campaignId);},
- async managedDetail(scope:string,orgId:string,campaignId:string,registrationId:string,signal?:AbortSignal){return row(await get(scope,`${managedPath(orgId,campaignId)}/${id(registrationId)}`,signal),campaignId,registrationId);},
+ async managedDetail(scope:string,orgId:string,campaignId:string,registrationId:string,signal?:AbortSignal){
+  const raw=rec(await get(scope,`${managedPath(orgId,campaignId)}/${id(registrationId)}`,signal));
+  const registration=row(raw,campaignId,registrationId);
+  return {...registration,canApprove:raw.canApprove===true&&registration.status==='PENDING'};
+ },
+ async enrollment(scope:string,campaignId:string,signal?:AbortSignal):Promise<CampaignEnrollment>{
+  const raw=rec(await get(scope,enrollmentPath(campaignId),signal));
+  const targetVolunteers=count(raw.targetVolunteers),registeredCount=count(raw.registeredCount),approvedCount=count(raw.approvedCount);
+  if(raw.campaignId!==campaignId||raw.simulation!==false||typeof raw.accepting!=='boolean'||targetVolunteers===0||approvedCount>registeredCount)return fail();
+  const enrollmentStatus=raw.status===null?null:status(raw.status);
+  return {targetVolunteers,registeredCount,approvedCount,status:enrollmentStatus,accepting:raw.accepting&&enrollmentStatus===null&&registeredCount<targetVolunteers};
+ },
+ async enroll(scope:string,campaignId:string,signal?:AbortSignal){
+  const registered=row(await request(enrollmentPath(campaignId),scope,'POST',{},signal),campaignId);
+  if(registered.status!=='PENDING')return fail();
+ },
 };

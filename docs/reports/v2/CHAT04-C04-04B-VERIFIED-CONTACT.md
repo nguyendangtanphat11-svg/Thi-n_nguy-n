@@ -1,0 +1,14 @@
+# CHAT04 C04-04B - Optional verified email contact (limited scope)
+- Date: 2026-12-12 04:05:12 +07:00
+- Scope: optional verified account email; only consent and verification timestamp stored in existing profile JSON. No manual contact fields, migration, seed, business data write by script, commit, push or deploy.
+- Patch: NOT RUN (CheckOnly)
+- Backend typecheck: PASS
+- Frontend typecheck: PASS
+- Backend build: PASS
+- Frontend build: PASS
+- Target git diff check: PASS
+- Verified contact policy tests: PASS
+- Runtime API authorization, actual persistence, consent revocation, blocking, concurrent reads/writes, account email changes, response logging, cache behavior, and C04-02 regressions: NOT RUN.
+- Production disclosure defaults OFF unless PROD_AID_VERIFIED_CONTACT_ENABLED=true; no environment configuration changed. Do not enable before MASTER privacy review and runtime QA.
+- Manual phone/address/email fields, contact correction/re-consent, retention policy: PENDING; no raw contact stored in registration JSON.
+- MASTER: PENDING.

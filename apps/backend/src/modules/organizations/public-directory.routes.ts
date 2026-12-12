@@ -184,7 +184,7 @@ function isProductionPublished(row: PublicCampaignRow): boolean {
   );
 }
 
-const campaignDto=(row:PublicCampaignRow)=>({
+const campaignDto=(row:PublicCampaignRow,organizationVerification:Verification|undefined)=>({
 
  description:
    (
@@ -210,7 +210,7 @@ const campaignDto=(row:PublicCampaignRow)=>({
 
  contribution:publicCampaignContribution(row),
 
- isTest:row.status!=='ACTIVE'||isLocalTest(row.campaign_verifications[0]),id:String(row.id),name:row.title,organizationId:String(row.organization_id),areaId:row.area_id?.toString()??null,
+ isTest:row.status!=='ACTIVE'||isLocalTest(row.campaign_verifications[0])||isLocalTest(organizationVerification),id:String(row.id),name:row.title,organizationId:String(row.organization_id),areaId:row.area_id?.toString()??null,
  startsAt:row.starts_at.toISOString(),endsAt:row.ends_at.toISOString(),categoryName:row.campaign_categories?.name??null,
 });
 const activeCampaign=(now:Date)=>({
@@ -403,17 +403,19 @@ function visibleVerification(
 
 }
 
-const directoryQuery=z.strictObject({q:z.string().trim().max(100).optional(),areaId:mutualAidIdSchema.optional()});
+const directoryQuery=z.strictObject({q:z.string().trim().max(100).optional(),areaId:mutualAidIdSchema.optional(),cursor:mutualAidIdSchema.optional()});
+const campaignDirectoryQuery=directoryQuery.extend({campaignType:z.enum(['FUNDRAISING','VOLUNTEER']).optional(),organizationId:mutualAidIdSchema.optional(),phase:z.enum(['UPCOMING','RUNNING']).optional()});
 const organizationVisibility={status:'APPROVED',administrative_areas:{is_active:true}};
 
 async function takeVisibleDirectoryRows<T extends {id:bigint}>(
  load:(before:bigint|undefined,take:number)=>Promise<T[]>,
  isVisible:(row:T)=>boolean,
- limit:number
+ limit:number,
+ initialBefore?:bigint
 ):Promise<T[]>{
  const batchSize=60;
  const visible:T[]=[];
- let before:bigint|undefined;
+ let before:bigint|undefined=initialBefore;
  do{
   const rows=await load(before,batchSize);
   visible.push(...rows.filter(isVisible));
@@ -3367,18 +3369,19 @@ isOwn:row.donor_id===p.userId,
  );
 
  router.get(root,...read,action(async req=>{
-  const {q,areaId}=directoryQuery.parse(req.query),now=new Date();
+  const {q,areaId,cursor}=directoryQuery.parse(req.query),now=new Date();
   const rows=await takeVisibleDirectoryRows(
    (before,take)=>getPrismaClient().organizations.findMany({
     where:{...organizationVisibility,...(areaId&&{area_id:BigInt(areaId)}),...(q&&{name:{contains:q.replace(/[\\%_]/g,char=>'\\'+char)}}),...(before!==undefined&&{id:{lt:before}})},
     select:organizationFields,orderBy:{id:'desc'},take
    }),
    row=>current(row.organization_verifications[0],now),
-   20
+   21,cursor?BigInt(cursor):undefined
   );
-  return {items:rows.map(row=>({
+  return {nextCursor:rows.length>20?String(rows[19]!.id):null,items:rows.slice(0,20).map(row=>({
    id:String(row.id),
    name:row.name,
+   description:isLocalTest(row.organization_verifications[0])?row.description:null,
    isTest:isLocalTest(row.organization_verifications[0]),
    ...publicBranding(row,now),
    areaId:row.area_id?.toString()??null
@@ -3410,21 +3413,21 @@ isOwn:row.donor_id===p.userId,
       description:isLocalTest(row.organization_verifications[0])?row.description:null,createdAt:row.created_at.toISOString(),isTest:isLocalTest(row.organization_verifications[0]),
       ...publicBranding(row,now),
       areaId:row.area_id?.toString()??null,
-   campaigns:campaigns.map(campaign=>({...campaignDto(campaign),organizationName:row.name}))};
+   campaigns:campaigns.map(campaign=>({...campaignDto(campaign,row.organization_verifications[0]),organizationName:row.name}))};
  }));
  router.get('/public/campaigns',...read,action(async req=>{
-  const {q,areaId}=directoryQuery.parse(req.query),now=new Date();
+  const {q,areaId,cursor,campaignType,organizationId,phase}=campaignDirectoryQuery.parse(req.query),now=new Date();
   const local=localCampaignPreview(req.socket.remoteAddress,req.hostname);
   const candidates=await visibleCampaign(now,local);
   const rows=await takeVisibleDirectoryRows(
    (before,take)=>getPrismaClient().campaigns.findMany({
-    where:{...candidates,organizations:organizationVisibility,...(areaId&&{area_id:BigInt(areaId)}),...(q&&{title:{contains:q.replace(/[\\%_]/g,char=>'\\'+char)}}),...(before!==undefined&&{id:{lt:before}})},
+    where:{...candidates,organizations:organizationVisibility,...(organizationId&&{organization_id:BigInt(organizationId)}),...(phase&&{AND:[{starts_at:phase==='UPCOMING'?{gt:now}:{lte:now}}]}),...(areaId&&{area_id:BigInt(areaId)}),...(q&&{title:{contains:q.replace(/[\\%_]/g,char=>'\\'+char)}}),...(before!==undefined&&{id:{lt:before}})},
     select:{...campaignFields,organizations:{select:{name:true,area_id:true,organization_verifications:latest}}},orderBy:{id:'desc'},take
    }),
-   row=>row.area_id===row.organizations.area_id&&current(row.organizations.organization_verifications[0],now)&&visibleVerification(row,now,row.organizations.organization_verifications[0],local),
-   20
+   row=>row.area_id===row.organizations.area_id&&current(row.organizations.organization_verifications[0],now)&&visibleVerification(row,now,row.organizations.organization_verifications[0],local)&&(!campaignType||publicCampaignContribution(row)?.campaignType===campaignType),
+   21,cursor?BigInt(cursor):undefined
   );
-  return {items:rows.map(row=>({...campaignDto(row),organizationName:row.organizations.name}))};
+  return {nextCursor:rows.length>20?String(rows[19]!.id):null,items:rows.slice(0,20).map(row=>({...campaignDto(row,row.organizations.organization_verifications[0]),organizationName:row.organizations.name}))};
  },{query:true}));
 
  router.get(
@@ -3547,6 +3550,6 @@ isOwn:row.donor_id===p.userId,
   });
   if(!row||row.area_id!==row.organizations.area_id||!current(row.organizations.organization_verifications[0],now)||
    !visibleVerification(row,now,row.organizations.organization_verifications[0],localCampaignPreview(req.socket.remoteAddress,req.hostname)))throw new CommunityError('NOT_FOUND');
-  return {...campaignDto(row),organizationName:row.organizations.name};
+  return {...campaignDto(row,row.organizations.organization_verifications[0]),organizationName:row.organizations.name};
  }));
 });

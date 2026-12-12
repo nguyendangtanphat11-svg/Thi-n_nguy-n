@@ -617,7 +617,7 @@ function Center({scope}:{scope:string}){
 }
 export default function CampaignManagementPage({match,auth}:{match:RouteMatch;auth:AuthState}){
  if(auth.status!=='authenticated'||auth.roles.includes('ADMIN'))return null;
- return <WorkspaceFrame match={match} auth={auth}><div className="cco-shell ccp-shell" key={JSON.stringify([auth.userId,auth.sessionId,match.pathname])}>{new URLSearchParams(
+ return <WorkspaceFrame match={match} auth={auth}><div className="cco-shell ccp-shell ccorg-v2-page" key={JSON.stringify([auth.userId,auth.sessionId,match.pathname])}>{new URLSearchParams(
   window.location.search
 ).get('manage')==='1'
 
@@ -625,7 +625,7 @@ export default function CampaignManagementPage({match,auth}:{match:RouteMatch;au
     scope={auth.sessionId}
   />
 
-  :<CampaignDirectory scope={auth.sessionId}/>
+  :<CampaignDirectory scope={auth.sessionId} canCreate={auth.permissions.includes('verification.submit')}/>
 
 }</div></WorkspaceFrame>;
 }

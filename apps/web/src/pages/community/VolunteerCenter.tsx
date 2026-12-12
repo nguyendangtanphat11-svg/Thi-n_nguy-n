@@ -1,9 +1,11 @@
+import './volunteer-r6.css';
 import {VolunteerCoordinator,VolunteerProgress} from './VolunteerCoordinator';
 import {useEffect,useState,type FormEvent} from 'react';
 import {WorkspaceFrame} from '../../features/community/WorkspaceFrame';
 import {request,isId} from '../../features/community/workspace-api';
 import {getApiErrorMessage,isApiError} from '../../services/api-error';
 import './volunteer-detail.css';
+import './charity-marketplace-v2.css';
 import type {AuthState} from '../../routes/auth-state';
 import type {RouteMatch} from '../../routes/match-route';
 
@@ -112,7 +114,8 @@ function Center({scope}:{scope:string|null}){
  {rows.map(t=><article className="ccw-queue-row" key={t.id}><div><h3>{t.title}</h3><p>{t.available} vị trí còn lại</p></div><button disabled={busy} className="ccw-button ccw-outline" onClick={()=>void inspect(t.id)}>Xem chi tiết</button></article>)}
  {cursor&&<button disabled={busy} className="ccw-button ccw-outline" onClick={()=>void more()}>Xem thêm</button>}
  {selected&&<TaskDetail key={selected.id} task={selected} areaName={areas.find(area=>area.id===selected.areaId)?.name} scope={scope} profileActive={own?.status==='ACTIVE'} registration={history.find(reg=>reg.taskId===selected.id)} busy={busy}
-  onRegister={()=>void mutate('/volunteer/tasks/'+selected.id+'/registrations','POST')} onClose={()=>setSelected(null)}/>}</section>
+  onRegister={()=>void mutate('/volunteer/tasks/'+selected.id+'/registrations','POST')} onClose={()=>setSelected(null)}/>}
+ {selected&&<section className="ccma-volunteer-related-r3" aria-label="Nhiệm vụ tình nguyện khác"><header><h2>Nhiệm vụ tình nguyện khác</h2><a href="/mutual-aid">Xem tất cả →</a></header>{loading?<p role="status">Đang tải nhiệm vụ…</p>:error?<p>Chưa tải được danh sách đề xuất.</p>:rows.filter(t=>t.id!==selected.id&&t.status==='OPEN'&&t.available>0).length===0?<p>Chưa có nhiệm vụ khác trong danh sách hiện tại.</p>:<div>{rows.filter(t=>t.id!==selected.id&&t.status==='OPEN'&&t.available>0).slice(0,3).map(t=><a key={t.id} href={'/mutual-aid/volunteers?task='+t.id}><strong>{t.title}</strong><small>{areas.find(area=>area.id===t.areaId)?.name??'Chưa xác định khu vực'}</small><span>{t.available} vị trí còn lại</span></a>)}</div>}</section>}</section>
  {scope&&!loading&&!error&&<><section className="ccw-panel" id="volunteer-profile"><h2>Hồ sơ của bạn</h2>{own&&<p>Trạng thái: {own.status}</p>}
  <form className="ccw-form" onSubmit={e=>{e.preventDefault();void mutate(p,own?'PATCH':'POST',{areaId:area});}}>
  <label>Mã ID địa bàn<input required pattern="[1-9][0-9]{0,19}" inputMode="numeric" value={area} onChange={e=>setArea(e.target.value)}/></label>

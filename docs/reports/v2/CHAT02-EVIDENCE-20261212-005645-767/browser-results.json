@@ -1,0 +1,287 @@
+[
+  {
+    "name": "Sample preview 1920px",
+    "status": "PASS",
+    "detail": "{\"sample\":15,\"live\":0,\"images\":13,\"overflow\":false,\"header\":1,\"footer\":1}; synthetic fixtures only"
+  },
+  {
+    "name": "Sample photos 1920px",
+    "status": "PASS",
+    "detail": "Decoded illustrative images: 13"
+  },
+  {
+    "name": "Sample preview 1440px",
+    "status": "PASS",
+    "detail": "{\"sample\":15,\"live\":0,\"images\":13,\"overflow\":false,\"header\":1,\"footer\":1}; synthetic fixtures only"
+  },
+  {
+    "name": "Sample photos 1440px",
+    "status": "PASS",
+    "detail": "Decoded illustrative images: 13"
+  },
+  {
+    "name": "Sample preview 1024px",
+    "status": "PASS",
+    "detail": "{\"sample\":15,\"live\":0,\"images\":13,\"overflow\":false,\"header\":1,\"footer\":1}; synthetic fixtures only"
+  },
+  {
+    "name": "Sample photos 1024px",
+    "status": "PASS",
+    "detail": "Decoded illustrative images: 13"
+  },
+  {
+    "name": "Sample preview 768px",
+    "status": "PASS",
+    "detail": "{\"sample\":15,\"live\":0,\"images\":13,\"overflow\":false,\"header\":1,\"footer\":1}; synthetic fixtures only"
+  },
+  {
+    "name": "Sample photos 768px",
+    "status": "PASS",
+    "detail": "Decoded illustrative images: 13"
+  },
+  {
+    "name": "Sample preview 430px",
+    "status": "PASS",
+    "detail": "{\"sample\":15,\"live\":0,\"images\":13,\"overflow\":false,\"header\":1,\"footer\":1}; synthetic fixtures only"
+  },
+  {
+    "name": "Sample photos 430px",
+    "status": "PASS",
+    "detail": "Decoded illustrative images: 13"
+  },
+  {
+    "name": "Sample preview 390px",
+    "status": "PASS",
+    "detail": "{\"sample\":15,\"live\":0,\"images\":13,\"overflow\":false,\"header\":1,\"footer\":1}; synthetic fixtures only"
+  },
+  {
+    "name": "Sample photos 390px",
+    "status": "PASS",
+    "detail": "Decoded illustrative images: 13"
+  },
+  {
+    "name": "Sample preview 360px",
+    "status": "PASS",
+    "detail": "{\"sample\":15,\"live\":0,\"images\":13,\"overflow\":false,\"header\":1,\"footer\":1}; synthetic fixtures only"
+  },
+  {
+    "name": "Sample photos 360px",
+    "status": "PASS",
+    "detail": "Decoded illustrative images: 13"
+  },
+  {
+    "name": "Sample charity tabs",
+    "status": "PASS",
+    "detail": "Three fixture categories rendered"
+  },
+  {
+    "name": "Live content 1920px",
+    "status": "NOT RUN",
+    "detail": "0/0 cards match observed API IDs; 0 decoded images; zero records does not establish data integration"
+  },
+  {
+    "name": "Guest 1920px",
+    "status": "PASS",
+    "detail": "{\"sections\":[\"hero\",\"about\",\"community\",\"charity\",\"organizations\",\"campaigns\",\"nova\"],\"header\":1,\"footer\":1,\"main\":1,\"h1\":1,\"overflow\":false,\"innerScroll\":false,\"sidebar\":0,\"stock\":0,\"records\":0,\"images\":0,\"links\":[\"/?homePreview=1\",\"/mutual-aid\",\"#cc-landing-about\",\"/feed\",\"/groups\",\"/mutual-aid\",\"/support/requests/new\",\"/resources/new\",\"/mutual-aid/volunteers\",\"/organizations\",\"/campaigns\",\"/nova\"],\"errors\":0,\"consoleErrors\":0,\"network\":[]}"
+  },
+  {
+    "name": "Console 1920px",
+    "status": "PASS",
+    "detail": "No console errors during observation"
+  },
+  {
+    "name": "Live content 1440px",
+    "status": "NOT RUN",
+    "detail": "0/0 cards match observed API IDs; 0 decoded images; zero records does not establish data integration"
+  },
+  {
+    "name": "Guest 1440px",
+    "status": "PASS",
+    "detail": "{\"sections\":[\"hero\",\"about\",\"community\",\"charity\",\"organizations\",\"campaigns\",\"nova\"],\"header\":1,\"footer\":1,\"main\":1,\"h1\":1,\"overflow\":false,\"innerScroll\":false,\"sidebar\":0,\"stock\":0,\"records\":0,\"images\":0,\"links\":[\"/?homePreview=1\",\"/mutual-aid\",\"#cc-landing-about\",\"/feed\",\"/groups\",\"/mutual-aid\",\"/support/requests/new\",\"/resources/new\",\"/mutual-aid/volunteers\",\"/organizations\",\"/campaigns\",\"/nova\"],\"errors\":0,\"consoleErrors\":0,\"network\":[]}"
+  },
+  {
+    "name": "Console 1440px",
+    "status": "PASS",
+    "detail": "No console errors during observation"
+  },
+  {
+    "name": "Live content 1024px",
+    "status": "NOT RUN",
+    "detail": "0/0 cards match observed API IDs; 0 decoded images; zero records does not establish data integration"
+  },
+  {
+    "name": "Guest 1024px",
+    "status": "PASS",
+    "detail": "{\"sections\":[\"hero\",\"about\",\"community\",\"charity\",\"organizations\",\"campaigns\",\"nova\"],\"header\":1,\"footer\":1,\"main\":1,\"h1\":1,\"overflow\":false,\"innerScroll\":false,\"sidebar\":0,\"stock\":0,\"records\":0,\"images\":0,\"links\":[\"/?homePreview=1\",\"/mutual-aid\",\"#cc-landing-about\",\"/feed\",\"/groups\",\"/mutual-aid\",\"/support/requests/new\",\"/resources/new\",\"/mutual-aid/volunteers\",\"/organizations\",\"/campaigns\",\"/nova\"],\"errors\":0,\"consoleErrors\":0,\"network\":[]}"
+  },
+  {
+    "name": "Console 1024px",
+    "status": "PASS",
+    "detail": "No console errors during observation"
+  },
+  {
+    "name": "Live content 768px",
+    "status": "NOT RUN",
+    "detail": "0/0 cards match observed API IDs; 0 decoded images; zero records does not establish data integration"
+  },
+  {
+    "name": "Guest 768px",
+    "status": "PASS",
+    "detail": "{\"sections\":[\"hero\",\"about\",\"community\",\"charity\",\"organizations\",\"campaigns\",\"nova\"],\"header\":1,\"footer\":1,\"main\":1,\"h1\":1,\"overflow\":false,\"innerScroll\":false,\"sidebar\":0,\"stock\":0,\"records\":0,\"images\":0,\"links\":[\"/?homePreview=1\",\"/mutual-aid\",\"#cc-landing-about\",\"/feed\",\"/groups\",\"/mutual-aid\",\"/support/requests/new\",\"/resources/new\",\"/mutual-aid/volunteers\",\"/organizations\",\"/campaigns\",\"/nova\"],\"errors\":0,\"consoleErrors\":0,\"network\":[]}"
+  },
+  {
+    "name": "Console 768px",
+    "status": "PASS",
+    "detail": "No console errors during observation"
+  },
+  {
+    "name": "Live content 430px",
+    "status": "NOT RUN",
+    "detail": "0/0 cards match observed API IDs; 0 decoded images; zero records does not establish data integration"
+  },
+  {
+    "name": "Guest 430px",
+    "status": "PASS",
+    "detail": "{\"sections\":[\"hero\",\"about\",\"community\",\"charity\",\"organizations\",\"campaigns\",\"nova\"],\"header\":1,\"footer\":1,\"main\":1,\"h1\":1,\"overflow\":false,\"innerScroll\":false,\"sidebar\":0,\"stock\":0,\"records\":0,\"images\":0,\"links\":[\"/?homePreview=1\",\"/mutual-aid\",\"#cc-landing-about\",\"/feed\",\"/groups\",\"/mutual-aid\",\"/support/requests/new\",\"/resources/new\",\"/mutual-aid/volunteers\",\"/organizations\",\"/campaigns\",\"/nova\"],\"errors\":0,\"consoleErrors\":0,\"network\":[]}"
+  },
+  {
+    "name": "Console 430px",
+    "status": "PASS",
+    "detail": "No console errors during observation"
+  },
+  {
+    "name": "Live content 390px",
+    "status": "NOT RUN",
+    "detail": "0/0 cards match observed API IDs; 0 decoded images; zero records does not establish data integration"
+  },
+  {
+    "name": "Guest 390px",
+    "status": "PASS",
+    "detail": "{\"sections\":[\"hero\",\"about\",\"community\",\"charity\",\"organizations\",\"campaigns\",\"nova\"],\"header\":1,\"footer\":1,\"main\":1,\"h1\":1,\"overflow\":false,\"innerScroll\":false,\"sidebar\":0,\"stock\":0,\"records\":0,\"images\":0,\"links\":[\"/?homePreview=1\",\"/mutual-aid\",\"#cc-landing-about\",\"/feed\",\"/groups\",\"/mutual-aid\",\"/support/requests/new\",\"/resources/new\",\"/mutual-aid/volunteers\",\"/organizations\",\"/campaigns\",\"/nova\"],\"errors\":0,\"consoleErrors\":0,\"network\":[]}"
+  },
+  {
+    "name": "Console 390px",
+    "status": "PASS",
+    "detail": "No console errors during observation"
+  },
+  {
+    "name": "Live content 360px",
+    "status": "NOT RUN",
+    "detail": "0/0 cards match observed API IDs; 0 decoded images; zero records does not establish data integration"
+  },
+  {
+    "name": "Guest 360px",
+    "status": "PASS",
+    "detail": "{\"sections\":[\"hero\",\"about\",\"community\",\"charity\",\"organizations\",\"campaigns\",\"nova\"],\"header\":1,\"footer\":1,\"main\":1,\"h1\":1,\"overflow\":false,\"innerScroll\":false,\"sidebar\":0,\"stock\":0,\"records\":0,\"images\":0,\"links\":[\"/?homePreview=1\",\"/mutual-aid\",\"#cc-landing-about\",\"/feed\",\"/groups\",\"/mutual-aid\",\"/support/requests/new\",\"/resources/new\",\"/mutual-aid/volunteers\",\"/organizations\",\"/campaigns\",\"/nova\"],\"errors\":0,\"consoleErrors\":0,\"network\":[]}"
+  },
+  {
+    "name": "Console 360px",
+    "status": "PASS",
+    "detail": "No console errors during observation"
+  },
+  {
+    "name": "Keyboard CTA",
+    "status": "PASS",
+    "detail": "Focus and Enter navigation"
+  },
+  {
+    "name": "CTA /feed",
+    "status": "PASS",
+    "detail": "Reached /feed; not a full business-flow test"
+  },
+  {
+    "name": "CTA /groups",
+    "status": "PASS",
+    "detail": "Reached /login; not a full business-flow test"
+  },
+  {
+    "name": "CTA /mutual-aid",
+    "status": "PASS",
+    "detail": "Reached /mutual-aid; not a full business-flow test"
+  },
+  {
+    "name": "CTA /mutual-aid/volunteers",
+    "status": "PASS",
+    "detail": "Reached /mutual-aid/volunteers; not a full business-flow test"
+  },
+  {
+    "name": "CTA /organizations",
+    "status": "PASS",
+    "detail": "Reached /login; not a full business-flow test"
+  },
+  {
+    "name": "CTA /campaigns",
+    "status": "PASS",
+    "detail": "Reached /login; not a full business-flow test"
+  },
+  {
+    "name": "CTA /support/requests/new",
+    "status": "PASS",
+    "detail": "Reached /login; not a full business-flow test"
+  },
+  {
+    "name": "CTA /resources/new",
+    "status": "PASS",
+    "detail": "Reached /login; not a full business-flow test"
+  },
+  {
+    "name": "Nova guest guard",
+    "status": "PASS",
+    "detail": "Redirected to login"
+  },
+  {
+    "name": "CSS scope /feed",
+    "status": "PASS",
+    "detail": "Landing root not present outside home; visual regression still requires review"
+  },
+  {
+    "name": "CSS scope /map",
+    "status": "PASS",
+    "detail": "Landing root not present outside home; visual regression still requires review"
+  },
+  {
+    "name": "CSS scope /mutual-aid",
+    "status": "PASS",
+    "detail": "Landing root not present outside home; visual regression still requires review"
+  },
+  {
+    "name": "Charity category tabs",
+    "status": "PASS",
+    "detail": "Selection and rendering observed; API parity not established"
+  },
+  {
+    "name": "Live API /posts",
+    "status": "REVIEW",
+    "detail": "HTTP 200; payload parity separate"
+  },
+  {
+    "name": "Live API /support/requests",
+    "status": "REVIEW",
+    "detail": "HTTP 200; payload parity separate"
+  },
+  {
+    "name": "Live API /resources",
+    "status": "REVIEW",
+    "detail": "HTTP 200; payload parity separate"
+  },
+  {
+    "name": "Live API /volunteer/tasks",
+    "status": "REVIEW",
+    "detail": "HTTP 200; payload parity separate"
+  },
+  {
+    "name": "Live API /public/organizations",
+    "status": "NOT RUN",
+    "detail": "No matching response observed"
+  },
+  {
+    "name": "Live API /public/campaigns",
+    "status": "NOT RUN",
+    "detail": "No matching response observed"
+  },
+  {
+    "name": "Authenticated / RBAC browser regression",
+    "status": "NOT RUN",
+    "detail": "No authenticated test session supplied; no credentials requested or fabricated"
+  }
+]

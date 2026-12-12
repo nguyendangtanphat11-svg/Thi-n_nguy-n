@@ -1,0 +1,13 @@
+﻿# CHAT04 C04-08 - Account menu coordination (read-only)
+- Date: 2026-12-12 05:42:48 +07:00
+- Shared header owner: CHAT 01. No application source changes in this script.
+- Account link literal: NOT FOUND / REVIEW
+- Existing canOpen route gate literal: NOT FOUND / REVIEW
+- Guest guard literal: FOUND
+- Account menu renderer reference: FOUND
+- Aid dropdown duplicate link: FOUND / remove via CHAT 01
+- Route literal in paths.ts: FOUND
+- Two-group personal workspace marker: FOUND
+- Required contract: reuse /registrations in avatar menu, group activity; preserve route authorization and guest guard. Remove redundant entry in aid dropdown only; preserve notification/deep links and history.
+- If baseline still uses accountMenuLinks, CHAT 01 should add: if (canOpen('/registrations',auth)) result.push({href:'/registrations',label:'Hoạt động của tôi',icon:'volunteer_activism',group:'activity'}); verify icon type and current layout before changing.
+- Static string matches are not RBAC or browser acceptance. Shared header integration: CHAT 01 / MASTER PENDING unless verified separately.

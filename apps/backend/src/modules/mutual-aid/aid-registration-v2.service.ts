@@ -38,6 +38,7 @@ import {
   canRegisterQuantityV2,
 
   serializeAidProfileV2,
+  parseAidProfileV2,
 
   type AidRegistrationV2Input
 
@@ -89,6 +90,69 @@ function requireRuntime(kind:Kind){
 
   }
 
+}
+
+export function aidVerifiedContactEnabled():boolean{
+  return process.env.NODE_ENV==='development'||process.env.NODE_ENV==='test'||
+    (process.env.NODE_ENV==='production'&&process.env.PROD_AID_VERIFIED_CONTACT_ENABLED==='true');
+}
+
+async function serializeRegistrationContact(tx:Tx,applicant:bigint,input:AidRegistrationV2Input):Promise<string>{
+  if(input.shareVerifiedEmail!==true)return serializeAidProfileV2(input);
+  if(!aidVerifiedContactEnabled()||input.confirmedInformation!==true)throw new CommunityError('INVALID_REQUEST_BODY');
+  const account=await tx.users.findFirst({where:{id:applicant,status:'ACTIVE',deleted_at:null,email_verified_at:{not:null},email:{not:null}},select:{email_verified_at:true}});
+  if(!account?.email_verified_at)throw new CommunityError('CONFLICT');
+  return serializeAidProfileV2(input,account.email_verified_at.toISOString());
+}
+
+function assertRevokeBody(body:unknown):void{
+  if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length!==0)throw new CommunityError('INVALID_REQUEST_BODY');
+}
+
+// Parent-first lock order matches V2 registration/review/completion.
+// Only applicant may erase consent. No quantity, registration status or history is removed.
+export function revokeSupportContactV2(actor:CommunityActor,id:bigint,body:unknown){
+  requireRuntime('SUPPORT');assertRevokeBody(body);
+  return writeSupport(actor,async(tx,user)=>{
+    await requireRuntimeAidV2(tx);
+    if(user.principal.user.roles.includes('ADMIN'))throw new CommunityError('FORBIDDEN');
+    const initial=await tx.support_pledges.findFirst({where:{id,organization_id:null,pledger_id:user.userId},select:{support_request_id:true}});
+    if(!initial)throw new CommunityError('NOT_FOUND');
+    await tx.$queryRaw`SELECT id FROM support_requests WHERE id=${initial.support_request_id} FOR UPDATE`;
+    const row=await tx.support_pledges.findFirst({where:{id,organization_id:null,pledger_id:user.userId,support_request_id:initial.support_request_id,support_requests:{workflow_version:2}},select:{message:true}});
+    if(!row)throw new CommunityError('NOT_FOUND');
+    const profile=parseAidProfileV2(row.message);
+    if(!profile)conflict();
+    if(profile.contactEmailVerifiedAt!==undefined){
+      delete profile.contactEmailVerifiedAt;
+      const changed=await tx.support_pledges.updateMany({where:{id,pledger_id:user.userId,message:row.message},data:{message:JSON.stringify(profile)}});
+      if(changed.count!==1)conflict();
+      await audit(tx,user.userId,id,'CONTACT_REVOKED','SUPPORT_PLEDGE');
+    }
+    return {id:String(id),revoked:true};
+  });
+}
+
+export function revokeResourceContactV2(actor:CommunityActor,id:bigint,body:unknown){
+  requireRuntime('RESOURCE');assertRevokeBody(body);
+  return transaction(actor,async(tx,user)=>{
+    await requireRuntimeAidV2(tx);
+    if(user.principal.user.roles.includes('ADMIN'))throw new CommunityError('FORBIDDEN');
+    const initial=await tx.resource_requests.findFirst({where:{id,requester_id:user.userId,donation_resources:{organization_id:null,sponsor_id:null}},select:{resource_id:true}});
+    if(!initial)throw new CommunityError('NOT_FOUND');
+    await tx.$queryRaw`SELECT id FROM donation_resources WHERE id=${initial.resource_id} FOR UPDATE`;
+    const row=await tx.resource_requests.findFirst({where:{id,requester_id:user.userId,resource_id:initial.resource_id,donation_resources:{workflow_version:2,organization_id:null,sponsor_id:null}},select:{message:true}});
+    if(!row)throw new CommunityError('NOT_FOUND');
+    const profile=parseAidProfileV2(row.message);
+    if(!profile)conflict();
+    if(profile.contactEmailVerifiedAt!==undefined){
+      delete profile.contactEmailVerifiedAt;
+      const changed=await tx.resource_requests.updateMany({where:{id,requester_id:user.userId,message:row.message},data:{message:JSON.stringify(profile)}});
+      if(changed.count!==1)conflict();
+      await record(tx,user.userId,initial.resource_id,'CONTACT_REVOKED',id);
+    }
+    return {id:String(id),revoked:true};
+  });
 }
 
 function parse(input:unknown){
@@ -457,7 +521,7 @@ export function createSupportRegistrationV2(
 
           pledger_id:user.userId,
 
-          message:serializeAidProfileV2(input)
+          message:await serializeRegistrationContact(tx,user.userId,input)
 
         },
 
@@ -911,7 +975,7 @@ export function createResourceRegistrationV2(
 
           quantity:'1.000',
 
-          message:serializeAidProfileV2(input)
+          message:await serializeRegistrationContact(tx,user.userId,input)
 
         },
 

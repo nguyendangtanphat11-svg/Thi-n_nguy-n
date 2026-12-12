@@ -1,0 +1,59 @@
+# CHAT 02 — Home interaction polish
+- Date: 2026-12-12T03:03:29.3885167+07:00
+- HEAD: 484cef961e8fd8d91cd09b2a796e74a791ac1654 -> 484cef961e8fd8d91cd09b2a796e74a791ac1654
+- User-approved layout preserved. Live data only. Previous CHAT 03 request was sent by mistake; no charity workspace changes by this script.
+- Scope: HomeLanding.tsx and home-live.css only. Empty and error states distinct; card hover/focus, tab/button transitions and reduced motion.
+- No backend/database changes, commit or deployment.
+- Foundation test: PASS (exit 0)
+- Typecheck: PASS (exit 0)
+- Build: PASS (exit 0)
+- Whole diff: FAIL (execution error)
+- Home diff: FAIL (execution error)
+- Protected hashes: PASS - protected file hashes unchanged
+- Browser runner: PASS (exit 0)
+- Evidence: D:\Du An\thien nguyen\docs\reports\v2\CHAT02-POLISH-EVIDENCE-20261212-030158-465
+
+## Browser checks
+- PASS: Live content 1920px — 3/3 cards match observed API IDs; 2 decoded images; zero records does not establish data integration
+- PASS: Guest 1920px — {"sections":["hero","about","community","charity","organizations","campaigns","nova"],"header":1,"footer":1,"main":1,"h1":1,"overflow":false,"innerScroll":false,"sidebar":0,"stock":0,"records":3,"images":2,"links":["/mutual-aid","#cc-landing-about","/feed","/groups","/mutual-aid","/support/requests/new","/resources/new","/mutual-aid/volunteers","/organizations","/campaigns","/nova"],"errors":0,"consoleErrors":2,"network":["401:fetch","failed:fetch","failed:fetch","failed:fetch","failed:fetch"]}
+- PASS: API state 1920px — {"statuses":{"community":200,"organizations":200,"campaigns":200,"support":200},"clientErrors":[]}
+- REVIEW: Console 1920px — 2 console errors; network status/type: 401:fetch, failed:fetch, failed:fetch, failed:fetch, failed:fetch; raw messages omitted
+- PASS: Live content 1440px — 3/3 cards match observed API IDs; 2 decoded images; zero records does not establish data integration
+- PASS: Guest 1440px — {"sections":["hero","about","community","charity","organizations","campaigns","nova"],"header":1,"footer":1,"main":1,"h1":1,"overflow":false,"innerScroll":false,"sidebar":0,"stock":0,"records":3,"images":2,"links":["/mutual-aid","#cc-landing-about","/feed","/groups","/mutual-aid","/support/requests/new","/resources/new","/mutual-aid/volunteers","/organizations","/campaigns","/nova"],"errors":0,"consoleErrors":0,"network":["failed:fetch","failed:fetch","failed:fetch","failed:fetch"]}
+- PASS: API state 1440px — {"statuses":{"organizations":200,"community":200,"campaigns":200,"support":200},"clientErrors":[]}
+- PASS: Console 1440px — No console errors during observation
+- PASS: Live content 1024px — 3/3 cards match observed API IDs; 2 decoded images; zero records does not establish data integration
+- PASS: Guest 1024px — {"sections":["hero","about","community","charity","organizations","campaigns","nova"],"header":1,"footer":1,"main":1,"h1":1,"overflow":false,"innerScroll":false,"sidebar":0,"stock":0,"records":3,"images":2,"links":["/mutual-aid","#cc-landing-about","/feed","/groups","/mutual-aid","/support/requests/new","/resources/new","/mutual-aid/volunteers","/organizations","/campaigns","/nova"],"errors":0,"consoleErrors":0,"network":["failed:fetch","failed:fetch","failed:fetch","failed:fetch"]}
+- PASS: API state 1024px — {"statuses":{"organizations":200,"community":200,"campaigns":200,"support":200},"clientErrors":[]}
+- PASS: Console 1024px — No console errors during observation
+- PASS: Live content 768px — 3/3 cards match observed API IDs; 2 decoded images; zero records does not establish data integration
+- PASS: Guest 768px — {"sections":["hero","about","community","charity","organizations","campaigns","nova"],"header":1,"footer":1,"main":1,"h1":1,"overflow":false,"innerScroll":false,"sidebar":0,"stock":0,"records":3,"images":2,"links":["/mutual-aid","#cc-landing-about","/feed","/groups","/mutual-aid","/support/requests/new","/resources/new","/mutual-aid/volunteers","/organizations","/campaigns","/nova"],"errors":0,"consoleErrors":0,"network":["failed:fetch","failed:fetch","failed:fetch","failed:fetch"]}
+- PASS: API state 768px — {"statuses":{"organizations":200,"community":200,"campaigns":200,"support":200},"clientErrors":[]}
+- PASS: Console 768px — No console errors during observation
+- PASS: Live content 430px — 3/3 cards match observed API IDs; 1 decoded images; zero records does not establish data integration
+- PASS: Guest 430px — {"sections":["hero","about","community","charity","organizations","campaigns","nova"],"header":1,"footer":1,"main":1,"h1":1,"overflow":false,"innerScroll":false,"sidebar":0,"stock":0,"records":3,"images":1,"links":["/mutual-aid","#cc-landing-about","/feed","/groups","/mutual-aid","/support/requests/new","/resources/new","/mutual-aid/volunteers","/organizations","/campaigns","/nova"],"errors":0,"consoleErrors":0,"network":["failed:fetch","failed:fetch","failed:fetch","failed:fetch"]}
+- PASS: API state 430px — {"statuses":{"community":200,"organizations":200,"campaigns":200,"support":200},"clientErrors":[]}
+- PASS: Console 430px — No console errors during observation
+- PASS: Live content 390px — 3/3 cards match observed API IDs; 1 decoded images; zero records does not establish data integration
+- PASS: Guest 390px — {"sections":["hero","about","community","charity","organizations","campaigns","nova"],"header":1,"footer":1,"main":1,"h1":1,"overflow":false,"innerScroll":false,"sidebar":0,"stock":0,"records":3,"images":1,"links":["/mutual-aid","#cc-landing-about","/feed","/groups","/mutual-aid","/support/requests/new","/resources/new","/mutual-aid/volunteers","/organizations","/campaigns","/nova"],"errors":0,"consoleErrors":0,"network":["failed:fetch","failed:fetch","failed:fetch","failed:fetch"]}
+- PASS: API state 390px — {"statuses":{"organizations":200,"community":200,"campaigns":200,"support":200},"clientErrors":[]}
+- PASS: Console 390px — No console errors during observation
+- PASS: Live content 360px — 3/3 cards match observed API IDs; 1 decoded images; zero records does not establish data integration
+- PASS: Guest 360px — {"sections":["hero","about","community","charity","organizations","campaigns","nova"],"header":1,"footer":1,"main":1,"h1":1,"overflow":false,"innerScroll":false,"sidebar":0,"stock":0,"records":3,"images":1,"links":["/mutual-aid","#cc-landing-about","/feed","/groups","/mutual-aid","/support/requests/new","/resources/new","/mutual-aid/volunteers","/organizations","/campaigns","/nova"],"errors":0,"consoleErrors":0,"network":["failed:fetch","failed:fetch","failed:fetch","failed:fetch"]}
+- PASS: API state 360px — {"statuses":{"community":200,"organizations":200,"campaigns":200,"support":200},"clientErrors":[]}
+- PASS: Console 360px — No console errors during observation
+- PASS: Card hover — Computed card transform
+- PASS: Reduced motion — Animation, transition and transform disabled
+- PASS: Live missing-data notices — 3 notices observed; no sample data injected
+- PASS: Isolated API failure notice — Browser-only forced network failure; no database writes
+- PASS: Charity tabs — Selection preserved
+- PASS: Guest API community — HTTP 200; list count 0; public transport probe only
+- PASS: Guest API support — HTTP 200; list count 3; public transport probe only
+- PASS: Guest API resource — HTTP 200; list count 2; public transport probe only
+- PASS: Guest API volunteer — HTTP 200; list count 0; public transport probe only
+- PASS: Guest API organizations — HTTP 200; list count 1; public transport probe only
+- PASS: Guest API campaigns — HTTP 200; list count 1; public transport probe only
+- NOT RUN: Authenticated / RBAC browser regression — No authenticated test session supplied; no credentials requested or fabricated
+
+- Authenticated regression and production not verified by this script.
+- MASTER acceptance: pending.

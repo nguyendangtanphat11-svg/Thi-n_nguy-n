@@ -1,0 +1,116 @@
+CHAT 06 R5.1 | Donation dialog center
+UPDATED apps/web/src/pages/organizations/organization-marketplace-v2.css
+CSS only. No changes to payment, QR, API, database, router or shared layout.
+
+> @community-connect/web@0.1.0 build
+> tsc --noEmit && vite build
+
+[36mvite v8.4.0 [32mbuilding client environment for production...[36m[39m
+transforming...
+Γ£ô 725 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                          0.48 kB Γöé gzip:   0.32 kB
+dist/assets/material-symbols-outlined-mzkY-kHI.ttf      11.61 kB
+dist/assets/BeVietnamPro-Regular-DxE1rDs9.ttf          132.94 kB
+dist/assets/BeVietnamPro-Medium-zLP32ZWI.ttf           135.98 kB
+dist/assets/BeVietnamPro-SemiBold-DEWu8_st.ttf         136.73 kB
+dist/assets/BeVietnamPro-Bold-C_pM0_D6.ttf             140.30 kB
+dist/assets/VolunteerCenter-PKj6QOqO.css                 0.61 kB Γöé gzip:   0.32 kB
+dist/assets/MessengerRequests-UudeuAHv.css               0.81 kB Γöé gzip:   0.37 kB
+dist/assets/AdminRoles-Dm7fEuL0.css                      0.84 kB Γöé gzip:   0.42 kB
+dist/assets/ForgotPasswordPage-D1812APk.css              0.88 kB Γöé gzip:   0.44 kB
+dist/assets/OwnAudit-3gfVTW-y.css                        1.19 kB Γöé gzip:   0.51 kB
+dist/assets/AdminIntegrationPanels-D-NEjM8N.css          1.24 kB Γöé gzip:   0.57 kB
+dist/assets/CommunityModerationWorkspace-Lwn6VrM4.css    1.25 kB Γöé gzip:   0.51 kB
+dist/assets/ConnectionManagement-CgnrQ5hA.css            1.30 kB Γöé gzip:   0.58 kB
+dist/assets/AdminMfaPage-l1eI7UUa.css                    1.60 kB Γöé gzip:   0.68 kB
+dist/assets/auth-flow-BWIVBeUq.css                       2.03 kB Γöé gzip:   0.73 kB
+dist/assets/community-search-BONNlJgM.css                2.22 kB Γöé gzip:   0.78 kB
+dist/assets/PostLikePeople-BlFwIO2z.css                  2.54 kB Γöé gzip:   0.88 kB
+dist/assets/AdvancedPreviewPage-C8FFdbKW.css             2.71 kB Γöé gzip:   1.04 kB
+dist/assets/OrganizationRoutePages-Dpsc7cc9.css          2.95 kB Γöé gzip:   1.07 kB
+dist/assets/AdminUserDirectory-QfjexcHg.css              3.17 kB Γöé gzip:   1.00 kB
+dist/assets/PersonalProfile-SCPQbwF1.css                 3.21 kB Γöé gzip:   0.98 kB
+dist/assets/CommunityFeedWorkspace-D0AOE7p_.css          3.82 kB Γöé gzip:   1.13 kB
+dist/assets/MessengerPage-C3BMxw6j.css                   4.14 kB Γöé gzip:   1.26 kB
+dist/assets/FriendDirectory-YnOXAUex.css                 4.15 kB Γöé gzip:   1.20 kB
+dist/assets/AdminMedia-CqTSxgdS.css                      5.89 kB Γöé gzip:   1.55 kB
+dist/assets/GroupListPage-Dp-2WRd_.css                   6.58 kB Γöé gzip:   1.67 kB
+dist/assets/PostLinks-Bhtou_QT.css                       7.63 kB Γöé gzip:   1.80 kB
+dist/assets/AdminOrganizationReviewPage-CB_ZBKD8.css     7.70 kB Γöé gzip:   1.97 kB
+dist/assets/AdminQueue-CHGqYrpN.css                      8.77 kB Γöé gzip:   2.14 kB
+dist/assets/FriendsPage-ODDiRGII.css                     9.36 kB Γöé gzip:   2.10 kB
+dist/assets/group-responsive-dES3ib7j.css               10.48 kB Γöé gzip:   2.59 kB
+dist/assets/NovaChatWorkspace-8NKDU80Z.css              10.74 kB Γöé gzip:   2.82 kB
+dist/assets/personal-profile-BP7P9Co5.css               14.09 kB Γöé gzip:   3.37 kB
+dist/assets/feed-refresh-1fnpvisr.css                   26.06 kB Γöé gzip:   4.80 kB
+dist/assets/charity-marketplace-v2-Csj15ym_.css         36.87 kB Γöé gzip:   6.19 kB
+dist/assets/GroupDetailPage-rNGyfkoE.css                59.49 kB Γöé gzip:  10.75 kB
+dist/assets/WorkspaceFrame-CMwlXJgV.css                 61.38 kB Γöé gzip:  11.41 kB
+dist/assets/PublicOrganizationPage-CbCwp2rI.css        110.29 kB Γöé gzip:  19.13 kB
+dist/assets/MutualAidWorkspace-BZGC8Wl3.css            153.25 kB Γöé gzip:  26.96 kB
+dist/assets/index-vL5BXavT.css                         175.80 kB Γöé gzip:  32.04 kB
+dist/assets/AdminIntegrationPanels-CCO_2EYa.js           0.05 kB Γöé gzip:   0.07 kB
+dist/assets/AdminIntegrationPage-C-Je9yKk.js             0.26 kB Γöé gzip:   0.22 kB
+dist/assets/auth-flow-Dgjlomj4.js                        0.31 kB Γöé gzip:   0.18 kB
+dist/assets/NotificationCenter-ByXzRrm-.js               0.34 kB Γöé gzip:   0.26 kB
+dist/assets/production-organization.api-91KSpeKA.js      0.72 kB Γöé gzip:   0.44 kB
+dist/assets/AccountSettingsPage-FRsWefkF.js              1.02 kB Γöé gzip:   0.58 kB
+dist/assets/navigation-CCNuJ-9H.js                       1.32 kB Γöé gzip:   0.77 kB
+dist/assets/CommunityPostDetailWorkspace-ChcwfWRt.js     1.42 kB Γöé gzip:   0.78 kB
+dist/assets/safety-api-BmyiQOZ5.js                       1.56 kB Γöé gzip:   0.84 kB
+dist/assets/profile-relationships-C20x8n0I.js            1.57 kB Γöé gzip:   0.74 kB
+dist/assets/Fields-ClYph7cB.js                           1.61 kB Γöé gzip:   0.70 kB
+dist/assets/request-api-BJWI4o-0.js                      1.66 kB Γöé gzip:   0.76 kB
+dist/assets/group-responsive-BW4vKvQQ.js                 2.25 kB Γöé gzip:   1.08 kB
+dist/assets/group-media-api-Da0BRjqy.js                  2.31 kB Γöé gzip:   1.20 kB
+dist/assets/auth-form-Bcs9v1Yk.js                        3.12 kB Γöé gzip:   1.43 kB
+dist/assets/AdminAccountsWorkspace-Bqn1n9Kz.js           3.13 kB Γöé gzip:   1.58 kB
+dist/assets/RegisterPage-DgQP1phI.js                     3.32 kB Γöé gzip:   1.42 kB
+dist/assets/PostLikePeople-BzllosZR.js                   4.40 kB Γöé gzip:   1.88 kB
+dist/assets/AdminPostInspection-DtuOHHPO.js              4.62 kB Γöé gzip:   1.86 kB
+dist/assets/ResetPasswordPage-CUs6DqE3.js                5.02 kB Γöé gzip:   2.01 kB
+dist/assets/SessionManagementPage-7JWa3uJP.js            5.21 kB Γöé gzip:   2.02 kB
+dist/assets/LoginPage-BLmXSQeY.js                        5.34 kB Γöé gzip:   2.22 kB
+dist/assets/MessengerRequests-7kMAOXBS.js                5.81 kB Γöé gzip:   2.11 kB
+dist/assets/PostLinks-FxRRKQcq.js                        5.89 kB Γöé gzip:   2.69 kB
+dist/assets/VerifyEmailPage-B_yADVhL.js                  5.93 kB Γöé gzip:   2.00 kB
+dist/assets/HandoverWorkspace-B5gXnShS.js                5.95 kB Γöé gzip:   2.30 kB
+dist/assets/FriendDirectory-CfbImtFK.js                  6.43 kB Γöé gzip:   2.47 kB
+dist/assets/RoutePlaceholder-CDuP0GTd.js                 6.71 kB Γöé gzip:   2.77 kB
+dist/assets/FriendsPage-BmmTbmk2.js                      7.20 kB Γöé gzip:   2.76 kB
+dist/assets/MemberProfile-DoYFjfJp.js                    7.40 kB Γöé gzip:   2.75 kB
+dist/assets/ForgotPasswordPage-Csl_U-4G.js               7.67 kB Γöé gzip:   2.95 kB
+dist/assets/OwnAudit-TjYdf5m6.js                         7.77 kB Γöé gzip:   2.79 kB
+dist/assets/ConnectionManagement-BXI-jBku.js             7.99 kB Γöé gzip:   3.14 kB
+dist/assets/charity-marketplace-v2-DqnWz1cj.js           8.72 kB Γöé gzip:   2.95 kB
+dist/assets/AdminOverview-Ci6MIhbY.js                    8.84 kB Γöé gzip:   2.96 kB
+dist/assets/CommunitySearchWorkspace-Dci1E2y6.js         8.99 kB Γöé gzip:   3.15 kB
+dist/assets/AdminRoles-Csvp6CJc.js                      10.32 kB Γöé gzip:   3.58 kB
+dist/assets/VolunteerCenter-Dp0Zvi_z.js                 10.96 kB Γöé gzip:   3.63 kB
+dist/assets/AdvancedPreviewPage-DfeYASaM.js             12.30 kB Γöé gzip:   4.13 kB
+dist/assets/AdminMedia-D9eR6Ru5.js                      15.69 kB Γöé gzip:   4.98 kB
+dist/assets/AdminOrganizationReviewPage-Ciu1hFvi.js     16.34 kB Γöé gzip:   5.18 kB
+dist/assets/AdminUserDirectory-u0Gan7F2.js              17.38 kB Γöé gzip:   5.46 kB
+dist/assets/CommunityModerationWorkspace-CwoOF7dR.js    21.53 kB Γöé gzip:   6.64 kB
+dist/assets/GroupListPage-CnOTNvPQ.js                   24.08 kB Γöé gzip:   6.24 kB
+dist/assets/personal-profile-CXf4QCUS.js                27.23 kB Γöé gzip:   8.81 kB
+dist/assets/PersonalProfile-A3MRh8j1.js                 28.07 kB Γöé gzip:   8.44 kB
+dist/assets/MessengerPage-DgIWlQ2G.js                   30.00 kB Γöé gzip:   8.19 kB
+dist/assets/AdminMfaPage-BXR7gm_c.js                    32.88 kB Γöé gzip:  12.43 kB
+dist/assets/CommunityFeedWorkspace-DKO_ZyuO.js          37.38 kB Γöé gzip:  11.02 kB
+dist/assets/AdminManagementRoute-_CKTDcB9.js            47.21 kB Γöé gzip:   9.78 kB
+dist/assets/OrganizationRoutePages-BYkA7w6P.js          54.04 kB Γöé gzip:  14.64 kB
+dist/assets/AdminQueue-Cb4w4svN.js                      62.69 kB Γöé gzip:  14.77 kB
+dist/assets/WorkspaceFrame-1kOdqG5d.js                  94.11 kB Γöé gzip:  26.05 kB
+dist/assets/NovaChatWorkspace-CVCVxKfT.js              131.60 kB Γöé gzip:  40.26 kB
+dist/assets/PublicOrganizationPage-dcQYQ8uA.js         172.02 kB Γöé gzip:  42.60 kB
+dist/assets/GroupDetailPage-BjKqapsm.js                191.12 kB Γöé gzip:  47.11 kB
+dist/assets/MutualAidWorkspace-B_O-j4Jz.js             246.00 kB Γöé gzip:  61.87 kB
+dist/assets/index-C1T8lxNt.js                          416.72 kB Γöé gzip: 127.44 kB
+
+[32mΓ£ô built in 1.45s[39m
+Web build exit: 0
+Application browser and backend runtime: NOT RUN.
+Report: D:\Du An\thien nguyen\docs\reports\v2\P07-P08-IMPLEMENTATION-R5.1-20261212-060221-218.txt

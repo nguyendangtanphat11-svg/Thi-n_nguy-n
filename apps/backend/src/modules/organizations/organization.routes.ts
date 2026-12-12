@@ -23,7 +23,7 @@ import { createCommunityRouter } from '../community/community-router.js';
 import { communityReadMiddleware, communityWriteMiddleware } from '../../middlewares/community-http.middleware.js';
 import { actor, id, action } from './organization.controller.js';
 import {
-  organizationBrandingCapabilities, organizationHttpEnabled,
+  organizationBrandingCapabilities, organizationHttpEnabled, organizationPendingClosureEnabled,
   organizationProductionApiEnabled, organizationTestApprovalEnabled,
 } from './organization-http.config.js';
 import * as profile from './profile.service.js';
@@ -46,6 +46,14 @@ export function createOrganizationRouter() {
       res.vary("Authorization");
       next();
     };
+
+    if(organizationPendingClosureEnabled(process.env)){
+      router.post('/me/organizations/:organizationId/close-pending',
+        ...communityWriteMiddleware('profileWrite','json'),
+        noStore,
+        action(req=>profile.closePendingOrganization(actor(req),id(req),req.body))
+      );
+    }
 
     function mountOwnerBranding(read: RequestHandler[], write: RequestHandler[]) {
       const capabilities = organizationBrandingCapabilities();

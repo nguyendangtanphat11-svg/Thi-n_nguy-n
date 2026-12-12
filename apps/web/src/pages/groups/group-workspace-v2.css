@@ -24,3 +24,10 @@
 @media(min-width:761px){.cc-group-workspace-v2 .cc-gh-nav{display:none}.cc-group-workspace-v2 .ccgd-back>a{display:none}.cc-group-workspace-v2 .ccgd-back{justify-content:flex-end}}
 @media(max-width:760px){.cc-group-workspace-v2 .cc-gh-nav{display:flex}.cc-group-workspace-v2 .ccgd-feed-column{gap:10px}}
 @media(min-width:761px){.cc-group-workspace-v2 .ccga-nav{display:none}}
+
+/* CHAT05 P06: group-specific rails, keep all capability-controlled menus. */
+.ccv2-layout-community[data-ccv2-route="groupDetail"] :is(.ccgr-sidebar,.ccgr-about-card) {border-color:#e0e9e3;box-shadow:0 1px 3px #19352b0a;}
+.ccv2-layout-community[data-ccv2-route="groupDetail"] .ccgr-nav-item[aria-current=page] {background:#e4efe8;color:#176b50;}
+.ccv2-layout-community[data-ccv2-route="groupDetail"] .ccgr-nav-item[aria-current=page] .ccgr-nav-icon {background:#176b50;color:#fff;}
+.ccv2-layout-community[data-ccv2-route="groupDetail"] .ccgr-secondary {background:#edf4ef;color:#176b50;}
+.ccv2-layout-community[data-ccv2-route="groupDetail"] .ccgr-secondary:hover {background:#dceee4;}

@@ -1,0 +1,11 @@
+# CHAT04 C04-05C - Inline published post editing
+- Date: 2026-12-12 04:42:02 +07:00
+- Scope: frontend only; reuse C04-05A/B endpoints and components on public V2 detail. No migration, DB write by script, commit, push or deploy.
+- Patch: APPLIED (2 frontend files)
+- Frontend typecheck: PASS
+- Frontend build: PASS
+- Target git diff check: PASS
+- Backend unchanged; backend typecheck/build NOT RUN in this step.
+- Browser guest/owner/non-owner, metadata refresh, media upload/visibility/detach refresh, modal and mobile QA: NOT RUN.
+- Metadata edit with registrations, CLOSED/completed media, reorder/cover, full privacy and storage/R2 checks remain PENDING.
+- Production: NOT RUN; MASTER: PENDING.

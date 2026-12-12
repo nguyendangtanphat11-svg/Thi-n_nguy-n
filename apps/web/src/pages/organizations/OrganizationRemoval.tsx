@@ -1,17 +1,14 @@
 // ORG-FIX.02
 
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useState} from 'react';
 
 import {organizationApi}
   from '../../features/organizations/organization-api';
 
-import {request}
-  from '../../features/community/workspace-api';
-
 import type {OrganizationProfile}
   from '../../features/organizations/organization-api.types';
 
-import {ManagementAction} from './ManagementAction';
+import OrganizationLifecycleAction from './OrganizationLifecycleAction';
 
 export default function OrganizationRemoval({
 
@@ -27,8 +24,6 @@ export default function OrganizationRemoval({
 
   const [org,setOrg]=
     useState<OrganizationProfile|null>(null);
-
-  const success=useRef(false);
 
   useEffect(()=>{
 
@@ -69,81 +64,10 @@ export default function OrganizationRemoval({
 
   },[scope,id]);
 
-  if(
-    !org||
-    org.id!==id||
-    org.status!=='APPROVED'
-  )return null;
+  if(org?.id!==id||org.removalAction!=='ARCHIVE_UNUSED')return null;
 
-  const current=org;
-
-  async function archive(signal:AbortSignal){
-
-    const result=await request(
-
-      '/me/organizations/'+id+'/archive-unused',
-
-      scope,
-
-      'POST',
-
-      {
-
-        expectedUpdatedAt:current.updatedAt
-
-      },
-
-      signal
-
-    ) as {
-
-      organizationId?:unknown;
-
-      status?:unknown;
-
-    };
-
-    if(
-
-      !result||
-
-      result.organizationId!==id||
-
-      result.status!=='ARCHIVED'
-
-    ){
-
-      throw new Error('Unconfirmed archive result');
-
-    }
-
-    success.current=true;
-
-  }
-
-  return <ManagementAction
-
-        key={current.updatedAt}
-
-        label="Xóa tổ chức khỏi công khai"
-
-        description="Lưu trữ tổ chức và hủy các chiến dịch chưa hoạt động đủ điều kiện. Giữ lại hình ảnh, hồ sơ xác minh và lịch sử. Không thực hiện nếu còn nghĩa vụ đang mở."
-
-        run={archive}
-
-        reload={()=>{
-
-          if(success.current){
-
-            window.location.assign('/organizations');
-
-          }else{
-
-            window.location.reload();
-
-          }
-
-        }}
-
-      />;
+  return <OrganizationLifecycleAction scope={scope} org={org} reload={changed=>{
+    if(changed)window.location.assign('/organizations?view=mine');
+    else window.location.reload();
+  }}/>;
 }

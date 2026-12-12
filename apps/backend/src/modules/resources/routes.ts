@@ -12,7 +12,7 @@ import * as s from './service.js';
 import {aidV2WriteRoutesEnabled}
   from '../mutual-aid/aid-workflow-v2.guard.js';
 
-import {createResourceRegistrationV2}
+import {createResourceRegistrationV2,revokeResourceContactV2}
   from '../mutual-aid/aid-registration-v2.service.js';
 
 import {reviewResourceV2}
@@ -251,6 +251,18 @@ export function createResourceRouter(){
 
         if(aidV2WriteRoutesEnabled()){
 
+      router.get(r+'/v2/content',
+        ...communityReadMiddleware('read','required'),aidV2NoStore,
+        action(req=>s.publishedResourceContentV2(actor(req),id(req))));
+      router.patch(r+'/v2/content',
+        ...communityWriteMiddleware('postWrite','json'),aidV2NoStore,
+        action(req=>s.publishedResourceContentV2(actor(req),id(req),req.body??null)));
+
+      router.post(r+'/v2/close',
+        ...communityWriteMiddleware('postWrite','none'),
+        aidV2NoStore,
+        action(req=>s.stopAcceptingResourceV2(actor(req),id(req))));
+
       router.post(
 
         r+'/v2/registrations',
@@ -276,6 +288,10 @@ export function createResourceRouter(){
         )
 
       );
+
+      router.post(request+'/v2/contact/revoke',
+        ...write,aidV2NoStore,
+        action(req=>revokeResourceContactV2(actor(req),id(req,'requestId'),req.body)));
 
       router.post(
 
@@ -394,6 +410,18 @@ export function createResourceRouter(){
 
     if(aidV2WriteRoutesEnabled()){
 
+      router.get(r+'/v2/content',
+        ...communityReadMiddleware('read','required'),aidV2NoStore,
+        action(req=>s.publishedResourceContentV2(actor(req),id(req))));
+      router.patch(r+'/v2/content',
+        ...communityWriteMiddleware('postWrite','json'),aidV2NoStore,
+        action(req=>s.publishedResourceContentV2(actor(req),id(req),req.body??null)));
+
+      router.post(r+'/v2/close',
+        ...communityWriteMiddleware('postWrite','none'),
+        aidV2NoStore,
+        action(req=>s.stopAcceptingResourceV2(actor(req),id(req))));
+
       router.post(
 
         r+'/v2/registrations',
@@ -419,6 +447,10 @@ export function createResourceRouter(){
         )
 
       );
+
+      router.post(request+'/v2/contact/revoke',
+        ...write,aidV2NoStore,
+        action(req=>revokeResourceContactV2(actor(req),id(req,'requestId'),req.body)));
 
       router.post(
 

@@ -9,6 +9,11 @@ const commonResourceBody={
   categoryId:id,areaId:id,
   availableUntil:z.iso.datetime({precision:3}).optional(),
 };
+// CHAT04_C0405A: resource name is intentionally immutable here (may identify an item).
+export const publishedContentBody=z.strictObject({
+  expectedUpdatedAt:z.iso.datetime({precision:3}),
+  description:listingText(4000).nullable(),conditionNote:listingText(255).nullable()
+});
 const resourceItem=z.strictObject({name:listingText(200),quantity:positiveQuantitySchema,unit:listingText(30)});
 export const resourceBody=z.union([
   z.strictObject({...commonResourceBody,unit:listingText(30),quantity:positiveQuantitySchema}),
@@ -24,7 +29,7 @@ export const personalResourceFilters = filters.extend({
  status:z.enum([
   'PENDING','AVAILABLE','RESERVED',
   'IN_PROGRESS','COMPLETED',
-  'REJECTED','CANCELLED'
+  'REJECTED','CANCELLED','CLOSED'
  ]).optional()
 });
 export const publicResourceFeedQuery=filters.extend({

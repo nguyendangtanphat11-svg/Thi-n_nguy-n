@@ -38,7 +38,7 @@ export function supportContact(actor:CommunityActor,id:bigint){
   const p=await tx.support_pledges.findFirst({where:{id,organization_id:null},select:{pledger_id:true,support_request_id:true,status:true}});
   if(!p)throw new CommunityError('NOT_FOUND');
   const r=await getRequest(tx,p.support_request_id);
-  if(!['APPROVED','IN_PROGRESS'].includes(r.status))throw new CommunityError('NOT_FOUND');
+  if(!['APPROVED','IN_PROGRESS','CLOSED'].includes(r.status))throw new CommunityError('NOT_FOUND');
   return peerInfo(tx,u.userId,contactPeer(u.userId,p.pledger_id,r.requester_id,p.status));
  });
 }
@@ -49,7 +49,7 @@ export function resourceContact(actor:CommunityActor,id:bigint){
   const p=await tx.resource_requests.findUnique({where:{id},select:{requester_id:true,resource_id:true,status:true}});
   if(!p)throw new CommunityError('NOT_FOUND');
   const r=await resource(tx,p.resource_id);
-  if(!['AVAILABLE','RESERVED','IN_PROGRESS'].includes(r.status))throw new CommunityError('NOT_FOUND');
+  if(!['AVAILABLE','RESERVED','IN_PROGRESS','CLOSED'].includes(r.status))throw new CommunityError('NOT_FOUND');
   return peerInfo(tx,u.userId,contactPeer(u.userId,p.requester_id,r.donor_id,p.status));
  });
 }

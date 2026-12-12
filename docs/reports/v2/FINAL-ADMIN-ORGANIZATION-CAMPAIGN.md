@@ -32,3 +32,25 @@ Fixture được tạo riêng trên loopback. Các tổ chức và chiến dịc
 - Kiểm tra quyền thực tế của tài khoản chạy backend trên TiDB trước khi mở nghiệm thu công bố. Nếu cần bổ sung, phạm vi của thao tác này là INSERT cho cột dấu xác minh trên `campaign_verifications`, giữ danh sách cấp quyền theo phiên bản engine. [Quyền theo cột của TiDB](https://docs.pingcap.com/tidb/stable/column-privilege-management/)
 - Hồ sơ đăng nhập DBA Local đã được thử bằng cấu hình lưu sẵn và MySQL từ chối. Chủ hệ thống cần khôi phục phiên DBA hợp lệ, hoặc tự áp dụng quyền đúng cột trên MySQL Local và xác minh cấu hình TiDB theo phạm vi riêng. [Quyền theo cột của MySQL](https://dev.mysql.com/doc/refman/8.0/en/grant.html#grant-column-privileges)
 - Cần tài khoản ADMIN QA với MFA và tài khoản tổ chức QA qua hộp thư kiểm soát được để kiểm tra luồng có xác thực trên Production. Tài khoản nhận quyên góp và cơ chế đối soát vẫn là hạng mục chưa nghiệm thu.
+
+## Nghiệm thu bổ sung tổ chức và chiến dịch
+
+| Phạm vi | Kết quả | Môi trường |
+| --- | --- | --- |
+| Cảnh báo React key `468` | Đã tái hiện bằng hai bản ghi cùng mã trong danh sách chiến dịch trên hồ sơ tổ chức. Sau sửa, mỗi mã có một thẻ hoặc một hàng theo thứ tự API. | Edge trên máy phát triển. Kiểm tra danh sách tổ chức, danh sách chiến dịch, hồ sơ tổ chức và hai danh sách ADMIN sau MFA bằng phản hồi hồi quy có bản ghi lặp. |
+| Xét duyệt tổ chức | Chủ hồ sơ gửi ba minh chứng. ADMIN xác thực MFA, đọc bộ tài liệu và phê duyệt độc lập. Người dùng thường bị từ chối ở API xét duyệt. | API thực trên MySQL cô lập, Gmail và lưu trữ minh chứng dùng bộ kiểm thử trong tiến trình. |
+| Công bố và đăng ký | MANAGER tạo, sửa và công bố trực tiếp trong đúng tổ chức. Chiến dịch xuất hiện ở danh sách công khai và hồ sơ tổ chức. Người dùng đăng ký, MANAGER duyệt, người dùng hủy. Đăng ký trùng và truy cập chéo tổ chức bị từ chối. | API thực với các cấu hình nghiệp vụ Production trên MySQL cô lập. |
+| Theo dõi và giám sát | MANAGER thêm cột mốc, hoàn thành chiến dịch và ghi báo cáo. ADMIN đình chỉ chiến dịch và chiến dịch rời trang công khai. Danh sách ADMIN dùng lượt đăng ký chính thức ở cấu hình Production. | API thực trên cùng MySQL cô lập. Bản ghi kiểm thử được đặt thời gian để đi qua thời điểm kết thúc. Đã kiểm tra hộp thoại đình chỉ, yêu cầu theo đúng tổ chức và phản hồi giao diện trên Edge với dữ liệu kiểm soát. |
+| Chiến dịch gây quỹ | Công bố được khi chưa có tài khoản ngân hàng. Tiếp nhận tiền và đối soát Production chưa nghiệm thu. | API thực trên MySQL cô lập. |
+
+Build frontend, build backend, Prisma validate và 59 bài kiểm thử tự động đã đạt. Form nhật ký và báo cáo dùng quyền thao tác trả về từ API. Nhật ký và báo cáo được kiểm tra trong trang quản lý tổ chức. Trang chi tiết công khai chưa hiển thị các bản ghi chính thức này.
+
+MySQL cô lập được khởi tạo riêng để xác thực nghiệp vụ khi có đủ quyền ghi. Kết quả này không xác nhận quyền của tài khoản ứng dụng đang chạy trên TiDB. Chưa triển khai bản sửa. Cần xác nhận quyền ghi dấu công bố và chạy lại luồng có xác thực trên Production, gồm Gmail MFA và R2 thật.
+
+## Xóa bản nháp và rút hồ sơ đang chờ duyệt
+
+Cả bản nháp và hồ sơ đang chờ ADMIN dùng trạng thái tổ chức `PENDING`. API danh sách và chi tiết của chủ sở hữu giờ trả về thao tác khả dụng dựa trên hồ sơ xác minh và dữ liệu liên quan. Bản nháp đủ điều kiện có thể xóa trên Local. Production dùng lưu trữ bản nháp để giữ dữ liệu.
+
+Chủ sở hữu có thể chọn **Rút hồ sơ xác minh** khi hồ sơ còn chờ. Một giao dịch thu hồi lượt xác minh, lưu trữ tổ chức và ghi nhật ký. Minh chứng vẫn gắn với lượt xác minh. Hồ sơ rời hàng đợi ADMIN và có thể tìm lại bằng bộ lọc **Đã lưu trữ**. API từ chối quyền sai, phiên bản cũ và yêu cầu lặp.
+
+Kiểm thử trên trình duyệt với dữ liệu Local xác nhận thao tác rút và việc cập nhật danh sách hai phía. Kiểm thử MySQL cô lập với cấu hình Production xác nhận lưu trữ bản nháp và giữ minh chứng khi rút. Kiểm thử trang đã đăng nhập cũng tái hiện một nguồn cảnh báo key khác tại header. Chuông thông báo và menu tài khoản giờ dùng key riêng theo thành phần.

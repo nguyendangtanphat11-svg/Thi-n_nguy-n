@@ -10,7 +10,7 @@ import {LivePostActions} from '../../features/community/LivePostActions';
 function Detail({scope,id}:{scope:SessionScope;id:string}){
   const [post,setPost]=useState<CommunityPostDto|null>(null);const [error,setError]=useState('');
   useEffect(()=>{const a=new AbortController();setPost(null);setError('');void workspaceApi.detail(scope,id,a.signal).then(v=>{if(!a.signal.aborted)setPost(v);}).catch(e=>{if(!a.signal.aborted)setError(getApiErrorMessage(e));});return()=>a.abort();},[scope,id]);
-  return <div className="ccw-stack"><a className="ccw-button ccw-outline" href="/feed">← Quay về bảng tin</a><h1>Chi tiết bài viết</h1>{error?<p className="ccw-error" role="alert">{error}</p>:post?<><PostCard scope={scope} post={post} busy={false}/><LivePostActions key={`${scope??'guest'}:${id}`} scope={scope} postId={id} canShare={post.sharedPost?.state!=='UNAVAILABLE'}/></>:<div className="ccw-panel" role="status">Đang tải bài viết…</div>}</div>;
+  return <div className="ccw-stack"><a className="ccw-button ccw-outline" href="/feed">← Quay về bảng tin</a><h1>Chi tiết bài viết</h1>{error?<p className="ccw-error" role="alert">{error}</p>:post?<><PostCard scope={scope} post={post} busy={false} collapseContent={false}/><LivePostActions key={`${scope??'guest'}:${id}`} scope={scope} postId={id} canShare={post.sharedPost?.state!=='UNAVAILABLE'}/></>:<div className="ccw-panel" role="status">Đang tải bài viết…</div>}</div>;
 }
 export default function CommunityPostDetailWorkspace({match,auth}:{match:RouteMatch;auth:AuthState}){
   const id=match.params.postId;const scope=auth.status==='authenticated'?auth.sessionId:null;

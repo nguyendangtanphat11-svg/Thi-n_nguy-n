@@ -1,3 +1,4 @@
+import { CompactProfileTabs } from '../../features/community/CompactAccountNavigation';
 import {ProfileContactPhoneValue} from '../../features/community/ProfileContactPhone';
 
 // QA-PROFILE-004-FIX.02
@@ -209,8 +210,8 @@ function Body({ scope, userId, canUpdate, canPost }: { scope: string; userId: st
       <div className="ccp-identity"><div className="ccp-avatar"><AccountAvatar userId={profile.userId} name={profile.displayName || profile.fullName} size="xxl"/></div>
         <div><h1>{profile.displayName || profile.fullName}</h1><p>{profile.bio}</p><ConnectionCounts scope={scope} refresh={revision}/></div>
         {canUpdate && <Button onClick={openEditor}>Chỉnh sửa trang cá nhân</Button>}</div>
-      <nav aria-label="Nội dung hồ sơ" className="ccp-tabs">{tabs.filter(([id])=>id!=='friends'||FRIENDS_ENABLED).map(([id,label]) =>
-        <button key={id} onClick={() => select(id)} aria-current={tab === id ? 'page' : undefined}>{label}</button>)}</nav>
+      <nav aria-label="Nội dung hồ sơ" className="ccp-tabs"><CompactProfileTabs>{tabs.filter(([id])=>id!=='friends'||FRIENDS_ENABLED).map(([id,label]) =>
+        <button key={id} onClick={() => select(id)} aria-current={tab === id ? 'page' : undefined}>{label}</button>)}</CompactProfileTabs></nav>
     </section>
     {notice && <p role="status">{notice}</p>}{error && <p role="alert">{error}</p>}
     <div className={`ccp-columns${PROFILE_ABOUT_ENABLED&&(tab==='about'||tab==='privacy')?' ccpa-full':''}`}><aside><section className="ccw-panel ccp-intro"><h2>Giới thiệu</h2><p className="ccp-bio">{profile.bio || 'Chia sẻ đôi nét về bạn và những hoạt động cộng đồng bạn quan tâm.'}</p>

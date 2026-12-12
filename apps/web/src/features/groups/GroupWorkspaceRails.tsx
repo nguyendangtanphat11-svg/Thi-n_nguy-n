@@ -47,6 +47,6 @@ export function GroupWorkspaceAbout({group,categoryName,busy,onSelect}:{group:Gr
    {active&&<button type="button" disabled={busy} className="ccgr-secondary" onClick={()=>onSelect('members')}>Xem thành viên</button>}
   </section>
   {active&&<section className="ccgr-about-card"><h2>Nội quy nhóm</h2><p>Đọc nội quy trước khi tham gia thảo luận và chia sẻ.</p><button type="button" className="ccgr-secondary" disabled={busy} onClick={()=>onSelect('rules')}>Xem nội quy</button></section>}
-  <small className="ccgr-footer">Community Connect · V1.2</small>
+  <small className="ccgr-footer">Community Connect · V2.0</small>
  </div>;
 }

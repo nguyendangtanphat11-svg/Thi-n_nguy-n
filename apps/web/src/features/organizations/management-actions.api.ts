@@ -16,17 +16,20 @@ export async function leaveMembership(scope:string,m:OwnMembership,signal?:Abort
  // The leave response is a managed DTO and deliberately has no organizationId.
  if(r.membershipId!==mid||r.memberRole!=='MEMBER'||r.status!=='LEFT'||r.createdAt!==m.createdAt)return fail();
 }
-export type RegistrationAction='CANCEL'|'REJECT'|'REMOVE';
-export function registrationAction(r:CampaignRegistration,managed:boolean):RegistrationAction|null{
+export type RegistrationAction='CANCEL'|'APPROVE'|'REJECT'|'REMOVE';
+export function registrationAction(r:CampaignRegistration,managed:boolean):Exclude<RegistrationAction,'APPROVE'>|null{
  if(managed)return r.status==='PENDING'?'REJECT':r.status==='APPROVED'?'REMOVE':null;
  return r.status==='PENDING'||r.status==='APPROVED'?'CANCEL':null;
 }
 export async function changeRegistration(scope:string,r:CampaignRegistration,action:RegistrationAction,managed?:{orgId:string;campaignId:string},signal?:AbortSignal):Promise<void>{
- if(registrationAction(r,!!managed)!==action)return fail();const cid=id(r.campaignId),rid=id(r.registrationId);
+ if(action==='APPROVE'){
+  if(!managed||r.status!=='PENDING'||r.canApprove!==true)return fail();
+ }else if(registrationAction(r,!!managed)!==action)return fail();
+ const cid=id(r.campaignId),rid=id(r.registrationId);
  if(managed&&id(managed.campaignId)!==cid)return fail();
  const path=managed?`/me/organizations/${id(managed.orgId)}/campaigns/${cid}/registrations/${rid}/decision`:`/me/campaign-registrations/${cid}/cancel`;
  const result=rec(await post(scope,path,managed?{action,expectedStatus:r.status}:{},signal));
- const target=action==='CANCEL'?'CANCELLED':action==='REJECT'?'REJECTED':'REMOVED';
+ const target={CANCEL:'CANCELLED',APPROVE:'APPROVED',REJECT:'REJECTED',REMOVE:'REMOVED'}[action];
  if(result.registrationId!==rid||result.campaignId!==cid||result.status!==target||result.createdAt!==r.createdAt)return fail();
 }
 export type ClosureAction='CANCEL'|'COMPLETE';

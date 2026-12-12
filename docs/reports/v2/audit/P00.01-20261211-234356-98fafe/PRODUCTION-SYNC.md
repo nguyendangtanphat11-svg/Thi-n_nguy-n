@@ -1,0 +1,279 @@
+# PRODUCTION SYNC - COMMUNITY CONNECT V2.0
+
+- Owner: CHAT 01
+- Phase: 00
+- Task: P00.01
+- Run: 20261211-234356-98fafe
+- Time: 2026-12-11 23:43:56 +07:00
+- Branch: main
+- Commit: 484cef961e8fd8d91cd09b2a796e74a791ac1654
+- Working tree before audit: DIRTY
+- Status: STATIC EVIDENCE / REVIEW REQUIRED
+
+## Git and remote verification
+- Origin configured: True
+- GitHub origin detected: True
+- Cached origin/main: 484cef961e8fd8d91cd09b2a796e74a791ac1654
+- Live remote main: 484cef961e8fd8d91cd09b2a796e74a791ac1654
+- Local HEAD equals live main: True
+
+## Deployment evidence
+- Vercel live deployment: NOT VERIFIED
+- Render live deployment: NOT VERIFIED
+- Auto Deploy configuration: NOT VERIFIED
+- TiDB connection: NOT TESTED
+- R2 runtime access: NOT TESTED
+- Gmail API runtime: NOT TESTED
+
+## Deployment-related file candidates
+- apps/backend/src/modules/nova/providers/cloudflare.provider.ts
+- apps/web/vite.config.ts
+- vercel.json
+
+## Production feature flag candidates
+- PROD_R2_READ_ENABLED | apps/backend/src/config/storage.ts:18
+- PROD_ADMIN_DASHBOARD_ENABLED | apps/backend/src/modules/admin-dashboard/admin-dashboard.service.ts:24
+- PROD_ADMIN_DASHBOARD_ENABLED | apps/backend/src/modules/administration/administration-analytics.service.ts:15
+- PROD_ADMIN_ANALYTICS_ENABLED | apps/backend/src/modules/administration/administration-analytics.service.ts:16
+- PROD_ADMIN_USER_READ_ENABLED | apps/backend/src/modules/admin-users/admin-account-action.service.ts:27
+- PROD_ADMIN_ACCOUNT_WRITE_ENABLED | apps/backend/src/modules/admin-users/admin-account-action.service.ts:28
+- PROD_ADMIN_ACCOUNT_WRITE_ENABLED | apps/backend/src/modules/admin-users/admin-role-revocation.service.ts:18
+- PROD_ADMIN_USER_READ_ENABLED | apps/backend/src/modules/admin-users/admin-user-invite.service.ts:24
+- PROD_ADMIN_ACCOUNT_WRITE_ENABLED | apps/backend/src/modules/admin-users/admin-user-invite.service.ts:25
+- PROD_ADMIN_USER_INVITE_ENABLED | apps/backend/src/modules/admin-users/admin-user-invite.service.ts:26
+- PROD_ADMIN_USER_READ_ENABLED | apps/backend/src/modules/admin-users/admin-users.service.ts:24
+- PROD_BLOCK_WRITE_ENABLED | apps/backend/src/modules/blocks/block-write.config.ts:12
+- PROD_CAMPAIGN_API_ENABLED | apps/backend/src/modules/campaigns/campaign.routes.ts:75
+- PROD_ORGANIZATION_TRANSACTION_ENABLED | apps/backend/src/modules/campaigns/campaign.routes.ts:76
+- PROD_ORGANIZATION_API_ENABLED | apps/backend/src/modules/campaigns/campaign.routes.ts:77
+- PROD_CAMPAIGN_GALLERY_ENABLED | apps/backend/src/modules/campaigns/campaign.routes.ts:178
+- PROD_CAMPAIGN_PUBLISH_ENABLED | apps/backend/src/modules/campaigns/campaign.routes.ts:196
+- PROD_ORGANIZATION_TRANSACTION_ENABLED | apps/backend/src/modules/campaigns/campaign.routes.ts:221
+- PROD_ORGANIZATION_API_ENABLED | apps/backend/src/modules/campaigns/campaign.routes.ts:222
+- PROD_CAMPAIGN_API_ENABLED | apps/backend/src/modules/campaigns/campaign.routes.ts:224
+- PROD_CAMPAIGN_DRAFT_DELETE_ENABLED | apps/backend/src/modules/campaigns/campaign.routes.ts:254
+- PROD_CAMPAIGN_DRAFT_DELETE_ENABLED | apps/backend/src/modules/campaigns/campaign.routes.ts:263
+- PROD_CAMPAIGN_LIFECYCLE_ENABLED | apps/backend/src/modules/campaigns/campaign.routes.ts:280
+- PROD_CAMPAIGN_LIFECYCLE_ENABLED | apps/backend/src/modules/campaigns/campaign.routes.ts:289
+- PROD_CAMPAIGN_ADMIN_SUSPEND_ENABLED | apps/backend/src/modules/campaigns/campaign.routes.ts:313
+- PROD_CAMPAIGN_ADMIN_SUSPEND_ENABLED | apps/backend/src/modules/campaigns/campaign.routes.ts:327
+- PROD_ORGANIZATION_TRANSACTION_ENABLED | apps/backend/src/modules/campaigns/campaign-progress.policy.ts:12
+- PROD_ORGANIZATION_API_ENABLED | apps/backend/src/modules/campaigns/campaign-progress.policy.ts:13
+- PROD_CAMPAIGN_API_ENABLED | apps/backend/src/modules/campaigns/campaign-progress.policy.ts:15
+- PROD_CAMPAIGN_PROGRESS_READ_ENABLED | apps/backend/src/modules/campaigns/campaign-progress.policy.ts:17
+- PROD_CAMPAIGN_PROGRESS_WRITE_ENABLED | apps/backend/src/modules/campaigns/campaign-progress.policy.ts:18
+- PROD_ORGANIZATION_TRANSACTION_ENABLED | apps/backend/src/modules/campaigns/campaign-progress-http.config.ts:8
+- PROD_ORGANIZATION_API_ENABLED | apps/backend/src/modules/campaigns/campaign-progress-http.config.ts:9
+- PROD_CAMPAIGN_API_ENABLED | apps/backend/src/modules/campaigns/campaign-progress-http.config.ts:10
+- PROD_CAMPAIGN_PROGRESS_READ_ENABLED | apps/backend/src/modules/campaigns/campaign-progress-http.config.ts:11
+- PROD_ORGANIZATION_TRANSACTION_ENABLED | apps/backend/src/modules/campaigns/campaign-publication.service.ts:218
+- PROD_ORGANIZATION_API_ENABLED | apps/backend/src/modules/campaigns/campaign-publication.service.ts:219
+- PROD_CAMPAIGN_API_ENABLED | apps/backend/src/modules/campaigns/campaign-publication.service.ts:221
+- PROD_CAMPAIGN_PUBLISH_ENABLED | apps/backend/src/modules/campaigns/campaign-publication.service.ts:222
+- PROD_ORGANIZATION_TRANSACTION_ENABLED | apps/backend/src/modules/campaigns/campaign-registration.policy.ts:17
+- PROD_ORGANIZATION_API_ENABLED | apps/backend/src/modules/campaigns/campaign-registration.policy.ts:18
+- PROD_CAMPAIGN_API_ENABLED | apps/backend/src/modules/campaigns/campaign-registration.policy.ts:20
+- PROD_CAMPAIGN_PUBLISH_ENABLED | apps/backend/src/modules/campaigns/campaign-registration.policy.ts:21
+- PROD_CAMPAIGN_REGISTRATION_MANAGEMENT_ENABLED | apps/backend/src/modules/campaigns/campaign-registration.policy.ts:23
+- PROD_CAMPAIGN_ENROLLMENT_ENABLED | apps/backend/src/modules/campaigns/campaign-registration.policy.ts:24
+- PROD_ORGANIZATION_TRANSACTION_ENABLED | apps/backend/src/modules/campaigns/campaign-registration-http.config.ts:8
+- PROD_ORGANIZATION_API_ENABLED | apps/backend/src/modules/campaigns/campaign-registration-http.config.ts:9
+- PROD_CAMPAIGN_REGISTRATION_MANAGEMENT_ENABLED | apps/backend/src/modules/campaigns/campaign-registration-http.config.ts:10
+- PROD_ORGANIZATION_TRANSACTION_ENABLED | apps/backend/src/modules/campaigns/organization-resource-http.config.ts:7
+- PROD_ORGANIZATION_API_ENABLED | apps/backend/src/modules/campaigns/organization-resource-http.config.ts:8
+- PROD_COMMENT_WRITE_ENABLED | apps/backend/src/modules/comments/comment.repository.ts:229
+- PROD_COMMENT_WRITE_ENABLED | apps/backend/src/modules/comments/comment.repository.ts:240
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/community/community-access.policy.ts:130
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/friends/friendship.service.ts:21
+- PROD_FRIENDSHIP_WRITE_ENABLED | apps/backend/src/modules/friends/friendship.service.ts:37
+- PROD_FRIENDSHIP_WRITE_ENABLED | apps/backend/src/modules/friends/friendship.service.ts:67
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/groups/group.service.ts:27
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/groups/group.service.ts:57
+- PROD_GROUP_ADMIN_ENABLED | apps/backend/src/modules/groups/group.service.ts:58
+- PROD_GROUP_MEMBERSHIP_ENABLED | apps/backend/src/modules/groups/group.service.ts:59
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/groups/group-admin-dashboard.service.ts:12
+- PROD_GROUP_ADMIN_ENABLED | apps/backend/src/modules/groups/group-admin-dashboard.service.ts:13
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/groups/group-discovery.service.ts:21
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/groups/group-media.policy.ts:21
+- PROD_GROUP_MEDIA_ENABLED | apps/backend/src/modules/groups/group-media.policy.ts:22
+- PROD_GROUP_ADMIN_ENABLED | apps/backend/src/modules/groups/group-media.policy.ts:34
+- PROD_R2_READ_ENABLED | apps/backend/src/modules/groups/group-media.policy.ts:35
+- PROD_R2_WRITE_ENABLED | apps/backend/src/modules/groups/group-media.policy.ts:36
+- PROD_MEDIA_UPLOAD_ENABLED | apps/backend/src/modules/groups/group-media.policy.ts:37
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/groups/group-membership.service.ts:33
+- PROD_GROUP_MEMBERSHIP_ENABLED | apps/backend/src/modules/groups/group-membership.service.ts:34
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/groups/group-permissions.service.ts:13
+- PROD_GROUP_ADMIN_ENABLED | apps/backend/src/modules/groups/group-permissions.service.ts:14
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/groups/group-post.authorization.ts:29
+- PROD_GROUP_POST_ENABLED | apps/backend/src/modules/groups/group-post.authorization.ts:30
+- FEATURE_GROUP_POST | apps/backend/src/modules/groups/group-post-controls.service.ts:28
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/groups/group-restrictions.service.ts:19
+- PROD_GROUP_ADMIN_ENABLED | apps/backend/src/modules/groups/group-restrictions.service.ts:20
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/groups/group-role.service.ts:16
+- PROD_GROUP_ADMIN_ENABLED | apps/backend/src/modules/groups/group-role.service.ts:17
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/groups/group-settings.service.ts:16
+- PROD_GROUP_ADMIN_ENABLED | apps/backend/src/modules/groups/group-settings.service.ts:17
+- PROD_INTERACTION_WRITE_ENABLED | apps/backend/src/modules/interactions/interaction-write.config.ts:9
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/interactions/interaction-write.config.ts:10
+- PROD_POST_REPOST_ENABLED | apps/backend/src/modules/interactions/post-repost.service.ts:25
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/locations/location-foundation.service.ts:11
+- PROD_VIDEO_UPLOAD_ENABLED | apps/backend/src/modules/media/media-file.limits.ts:17
+- PROD_R2_READ_ENABLED | apps/backend/src/modules/media/media-file.limits.ts:18
+- PROD_R2_WRITE_ENABLED | apps/backend/src/modules/media/media-file.limits.ts:19
+- PROD_MEDIA_UPLOAD_ENABLED | apps/backend/src/modules/media/media-file.limits.ts:20
+- PROD_POST_WRITE_ENABLED | apps/backend/src/modules/media/media-file.limits.ts:21
+- PROD_POST_DIRECT_PUBLISH_ENABLED | apps/backend/src/modules/media/media-file.limits.ts:22
+- PROD_R2_WRITE_ENABLED | apps/backend/src/modules/media/media-r2-delete-queue.service.ts:42
+- PROD_R2_READ_ENABLED | apps/backend/src/modules/media/media-r2-delete-queue.service.ts:43
+- PROD_R2_DELETE_QUEUE_ENABLED | apps/backend/src/modules/media/media-r2-delete-queue.service.ts:43
+- PROD_R2_READ_ENABLED | apps/backend/src/modules/media/media-r2-storage.provider.ts:209
+- PROD_R2_WRITE_ENABLED | apps/backend/src/modules/media/media-r2-storage.provider.ts:210
+- PROD_R2_READ_ENABLED | apps/backend/src/modules/media/media-storage.service.ts:18
+- PROD_R2_READ_ENABLED | apps/backend/src/modules/media/media-write.config.ts:6
+- PROD_R2_WRITE_ENABLED | apps/backend/src/modules/media/media-write.config.ts:7
+- PROD_MEDIA_UPLOAD_ENABLED | apps/backend/src/modules/media/media-write.config.ts:8
+- PROD_MESSENGER_READ_ENABLED | apps/backend/src/modules/messenger/messenger.routes.ts:50
+- PROD_MESSENGER_TRANSACTION_ENABLED | apps/backend/src/modules/messenger/messenger.routes.ts:51
+- PROD_MESSENGER_WRITE_ENABLED | apps/backend/src/modules/messenger/messenger.routes.ts:212
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/messenger/messenger-conversation.service.ts:41
+- PROD_MESSENGER_TRANSACTION_ENABLED | apps/backend/src/modules/messenger/messenger-conversation.service.ts:42
+- PROD_MESSENGER_READ_ENABLED | apps/backend/src/modules/messenger/messenger-conversation.service.ts:43
+- PROD_MESSENGER_WRITE_ENABLED | apps/backend/src/modules/messenger/messenger-conversation.service.ts:61
+- PROD_MESSENGER_WRITE_ENABLED | apps/backend/src/modules/messenger/messenger-message.service.ts:52
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/messenger/messenger-realtime.socket.ts:25
+- PROD_MESSENGER_TRANSACTION_ENABLED | apps/backend/src/modules/messenger/messenger-realtime.socket.ts:26
+- PROD_MESSENGER_READ_ENABLED | apps/backend/src/modules/messenger/messenger-realtime.socket.ts:27
+- PROD_MESSENGER_REALTIME_ENABLED | apps/backend/src/modules/messenger/messenger-realtime.socket.ts:28
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/messenger/messenger-report-review.service.ts:15
+- PROD_MESSENGER_TRANSACTION_ENABLED | apps/backend/src/modules/messenger/messenger-report-review.service.ts:16
+- PROD_MESSENGER_READ_ENABLED | apps/backend/src/modules/messenger/messenger-report-review.service.ts:17
+- PROD_MESSENGER_WRITE_ENABLED | apps/backend/src/modules/messenger/messenger-report-review.service.ts:18
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/moderation/admin-aid-management.service.ts:75
+- PROD_ADMIN_DASHBOARD_ENABLED | apps/backend/src/modules/moderation/admin-aid-management.service.ts:76
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/moderation/admin-aid-management.service.ts:772
+- PROD_ADMIN_DASHBOARD_ENABLED | apps/backend/src/modules/moderation/admin-aid-management.service.ts:773
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/moderation/admin-aid-monitor.service.ts:405
+- PROD_ADMIN_DASHBOARD_ENABLED | apps/backend/src/modules/moderation/admin-aid-monitor.service.ts:406
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/moderation/admin-catalog.service.ts:1473
+- PROD_ADMIN_DASHBOARD_ENABLED | apps/backend/src/modules/moderation/admin-catalog.service.ts:1474
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/moderation/admin-group-management.service.ts:53
+- PROD_ADMIN_DASHBOARD_ENABLED | apps/backend/src/modules/moderation/admin-group-management.service.ts:54
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/moderation/admin-organization-management.service.ts:177
+- PROD_ADMIN_DASHBOARD_ENABLED | apps/backend/src/modules/moderation/admin-organization-management.service.ts:178
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/moderation/admin-organization-management.service.ts:868
+- PROD_ADMIN_DASHBOARD_ENABLED | apps/backend/src/modules/moderation/admin-organization-management.service.ts:869
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/moderation/moderation-comment-admin.service.ts:37
+- PROD_ADMIN_DASHBOARD_ENABLED | apps/backend/src/modules/moderation/moderation-comment-admin.service.ts:38
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/moderation/moderation-comment-admin.service.ts:82
+- PROD_ADMIN_DASHBOARD_ENABLED | apps/backend/src/modules/moderation/moderation-comment-admin.service.ts:83
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/moderation/moderation-community-queue.service.ts:41
+- PROD_ADMIN_DASHBOARD_ENABLED | apps/backend/src/modules/moderation/moderation-community-queue.service.ts:42
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/moderation/moderation-post-admin.service.ts:28
+- PROD_ADMIN_DASHBOARD_ENABLED | apps/backend/src/modules/moderation/moderation-post-admin.service.ts:29
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/moderation/moderation-post-admin.service.ts:66
+- PROD_ADMIN_DASHBOARD_ENABLED | apps/backend/src/modules/moderation/moderation-post-admin.service.ts:67
+- PROD_ADMIN_MEDIA_READ_ENABLED | apps/backend/src/modules/moderation/moderation-post-media.service.ts:21
+- PROD_R2_READ_ENABLED | apps/backend/src/modules/moderation/moderation-post-media.service.ts:22
+- PROD_ADMIN_MEDIA_DELETE_ENABLED | apps/backend/src/modules/moderation/moderation-post-media.service.ts:82
+- PROD_R2_DELETE_QUEUE_ENABLED | apps/backend/src/modules/moderation/moderation-post-media.service.ts:83
+- PROD_R2_WRITE_ENABLED | apps/backend/src/modules/moderation/moderation-post-media.service.ts:84
+- PROD_AID_REGISTRATION_ENABLED | apps/backend/src/modules/mutual-aid/aid-agreement.authorization.ts:422
+- PROD_AID_AGREEMENT_ENABLED | apps/backend/src/modules/mutual-aid/aid-agreement.authorization.ts:423
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/mutual-aid/aid-social-interactions.routes.ts:20
+- PROD_AID_INTERACTION_ENABLED | apps/backend/src/modules/mutual-aid/aid-social-interactions.routes.ts:21
+- PROD_AID_V2_ENABLED | apps/backend/src/modules/mutual-aid/aid-workflow-v2.guard.ts:84
+- PROD_AID_REGISTRATION_ENABLED | apps/backend/src/modules/mutual-aid/aid-workflow-v2.guard.ts:85
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/mutual-aid/aid-workflow-v2.guard.ts:86
+- PROD_RESOURCE_READ_ENABLED | apps/backend/src/modules/mutual-aid/aid-workflow-v2.guard.ts:89
+- PROD_AID_MEDIA_READ_ENABLED | apps/backend/src/modules/mutual-aid/attachments.routes.ts:38
+- PROD_R2_READ_ENABLED | apps/backend/src/modules/mutual-aid/attachments.routes.ts:39
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/mutual-aid/attachments.routes.ts:40
+- PROD_RESOURCE_READ_ENABLED | apps/backend/src/modules/mutual-aid/attachments.routes.ts:65
+- PROD_AID_MEDIA_WRITE_ENABLED | apps/backend/src/modules/mutual-aid/attachments.routes.ts:73
+- PROD_NOVA_CHAT_ENABLED | apps/backend/src/modules/nova/nova-chat.routes.ts:30
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/nova/nova-chat.routes.ts:31
+- PROD_NOVA_CHAT_ENABLED | apps/backend/src/modules/nova/nova-history.routes.ts:16
+- PROD_NOVA_HISTORY_ENABLED | apps/backend/src/modules/nova/nova-history.routes.ts:17
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/nova/nova-history.routes.ts:18
+- PROD_ORGANIZATION_TRANSACTION_ENABLED | apps/backend/src/modules/organizations/coordination-http.config.ts:7
+- PROD_ORGANIZATION_API_ENABLED | apps/backend/src/modules/organizations/coordination-http.config.ts:8
+- PROD_ORGANIZATION_TRANSACTION_ENABLED | apps/backend/src/modules/organizations/membership-http.config.ts:7
+- PROD_ORGANIZATION_API_ENABLED | apps/backend/src/modules/organizations/membership-http.config.ts:8
+- PROD_ORGANIZATION_FOLLOW_ENABLED | apps/backend/src/modules/organizations/organization.routes.ts:115
+- PROD_ORGANIZATION_DRAFT_ENABLED | apps/backend/src/modules/organizations/organization.routes.ts:150
+- PROD_ORGANIZATION_SUBMIT_ENABLED | apps/backend/src/modules/organizations/organization.routes.ts:195
+- PROD_ORGANIZATION_DRAFT_ENABLED | apps/backend/src/modules/organizations/organization.routes.ts:196
+- PROD_ORGANIZATION_REVIEW_READ_ENABLED | apps/backend/src/modules/organizations/organization.routes.ts:218
+- PROD_ORGANIZATION_REVIEW_READ_ENABLED | apps/backend/src/modules/organizations/organization.routes.ts:287
+- PROD_ORGANIZATION_TRANSACTION_ENABLED | apps/backend/src/modules/organizations/organization-http.config.ts:12
+- PROD_ORGANIZATION_API_ENABLED | apps/backend/src/modules/organizations/organization-http.config.ts:12
+- PROD_ORGANIZATION_DRAFT_ENABLED | apps/backend/src/modules/organizations/organization-http.config.ts:17
+- PROD_ORGANIZATION_TRANSACTION_ENABLED | apps/backend/src/modules/organizations/organization-http.config.ts:74
+- PROD_ORGANIZATION_API_ENABLED | apps/backend/src/modules/organizations/organization-http.config.ts:75
+- PROD_ORGANIZATION_EVIDENCE_ENABLED | apps/backend/src/modules/organizations/organization-http.config.ts:76
+- PROD_R2_READ_ENABLED | apps/backend/src/modules/organizations/organization-http.config.ts:77
+- PROD_R2_WRITE_ENABLED | apps/backend/src/modules/organizations/organization-http.config.ts:78
+- PROD_ORGANIZATION_APPROVAL_ENABLED | apps/backend/src/modules/organizations/organization-http.config.ts:120
+- PROD_ORGANIZATION_TRANSACTION_ENABLED | apps/backend/src/modules/organizations/profile.repository.ts:27
+- PROD_ADMIN_ACCOUNT_WRITE_ENABLED | apps/backend/src/modules/permissions/permissions.service.ts:375
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/posts/post-public-read.service.ts:21
+- PROD_POST_WRITE_ENABLED | apps/backend/src/modules/posts/post-write.config.ts:11
+- PROD_POST_WRITE_ENABLED | apps/backend/src/modules/posts/post-write.config.ts:31
+- PROD_POST_DIRECT_PUBLISH_ENABLED | apps/backend/src/modules/posts/post-write.config.ts:32
+- PROD_FOLLOW_WRITE_ENABLED | apps/backend/src/modules/relationships/relationship.service.ts:19
+- PROD_BLOCK_WRITE_ENABLED | apps/backend/src/modules/relationships/relationship.service.ts:20
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/relationships/relationship.service.ts:21
+- PROD_RESOURCE_READ_ENABLED | apps/backend/src/modules/resources/policy.ts:25
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/resources/policy.ts:26
+- PROD_RESOURCE_PUBLICATION_ENABLED | apps/backend/src/modules/resources/policy.ts:27
+- PROD_AID_REGISTRATION_ENABLED | apps/backend/src/modules/resources/repository.ts:189
+- PROD_RESOURCE_READ_ENABLED | apps/backend/src/modules/resources/routes.ts:40
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/resources/routes.ts:41
+- PROD_AID_REGISTRATION_ENABLED | apps/backend/src/modules/resources/routes.ts:199
+- PROD_ADMIN_ACCOUNT_WRITE_ENABLED | apps/backend/src/modules/roles/roles.service.ts:182
+- PROD_SUPPORT_PUBLICATION_ENABLED | apps/backend/src/modules/support/direct-publish.policy.ts:11
+- PROD_SUPPORT_PUBLICATION_ENABLED | apps/backend/src/modules/support/repository.ts:87
+- PROD_AID_REGISTRATION_ENABLED | apps/backend/src/modules/support/repository.ts:151
+- PROD_VOLUNTEER_ENABLED | apps/backend/src/modules/volunteers/production.config.ts:4
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/modules/volunteers/production.config.ts:5
+- PROD_ADMIN_DASHBOARD_ENABLED | apps/backend/src/routes/api-v1.routes.ts:143
+- PROD_ADMIN_ANALYTICS_ENABLED | apps/backend/src/routes/api-v1.routes.ts:144
+- PROD_ADMIN_ACCOUNT_WRITE_ENABLED | apps/backend/src/routes/api-v1.routes.ts:156
+- PROD_RESOURCE_READ_ENABLED | apps/backend/src/routes/api-v1.routes.ts:191
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/routes/api-v1.routes.ts:192
+- PROD_RESOURCE_READ_ENABLED | apps/backend/src/routes/mutual-aid-directory.routes.ts:49
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/routes/mutual-aid-directory.routes.ts:50
+- PROD_AID_REPORT_ENABLED | apps/backend/src/routes/mutual-aid-report.routes.ts:30
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/routes/mutual-aid-report.routes.ts:31
+- PROD_RESOURCE_READ_ENABLED | apps/backend/src/routes/mutual-aid-report.routes.ts:108
+- PROD_NOTIFICATION_REALTIME_ENABLED | apps/backend/src/sockets/notification.socket.ts:11
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/src/sockets/notification.socket.ts:12
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/tests/integration/group-settings.qa.mts:15
+- PROD_GROUP_ADMIN_ENABLED | apps/backend/tests/integration/group-settings.qa.mts:16
+- PROD_GROUP_MEMBERSHIP_ENABLED | apps/backend/tests/integration/group-settings.qa.mts:17
+- PROD_GROUP_ADMIN_ENABLED | apps/backend/tests/integration/group-settings.qa.mts:79
+- PROD_GROUP_ADMIN_ENABLED | apps/backend/tests/integration/group-settings.qa.mts:81
+- PROD_ORGANIZATION_API_ENABLED | apps/backend/tests/integration/organization-branding-route.test.mts:11
+- PROD_ORGANIZATION_TRANSACTION_ENABLED | apps/backend/tests/integration/organization-branding-route.test.mts:12
+- PROD_ORGANIZATION_DRAFT_ENABLED | apps/backend/tests/integration/organization-branding-route.test.mts:13
+- PROD_R2_READ_ENABLED | apps/backend/tests/integration/organization-branding-route.test.mts:14
+- PROD_R2_WRITE_ENABLED | apps/backend/tests/integration/organization-branding-route.test.mts:15
+- PROD_MEDIA_UPLOAD_ENABLED | apps/backend/tests/integration/organization-branding-route.test.mts:16
+- PROD_ORGANIZATION_DRAFT_ENABLED | apps/backend/tests/integration/organization-branding-route.test.mts:47
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/tests/integration/public-location-directory.test.mts:10
+- PROD_DEMO_ORGANIZATION_ID | apps/backend/tests/integration/public-organization-directory.test.mts:11
+- PROD_RESOURCE_READ_ENABLED | apps/backend/tests/integration/resource-cancellation-route.test.mts:11
+- PROD_COMMUNITY_READ_ENABLED | apps/backend/tests/integration/resource-cancellation-route.test.mts:12
+- PROD_AID_REGISTRATION_ENABLED | apps/backend/tests/integration/resource-cancellation-route.test.mts:14
+- PROD_RESOURCE_PUBLICATION_ENABLED | apps/backend/tests/integration/resource-cancellation-route.test.mts:18
+- PROD_RESOURCE_PUBLICATION_ENABLED | apps/backend/tests/integration/resource-cancellation-route.test.mts:36
+- PROD_RESOURCE_PUBLICATION_ENABLED | apps/backend/tests/integration/resource-cancellation-route.test.mts:38
+- PROD_RESOURCE_PUBLICATION_ENABLED | apps/backend/tests/integration/resource-cancellation-route.test.mts:69
+- FEATURE_GROUP_POST | apps/web/src/features/groups/GroupModerationHistory.tsx:16
+
+## Integration gate
+- Production configuration values: NOT EXPORTED
+- Live deployment commit: NOT VERIFIED
+- Production API and browser tests: NOT RUN
+- Integration approval: PENDING
+- GitHub push: NOT EXECUTED

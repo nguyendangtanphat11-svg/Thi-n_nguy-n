@@ -2,7 +2,9 @@
 import {useState,useRef,useEffect,type ReactNode} from 'react';
 import {useAdminRead} from '../../features/admin/useAdminRead';
 import {request,isId} from '../../features/community/workspace-api';
+import {uniqueById} from '../../features/organizations/directory-items';
 import {getApiErrorMessage,createInvalidResponseError} from '../../services/api-error';
+import {confirmDialog} from '../../shared/site-dialog';
 
 type Kind='organizations'|'campaigns';
 
@@ -15,6 +17,8 @@ type Row={
   updatedAt:string;
   counts:Record<string,number>;
   canDelete:boolean;
+  organizationId?:string;
+  canSuspend?:boolean;
 };
 
 function record(v:unknown):v is Record<string,unknown>{
@@ -42,6 +46,8 @@ function parse(v:unknown){
       typeof r.owner!=='string'||
       typeof r.updatedAt!=='string'||
       typeof r.canDelete!=='boolean'||
+      (r.organizationId!==undefined&&!isId(r.organizationId))||
+      (r.canSuspend!==undefined&&typeof r.canSuspend!=='boolean')||
       !record(r.counts)||
       !Object.values(r.counts).every(
         x=>typeof x==='number'&&Number.isInteger(x)&&x>=0
@@ -53,7 +59,7 @@ function parse(v:unknown){
     return r as Row;
   });
 
-  return {items,nextCursor:v.nextCursor as string|null};
+  return {items:uniqueById(items),nextCursor:v.nextCursor as string|null};
 }
 
 const labels:Record<string,string>={
@@ -62,6 +68,7 @@ const labels:Record<string,string>={
   followers:'Theo dõi',
   donations:'Lượt ủng hộ thử nghiệm',
   volunteers:'Đăng ký tình nguyện thử nghiệm',
+  registrations:'Đăng ký chiến dịch',
   reports:'Báo cáo',
   media:'Hình ảnh và video'
 };
@@ -216,6 +223,35 @@ function Directory({scope,kind}:{
       select(null);
       retry();
 
+    }catch(e){
+      setError(getApiErrorMessage(e));
+    }finally{
+      lock.current=false;
+      setBusy(false);
+    }
+  }
+
+  async function suspend(){
+    if(!selected?.canSuspend||!isId(selected.organizationId)||lock.current||memberLock.current)return;
+    const row=selected;
+    const campaignPath=`/admin/campaigns/review/${row.organizationId}/${row.id}/suspend`;
+    lock.current=true;
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try{
+      if(!await confirmDialog(`Đình chỉ chiến dịch "${row.name}" và gỡ khỏi danh sách công khai?`,{
+        confirmText:'Đình chỉ'
+      }))return;
+      const result=await request(campaignPath,scope,'POST',{
+        action:'SUSPEND',expectedUpdatedAt:row.updatedAt
+      });
+      if(!record(result)||result.id!==row.id||result.organizationId!==row.organizationId||result.status!=='SUSPENDED'){
+        throw createInvalidResponseError();
+      }
+      setNotice('Đã đình chỉ chiến dịch.');
+      select(null);
+      retry();
     }catch(e){
       setError(getApiErrorMessage(e));
     }finally{
@@ -597,6 +633,13 @@ function Directory({scope,kind}:{
 
         <footer className="cca-org-dialog-footer">
 
+          {!isOrg&&selected.canSuspend&&isId(selected.organizationId)&&<button
+            type="button"
+            className="ccw-button ccw-outline"
+            disabled={working}
+            onClick={()=>void suspend()}
+          >Đình chỉ chiến dịch</button>}
+
           <button
             type="button"
             className="ccw-button ccw-danger"
@@ -731,7 +774,7 @@ function parseDetail(v:unknown){
 
   return {
     facts,
-    items,
+    items:uniqueById(items),
     nextCursor:v.nextCursor as string|null
   };
 }

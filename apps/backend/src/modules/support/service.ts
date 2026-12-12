@@ -21,6 +21,7 @@ import { onAidRegistrationWithdrawn } from "../mutual-aid/aid-agreement.lifecycl
 import {markWholePackage,isWholePackage,wholePackageIds} from '../mutual-aid/whole-package.js';
 import {z} from 'zod';
 import { recordAidNotice } from '../mutual-aid/notice.js';
+import {parseAidProfileV2} from '../mutual-aid/aid-registration-v2.policy.js';
 import {registrationApplicantNames,registrationContactableIds} from '../mutual-aid/registration-applicant.js';
 import type {Prisma} from '../../generated/prisma/client.js';
 import {CommunityError} from '../../errors/community.error.js';
@@ -242,6 +243,53 @@ export function publishRequest(actor:CommunityActor,id:bigint){
     return {id:String(id),status:'APPROVED'};
   });
 }
+// CHAT04_C0402B: close intake without altering existing registrations or quantities.
+// CHAT04_C0405A: dedicated metadata editor; never use draft replacement on published posts.
+export function publishedSupportContentV2(actor:CommunityActor,id:bigint,input?:unknown){
+  if(!directPublishEnabled())throw new CommunityError('NOT_FOUND');
+  const patch=input===undefined?null:schema.publishedContentBody.parse(input);
+  return writeSupportPublication(actor,async(tx,user)=>{
+    await requireRuntimeAidV2(tx);
+    if(user.principal.user.roles.includes('ADMIN'))throw new CommunityError('FORBIDDEN');
+    await tx.$queryRaw`SELECT id FROM support_requests WHERE id=${id} AND requester_id=${user.userId} FOR UPDATE`;
+    const row=await tx.support_requests.findFirst({where:{id,requester_id:user.userId},select:{id:true,workflow_version:true,status:true,title:true,description:true,updated_at:true}});
+    if(!row)throw new CommunityError('NOT_FOUND');
+    const canEdit=row.workflow_version===2&&row.status==='APPROVED'&&
+      !await tx.support_pledges.findFirst({where:{support_request_id:id},select:{id:true}})&&
+      !await tx.support_request_items.findFirst({where:{support_request_id:id,OR:[{quantity_reserved:{gt:0}},{quantity_received:{gt:0}}]},select:{id:true}})&&
+      !await tx.support_assignments.findFirst({where:{support_request_id:id},select:{id:true}});
+    const view={id:String(id),canEdit,title:row.title,description:row.description,expectedUpdatedAt:row.updated_at.toISOString()};
+    if(!patch)return view;
+    if(!canEdit||patch.expectedUpdatedAt!==view.expectedUpdatedAt)throw new CommunityError('CONFLICT');
+    const updatedAt=new Date(Math.max(Date.now(),row.updated_at.getTime()+1));
+    const changed=await tx.support_requests.updateMany({where:{id,requester_id:user.userId,workflow_version:2,status:'APPROVED',updated_at:row.updated_at},data:{title:patch.title,description:patch.description,updated_at:updatedAt}});
+    if(changed.count!==1)throw new CommunityError('CONFLICT');
+    await audit(tx,user.userId,id,'PUBLISHED_CONTENT_EDIT');
+    return {...view,title:patch.title,description:patch.description,expectedUpdatedAt:updatedAt.toISOString()};
+  });
+}
+
+export function stopAcceptingSupportV2(actor:CommunityActor,id:bigint){
+  if(!directPublishEnabled())throw new CommunityError('NOT_FOUND');
+  return writeSupportPublication(actor,async(tx,user)=>{
+    await requireRuntimeAidV2(tx);
+    if(user.principal.user.roles.includes('ADMIN'))throw new CommunityError('FORBIDDEN');
+    await tx.$queryRaw`SELECT id FROM support_requests WHERE id=${id} FOR UPDATE`;
+    const row=await getRequest(tx,id);
+    assertOwner(user.userId,row.requester_id);
+    if(row.workflow_version!==2)throw new CommunityError('CONFLICT');
+    if(row.status==='CLOSED')return {id:String(id),status:'CLOSED',workflowVersion:2};
+    assertStatus(row.status,['APPROVED','IN_PROGRESS']);
+    const result=await tx.support_requests.updateMany({
+      where:{id,requester_id:user.userId,workflow_version:2,status:row.status},
+      data:{status:'CLOSED',updated_at:new Date()}
+    });
+    if(result.count!==1)throw new CommunityError('CONFLICT');
+    await audit(tx,user.userId,id,'INTAKE_CLOSED');
+    return {id:String(id),status:'CLOSED',workflowVersion:2};
+  });
+}
+
 export function withdrawPublishedRequest(
   actor:CommunityActor,
   id:bigint
@@ -261,15 +309,42 @@ export function withdrawPublishedRequest(
 
     if(row.workflow_version===2){
       await requireRuntimeAidV2(tx);
+      // CHAT04_C0402A: only reject uncommitted registrations when cancelling.
       const registration=await tx.support_pledges.findFirst({
-        where:{support_request_id:id,status:{notIn:['REJECTED','CANCELLED']}},
+        where:{support_request_id:id,status:{notIn:['PENDING','REJECTED','CANCELLED']}},
         select:{id:true}
       });
       const progress=await tx.support_request_items.findFirst({
         where:{support_request_id:id,OR:[{quantity_reserved:{gt:0}},{quantity_received:{gt:0}}]},
         select:{id:true}
       });
-      if(registration||progress)throw new CommunityError('CONFLICT');
+      const completedLine=await tx.support_pledge_items.findFirst({
+        where:{support_request_id:id,quantity_completed:{gt:0}},select:{id:true}
+      });
+      const assignment=await tx.support_assignments.findFirst({where:{support_request_id:id},select:{id:true}});
+      if(registration||progress||completedLine||assignment)throw new CommunityError('CONFLICT');
+      const pendingEntries=await tx.support_pledges.findMany({
+        where:{support_request_id:id,status:'PENDING'},
+        select:{id:true,pledger_id:true,organization_id:true,message:true,
+          support_pledge_items:{select:{quantity_completed:true,quantity_pledged:true}},
+          aid_agreements:{select:{id:true}},resource_handovers:{select:{id:true},take:1}},
+        orderBy:{id:'asc'},take:101
+      });
+      if(pendingEntries.length>100||pendingEntries.some(p=>
+        p.pledger_id===user.userId||p.organization_id!==null||!parseAidProfileV2(p.message)||
+        p.aid_agreements!==null||p.resource_handovers.length!==0||!p.support_pledge_items.length||
+        p.support_pledge_items.some(line=>line.quantity_completed===null||!line.quantity_completed.isZero()||line.quantity_pledged.lte(0))
+      ))throw new CommunityError('CONFLICT');
+      const now=new Date();
+      for(const entry of pendingEntries){
+        const changed=await tx.support_pledges.updateMany({
+          where:{id:entry.id,support_request_id:id,status:'PENDING'},
+          data:{status:'REJECTED',reviewed_by:user.userId,reviewed_at:now,updated_at:now}
+        });
+        if(changed.count!==1)throw new CommunityError('CONFLICT');
+        await audit(tx,user.userId,entry.id,'PLEDGE_V2_REJECTED','SUPPORT_PLEDGE');
+        await recordAidNotice(tx,user.userId,entry.pledger_id,'AID_V2_REJECTED');
+      }
       const withdrawn=await tx.support_requests.updateMany({
         where:{id,requester_id:user.userId,status:'APPROVED',workflow_version:2},
         data:{status:'CANCELLED',updated_at:new Date()}
@@ -675,7 +750,7 @@ export function listPledges(actor:CommunityActor,input:unknown,requestId?:bigint
       if(row.workflow_version===2){
         throw new CommunityError('NOT_FOUND');
       }
-      sourceActive=['APPROVED','IN_PROGRESS'].includes(row.status);
+      sourceActive=['APPROVED','IN_PROGRESS','CLOSED'].includes(row.status);
       if(!ownerOfRequest)await scope(tx,user,row.area_id,PERMISSIONS.COORDINATION_REVIEW_PLEDGE);
     }
     const rows=await tx.support_pledges.findMany({where:{
@@ -990,7 +1065,7 @@ export function pledgeDetail(actor:CommunityActor,id:bigint) {
     }
     if(pledge.pledger_id!==user.userId&&row.requester_id!==user.userId)await scope(tx,user,row.area_id,PERMISSIONS.COORDINATION_REVIEW_PLEDGE);
     const mayContact=user.principal.permissions.includes('message.use')&&!user.principal.user.roles.includes('ADMIN');
-    const ownerActive=row.requester_id===user.userId&&['APPROVED','IN_PROGRESS'].includes(row.status);
+    const ownerActive=row.requester_id===user.userId&&['APPROVED','IN_PROGRESS','CLOSED'].includes(row.status);
     const candidates=ownerActive?[{applicantId:pledge.pledger_id,status:pledge.status}]:[];
     const names=await registrationApplicantNames(tx,user.userId,!user.principal.user.roles.includes('ADMIN'),ownerActive,candidates);
     const contactable=await registrationContactableIds(tx,user.userId,mayContact,ownerActive,candidates);

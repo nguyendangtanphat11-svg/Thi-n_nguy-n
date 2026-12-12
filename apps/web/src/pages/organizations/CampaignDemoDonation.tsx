@@ -31,6 +31,7 @@ import {showNotice}
   from '../../shared/site-dialog';
 
 import './campaign-demo-donation.css';
+import './organization-marketplace-v2.css';
 
 export const DemoDonationScope=
   createContext<string|null>(null);
@@ -60,14 +61,6 @@ type Pending={
   referralCode?:string;
 };
 
-const presets=[
-  20000,
-  50000,
-  100000,
-  200000,
-  500000,
-  1000000
-];
 
 const money=(value:string|number|bigint)=>
   BigInt(value).toLocaleString('vi-VN')+' đ';
@@ -480,6 +473,17 @@ function DonationForm({
   const [open,setOpen]=useState(false);
 
   const [amount,setAmount]=useState('100000');
+  const [demoName,setDemoName]=useState('');
+  const [demoEmail,setDemoEmail]=useState('');
+  const [demoMessage,setDemoMessage]=useState('');
+  const [qrAmount,setQrAmount]=useState<string|null>(null);
+  const dialog=useRef<HTMLDialogElement>(null);
+  useEffect(()=>{
+    const el=dialog.current;
+    if(open&&el&&!el.open)el.showModal();
+    if(!open&&el?.open)el.close();
+    return()=>{if(el?.open)el.close();};
+  },[open]);
 
   const [summary,setSummary]=useState<Summary>();
 
@@ -577,7 +581,7 @@ function DonationForm({
       active.current||
       loading||
       !summary||
-      (!pending&&!valid)
+      (!pending&&(!valid||qrAmount!==amount))
     ){
       return;
     }
@@ -627,6 +631,7 @@ function DonationForm({
       setPending(null);
 
       setOpen(false);
+      setQrAmount(null);setDemoName('');setDemoEmail('');setDemoMessage('');
 
       await showNotice(
 
@@ -668,6 +673,10 @@ function DonationForm({
 
   }
 
+  function closeDemo(){
+    if(busy||pending)return;
+    setOpen(false);setQrAmount(null);setDemoName('');setDemoEmail('');setDemoMessage('');
+  }
   return <section className="ccdd-v2">
 
     <div className="ccdd-summary">
@@ -775,127 +784,39 @@ function DonationForm({
 
     }
 
-    {open&&
-
-      <form onSubmit={submit}>
-
-        <h3>Ủng hộ chiến dịch</h3>
-
-<label style={{
-  display:'flex',
-  alignItems:'flex-start',
-  gap:10,
-  padding:'12px 0',
-  cursor:busy||!!pending?'default':'pointer'
-}}>
-  <input
-    type="checkbox"
-    checked={publicIdentity}
-    disabled={busy||!!pending}
-    style={{
-      width:18,
-      height:18,
-      flexShrink:0,
-      marginTop:2
-    }}
-    onChange={event=>
-      setPublicIdentity(event.target.checked)
-    }
-  />
-
-  <span>
-    Công khai tên và ảnh đại diện khi ủng hộ
-  </span>
-</label>
-
-        <small>
-          Mô phỏng, không sử dụng tiền thật.
-        </small>
-
-        <div className="ccdd-presets">
-
-          {presets.map(n=>
-
-            <button
-              key={n}
-              type="button"
-              disabled={busy||!!pending}
-              aria-pressed={amount===String(n)}
-              onClick={()=>setAmount(String(n))}>
-
-              {money(n)}
-
-            </button>
-
-          )}
-
-        </div>
-
-        <label>
-
-          Số tiền mô phỏng
-
-          <input
-            inputMode="numeric"
-            maxLength={8}
-            disabled={busy||!!pending}
-            value={amount}
-            onChange={e=>setAmount(
-              e.target.value.replace(/\D/g,'')
-            )}
-          />
-
-        </label>
-
-        {pending&&
-
-          <small>
-
-            Yêu cầu đang xử lý:
-            {' '+money(pending.amount)}.
-
-            Nếu kết quả chưa rõ, thử lại cùng
-            yêu cầu này trước khi rời trang.
-
-          </small>
-
-        }
-
-        <div className="ccdd-actions">
-
-          <button
-            type="button"
-            disabled={busy||!!pending}
-            onClick={()=>setOpen(false)}>
-
-            Hủy
-
-          </button>
-
-          <button
-
-            type="submit"
-
-            className="ccdd-primary"
-
-            disabled={
-              busy||loading||
-              (!pending&&!valid)
-            }>
-
-            {busy
-              ?'Đang xử lý...'
-              :pending
-                ?'Thử lại yêu cầu'
-                :'Xác nhận ủng hộ'}
-
-          </button>
-
-        </div>
-
-      </form>
-
-    }
+    <dialog ref={dialog} className="ccorg-r3-donation-dialog" aria-labelledby="ccorg-r3-donation-title" onCancel={event=>{event.preventDefault();closeDemo();}}>
+      <div className="ccorg-r3-donation-layout">
+        <form className="ccorg-r3-donation-form" onSubmit={event=>{
+          if(!pending&&qrAmount!==amount){event.preventDefault();if(valid)setQrAmount(amount);return;}
+          void submit(event);
+        }}>
+          <header><button type="button" className="ccorg-r3-mobile-close" aria-label="Đóng form ủng hộ" disabled={busy||!!pending} onClick={closeDemo}>×</button><small>COMMUNITY CONNECT · DEMO</small><h2 id="ccorg-r3-donation-title">Ủng hộ chiến dịch</h2><p>Lan tỏa yêu thương bằng trải nghiệm đóng góp mô phỏng.</p></header>
+          <label>Số tiền mô phỏng (VND)<input inputMode="numeric" maxLength={8} required value={amount} disabled={busy||!!pending} onChange={e=>{setAmount(e.target.value.replace(/\D/g,''));setQrAmount(null);}}/></label>
+          <div className="ccdd-presets">{[10000,20000,50000,100000,200000,500000].map(n=><button key={n} type="button" disabled={busy||!!pending} aria-pressed={amount===String(n)} onClick={()=>{setAmount(String(n));setQrAmount(null);}}>{money(n)}</button>)}</div>
+          <label>Lời chúc (tùy chọn)<textarea rows={2} maxLength={300} value={demoMessage} disabled={busy||!!pending} onChange={e=>setDemoMessage(e.target.value)} placeholder="Lời nhắn minh họa..."/></label>
+          <h3>Thông tin minh họa</h3>
+          <label>Họ và tên (tùy chọn)<input maxLength={100} value={demoName} disabled={busy||!!pending} onChange={e=>setDemoName(e.target.value)} placeholder="Tên mẫu" autoComplete="off"/></label>
+          <label>Email (tùy chọn)<input type="email" maxLength={150} value={demoEmail} disabled={busy||!!pending} onChange={e=>setDemoEmail(e.target.value)} placeholder="demo@example.com" autoComplete="off"/></label>
+          <small>Tên, email và lời chúc chỉ dùng minh họa trên form, không gửi hoặc lưu. Không cần nhập thông tin thật.</small>
+          <label className="ccorg-r3-anonymous"><input type="checkbox" checked={!publicIdentity} disabled={busy||!!pending} onChange={e=>setPublicIdentity(!e.target.checked)}/><span>Ủng hộ ẩn danh</span></label>
+          {!publicIdentity?null:<small>Tên và ảnh đại diện tài khoản chỉ hiển thị theo chính sách quyền riêng tư hiện có.</small>}
+          {error&&<p role="alert" className="ccorg-r3-error">{error}</p>}
+          {pending&&<small>Yêu cầu chưa xác nhận: {money(pending.amount)}. Thử lại cùng mã yêu cầu để tránh ghi trùng.</small>}
+          <button type="submit" className="ccdd-primary" disabled={busy||loading||!summary||(!pending&&!valid)}>{busy?'Đang xử lý…':pending?'Thử lại yêu cầu':qrAmount===amount?'Xác nhận ủng hộ mô phỏng':'Tạo mã QR mô phỏng'}</button>
+          <small>Không phát sinh giao dịch tiền thật. Tạo QR không ghi nhận đóng góp.</small>
+        </form>
+        <aside className="ccorg-r3-qr-panel">
+          <button type="button" className="ccorg-r3-close" aria-label="Đóng form ủng hộ" disabled={busy||!!pending} onClick={closeDemo}>×</button>
+          <span className="ccorg-r3-qr-kicker">TRẢI NGHIỆM MÔ PHỎNG</span><h2>Quét mã QR demo</h2>
+          <div className="ccorg-r3-qr-card">
+            {qrAmount&&qrAmount===amount?<svg viewBox="0 0 33 33" role="img" aria-label="QR chứa thông báo demo, không phải mã thanh toán" shapeRendering="crispEdges"><rect width="33" height="33" fill="white"/><path d="M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM17 4h1v1h-1zM20 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM28 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM14 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM25 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM25 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM19 9h1v1h-1zM22 9h1v1h-1zM28 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM19 11h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM15 12h1v1h-1zM17 12h1v1h-1zM22 12h1v1h-1zM25 12h1v1h-1zM27 12h1v1h-1zM28 12h1v1h-1zM5 13h1v1h-1zM6 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM18 13h1v1h-1zM22 13h1v1h-1zM24 13h1v1h-1zM25 13h1v1h-1zM26 13h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM22 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM28 14h1v1h-1zM4 15h1v1h-1zM5 15h1v1h-1zM7 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM21 15h1v1h-1zM23 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM27 15h1v1h-1zM28 15h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM22 16h1v1h-1zM23 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM5 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM11 17h1v1h-1zM12 17h1v1h-1zM13 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM25 17h1v1h-1zM27 17h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM15 18h1v1h-1zM18 18h1v1h-1zM19 18h1v1h-1zM20 18h1v1h-1zM23 18h1v1h-1zM24 18h1v1h-1zM25 18h1v1h-1zM27 18h1v1h-1zM4 19h1v1h-1zM6 19h1v1h-1zM7 19h1v1h-1zM9 19h1v1h-1zM12 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM18 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM23 19h1v1h-1zM27 19h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM25 20h1v1h-1zM27 20h1v1h-1zM12 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM28 21h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1zM16 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM26 22h1v1h-1zM4 23h1v1h-1zM10 23h1v1h-1zM12 23h1v1h-1zM15 23h1v1h-1zM18 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM14 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM7 25h1v1h-1zM8 25h1v1h-1zM10 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1zM17 25h1v1h-1zM19 25h1v1h-1zM21 25h1v1h-1zM22 25h1v1h-1zM26 25h1v1h-1zM27 25h1v1h-1zM28 25h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM7 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM12 26h1v1h-1zM14 26h1v1h-1zM15 26h1v1h-1zM16 26h1v1h-1zM18 26h1v1h-1zM19 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM27 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM15 27h1v1h-1zM16 27h1v1h-1zM19 27h1v1h-1zM20 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM26 27h1v1h-1zM28 27h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM7 28h1v1h-1zM8 28h1v1h-1zM9 28h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM13 28h1v1h-1zM14 28h1v1h-1zM18 28h1v1h-1zM20 28h1v1h-1zM21 28h1v1h-1zM23 28h1v1h-1zM24 28h1v1h-1zM28 28h1v1h-1z" fill="#123b2c"/></svg>:<div className="ccorg-r3-qr-placeholder">▦<small>Chọn số tiền và tạo QR</small></div>}
+            <strong>MÃ QR MÔ PHỎNG</strong><small>Không dùng để chuyển khoản hoặc thanh toán.</small>
+          </div>
+          <div className="ccorg-r3-qr-info"><h3>Thông tin mô phỏng</h3><dl><div><dt>Số tiền</dt><dd>{qrAmount===amount?money(amount):'—'}</dd></div><div><dt>Loại giao dịch</dt><dd>Demo nội bộ</dd></div><div><dt>Nội dung QR</dt><dd>Thông báo demo cố định</dd></div><div><dt>Trạng thái</dt><dd>{qrAmount===amount?'Chờ xác nhận mô phỏng':'Chưa tạo QR'}</dd></div></dl></div>
+          <p>Không có ngân hàng, số tài khoản hoặc dữ liệu cá nhân trong mã QR. Xác nhận riêng để cập nhật tiến độ demo.</p>
+        </aside>
+      </div>
+    </dialog>
 
     {summary&&
 

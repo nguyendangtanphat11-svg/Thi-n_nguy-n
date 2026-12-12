@@ -1,0 +1,236 @@
+/* CHAT 06 — scoped to organization and campaign pages only. */
+.ccorg-v2-page,.cco-shell.ccorg-v2-page{width:100%;max-width:1440px;margin-inline:auto;min-width:0;color:#19352b;display:grid;gap:24px;}
+.ccorg-v2-page .orgv2{max-width:none;}
+.ccorg-v2-page .cccp{min-width:0;gap:20px;}
+.ccorg-v2-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #e0e9e3;}
+.ccorg-v2-tabs{display:flex;gap:28px;align-items:center;}
+.ccorg-v2-tabs a{padding:16px 4px;border-bottom:3px solid transparent;color:#53685c;font-size:16px;font-weight:650;text-decoration:none;}
+.ccorg-v2-tabs a[aria-current=page]{color:#176b50;border-color:#176b50;}
+.ccorg-v2-mine{padding:10px 14px;border:1px solid #c5dcd0;border-radius:8px;color:#176b50;text-decoration:none;font-weight:600;font-size:14px;}
+.ccorg-v2-page .org-simple-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0;padding:0;}
+.ccorg-v2-page .org-simple-tools select{max-width:100%;padding:10px 14px;border:1px solid #dce7e0;border-radius:8px;background:#fff;font:inherit;color:#19352b;}
+.ccorg-v2-page :is(.org-simple-header,.cccp-heading) h1{font-size:clamp(24px,3vw,34px);font-weight:750;letter-spacing:-.03em;}
+.ccorg-v2-directory :is(.orgv2-search,.cccp-search){max-width:680px;width:100%;margin:0;}
+.ccorg-v2-directory :is(.orgv2-search,.cccp-search) input{min-height:46px;background:#f5f7f6;}
+.ccorg-v2-directory :is(.orgv2-grid,.cccp-grid){grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;}
+.ccorg-v2-directory .orgv2-organization-card,.ccorg-v2-page .cccp-card{border:1px solid #e0e9e3;border-radius:12px;background:white;overflow:hidden;box-shadow:0 2px 8px #19352b07;display:flex;flex-direction:column;min-width:0;}
+.ccorg-v2-directory .orgv2-card-art{position:relative;min-height:150px;height:150px;padding:0 16px 0;align-content:end;justify-items:start;background:#eaf3ed;overflow:visible;}
+.ccorg-v2-directory .orgv2-card-cover{position:absolute;inset:0 0 28px;overflow:hidden;background:#edf4ef;border-radius:0;height:auto;width:100%;}
+.ccorg-v2-directory .orgv2-card-art>img,.ccorg-v2-directory .orgv2-card-art>.orgv2-mark{position:relative;z-index:1;box-shadow:0 0 0 4px white;}
+.ccorg-v2-directory .orgv2-card-body{padding:18px;gap:10px;align-content:start;}
+.ccorg-v2-description{font-size:13px;line-height:1.55;color:#62746b;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.ccorg-v2-page .cccp-card-picture{border-radius:0;min-width:0;}
+.ccorg-v2-page .cccp-card-picture .cccp-cover{aspect-ratio:4/3;border-radius:0;}
+.ccorg-v2-page .cccp-card-content{padding:16px;gap:8px;flex:1;min-width:0;}
+.ccorg-v2-page .cccp-card-content h3{font-size:16px;line-height:1.45;overflow-wrap:anywhere;}
+.ccorg-v2-campaign-type{position:absolute;top:10px;left:10px;background:white;color:#176b50;border-radius:6px;padding:5px 9px;font-size:12px;font-weight:650;}
+.ccorg-v2-target{display:grid;gap:3px;padding-top:10px;border-top:1px solid #edf1ee;overflow-wrap:anywhere;}
+.ccorg-v2-target strong{font-size:17px;color:#176b50;}
+.ccorg-v2-card-link{margin-top:auto;padding-top:8px;color:#176b50;font-size:13px;}
+.ccorg-v2-pager{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 0;}
+.ccorg-v2-pager button{font:inherit;font-size:13px;min-height:42px;border:1px solid #dce7e0;border-radius:8px;background:white;color:#176b50;padding:8px 14px;cursor:pointer;}
+.ccorg-v2-pager button:disabled{opacity:.45;cursor:default;}
+.ccorg-v2-page :is(a,button,input,select):focus-visible{outline:2px solid #176b50;outline-offset:3px;}
+.ccorg-v2-page .orgv5-profile{border:0;border-radius:0;overflow:visible;}
+.ccorg-v2-page .orgv2-profile{min-width:0;}
+.ccorg-v2-page .orgv2-panel,.ccorg-v2-page .cccp-panel,.ccorg-v2-page .cco-panel{border-color:#e0e9e3;border-radius:10px;box-shadow:none;}
+.ccorg-v2-page .cccp-detail-grid{grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:24px;}
+.ccorg-v2-page .ccorg-hub{max-width:none;}
+@media(max-width:1100px){.ccorg-v2-directory :is(.orgv2-grid,.cccp-grid){grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(max-width:800px){.ccorg-v2-directory :is(.orgv2-grid,.cccp-grid){grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}.ccorg-v2-page .cccp-detail-grid{grid-template-columns:minmax(0,1fr);}}
+@media(max-width:480px){.ccorg-v2-directory :is(.orgv2-grid,.cccp-grid){grid-template-columns:minmax(0,1fr);}.ccorg-v2-tabs{gap:18px;}.ccorg-v2-page{gap:16px;}.ccorg-v2-directory .orgv2-card-art{height:132px;min-height:132px;}}
+@media(prefers-reduced-motion:reduce){.ccorg-v2-page :is(.orgv2-card,.cccp-card){transition:none;transform:none;}}
+
+/* R2: card progress uses the existing authenticated Local simulation APIs. */
+.ccorg-v2-page .ccorg-v2-card-progress{display:grid;gap:5px;min-width:0;min-height:50px;color:#62746b;font-size:12px;}
+.ccorg-v2-page .ccorg-v2-card-progress>div{display:flex;align-items:center;justify-content:space-between;gap:6px;}
+.ccorg-v2-page .ccorg-v2-card-progress strong{color:#176b50;font-size:13px;}
+.ccorg-v2-page .ccorg-v2-card-progress progress{width:100%;height:8px;border:0;border-radius:99px;overflow:hidden;accent-color:#176b50;background:#e7eee9;}
+.ccorg-v2-page .ccorg-v2-card-progress progress::-webkit-progress-bar{background:#e7eee9;border-radius:99px;}
+.ccorg-v2-page .ccorg-v2-card-progress progress::-webkit-progress-value{background:#176b50;border-radius:99px;}
+.ccorg-v2-page .ccorg-v2-card-progress progress::-moz-progress-bar{background:#176b50;border-radius:99px;}
+.ccorg-v2-directory .ccorg-v2-directory-options{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.ccorg-v2-directory .ccorg-v2-directory-options label,.ccorg-v2-directory .ccorg-v2-org-filter{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;}
+.ccorg-v2-directory .ccorg-v2-directory-options select,.ccorg-v2-directory .ccorg-v2-org-filter button{font:inherit;color:#176b50;background:white;border:1px solid #dce7e0;border-radius:8px;padding:8px 12px;min-height:40px;max-width:100%;}
+.ccorg-v2-directory .ccorg-v2-org-filter a{color:#176b50;}
+.ccorg-v2-page .orgv5-section-heading{flex-wrap:wrap;gap:12px;}
+
+/* R3 — Campaign-first, scoped visual system. */
+.ccorg-v2-page .ccorg-v2-nav{margin:0;min-height:54px;gap:10px;}
+.ccorg-v2-page .ccorg-v2-tabs a{font-size:17px;padding:16px 9px;transition:color .18s,border-color .18s;}
+.ccorg-v2-page .ccorg-v2-tabs a:hover,.ccorg-v2-page .ccorg-v2-mine:hover{color:#0b513d;background:#f0f7f2;}
+.ccorg-v2-page .ccorg-r3-directory{gap:24px;}
+.ccorg-r3-hero{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);position:relative;overflow:hidden;min-height:254px;border-radius:18px;background:#0f6148;color:white!important;text-decoration:none;isolation:isolate;box-shadow:0 14px 30px #176b5020;}
+.ccorg-r3-hero-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;padding:clamp(20px,3.2vw,44px);background:linear-gradient(120deg,#0a503c,#176b50 80%,#2d8a6a);}
+.ccorg-r3-hero-copy h2{font-size:clamp(25px,3.3vw,43px);font-weight:750;line-height:1.18;margin:0;letter-spacing:-.035em;color:white;overflow-wrap:anywhere;}
+.ccorg-r3-hero-copy p,.ccorg-r3-hero-copy strong{margin:0;color:#e3f5e9;line-height:1.5;}
+.ccorg-r3-eyebrow{font-size:11px;font-weight:750;letter-spacing:.09em;line-height:1.45;}
+.ccorg-r3-hero-copy .ccorg-r3-eyebrow{color:#d7f9df;}.ccorg-r3-hero-action{border:1px solid #c4f4d8;border-radius:9px;padding:11px 15px;font-weight:650;font-size:14px;transition:background .2s;}
+.ccorg-r3-hero:hover .ccorg-r3-hero-action{background:#ffffff24;}
+.ccorg-r3-hero-media{position:relative;min-height:200px;background:#e0ebe3;overflow:hidden;}
+.ccorg-r3-hero-media .cccg-cover{height:100%;position:absolute;inset:0;aspect-ratio:auto;border-radius:0;}.ccorg-r3-hero-media .cccg-image{object-fit:cover;transition:transform .35s ease;}.ccorg-r3-hero:hover .cccg-image{transform:scale(1.035);}
+.ccorg-r3-heading{margin:0!important;text-align:left;display:grid;gap:8px;}.ccorg-r3-heading .ccorg-r3-eyebrow{color:#176b50;margin:0;}.ccorg-r3-heading h1{font-size:clamp(27px,3vw,39px)!important;font-weight:750;color:#123c2c;margin:0!important;letter-spacing:-.035em;}.ccorg-r3-heading>p:last-child{font-size:15px;color:#53685c;margin:0;}
+.ccorg-r3-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 0;border-bottom:1px solid #e5ece7;}
+.ccorg-r3-toolbar .cccp-search{flex:1 1 300px;max-width:500px;min-width:0;display:flex;gap:8px;}.ccorg-r3-toolbar .cccp-search input{flex:1;min-width:0;background:white;border:1px solid #dce7e0;border-radius:10px;font-size:14px;}
+.ccorg-r3-toolbar .cccp-search button{border-radius:10px;font-weight:650;white-space:nowrap;}.ccorg-r3-toolbar .cccp-filters{margin:0;display:flex;flex-wrap:wrap;gap:7px;}.ccorg-r3-toolbar .cccp-filters button{border-radius:999px;font-size:13px;font-weight:650;padding:10px 13px;transition:background .18s,color .18s;}.ccorg-r3-toolbar .cccp-filters button[aria-pressed=true]{background:#176b50;color:#fff;border-color:#176b50;}.ccorg-r3-toolbar .cccp-filters button:hover:not([aria-pressed=true]){background:#e9f4ec;}
+.ccorg-r3-directory .cccp-grid{gap:22px;align-items:stretch;}
+.ccorg-v2-page .cccp-card{transition:transform .22s,box-shadow .22s,border-color .22s;border-radius:15px;border-color:#e1e9e4;box-shadow:0 5px 16px #16382b0b;}
+.ccorg-v2-page .cccp-card:hover,.ccorg-v2-page .cccp-card:focus-visible{transform:translateY(-5px);border-color:#9bc8ae;box-shadow:0 16px 36px #173c2924;}
+.ccorg-v2-page .cccp-card-picture{overflow:hidden;position:relative;}.ccorg-v2-page .cccp-card-picture .cccg-cover{aspect-ratio:4/3;border-radius:0;}.ccorg-v2-page .cccp-card-picture .cccg-image{transition:transform .32s ease;}.ccorg-v2-page .cccp-card:hover .cccg-image{transform:scale(1.06);}
+.ccorg-v2-page .cccp-card-content{padding:18px;gap:9px;display:flex;flex-direction:column;}.ccorg-v2-page .cccp-card-content h3{font-size:18px;font-weight:750;color:#173b2c;line-height:1.35;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}.ccorg-v2-page .cccp-card:hover h3{color:#08774d;}
+.ccorg-v2-page .cccp-card-content small{color:#53685c;font-size:13px;}.ccorg-r3-description{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5;font-size:13px;overflow-wrap:anywhere;}.ccorg-r3-category{width:fit-content;padding:4px 8px;border-radius:6px;background:#eef6f0;}
+.ccorg-v2-page .ccorg-v2-campaign-type,.ccorg-v2-page .cccp-demo,.ccorg-r3-status{border-radius:999px;font-size:11px;font-weight:700;z-index:1;padding:6px 9px;box-shadow:0 2px 8px #0a2d211a;}.ccorg-r3-status{position:absolute;right:9px;top:10px;background:#f0fff2;color:#176b50;}.ccorg-v2-page .cccp-demo{background:#fff2c9;color:#78520b;}
+.ccorg-v2-page .ccorg-v2-card-link{display:block;margin-top:auto;padding:10px 12px;border-radius:9px;background:#eaf5ee;text-align:center;font-size:13px;font-weight:700;transition:background .2s,color .2s;}.ccorg-v2-page .cccp-card:hover .ccorg-v2-card-link{background:#176b50;color:white;}
+.ccorg-v2-page .ccorg-r3-detail .cccp-detail-title{text-align:left;display:flex;flex-wrap:wrap;gap:9px;justify-content:flex-start;align-items:center;}.ccorg-r3-detail .cccp-detail-title h1{display:block;flex:0 0 100%;font-size:clamp(26px,3.1vw,40px);line-height:1.22;font-weight:750;letter-spacing:-.03em;color:#123c2c;margin:0 0 6px;}.ccorg-r3-organizer-link{color:#176b50;font-size:14px;font-weight:650;text-decoration:none;}
+.ccorg-r3-detail .cccg-main{aspect-ratio:4/3;max-height:560px;background:#edf3ee;}.ccorg-r3-detail .cccg-main .cccg-image{object-fit:contain;}.ccorg-r3-detail .cccp-panel{padding:20px;border-radius:15px;box-shadow:0 5px 20px #173c290a;}.ccorg-r3-detail .cccp-funding{display:grid;gap:15px;}.ccorg-r3-detail .cccp-organizer strong,.ccorg-r3-detail .cccp-recipient strong{font-size:17px;}.ccorg-r3-detail .cccp-metrics strong{font-size:19px;color:#173b2c;}.ccorg-r3-detail .cccp-description{font-size:15px;line-height:1.85;}.ccorg-r3-detail .cccp-tabs button{font-weight:650;}.ccorg-r3-detail .ccdd-summary{padding:17px;border-radius:12px;}.ccorg-r3-detail .ccdd-summary strong{font-size:clamp(22px,2.5vw,29px);}.ccorg-r3-detail .ccdd-progress{height:10px;}.ccorg-r3-detail .ccdd-primary{font-weight:750;font-size:15px;min-height:46px;transition:background .2s,box-shadow .2s;}.ccorg-r3-detail .ccdd-primary:hover:not(:disabled){background:#0b553e;box-shadow:0 5px 14px #176b5030;}
+/* Dialog uses native top-layer focus handling and does not alter other overlays. */
+.ccorg-r3-donation-dialog{border:0;padding:0;border-radius:18px;width:min(940px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;background:white;color:#19352b;box-shadow:0 24px 80px #142d2660;box-sizing:border-box;}.ccorg-r3-donation-dialog::backdrop{background:#10271fac;backdrop-filter:blur(2px);}.ccorg-r3-donation-dialog:not([open]){display:none;}
+.ccorg-r3-donation-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);min-width:0;}.ccdd-v2 .ccorg-r3-donation-form{padding:clamp(16px,2.5vw,28px);border:0;border-radius:0;gap:12px;align-content:start;}.ccorg-r3-donation-form header h2{margin:4px 0;font-size:25px;font-weight:750;color:#123c2c;}.ccorg-r3-donation-form header p{font-size:13px;color:#53685c;margin:0;}.ccorg-r3-donation-form label{font-size:13px;font-weight:650;}.ccorg-r3-donation-form textarea{width:100%;box-sizing:border-box;border:1px solid #d1ded5;border-radius:8px;padding:10px;font:inherit;resize:vertical;}.ccorg-r3-donation-form .ccdd-presets{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}.ccorg-r3-donation-form .ccdd-presets button{padding:8px 3px;font-size:12px;white-space:nowrap;}.ccorg-r3-donation-form .ccdd-presets button[aria-pressed=true]{color:white;background:#176b50;}.ccorg-r3-donation-form .ccorg-r3-anonymous{display:flex;align-items:center;gap:9px;}.ccorg-r3-anonymous input{width:18px;height:18px;accent-color:#176b50;}.ccorg-r3-error{color:#b42318;font-size:13px;overflow-wrap:anywhere;}
+.ccorg-r3-qr-panel{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:16px;justify-content:center;padding:clamp(20px,3vw,36px);background:radial-gradient(ellipse at bottom right,#8ac88e55,transparent 60%),linear-gradient(145deg,#07543c,#19815b);color:white;min-width:0;}.ccorg-r3-qr-panel h2{margin:0;text-align:center;font-size:23px;color:white;font-weight:750;}.ccorg-r3-qr-kicker{color:#c6f1d5;text-align:center;letter-spacing:.08em;font-size:11px;font-weight:700;}.ccorg-r3-qr-panel .ccorg-r3-close{position:absolute;right:10px;top:10px;color:white;background:#ffffff22;border:0;border-radius:50%;height:34px;width:34px;padding:0;font-size:23px;}.ccorg-r3-close:disabled{opacity:.4;cursor:not-allowed;}
+.ccorg-r3-qr-card{background:white;color:#123c2c;border-radius:14px;padding:18px;display:grid;gap:9px;text-align:center;justify-items:center;box-shadow:0 6px 20px #0b392a30;}.ccorg-r3-qr-card svg,.ccorg-r3-qr-placeholder{width:min(100%,210px);aspect-ratio:1;display:grid;place-content:center;}.ccorg-r3-qr-placeholder{background:#eaf4ed;border:2px dashed #b8d9c3;border-radius:12px;color:#176b50;font-size:56px;}.ccorg-r3-qr-placeholder small{font-size:12px;}.ccorg-r3-qr-card strong{font-size:13px;color:#176b50;}.ccorg-r3-qr-card small{font-size:12px;color:#53685c;}.ccorg-r3-qr-info{background:#ffffffef;color:#19352b;border-radius:12px;padding:15px;}.ccorg-r3-qr-info h3{font-size:16px;color:#176b50;}.ccorg-r3-qr-info dl{display:grid;gap:10px;margin:10px 0 0;}.ccorg-r3-qr-info dl>div{display:grid;grid-template-columns:1fr 1.15fr;gap:10px;font-size:12px;}.ccorg-r3-qr-info dd{margin:0;font-weight:650;overflow-wrap:anywhere;}.ccorg-r3-qr-panel>p{font-size:12px;color:#e5f7eb;line-height:1.6;margin:0;}
+@media(max-width:800px){.ccorg-r3-hero{grid-template-columns:1fr;}.ccorg-r3-hero-media{min-height:180px;}.ccorg-r3-toolbar .cccp-search{max-width:none;}.ccorg-r3-detail .cccg-main{max-height:440px;}.ccorg-r3-donation-layout{grid-template-columns:1fr;}.ccorg-r3-qr-panel{padding:24px;}.ccorg-r3-qr-panel .ccorg-r3-close{position:static;align-self:flex-end;order:-1;}}
+@media(max-width:480px){.ccorg-r3-hero-copy{padding:19px;}.ccorg-r3-hero-media{min-height:160px;}.ccorg-r3-directory .cccp-grid{gap:15px;}.ccorg-r3-detail .cccp-panel{padding:14px;}.ccorg-v2-page .ccorg-v2-tabs a{font-size:15px;padding-inline:4px;}.ccorg-v2-page .ccorg-v2-mine{font-size:12px;padding:8px;}.ccorg-r3-donation-dialog{width:calc(100vw - 16px);}}
+@media(prefers-reduced-motion:reduce){.ccorg-v2-page .cccp-card,.ccorg-r3-hero .cccg-image,.ccorg-v2-page .cccp-card .cccg-image,.ccorg-v2-page .ccorg-v2-card-link,.ccorg-r3-detail .ccdd-primary{transition:none!important;transform:none!important;}}
+.ccorg-r3-hero .ccorg-v2-card-progress{min-height:0;width:min(100%,420px);color:#e3f5e9;}.ccorg-r3-hero .ccorg-v2-card-progress strong,.ccorg-r3-hero .ccorg-v2-card-progress small{color:#e3f5e9;}.ccorg-r3-hero .ccorg-v2-card-progress progress::-webkit-progress-value{background:#a5edb8;}.ccorg-r3-hero .ccorg-v2-card-progress progress::-moz-progress-bar{background:#a5edb8;}.ccorg-r3-hero-copy>small{color:#e3f5e9;}.ccorg-r3-mobile-close{display:none;}
+@media(max-width:800px){.ccorg-r3-donation-form header{position:relative;padding-right:36px;}.ccorg-r3-donation-form .ccorg-r3-mobile-close{display:block;position:absolute;right:0;top:0;width:34px;height:34px;padding:0;background:#eff5f0;color:#176b50;font-size:22px;}.ccorg-r3-qr-panel .ccorg-r3-close{display:none;}}
+
+/* R5 — reference-style campaign gallery. Scope excludes management, detail, QR and community. */
+.ccorg-v2-page .cccp.ccorg-r5-directory{width:100%;max-width:1120px;margin:0 auto;gap:24px;padding:clamp(12px,2vw,26px) 0 38px;box-sizing:border-box;}
+.ccorg-v2-page .ccorg-r5-heading{text-align:center;margin:0;padding:8px 0 0;}
+.ccorg-v2-page .ccorg-r5-heading h1{font-size:clamp(25px,2.7vw,34px);font-weight:750;line-height:1.3;letter-spacing:-.025em;color:#176b50;}
+.ccorg-r5-filters{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;}
+.ccorg-v2-page .ccorg-r5-filters button{background:none;border:0;border-bottom:2px solid transparent;padding:12px 21px;color:#66746d;font-size:15px;font-weight:500;border-radius:0;transition:color .2s,border-color .2s;}
+.ccorg-v2-page .ccorg-r5-filters button[aria-pressed=true]{color:#176b50;border-color:#176b50;font-weight:650;}
+.ccorg-v2-page .ccorg-r5-filters button:hover{color:#176b50;}
+.ccorg-r5-toolbar,.ccorg-r5-tools{display:flex;align-items:center;gap:12px;min-width:0;}
+.ccorg-r5-toolbar{justify-content:space-between;flex-wrap:wrap;}
+.ccorg-r5-tools select,.ccorg-v2-page .ccorg-r5-refresh,.ccorg-r5-search{min-height:44px;border:1px solid #dce3de;background:#fff;border-radius:8px;color:#233c30;box-sizing:border-box;}
+.ccorg-r5-tools select{font:inherit;font-size:14px;padding:9px 30px 9px 12px;max-width:100%;}
+.ccorg-v2-page .ccorg-r5-refresh{display:grid;place-items:center;width:44px;padding:0;}
+.ccorg-r5-toolbar svg{width:20px;height:20px;display:block;}
+.ccorg-r5-search{display:flex;align-items:center;width:min(355px,100%);overflow:hidden;}
+.ccorg-r5-search input{flex:1;min-width:0;width:100%;border:0;background:transparent;font:inherit;font-size:14px;padding:12px 14px;color:#19352b;}
+.ccorg-v2-page .ccorg-r5-search button{display:grid;place-items:center;padding:10px 13px;background:white;border:0;color:#62746b;}
+.ccorg-r5-search:focus-within{border-color:#176b50;}
+.ccorg-v2-page .ccorg-r5-refresh:hover,.ccorg-v2-page .ccorg-r5-search button:hover{color:#176b50;background:#eef6f0;}
+.ccorg-r5-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 23px;align-items:start;}
+.ccorg-v2-page .ccorg-r5-card{display:block;min-width:0;text-decoration:none;color:#19352b;border:0;background:transparent;border-radius:12px;transition:transform .24s ease;}
+.ccorg-r5-picture{position:relative;aspect-ratio:1;overflow:hidden;border-radius:12px;background:#edf3ef;isolation:isolate;transition:box-shadow .24s ease;}
+.ccorg-r5-picture .cccg-cover{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:1;border-radius:0;}
+.ccorg-r5-picture .cccg-image{width:100%;height:100%;object-fit:cover;transition:transform .4s ease;}
+.ccorg-r5-logo{position:absolute;z-index:2;left:14px;top:14px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#e9f4ed;border:2px solid white;box-shadow:0 2px 10px #142c2540;color:#176b50;font-size:17px;font-weight:700;overflow:hidden;}
+.ccorg-r5-logo img{width:100%;height:100%;object-fit:cover;}
+.ccorg-r5-kind{position:absolute;z-index:2;right:10px;top:12px;background:#fffffff2;color:#19352b;font-size:11px;font-weight:650;padding:6px 9px;border-radius:20px;max-width:calc(100% - 74px);overflow-wrap:anywhere;}
+.ccorg-r5-overlay{position:absolute;z-index:2;bottom:12px;left:12px;right:12px;background:rgba(19,30,25,.82);backdrop-filter:blur(8px);color:white;border-radius:17px;padding:10px 14px;overflow:hidden;}
+.ccorg-v2-page .ccorg-r5-overlay .ccorg-v2-card-progress{gap:5px;min-height:0;color:white;}
+.ccorg-v2-page .ccorg-r5-overlay .ccorg-v2-card-progress>div{align-items:center;flex-wrap:wrap;}
+.ccorg-v2-page .ccorg-r5-overlay .ccorg-v2-card-progress strong{font-size:13px;color:#fff;font-weight:700;overflow-wrap:anywhere;}
+.ccorg-v2-page .ccorg-r5-overlay small{font-size:10px;line-height:1.4;color:#f0f7f2;}
+.ccorg-v2-page .ccorg-r5-overlay .ccorg-v2-card-progress progress{display:block;height:5px;background:#ffffff70;accent-color:#91e9ae;}
+.ccorg-v2-page .ccorg-r5-overlay progress::-webkit-progress-bar{background:#ffffff70;}
+.ccorg-v2-page .ccorg-r5-overlay progress::-webkit-progress-value{background:#91e9ae;}
+.ccorg-v2-page .ccorg-r5-overlay progress::-moz-progress-bar{background:#91e9ae;}
+.ccorg-r5-progress-unavailable{display:grid;gap:4px;overflow-wrap:anywhere;}.ccorg-r5-progress-unavailable strong{font-size:13px;color:white;}
+.ccorg-r5-card-copy{padding:12px 9px 3px;display:grid;gap:7px;min-width:0;}
+.ccorg-v2-page .ccorg-r5-card-copy h2{font-size:17px;line-height:1.45;font-weight:700;letter-spacing:-.015em;color:#19352b;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;min-height:2.9em;transition:color .2s;}
+.ccorg-r5-card-copy .ccorg-r5-org-name{color:#62746b;font-size:12px;overflow-wrap:anywhere;}
+.ccorg-r5-card-copy .ccorg-r5-meta{display:flex;flex-wrap:wrap;gap:6px;color:#62746b;font-size:12px;line-height:1.5;overflow-wrap:anywhere;}
+@media(hover:hover){.ccorg-r5-card:hover{transform:translateY(-4px);}.ccorg-r5-card:hover .ccorg-r5-picture{box-shadow:0 11px 25px #19352b26;}.ccorg-r5-card:hover .cccg-image{transform:scale(1.045);}.ccorg-v2-page .ccorg-r5-card:hover h2{color:#176b50;}}
+.ccorg-r5-card:focus-visible{outline:2px solid #176b50;outline-offset:5px;}
+@media(max-width:900px){.ccorg-r5-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px;}}
+@media(max-width:540px){.ccorg-v2-page .cccp.ccorg-r5-directory{gap:16px;}.ccorg-r5-grid{grid-template-columns:minmax(0,1fr);gap:24px;}.ccorg-r5-search{width:100%;}.ccorg-r5-filters{gap:0;}.ccorg-v2-page .ccorg-r5-filters button{padding:10px 14px;font-size:13px;}.ccorg-r5-card-copy h2{min-height:0!important;}}
+@media(prefers-reduced-motion:reduce){.ccorg-r5-card,.ccorg-r5-picture,.ccorg-r5-picture .cccg-image{transition:none!important;transform:none!important;}}
+
+
+/* CHAT06 R5.1: viewport-centred native donation dialog only. */
+dialog.ccorg-r3-donation-dialog[open] {
+  position: fixed !important;
+  inset: 0 !important;
+  margin: auto !important;
+  transform: none !important;
+  box-sizing: border-box;
+  width: min(940px, calc(100vw - 48px));
+  max-width: calc(100vw - 48px);
+  height: fit-content;
+  min-height: 0;
+  max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.ccdd-v2 .ccorg-r3-donation-form label.ccorg-r3-anonymous {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+}
+.ccdd-v2 .ccorg-r3-donation-form .ccorg-r3-anonymous input[type="checkbox"] {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+@media (max-width: 800px) {
+  dialog.ccorg-r3-donation-dialog[open] {
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+}
+
+
+/* CHAT06 R8: match charity marketplace card scale; campaign directory only. */
+.ccorg-v2-page .cccp.ccorg-r5-directory {
+  width: 100%; max-width: 1240px; margin-inline: auto;
+  gap: 20px; padding: 12px 0 36px;
+}
+.ccorg-v2-page .ccorg-r5-directory .ccorg-r5-heading { padding: 0; }
+.ccorg-v2-page .ccorg-r5-directory .ccorg-r5-heading h1 {
+  font-size: clamp(26px, 2.4vw, 34px); font-weight: 700;
+  line-height: 1.3; letter-spacing: -.025em; margin: 0;
+}
+.ccorg-v2-page .ccorg-r5-directory .ccorg-r5-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 24px;
+}
+.ccorg-v2-page .ccorg-r5-directory .ccorg-r5-picture {
+  width: 100%; aspect-ratio: 1 / 1; border-radius: 12px;
+}
+.ccorg-v2-page .ccorg-r5-directory .ccorg-r5-card-copy {
+  padding: 10px 4px 0; gap: 6px; align-content: start;
+}
+.ccorg-v2-page .ccorg-r5-directory .ccorg-r5-card-copy h2 {
+  font-size: 17px; font-weight: 700; line-height: 1.45;
+  letter-spacing: -.01em; min-height: 0; margin: 0;
+}
+.ccorg-v2-page .ccorg-r5-directory .ccorg-r5-card-copy :is(.ccorg-r5-org-name,.ccorg-r5-meta) {
+  font-size: 13px; font-weight: 400; line-height: 1.5; margin: 0;
+}
+.ccorg-v2-page .ccorg-r5-directory .ccorg-r5-overlay .ccorg-v2-card-progress strong {
+  font-size: 14px; line-height: 1.4;
+}
+.ccorg-v2-page .ccorg-r5-directory .ccorg-r5-overlay small {
+  font-size: 11px; line-height: 1.4;
+}
+.ccorg-v2-page .ccorg-r5-directory .ccorg-r5-kind { font-size: 12px; }
+.ccorg-v2-page .ccorg-r5-directory .ccorg-r5-toolbar :is(select,input) { font-size: 14px; }
+@media (max-width: 900px) {
+  .ccorg-v2-page .ccorg-r5-directory .ccorg-r5-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 16px;
+  }
+}
+@media (max-width: 540px) {
+  .ccorg-v2-page .cccp.ccorg-r5-directory { gap: 16px; padding-top: 8px; }
+  .ccorg-v2-page .ccorg-r5-directory .ccorg-r5-grid { grid-template-columns: minmax(0,1fr); gap: 24px; }
+}
+
+/* CHAT06 R9: one shared navigation; campaign create action. */
+.ccorg-v2-page .ccorg-r9-filter-row { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px; border-bottom:1px solid #e0e9e3; padding-bottom:8px; }
+.ccorg-v2-page .ccorg-r9-filter-row .ccorg-r5-filters { grid-column:2; margin:0; }
+.ccorg-v2-page .ccorg-r9-filter-row .ccorg-r9-create { grid-column:3; justify-self:end; }
+.ccorg-v2-page .ccorg-r9-create { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:10px 16px; border-radius:9px; background:#176b50; color:#fff; font-weight:600; font-size:14px; text-decoration:none; white-space:nowrap; transition:background .18s,box-shadow .18s; }
+.ccorg-v2-page .ccorg-r9-create:hover { background:#10583f; box-shadow:0 4px 12px #176b5024; color:#fff; }
+.ccorg-v2-page .ccorg-r9-create:focus-visible { outline:2px solid #176b50; outline-offset:3px; }
+@media(max-width:700px){ .ccorg-v2-page .ccorg-r9-filter-row { grid-template-columns:minmax(0,1fr); justify-items:center; } .ccorg-v2-page .ccorg-r9-filter-row .ccorg-r5-filters,.ccorg-v2-page .ccorg-r9-filter-row .ccorg-r9-create { grid-column:1; justify-self:center; } }

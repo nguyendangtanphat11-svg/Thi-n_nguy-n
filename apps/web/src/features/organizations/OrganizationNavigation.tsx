@@ -34,6 +34,8 @@ export function OrganizationNavigation({
   navigate
 }:Props){
 
+  // Marketplace pages render their own navigation; preserve management/admin routes.
+  if(/^\/(organizations|campaigns)(?:\/[^/]+)?\/?$/.test(pathname.split(/[?#]/)[0]??''))return null;
   if(!canShowOrganizationNavigation(auth)){
     return null;
   }

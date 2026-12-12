@@ -37,27 +37,29 @@ export function VolunteerCoordinator({scope}:{scope:string}){
  const [options,setOptions]=useState<Options>(),[summary,setSummary]=useState<Record<keyof typeof labels,number>>();
  const [list,setList]=useState<Page<Item>>(),[selected,select]=useState<Item>(),[regs,setRegs]=useState<Page<Registration>>();
  const [filter,setFilter]=useState(''),[cursor,setCursor]=useState(''),[regCursor,setRegCursor]=useState('');
+ const [mineOnly,setMineOnly]=useState(()=>new URLSearchParams(location.search).get('mine')==='1');
  const [editing,edit]=useState(false),[progress,setProgress]=useState<Registration>();
  const [error,setError]=useState(''),[notice,setNotice]=useState(''),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[revision,refresh]=useState(0);
  const id=selected?.id;
  useEffect(()=>{
   const ctrl=new AbortController();setLoading(true);setError('');
   const read=(path:string)=>request(path,scope,'GET',undefined,ctrl.signal);
-  void Promise.all([read(base+'/options'),read(base+'/summary'),read(base+'/tasks?limit=20'+(cursor?'&cursor='+cursor:'')+(filter?'&q='+encodeURIComponent(filter):'')),
+  void Promise.all([read(base+'/options'),read(base+'/summary'),read((mineOnly?'/me/volunteer-tasks':base+'/tasks')+'?limit=20'+(cursor?'&cursor='+cursor:'')+(filter?'&q='+encodeURIComponent(filter):'')),
    id?read(base+'/tasks/'+id):null,id?read(task+'/'+id+'/registrations?limit=20'+(regCursor?'&cursor='+regCursor:'')):null,
   ]).then(([o,s,l,d,r])=>{if(!ctrl.signal.aborted){setOptions(o as Options);setSummary(s as typeof summary);setList(l as Page<Item>);
    if(d)select(d as Item);setRegs(r?r as Page<Registration>:undefined);}})
    .catch(e=>{if(!ctrl.signal.aborted)setError(getApiErrorMessage(e));})
    .finally(()=>{if(!ctrl.signal.aborted)setLoading(false);});
   return ()=>ctrl.abort();
- },[scope,id,cursor,filter,regCursor,revision]);
+ },[scope,id,cursor,filter,regCursor,revision,mineOnly]);
  async function mutate(path:string,method:'POST'|'PATCH',body:object){
   if(busy)return;
   setBusy(true);setError('');setNotice('');
   try{await request(path,scope,method,body);setNotice('Đã lưu thay đổi.');edit(false);refresh(v=>v+1);}
   catch(e){setError(getApiErrorMessage(e));}finally{setBusy(false);}
  }
- return <section className="ccw-panel ccw-stack"><h2>Điều phối tình nguyện</h2>
+ return <section className="ccw-panel ccw-stack" id="volunteer-management"><h2>Điều phối tình nguyện</h2>
+ <label><input type="checkbox" checked={mineOnly} disabled={busy} onChange={e=>{setMineOnly(e.target.checked);setCursor('');select(undefined);setRegs(undefined);setRegCursor('');setList(undefined);edit(false);setProgress(undefined);}}/> Chỉ nhiệm vụ do tôi tạo</label>
  {error&&<p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}{loading&&<p role="status">Đang tải phạm vi điều phối…</p>}
  {summary&&<dl>{Object.entries(labels).map(([k,v])=><div key={k}><dt>{v}</dt><dd>{summary[k as keyof typeof labels]}</dd></div>)}</dl>}
  {list&&<><form className="ccw-form" onSubmit={e=>{e.preventDefault();setCursor('');setFilter(String(new FormData(e.currentTarget).get('query')??'').trim());}}>

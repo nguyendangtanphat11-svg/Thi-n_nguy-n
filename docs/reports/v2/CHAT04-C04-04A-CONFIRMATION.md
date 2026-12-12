@@ -1,0 +1,13 @@
+# CHAT04 C04-04A - Server-side registration confirmation
+- Date: 2026-12-12 03:44:54 +07:00
+- Scope: V2 confirmation metadata only; no contact PII storage, migration, database write by script, commit, push or deploy.
+- Patch: APPLIED (2 files)
+- Backend typecheck: PASS
+- Frontend typecheck: PASS
+- Backend build: PASS
+- Frontend build: PASS
+- Target git diff check: PASS
+- Confirmation policy tests: PASS
+- Existing payload without confirmation stays compatible; false, strings, client timestamps and contact fields are rejected. New UI sends true; timestamp generated server-side.
+- Runtime API auth/blocked-user visibility and persistence: NOT RUN. Contact phone/email/address and correction/deletion: PENDING C04-04B.
+- C04-02A/B runtime regression, Production and MASTER: PENDING.

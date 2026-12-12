@@ -99,3 +99,22 @@
  .ccfr-workspace .ccfr-grid .ccfr-actions,.ccfr-workspace .ccs-discovery-actions{padding:0 9px 9px;}
 }
 @media(max-width:350px){.ccfr-workspace .ccfr-grid,.ccfr-workspace .ccs-results{grid-template-columns:minmax(0,1fr);}}
+
+/* CHAT05 P06: match V2 document flow while preserving Friends-specific tabs. */
+.ccf-shell.ccv2-shell.ccv2-layout-community.ccf-friends-shell>.ccf-body.ccf-three-columns {
+  grid-template-rows:auto;align-items:start;min-width:0;gap:16px;background:#f2f5f3;
+}
+.ccf-shell.ccv2-shell.ccv2-layout-community.ccf-friends-shell>.ccf-body.ccf-three-columns>.ccf-left {
+  border:1px solid #e0e9e3;border-radius:10px;box-shadow:none;
+}
+.ccf-shell.ccv2-shell.ccv2-layout-community.ccf-friends-shell .ccfr-page.ccfr-workspace {padding:12px clamp(8px,1.5vw,24px) 28px;}
+.ccf-friends-shell .ccfr-side-group a[aria-current=page] {background:#e4efe8;color:#176b50;}
+@media(max-width:760px){
+  .ccf-shell.ccv2-shell.ccv2-layout-community.ccf-friends-shell>.ccf-body.ccf-three-columns {grid-template-rows:auto auto;gap:12px;}
+  .ccf-shell.ccv2-shell.ccv2-layout-community.ccf-friends-shell>.ccf-body.ccf-three-columns>.ccf-left {
+    position:static!important;top:auto!important;max-height:none!important;overflow:visible;grid-row:1;
+  }
+  .ccf-shell.ccv2-shell.ccv2-layout-community.ccf-friends-shell>.ccf-body.ccf-three-columns>.ccf-main {grid-row:2;}
+  .ccf-friends-shell .ccfr-side-nav {max-width:100%;}
+  .ccf-shell.ccv2-shell.ccv2-layout-community.ccf-friends-shell .ccfr-page.ccfr-workspace {padding:0 0 20px;}
+}

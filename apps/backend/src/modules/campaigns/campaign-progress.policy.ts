@@ -1,6 +1,7 @@
 import type {PrincipalFacts,OrganizationFacts,MembershipFacts,VerificationFacts} from '../organizations/foundation.types.js';
 import {isCurrentVerification} from '../organizations/foundation.policy.js';
 import {canReadManagedCampaigns} from './campaign-draft.policy.js';
+import type {RegistrationContext} from './campaign-registration.policy.js';
 export const CAMPAIGN_PROGRESS_WRITE_ENABLED = false as const;
 
 // PROD-03.2C.3C
@@ -61,4 +62,10 @@ export function eligibleForProgressEntry(kind:ProgressKind,p:PrincipalFacts,o:Or
    isCurrentVerification(cv,new Date(end-1));
  }
  return false;
+}
+
+export function canWriteCampaignProgress(kind:ProgressKind,p:PrincipalFacts,m:MembershipFacts|null,ctx:RegistrationContext):boolean {
+ return campaignProgressWriteEnabled()&&ctx.areaAndCategoryEligible&&eligibleForProgressEntry(
+  kind,p,ctx.organization,m,ctx.campaign,ctx.organizationVerification,ctx.campaignVerification,ctx.now,
+ );
 }

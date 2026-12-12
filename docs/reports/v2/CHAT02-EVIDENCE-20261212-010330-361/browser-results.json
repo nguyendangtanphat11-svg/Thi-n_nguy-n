@@ -1,0 +1,252 @@
+[
+  {
+    "name": "Live content 1920px",
+    "status": "PASS",
+    "detail": "3/3 cards match observed API IDs; 3 decoded images; zero records does not establish data integration"
+  },
+  {
+    "name": "Guest 1920px",
+    "status": "PASS",
+    "detail": "{\"sections\":[\"hero\",\"about\",\"community\",\"charity\",\"organizations\",\"campaigns\",\"nova\"],\"header\":1,\"footer\":1,\"main\":1,\"h1\":1,\"overflow\":false,\"innerScroll\":false,\"sidebar\":0,\"stock\":0,\"records\":3,\"images\":3,\"links\":[\"/mutual-aid\",\"#cc-landing-about\",\"/feed\",\"/groups\",\"/mutual-aid\",\"/support/requests/new\",\"/resources/new\",\"/mutual-aid/volunteers\",\"/organizations\",\"/campaigns\",\"/nova\"],\"errors\":0,\"consoleErrors\":2,\"network\":[\"401:fetch\",\"failed:fetch\",\"failed:fetch\",\"failed:fetch\",\"failed:fetch\"]}"
+  },
+  {
+    "name": "API state 1920px",
+    "status": "PASS",
+    "detail": "{\"statuses\":{\"support\":200,\"community\":200,\"campaigns\":200,\"organizations\":200},\"clientErrors\":[]}"
+  },
+  {
+    "name": "Console 1920px",
+    "status": "REVIEW",
+    "detail": "2 console errors; network status/type: 401:fetch, failed:fetch, failed:fetch, failed:fetch, failed:fetch; raw messages omitted"
+  },
+  {
+    "name": "Live content 1440px",
+    "status": "PASS",
+    "detail": "3/3 cards match observed API IDs; 3 decoded images; zero records does not establish data integration"
+  },
+  {
+    "name": "Guest 1440px",
+    "status": "PASS",
+    "detail": "{\"sections\":[\"hero\",\"about\",\"community\",\"charity\",\"organizations\",\"campaigns\",\"nova\"],\"header\":1,\"footer\":1,\"main\":1,\"h1\":1,\"overflow\":false,\"innerScroll\":false,\"sidebar\":0,\"stock\":0,\"records\":3,\"images\":3,\"links\":[\"/mutual-aid\",\"#cc-landing-about\",\"/feed\",\"/groups\",\"/mutual-aid\",\"/support/requests/new\",\"/resources/new\",\"/mutual-aid/volunteers\",\"/organizations\",\"/campaigns\",\"/nova\"],\"errors\":0,\"consoleErrors\":0,\"network\":[\"failed:fetch\",\"failed:fetch\",\"failed:fetch\",\"failed:fetch\"]}"
+  },
+  {
+    "name": "API state 1440px",
+    "status": "PASS",
+    "detail": "{\"statuses\":{\"organizations\":200,\"campaigns\":200,\"support\":200,\"community\":200},\"clientErrors\":[]}"
+  },
+  {
+    "name": "Console 1440px",
+    "status": "PASS",
+    "detail": "No console errors during observation"
+  },
+  {
+    "name": "Live content 1024px",
+    "status": "PASS",
+    "detail": "3/3 cards match observed API IDs; 3 decoded images; zero records does not establish data integration"
+  },
+  {
+    "name": "Guest 1024px",
+    "status": "PASS",
+    "detail": "{\"sections\":[\"hero\",\"about\",\"community\",\"charity\",\"organizations\",\"campaigns\",\"nova\"],\"header\":1,\"footer\":1,\"main\":1,\"h1\":1,\"overflow\":false,\"innerScroll\":false,\"sidebar\":0,\"stock\":0,\"records\":3,\"images\":3,\"links\":[\"/mutual-aid\",\"#cc-landing-about\",\"/feed\",\"/groups\",\"/mutual-aid\",\"/support/requests/new\",\"/resources/new\",\"/mutual-aid/volunteers\",\"/organizations\",\"/campaigns\",\"/nova\"],\"errors\":0,\"consoleErrors\":0,\"network\":[\"failed:fetch\",\"failed:fetch\",\"failed:fetch\",\"failed:fetch\"]}"
+  },
+  {
+    "name": "API state 1024px",
+    "status": "PASS",
+    "detail": "{\"statuses\":{\"organizations\":200,\"campaigns\":200,\"support\":200,\"community\":200},\"clientErrors\":[]}"
+  },
+  {
+    "name": "Console 1024px",
+    "status": "PASS",
+    "detail": "No console errors during observation"
+  },
+  {
+    "name": "Live content 768px",
+    "status": "PASS",
+    "detail": "3/3 cards match observed API IDs; 3 decoded images; zero records does not establish data integration"
+  },
+  {
+    "name": "Guest 768px",
+    "status": "PASS",
+    "detail": "{\"sections\":[\"hero\",\"about\",\"community\",\"charity\",\"organizations\",\"campaigns\",\"nova\"],\"header\":1,\"footer\":1,\"main\":1,\"h1\":1,\"overflow\":false,\"innerScroll\":false,\"sidebar\":0,\"stock\":0,\"records\":3,\"images\":3,\"links\":[\"/mutual-aid\",\"#cc-landing-about\",\"/feed\",\"/groups\",\"/mutual-aid\",\"/support/requests/new\",\"/resources/new\",\"/mutual-aid/volunteers\",\"/organizations\",\"/campaigns\",\"/nova\"],\"errors\":0,\"consoleErrors\":0,\"network\":[\"failed:fetch\",\"failed:fetch\",\"failed:fetch\",\"failed:fetch\"]}"
+  },
+  {
+    "name": "API state 768px",
+    "status": "PASS",
+    "detail": "{\"statuses\":{\"organizations\":200,\"campaigns\":200,\"support\":200,\"community\":200},\"clientErrors\":[]}"
+  },
+  {
+    "name": "Console 768px",
+    "status": "PASS",
+    "detail": "No console errors during observation"
+  },
+  {
+    "name": "Live content 430px",
+    "status": "PASS",
+    "detail": "3/3 cards match observed API IDs; 3 decoded images; zero records does not establish data integration"
+  },
+  {
+    "name": "Guest 430px",
+    "status": "PASS",
+    "detail": "{\"sections\":[\"hero\",\"about\",\"community\",\"charity\",\"organizations\",\"campaigns\",\"nova\"],\"header\":1,\"footer\":1,\"main\":1,\"h1\":1,\"overflow\":false,\"innerScroll\":false,\"sidebar\":0,\"stock\":0,\"records\":3,\"images\":3,\"links\":[\"/mutual-aid\",\"#cc-landing-about\",\"/feed\",\"/groups\",\"/mutual-aid\",\"/support/requests/new\",\"/resources/new\",\"/mutual-aid/volunteers\",\"/organizations\",\"/campaigns\",\"/nova\"],\"errors\":0,\"consoleErrors\":0,\"network\":[\"failed:fetch\",\"failed:fetch\",\"failed:fetch\",\"failed:fetch\"]}"
+  },
+  {
+    "name": "API state 430px",
+    "status": "PASS",
+    "detail": "{\"statuses\":{\"organizations\":200,\"campaigns\":200,\"community\":200,\"support\":200},\"clientErrors\":[]}"
+  },
+  {
+    "name": "Console 430px",
+    "status": "PASS",
+    "detail": "No console errors during observation"
+  },
+  {
+    "name": "Live content 390px",
+    "status": "PASS",
+    "detail": "3/3 cards match observed API IDs; 3 decoded images; zero records does not establish data integration"
+  },
+  {
+    "name": "Guest 390px",
+    "status": "PASS",
+    "detail": "{\"sections\":[\"hero\",\"about\",\"community\",\"charity\",\"organizations\",\"campaigns\",\"nova\"],\"header\":1,\"footer\":1,\"main\":1,\"h1\":1,\"overflow\":false,\"innerScroll\":false,\"sidebar\":0,\"stock\":0,\"records\":3,\"images\":3,\"links\":[\"/mutual-aid\",\"#cc-landing-about\",\"/feed\",\"/groups\",\"/mutual-aid\",\"/support/requests/new\",\"/resources/new\",\"/mutual-aid/volunteers\",\"/organizations\",\"/campaigns\",\"/nova\"],\"errors\":0,\"consoleErrors\":0,\"network\":[\"failed:fetch\",\"failed:fetch\",\"failed:fetch\",\"failed:fetch\"]}"
+  },
+  {
+    "name": "API state 390px",
+    "status": "PASS",
+    "detail": "{\"statuses\":{\"organizations\":200,\"campaigns\":200,\"support\":200,\"community\":200},\"clientErrors\":[]}"
+  },
+  {
+    "name": "Console 390px",
+    "status": "PASS",
+    "detail": "No console errors during observation"
+  },
+  {
+    "name": "Live content 360px",
+    "status": "PASS",
+    "detail": "3/3 cards match observed API IDs; 3 decoded images; zero records does not establish data integration"
+  },
+  {
+    "name": "Guest 360px",
+    "status": "PASS",
+    "detail": "{\"sections\":[\"hero\",\"about\",\"community\",\"charity\",\"organizations\",\"campaigns\",\"nova\"],\"header\":1,\"footer\":1,\"main\":1,\"h1\":1,\"overflow\":false,\"innerScroll\":false,\"sidebar\":0,\"stock\":0,\"records\":3,\"images\":3,\"links\":[\"/mutual-aid\",\"#cc-landing-about\",\"/feed\",\"/groups\",\"/mutual-aid\",\"/support/requests/new\",\"/resources/new\",\"/mutual-aid/volunteers\",\"/organizations\",\"/campaigns\",\"/nova\"],\"errors\":0,\"consoleErrors\":0,\"network\":[\"failed:fetch\",\"failed:fetch\",\"failed:fetch\",\"failed:fetch\"]}"
+  },
+  {
+    "name": "API state 360px",
+    "status": "PASS",
+    "detail": "{\"statuses\":{\"organizations\":200,\"campaigns\":200,\"support\":200,\"community\":200},\"clientErrors\":[]}"
+  },
+  {
+    "name": "Console 360px",
+    "status": "PASS",
+    "detail": "No console errors during observation"
+  },
+  {
+    "name": "Keyboard CTA",
+    "status": "PASS",
+    "detail": "Focus and Enter navigation"
+  },
+  {
+    "name": "CTA /feed",
+    "status": "PASS",
+    "detail": "Reached /feed; not a full business-flow test"
+  },
+  {
+    "name": "CTA /groups",
+    "status": "PASS",
+    "detail": "Reached /login; not a full business-flow test"
+  },
+  {
+    "name": "CTA /mutual-aid",
+    "status": "PASS",
+    "detail": "Reached /mutual-aid; not a full business-flow test"
+  },
+  {
+    "name": "CTA /mutual-aid/volunteers",
+    "status": "PASS",
+    "detail": "Reached /mutual-aid/volunteers; not a full business-flow test"
+  },
+  {
+    "name": "CTA /organizations",
+    "status": "PASS",
+    "detail": "Reached /login; not a full business-flow test"
+  },
+  {
+    "name": "CTA /campaigns",
+    "status": "PASS",
+    "detail": "Reached /login; not a full business-flow test"
+  },
+  {
+    "name": "CTA /support/requests/new",
+    "status": "PASS",
+    "detail": "Reached /login; not a full business-flow test"
+  },
+  {
+    "name": "CTA /resources/new",
+    "status": "PASS",
+    "detail": "Reached /login; not a full business-flow test"
+  },
+  {
+    "name": "Nova guest guard",
+    "status": "PASS",
+    "detail": "Redirected to login"
+  },
+  {
+    "name": "CSS scope /feed",
+    "status": "PASS",
+    "detail": "Landing root not present outside home; visual regression still requires review"
+  },
+  {
+    "name": "CSS scope /map",
+    "status": "PASS",
+    "detail": "Landing root not present outside home; visual regression still requires review"
+  },
+  {
+    "name": "CSS scope /mutual-aid",
+    "status": "PASS",
+    "detail": "Landing root not present outside home; visual regression still requires review"
+  },
+  {
+    "name": "Charity category tabs",
+    "status": "PASS",
+    "detail": "Selection and rendering observed; API parity not established"
+  },
+  {
+    "name": "Sample query disabled",
+    "status": "PASS",
+    "detail": "No preview UI or fixture records"
+  },
+  {
+    "name": "Guest API community",
+    "status": "PASS",
+    "detail": "HTTP 200; list count 2; public transport probe only"
+  },
+  {
+    "name": "Guest API support",
+    "status": "PASS",
+    "detail": "HTTP 200; list count 1; public transport probe only"
+  },
+  {
+    "name": "Guest API resource",
+    "status": "PASS",
+    "detail": "HTTP 200; list count 1; public transport probe only"
+  },
+  {
+    "name": "Guest API volunteer",
+    "status": "PASS",
+    "detail": "HTTP 200; list count 0; public transport probe only"
+  },
+  {
+    "name": "Guest API organizations",
+    "status": "PASS",
+    "detail": "HTTP 200; list count 1; public transport probe only"
+  },
+  {
+    "name": "Guest API campaigns",
+    "status": "PASS",
+    "detail": "HTTP 200; list count 1; public transport probe only"
+  },
+  {
+    "name": "Authenticated / RBAC browser regression",
+    "status": "NOT RUN",
+    "detail": "No authenticated test session supplied; no credentials requested or fabricated"
+  }
+]

@@ -1,0 +1,192 @@
+﻿/* CCV2-MAP-09.6C: replace Map First layout. Scope all changes to the map route. */
+html:has(main.ccmap-v2-rebuild):not(:has(:modal,[aria-modal="true"]:not(dialog):not([hidden]):not([aria-hidden="true"]))) {
+ position:static!important;height:auto!important;min-height:100%!important;max-height:none!important;overflow-y:auto!important;overflow-x:clip!important;overscroll-behavior-y:auto!important;touch-action:auto!important;
+}
+html:has(main.ccmap-v2-rebuild):not(:has(:modal,[aria-modal="true"]:not(dialog):not([hidden]):not([aria-hidden="true"]))) > body,
+html:has(main.ccmap-v2-rebuild):not(:has(:modal,[aria-modal="true"]:not(dialog):not([hidden]):not([aria-hidden="true"]))) > body :is(#root,#app):has(main.ccmap-v2-rebuild) {
+ position:static!important;inset:auto!important;height:auto!important;min-height:100dvh!important;max-height:none!important;overflow:visible!important;overscroll-behavior-y:auto!important;touch-action:auto!important;
+}
+.ccf-shell.ccv2-shell:has(main.ccmap-v2-rebuild),.ccf-shell:has(main.ccmap-v2-rebuild) {
+ display:flex!important;flex-direction:column!important;height:auto!important;min-height:100dvh!important;max-height:none!important;overflow:visible!important;position:relative!important;inset:auto!important;
+}
+.ccf-shell:has(main.ccmap-v2-rebuild) > .ccf-body.ccf-three-columns,
+.ccf-shell:has(main.ccmap-v2-rebuild) > .ccf-body.ccf-three-columns > .ccf-main,
+.ccw-main:has(main.ccmap-v2-rebuild) {
+ height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;overscroll-behavior-y:auto!important;grid-template-rows:auto!important;align-items:start!important;
+}
+.ccf-shell.ccv2-shell[data-ccv2-route="map"]:has(main.ccmap-v2-rebuild) > .ccf-body.ccf-three-columns {padding:12px clamp(8px,1.5vw,20px) 24px!important;flex:1 0 auto!important;}
+.ccf-shell.ccv2-shell[data-ccv2-route="map"]:has(main.ccmap-v2-rebuild) > .ccf-body.ccf-three-columns > .ccf-main {padding:0!important;background:transparent!important;}
+.ccma-shell.ccma-map-shell:has(main.ccmap-v2-rebuild){padding:0!important;max-width:none!important;min-width:0;overflow:visible!important;height:auto!important;max-height:none!important;}
+main.ccmap2.ccmap-v2-first.ccmap-v2-rebuild {--map-accent:var(--color-primary,#166c50);--map-border:#dce6df;--map-h:clamp(300px,calc(100dvh - 300px),760px);display:flex;flex-direction:column;gap:12px;min-width:0;width:100%;max-width:none!important;padding:0!important;background:transparent;box-sizing:border-box;}
+.ccmap-v2-rebuild .ccmap-rebuild-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 2px;flex-wrap:wrap;}
+.ccmap-v2-rebuild .ccmap-rebuild-heading h1{font-size:clamp(20px,2vw,27px);line-height:1.2;margin:0;font-weight:700;color:#20382e;}
+.ccmap-v2-rebuild .ccmap-rebuild-heading p{margin:5px 0 0;color:#526b60;font-size:13px;}
+.ccmap-v2-rebuild :is(.ccmap-rebuild-heading,.ccmap-rebuild-help) a{color:var(--map-accent);font-weight:600;font-size:13px;}
+main.ccmap2.ccmap-v2-rebuild .ccmap-v2-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px;background:#fff;border:1px solid var(--map-border);border-radius:14px;min-width:0;}
+.ccmap-v2-rebuild .ccmap-v2-search{display:flex;gap:6px;flex:1 1 340px;max-width:480px;min-width:0;}
+.ccmap-v2-rebuild .ccmap-v2-search input{flex:1;min-width:0;border:1px solid var(--map-border);border-radius:10px;padding:10px 12px;font:inherit;background:#f7faf8;color:#20382e;}
+.ccmap-v2-rebuild :is(.ccmap-v2-search button,.ccmap-v2-toggle,.ccmap-v2-panel-head button,.ccmap-v2-suggestions button){background:#fff;color:var(--map-accent);border:1px solid var(--map-border);border-radius:10px;padding:8px 12px;min-height:38px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;}
+.ccmap-v2-rebuild .ccmap-v2-search button{background:var(--map-accent);color:#fff;}
+.ccmap-v2-rebuild .ccmap-v2-tabs-wrap{flex:1 1 100%;min-width:0;overflow-x:auto;scrollbar-width:thin;}
+main.ccmap2.ccmap-v2-rebuild .ccmap2-tabs{flex-wrap:nowrap;gap:6px;padding:2px 0;min-width:max-content;}
+main.ccmap2.ccmap-v2-rebuild .ccmap2-tabs button{white-space:nowrap;flex:none;min-height:36px;}
+.ccmap-v2-rebuild .ccmap-v2-stage{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0;align-items:start;position:relative;}
+.ccmap-v2-rebuild .ccmap-v2-stage[data-panel-open=true]{grid-template-columns:minmax(260px,320px) minmax(0,1fr);}
+main.ccmap2.ccmap-v2-rebuild .ccmap2-map{position:relative!important;top:auto!important;grid-column:-2/-1;grid-row:1;width:100%;padding:0!important;border:0;border-radius:14px;min-width:0;gap:8px;background:#fff;}
+main.ccmap2.ccmap-v2-rebuild .ccmap2-map-canvas{border:1px solid var(--map-border);border-radius:14px;min-height:0;display:block;overflow:hidden;background:#eef4ef;}
+main.ccmap2.ccmap-v2-rebuild .ccmap3-national{display:flex;flex-direction:column;padding:0!important;gap:0;min-width:0;}
+main.ccmap2.ccmap-v2-rebuild .ccmap3-canvas{width:100%!important;height:var(--map-h)!important;min-height:0!important;max-height:none!important;border-radius:0!important;}
+.ccmap-v2-rebuild .ccmap3-toolbar{padding:9px 12px;flex-wrap:wrap;min-height:46px;background:#fff;}
+.ccmap-v2-rebuild .ccmap3-toolbar > div{flex:1 1 120px;}
+.ccmap-v2-rebuild .ccmap3-toolbar button{min-height:34px;}
+.ccmap-v2-rebuild .ccmap-v96b-scroll-mode[aria-pressed=true]{background:#eaf5ef;color:#166c50;}
+.ccmap-v2-rebuild .ccmap3-placeholder{min-height:var(--map-h);}
+.ccmap-v2-rebuild .ccmap51-marker-option{padding:8px 12px 2px;}
+.ccmap-v2-rebuild .ccmap51-marker-note,.ccmap-v2-rebuild .ccmap3-attribution{padding:4px 12px;}
+.ccmap-v2-rebuild .ccmap-v2-foot{padding:8px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.ccmap-v2-rebuild .ccmap-v2-panel{grid-column:1;grid-row:1;display:flex;flex-direction:column;min-width:0;min-height:0;height:calc(var(--map-h) + 112px);max-height:none!important;overflow:hidden!important;background:#fff;border:1px solid var(--map-border);border-radius:14px;box-sizing:border-box;}
+.ccmap-v2-rebuild .ccmap-v2-panel[hidden]{display:none!important;}
+.ccmap-v2-rebuild .ccmap-v2-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px;flex:0 0 auto;background:#fff;border-bottom:1px solid #e3eae5;}
+.ccmap-v2-rebuild .ccmap-v2-panel-head div{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere;}
+.ccmap-v2-rebuild .ccmap-v2-panel-head small{font-size:11px;color:#526b60;}
+.ccmap-v2-rebuild .ccmap-v2-panel-body{padding:12px;display:grid;align-content:start;gap:10px;min-width:0;min-height:0;flex:1 1 auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:auto;scrollbar-width:thin;}
+.ccmap-v2-rebuild .ccmap-v2-area{display:grid;gap:5px;font-size:12px;font-weight:600;}
+.ccmap-v2-rebuild .ccmap-v2-area select{width:100%;min-width:0;min-height:40px;border:1px solid var(--map-border);border-radius:8px;padding:6px;color:inherit;background:#fff;font:inherit;}
+.ccmap-v2-rebuild .ccmap-v2-suggestions{display:flex;gap:5px;flex-wrap:wrap;}
+.ccmap-v2-rebuild .ccmap-v2-extra{border:1px solid var(--map-border);border-radius:9px;padding:10px;min-width:0;}
+.ccmap-v2-rebuild .ccmap-v2-extra summary{font-size:13px;font-weight:600;cursor:pointer;}
+.ccmap-v2-rebuild .ccmap-v2-extra[open] summary{margin-bottom:10px;}
+main.ccmap2.ccmap-v2-rebuild .ccmap-v2-panel :is(.ccmap2-results,.ccmap5-results,.ccld-map-summary,.ccld-list){position:static;width:auto;max-height:none!important;overflow:visible!important;margin:0;box-shadow:none;min-width:0;}
+main.ccmap2.ccmap-v2-rebuild .ccmap-v2-panel .ccmap2-results{padding:0;border:0;}
+main.ccmap2.ccmap-v2-rebuild .ccmap3-pin[data-count-kind]::after,main.ccmap2.ccmap-v2-rebuild .ccmap3-pin[data-selected=true]::after{display:none;}
+main.ccmap2.ccmap-v2-rebuild .ccmap3-pin[data-count-kind]:hover::after,main.ccmap2.ccmap-v2-rebuild .ccmap3-pin[data-selected=true]::after{display:block;}
+main.ccmap2.ccmap-v2-rebuild .ccmap3-pin[data-count-kind]{width:32px;height:32px;font-size:12px;border:2px solid #fff;border-radius:50%;box-shadow:0 2px 6px #0003;}
+main.ccmap2.ccmap-v2-rebuild .ccmap3-pin[data-count-kind][data-selected=true]{width:40px;height:40px;outline:2px solid #166c50;outline-offset:2px;}
+.ccmap-ma-map-shell main.ccmap-v2-rebuild .ccmap3-pin[data-cluster=true],main.ccmap2.ccmap-v2-rebuild .ccmap3-pin[data-cluster=true]{width:44px!important;height:44px!important;border:3px solid #c1e4d5!important;background:#166c50!important;color:#fff!important;font-size:14px!important;box-shadow:0 0 0 5px #166c5026,0 2px 6px #0003!important;}
+.ccmap-v2-rebuild .ccmap2-legend [data-kind=location] i{background:#0d9488;}
+.ccmap-v2-rebuild .ccmap-rebuild-help{border:1px solid var(--map-border);background:#fff;border-radius:12px;padding:16px 20px;margin:0 0 16px;}
+.ccmap-v2-rebuild .ccmap-rebuild-help h2{margin:0;font-size:16px;}
+.ccmap-v2-rebuild .ccmap-rebuild-help p{font-size:13px;line-height:1.6;margin:8px 0;color:#526b60;}
+@media(max-width:760px){
+ main.ccmap2.ccmap-v2-rebuild{--map-h:clamp(300px,55dvh,520px);gap:8px;}
+ .ccmap-v2-rebuild .ccmap-v2-search{flex-basis:100%;max-width:none;}
+ .ccmap-v2-rebuild .ccmap-v2-stage,.ccmap-v2-rebuild .ccmap-v2-stage[data-panel-open=true]{grid-template-columns:minmax(0,1fr);gap:8px;}
+ main.ccmap2.ccmap-v2-rebuild .ccmap2-map{grid-row:1;grid-column:1;}
+ .ccmap-v2-rebuild .ccmap-v2-panel{grid-row:2;grid-column:1;height:auto!important;overflow:visible!important;}
+ .ccmap-v2-rebuild .ccmap-v2-panel-body{overflow:visible!important;}
+ .ccmap-v2-rebuild .ccmap-rebuild-heading a{display:none;}
+ .ccmap-v2-rebuild .ccmap-v2-foot{font-size:11px;}
+}
+
+/* CHAT07-9.6D START */
+/* Focus the page on the map canvas and remove the chip filter row visually. */
+.ccma-map-shell,
+.ccma-map-shell .ccma-map-workspace,
+.ccma-map-shell .ccmap-layout,
+.ccma-map-shell .ccmap-shell {
+  min-width: 0;
+}
+
+/* Enlarge the map section and reduce chrome around it. */
+.ccma-map-shell .ccmap-hero,
+.ccma-map-shell .ccmap-toolbar,
+.ccma-map-shell .ccmap-search-card,
+.ccma-map-shell .ccmap-topbar {
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+}
+
+/* Hide filter / chip rows created by earlier map-first patches. */
+.ccma-map-shell.ccma-map-compact-filters-off :is(
+  .ccmap-kind-tabs,
+  .ccmap-filter-tabs,
+  .ccmap-chip-row,
+  .ccmap-filter-chips,
+  .ccmap-toolbar-secondary,
+  .ccmap-category-pills,
+  .ccmap-pill-row,
+  .ccmap-kind-row,
+  .ccmap-tabs-row,
+  .ccmap-segmented,
+  .ccmap-filters-inline
+) {
+  display: none !important;
+}
+
+/* Make the search row more compact. */
+.ccma-map-shell :is(.ccmap-search-row,.ccmap-toolbar-primary,.ccmap-search-card form) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+/* Desktop: map dominates; results panel stays narrower and scrolls independently. */
+@media (min-width: 980px) {
+  .ccma-map-shell :is(.ccmap-body,.ccmap-main-grid,.ccmap-content-grid,.ccmap-workspace-grid) {
+    display: grid !important;
+    grid-template-columns: minmax(280px, 340px) minmax(0, 1fr) !important;
+    gap: 14px !important;
+    align-items: start;
+  }
+
+  .ccma-map-shell :is(.ccmap-side,.ccmap-panel,.ccmap-results,.ccmap-directory) {
+    max-height: calc(100dvh - var(--ccv2-header-height,72px) - 140px) !important;
+    overflow: auto !important;
+    position: sticky;
+    top: calc(var(--ccv2-header-height,72px) + 16px);
+    align-self: start;
+  }
+
+  .ccma-map-shell :is(.ccmap-map-col,.ccmap-map-card,.ccmap-canvas-wrap,.ccmap-map-wrap) {
+    min-width: 0;
+  }
+
+  .ccma-map-shell :is(.ccmap-map-card,.ccmap-canvas-wrap,.ccmap-map-wrap,.ccmap-map-surface) {
+    min-height: clamp(36rem, 78dvh, 64rem) !important;
+  }
+
+  .ccma-map-shell :is(.ccmap-map-card iframe,.ccmap-canvas-wrap iframe,.ccmap-map-wrap iframe),
+  .ccma-map-shell :is(.ccmap-map-card .gm-style,.ccmap-canvas-wrap .gm-style,.ccmap-map-wrap .gm-style) {
+    min-height: clamp(36rem, 78dvh, 64rem) !important;
+    height: clamp(36rem, 78dvh, 64rem) !important;
+  }
+}
+
+/* Mobile / tablet: single-column flow, but the map stays tall. */
+@media (max-width: 979.98px) {
+  .ccma-map-shell :is(.ccmap-body,.ccmap-main-grid,.ccmap-content-grid,.ccmap-workspace-grid) {
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) !important;
+    gap: 12px !important;
+  }
+
+  .ccma-map-shell :is(.ccmap-map-card,.ccmap-canvas-wrap,.ccmap-map-wrap,.ccmap-map-surface) {
+    min-height: clamp(28rem, 62dvh, 44rem) !important;
+  }
+
+  .ccma-map-shell :is(.ccmap-map-card iframe,.ccmap-canvas-wrap iframe,.ccmap-map-wrap iframe),
+  .ccma-map-shell :is(.ccmap-map-card .gm-style,.ccmap-canvas-wrap .gm-style,.ccmap-map-wrap .gm-style) {
+    min-height: clamp(28rem, 62dvh, 44rem) !important;
+    height: clamp(28rem, 62dvh, 44rem) !important;
+  }
+
+  .ccma-map-shell :is(.ccmap-side,.ccmap-panel,.ccmap-results,.ccmap-directory) {
+    max-height: none !important;
+    overflow: visible !important;
+    position: static !important;
+  }
+}
+
+/* Keep page scroll natural. */
+html:has(.ccma-map-shell) {
+  overflow-y: auto !important;
+}
+html:has(.ccma-map-shell) > body,
+html:has(.ccma-map-shell) > body :is(#root,#app) {
+  overflow: visible !important;
+  height: auto !important;
+  min-height: 100dvh !important;
+}
+/* CHAT07-9.6D END */
+

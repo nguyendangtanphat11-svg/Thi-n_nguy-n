@@ -34,10 +34,13 @@ export function listManagedCampaignRegistrations(actor:CommunityActor,organizati
 }
 export function managedCampaignRegistrationDetail(actor:CommunityActor,organizationId:bigint,campaignId:bigint,registrationId:bigint){
  return profileTransaction(actor,async(tx,p)=>{
-  await authorizedContext(tx,p,organizationId,campaignId);
+  const {ctx,m}=await authorizedContext(tx,p,organizationId,campaignId);
   const row=await managedRegistration(tx,campaignId,registrationId);
   if(!row)throw new CommunityError('NOT_FOUND');
-  return dto(row,campaignId);
+  const canApprove=registrationDecisionTarget(p,ctx,m,{
+   campaignId:row.campaign_id,userId:row.user_id,status:row.status,
+  },'APPROVE')==='APPROVED';
+  return {...dto(row,campaignId),canApprove};
  });
 }
 export function reviewCampaignRegistration(actor:CommunityActor,organizationId:bigint,campaignId:bigint,registrationId:bigint,input:unknown){

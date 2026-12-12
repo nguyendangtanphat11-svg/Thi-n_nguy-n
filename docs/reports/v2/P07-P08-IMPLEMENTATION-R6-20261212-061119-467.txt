@@ -1,0 +1,68 @@
+CHAT 06 R6 | Simplified shared navigation and volunteer polish
+Shared scope coordination required: CHAT 01/03/04/05; user approved navigation change.
+--- Source preflight and apply ---
+UPDATED apps/web/src/layouts/site-layout-contract.ts
+UPDATED apps/web/src/layouts/SharedHeader.tsx
+UPDATED apps/web/src/pages/organizations/OrganizationCenterPage.tsx
+UPDATED apps/web/src/pages/community/VolunteerCenter.tsx
+UPDATED apps/web/src/pages/community/volunteer-r6.css
+Source preflight and apply: PASS (exit 0)
+--- Scoped git diff check ---
+warning: in the working copy of 'apps/web/src/pages/organizations/OrganizationCenterPage.tsx', LF will be replaced by CRLF the next time Git touches it
+Scoped git diff check: PASS (exit 0)
+--- Site layout contract tests ---
+node:internal/modules/esm/resolve:271
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'D:\Du An\thien nguyen\apps\web\src\routes\paths' imported from D:\Du An\thien nguyen\apps\web\tests\site-layout-contract.test.mts
+    at finalizeResolution (node:internal/modules/esm/resolve:271:11)
+    at moduleResolve (node:internal/modules/esm/resolve:865:10)
+    at defaultResolve (node:internal/modules/esm/resolve:992:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:691:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:708:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:740:52)
+    at #resolve (node:internal/modules/esm/loader:673:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:593:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:163:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:253:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///D:/Du%20An/thien%20nguyen/apps/web/src/routes/paths'
+}
+
+Node.js v24.16.0
+Γ£û apps\web\tests\site-layout-contract.test.mts (112.2715ms)
+Γä╣ tests 1
+Γä╣ suites 0
+Γä╣ pass 0
+Γä╣ fail 1
+Γä╣ cancelled 0
+Γä╣ skipped 0
+Γä╣ todo 0
+Γä╣ duration_ms 122.32
+
+Γ£û failing tests:
+
+test at apps\web\tests\site-layout-contract.test.mts:1:1
+Γ£û apps\web\tests\site-layout-contract.test.mts (112.2715ms)
+  'test failed'
+Site layout contract tests: FAIL (exit 1)
+--- Web typecheck ---
+
+> @community-connect/web@0.1.0 typecheck
+> tsc --noEmit
+
+src/layouts/SharedHeader.tsx(73,65): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+Web typecheck: FAIL (exit 2)
+--- Web build ---
+
+> @community-connect/web@0.1.0 build
+> tsc --noEmit && vite build
+
+src/layouts/SharedHeader.tsx(73,65): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+Web build: FAIL (exit 2)
+Backend, DB, routes, permissions, production and QR unchanged. Browser and end-to-end tests NOT RUN.
+Volunteer form logic retained; volunteer polish is scoped CSS, not a workflow rewrite. Mine menu uses existing verification.submit UI gate, not proof of ownership.
+Failed checks: 3

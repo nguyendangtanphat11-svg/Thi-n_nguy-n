@@ -1,0 +1,171 @@
+# C04-04B - Contact data flow inventory (paths and line numbers only)
+- Review candidates, not proof of exposure. No database or API call.
+- HEAD: 484cef961e8fd8d91cd09b2a796e74a791ac1654
+- apps/backend/src/modules/admin-dashboard/admin-dashboard.service.ts
+  - registration models: 205, 207
+- apps/backend/src/modules/admin-users/admin-account-action.service.ts
+  - registration models: 171
+  - potential logging or raw reads: 114, 203, 318, 360
+- apps/backend/src/modules/handovers/service.ts
+  - registration models: 27, 28, 40, 41, 109, 111, 171, 180
+  - potential logging or raw reads: 6, 96, 128, 148, 205
+- apps/backend/src/modules/messenger/messenger-aid-context.service.ts
+  - registration models: 38, 89
+- apps/backend/src/modules/messenger/messenger-conversation.repository.ts
+  - privacy checks: 62
+- apps/backend/src/modules/messenger/messenger-conversation.service.ts
+  - privacy checks: 276
+  - potential logging or raw reads: 283
+- apps/backend/src/modules/messenger/messenger-group.service.ts
+  - privacy checks: 16, 20, 26
+  - potential logging or raw reads: 21
+- apps/backend/src/modules/messenger/messenger-media.routes.ts
+  - potential logging or raw reads: 11
+- apps/backend/src/modules/messenger/messenger-media.service.ts
+  - potential logging or raw reads: 39
+- apps/backend/src/modules/messenger/messenger-message-actions.service.ts
+  - potential logging or raw reads: 44
+- apps/backend/src/modules/messenger/messenger-message-social.service.ts
+  - potential logging or raw reads: 91
+- apps/backend/src/modules/messenger/messenger-message.service.ts
+  - potential logging or raw reads: 71
+- apps/backend/src/modules/messenger/messenger-report-review.service.ts
+  - potential logging or raw reads: 46, 48
+- apps/backend/src/modules/messenger/messenger-request.service.ts
+  - privacy checks: 23, 36
+  - potential logging or raw reads: 31, 33, 41
+- apps/backend/src/modules/messenger/messenger-safety.service.ts
+  - potential logging or raw reads: 56
+- apps/backend/src/modules/messenger/messenger.routes.ts
+  - potential logging or raw reads: 43, 243, 261, 283, 303, 313, 314, 315, 316, 317, 394, 424, 459, 473, 476, 477, 481, 483, 484, 506, 598, 618, 633, 637, 641, 645, 648, 650, 651, 653
+- apps/backend/src/modules/moderation/admin-aid-management.service.ts
+  - registration models: 48, 54, 62, 161, 218, 363, 467, 575, 670
+  - potential logging or raw reads: 351, 565, 713
+- apps/backend/src/modules/moderation/admin-aid-monitor.service.ts
+  - registration models: 114, 152
+- apps/backend/src/modules/moderation/admin-catalog.service.ts
+  - potential logging or raw reads: 127, 276, 418, 552, 685, 818, 951, 1084, 1217, 1350
+- apps/backend/src/modules/moderation/admin-group-management.service.ts
+  - potential logging or raw reads: 227, 258, 305, 429, 472, 784
+- apps/backend/src/modules/moderation/admin-nova-statistics.service.ts
+  - registration models: 179, 183, 194
+- apps/backend/src/modules/moderation/admin-organization-management.service.ts
+  - registration models: 51
+  - potential logging or raw reads: 123, 416, 436, 535, 551, 838
+- apps/backend/src/modules/moderation/moderation-comment-admin.service.ts
+  - potential logging or raw reads: 221, 252, 278, 349
+- apps/backend/src/modules/moderation/moderation-community-queue.service.ts
+  - potential logging or raw reads: 85, 110
+- apps/backend/src/modules/moderation/moderation-post-admin.service.ts
+  - potential logging or raw reads: 257, 307, 390, 419
+- apps/backend/src/modules/moderation/moderation-post-media.service.ts
+  - potential logging or raw reads: 45, 375, 473, 522, 576
+- apps/backend/src/modules/moderation/moderation.controller.ts
+  - potential logging or raw reads: 10, 17
+- apps/backend/src/modules/moderation/moderation.repository.ts
+  - potential logging or raw reads: 258, 280
+- apps/backend/src/modules/moderation/moderation.routes.ts
+  - potential logging or raw reads: 64, 142, 344, 393, 425, 456, 487, 516, 525, 526, 530, 532, 536, 540
+- apps/backend/src/modules/mutual-aid/aid-activity-progress.service.ts
+  - registration models: 75, 149
+- apps/backend/src/modules/mutual-aid/aid-agreement.authorization.ts
+  - registration models: 220, 308
+- apps/backend/src/modules/mutual-aid/aid-agreement.lifecycle.ts
+  - potential logging or raw reads: 81
+- apps/backend/src/modules/mutual-aid/aid-agreement.service.ts
+  - registration models: 138, 271
+  - potential logging or raw reads: 505
+- apps/backend/src/modules/mutual-aid/aid-completion-v2.service.ts
+  - registration models: 236, 278, 479, 535, 556, 574, 717, 767, 816, 992, 1054, 1072, 1090
+  - profile codecs: 39, 321, 802
+  - message projection: 298, 779
+  - potential logging or raw reads: 31, 610, 662, 1122, 1177
+- apps/backend/src/modules/mutual-aid/aid-completion.history.ts
+  - registration models: 104, 110
+- apps/backend/src/modules/mutual-aid/aid-completion.integrity.ts
+  - registration models: 105, 248
+- apps/backend/src/modules/mutual-aid/aid-completion.reconciliation.ts
+  - registration models: 71, 266, 299, 499
+  - potential logging or raw reads: 663
+- apps/backend/src/modules/mutual-aid/aid-completion.retry.ts
+  - potential logging or raw reads: 18, 55, 185, 225
+- apps/backend/src/modules/mutual-aid/aid-completion.withdrawal.ts
+  - potential logging or raw reads: 236
+- apps/backend/src/modules/mutual-aid/aid-completion.write-service.ts
+  - potential logging or raw reads: 3, 136, 260
+- apps/backend/src/modules/mutual-aid/aid-completion.writer.ts
+  - potential logging or raw reads: 172, 387
+- apps/backend/src/modules/mutual-aid/aid-contact.policy.ts
+  - privacy checks: 1
+- apps/backend/src/modules/mutual-aid/aid-contact.service.ts
+  - registration models: 38, 49
+  - privacy checks: 10, 11, 14, 30, 42, 53
+- apps/backend/src/modules/mutual-aid/aid-coverage.service.ts
+  - registration models: 403, 445, 491, 677, 709, 739
+- apps/backend/src/modules/mutual-aid/aid-read-v2.service.ts
+  - registration models: 216, 274, 407, 460, 523, 642, 838, 888
+  - profile codecs: 44, 557, 682
+  - message projection: 529, 654
+  - privacy checks: 106, 114, 183, 374, 561, 562, 604, 686, 687, 741
+- apps/backend/src/modules/mutual-aid/aid-registration-v2.policy.ts
+  - profile codecs: 34, 72, 149, 171, 185, 195
+- apps/backend/src/modules/mutual-aid/aid-registration-v2.service.ts
+  - registration models: 374, 452, 591, 763, 796, 904
+  - profile codecs: 34, 40, 97, 460, 914
+  - privacy checks: 177
+  - potential logging or raw reads: 29, 508, 974
+- apps/backend/src/modules/mutual-aid/aid-review-v2.service.ts
+  - registration models: 353, 377, 625, 726, 782, 912, 1040
+  - profile codecs: 33, 482, 861
+  - message projection: 395, 800
+  - privacy checks: 201, 225
+  - potential logging or raw reads: 30, 671, 1081
+- apps/backend/src/modules/mutual-aid/aid-social-interactions.routes.ts
+  - privacy checks: 50, 75, 182, 184
+  - potential logging or raw reads: 268
+- apps/backend/src/modules/mutual-aid/attachments.routes.ts
+  - potential logging or raw reads: 171, 200, 378, 385, 396, 469, 478
+- apps/backend/src/modules/mutual-aid/notice.ts
+  - privacy checks: 78
+  - potential logging or raw reads: 74
+- apps/backend/src/modules/mutual-aid/registration-applicant.ts
+  - privacy checks: 3, 4, 19, 21, 53
+- apps/backend/src/modules/mutual-aid/whole-package.ts
+  - potential logging or raw reads: 8, 35
+- apps/backend/src/modules/nova/nova-chat.routes.ts
+  - potential logging or raw reads: 55
+- apps/backend/src/modules/nova/nova-history.routes.ts
+  - potential logging or raw reads: 114, 128
+- apps/backend/src/modules/nova/nova-runtime.routes.ts
+  - potential logging or raw reads: 17
+- apps/backend/src/modules/nova/providers/gemini.provider.ts
+  - privacy checks: 260
+- apps/backend/src/modules/organizations/profile.service.ts
+  - registration models: 627
+  - privacy checks: 523, 642
+  - potential logging or raw reads: 394, 666, 1170, 1222
+- apps/backend/src/modules/realtime/messaging-runtime.source.ts
+  - registration models: 17
+- apps/backend/src/modules/resources/dto.ts
+  - privacy checks: 5, 10
+- apps/backend/src/modules/resources/repository.ts
+  - potential logging or raw reads: 67
+- apps/backend/src/modules/resources/routes.ts
+  - potential logging or raw reads: 165, 175, 214, 228, 275, 301, 325, 423, 449, 473, 554, 555, 558, 559, 562, 566
+- apps/backend/src/modules/resources/service.ts
+  - registration models: 107, 123, 293, 363, 436, 443, 457, 464, 533, 536, 537, 566, 622, 666, 680, 735, 776, 778, 780, 825
+  - profile codecs: 23, 451
+  - message projection: 445, 537, 543, 545, 546, 609, 658
+  - privacy checks: 510, 526, 708, 724
+  - potential logging or raw reads: 22, 51, 54, 59, 462, 539, 782, 786
+- apps/backend/src/modules/support/repository.ts
+  - potential logging or raw reads: 24
+- apps/backend/src/modules/support/routes.ts
+  - potential logging or raw reads: 67, 93, 117, 195, 196, 197, 202, 203, 204, 205, 206, 207, 210, 221
+- apps/backend/src/modules/support/service.ts
+  - registration models: 288, 301, 315, 337, 487, 673, 677, 703, 731, 787, 801, 878, 881, 961, 963, 987, 1009, 1105
+  - profile codecs: 24, 309
+  - message projection: 303
+  - privacy checks: 648, 664, 829, 845
+  - potential logging or raw reads: 23, 321, 510, 711, 965, 969
+- Manual review required: owner/applicant DTO, legacy DTO, admin/report exports, AI, audit, notifications, block/revoke, deletion and retention.

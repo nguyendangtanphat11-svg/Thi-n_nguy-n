@@ -1,0 +1,11 @@
+﻿# CHAT04 C04-01 - Two-group My Activities navigation
+- Date: 2026-12-12 04:46:49 +07:00
+- Scope: frontend grouping; existing APIs, records, legacy history, details, review gates, pagination and filters retained. No DB write, migration, commit, push or deploy.
+- Patch: APPLIED (1 frontend file)
+- Frontend typecheck: PASS
+- Frontend build: PASS
+- Target git diff check: PASS
+- Backend unchanged: typecheck/build NOT RUN in this step.
+- Existing support/resource own lists and support/resource/volunteer registration lists retained; owner volunteer task list is not implemented (C04-06); existing volunteer center and history links retained.
+- Browser deep links, guest/auth/role separation, responsive layout, history, status filtering and all existing actions: NOT RUN.
+- Runtime and Production: NOT RUN; MASTER: PENDING.

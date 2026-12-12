@@ -1,0 +1,14 @@
+﻿# CHAT04 C04-07 - Completion policy regression and own content-report history
+- Date: 2026-12-12 05:34:10 +07:00
+- Scope: reporter-only paginated content-report history; preserve existing V2 completion and notification writes, legacy dispute workflows. No migration, DB mutation by script, commit, push or deploy.
+- Patch: NOT RUN (CheckOnly; both markers present)
+- Backend typecheck: PASS
+- Frontend typecheck: PASS
+- Backend build: PASS
+- Frontend build: PASS
+- Target git diff check: PASS
+- Completion quantity policy tests: PASS
+- Content report history: owner/reporter access, pagination, disabled flag, cache behavior and browser runtime NOT RUN.
+- Completion transaction, duplicate requests, CLOSED lifecycle, realtime delivery, legacy history and dispute regressions NOT RUN.
+- Direct V2 transaction dispute workflow remains PENDING. Content reporting is not a transaction dispute and never changes quantity.
+- Production: NOT RUN; MASTER: PENDING.

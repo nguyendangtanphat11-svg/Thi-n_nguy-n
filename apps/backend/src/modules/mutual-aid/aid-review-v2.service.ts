@@ -472,7 +472,7 @@ export function reviewSupportV2(
 
     if(approving||release){
 
-      if(!['APPROVED','IN_PROGRESS']
+      if(!['APPROVED','IN_PROGRESS','CLOSED']
         .includes(source.status))conflict();
 
     }
@@ -843,7 +843,7 @@ export function reviewResourceV2(
 
     if(approving||release){
 
-      if(!['AVAILABLE','RESERVED','IN_PROGRESS']
+      if(!['AVAILABLE','RESERVED','IN_PROGRESS','CLOSED']
         .includes(source.status))conflict();
 
     }

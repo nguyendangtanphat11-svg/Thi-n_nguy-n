@@ -1,3 +1,4 @@
+import {DirectoryPager} from './OrganizationMarketplaceNav';
 import OrganizationBranding from './OrganizationBranding';
 import {organizationOwnerBrandingAvailable} from '../../features/organizations/organization-branding-capability';
 import type {OrganizationProfile as EditableOrganizationProfile}
@@ -21,7 +22,8 @@ import {
 } from '../../features/organizations/organization-api';
 
 import OrganizationActionMenu from './OrganizationActionMenu';
-import {CampaignTile,CampaignDetailView} from './CampaignPublicView';
+import {CampaignDirectory,CampaignTile,CampaignDetailView,validCampaign} from './CampaignPublicView';
+import {uniqueById} from '../../features/organizations/directory-items';
 // ORG-SIMPLE.01-FIX
 // ORG-FIX.02
 // ORG-FIX.01
@@ -37,6 +39,7 @@ import './organization-public-v2.css';
 type DirectoryItem={
   id:string;
   name:string;
+  description?:string|null;
   areaId?:string|null;isTest?:boolean;hasLogo?:boolean;hasCover?:boolean;
 };
 
@@ -52,6 +55,12 @@ type PublicOrganization=DirectoryItem&{
   createdAt?:string;
   campaigns:Campaign[];
 };
+
+function isDirectoryItem(value:unknown):value is DirectoryItem{
+  if(!value||typeof value!=='object')return false;
+  const item=value as Record<string,unknown>;
+  return isId(item.id)&&typeof item.name==='string';
+}
 
 const date=(value:string)=>
   new Date(value).toLocaleDateString('vi-VN');
@@ -247,10 +256,11 @@ export function OrganizationImage({
   />;
 }
 
-function CampaignCard({item}:{item:Campaign}){
+function CampaignCard({item,scope=null}:{item:Campaign;scope?:string|null}){
   return <CampaignTile
     item={item}
     days={remaining(item.endsAt)}
+    scope={scope}
   />;
 }
 export function OrganizationDiscovery(
@@ -266,37 +276,42 @@ export function OrganizationDiscovery(
   const [search,setSearch]=useState('');
   const [query,setQuery]=useState('');
   const [revision,refresh]=useState(0);
+  const [cursors,setCursors]=useState<(string|null)[]>([null]);
+  const cursor=cursors[cursors.length-1];
 
   const [state,setState]=useState<{
     key:string;
     items?:DirectoryItem[];
+    nextCursor?:string|null;
     failed?:boolean;
   }>();
 
-  const key=JSON.stringify([kind,query,scope,revision]);
+  const key=JSON.stringify([kind,query,scope,revision,cursor]);
 
   useEffect(()=>{
     const controller=new AbortController();
     const params=new URLSearchParams();
 
     if(query)params.set('q',query);
+    if(cursor)params.set('cursor',cursor);
 
     void request(
       '/public/'+kind+'?'+params.toString(),
       scope,'GET',undefined,controller.signal
     ).then(value=>{
-      const result=value as {items?:DirectoryItem[]};
+      const result=value as {items?:unknown[];nextCursor?:unknown};
 
-      if(!Array.isArray(result.items)){
+      if(!Array.isArray(result?.items)){
         throw new Error('Invalid directory response');
       }
 
       if(!controller.signal.aborted){
         setState({
           key,
-          items:result.items.filter(item=>
-            isId(item.id)&&typeof item.name==='string'
-          )
+          nextCursor:typeof result.nextCursor==='string'&&isId(result.nextCursor)?result.nextCursor:null,
+          items:uniqueById<DirectoryItem>(kind==='campaigns'
+            ?result.items.filter(validCampaign)
+            :result.items.filter(isDirectoryItem))
         });
       }
     }).catch(()=>{
@@ -306,22 +321,22 @@ export function OrganizationDiscovery(
     });
 
     return()=>controller.abort();
-  },[key,kind,query,scope]);
+  },[key,kind,query,scope,cursor]);
 
   const current=state?.key===key?state:undefined;
 
-  return <div className="orgv2">
+  return <div className="orgv2 ccorg-v2-directory">
     
 
     {!fixedKind&&(<div className="orgv2-tabs">
       <button type="button"
         aria-pressed={kind==='organizations'}
-        onClick={()=>setKind('organizations')}>
+        onClick={()=>{setKind('organizations');setCursors([null]);}}>
         Tổ chức
       </button>
       <button type="button"
         aria-pressed={kind==='campaigns'}
-        onClick={()=>setKind('campaigns')}>
+        onClick={()=>{setKind('campaigns');setCursors([null]);}}>
         Chiến dịch
       </button>
     </div>)}
@@ -330,6 +345,7 @@ export function OrganizationDiscovery(
       onSubmit={event=>{
         event.preventDefault();
         setQuery(search.trim());
+        setCursors([null]);
       }}>
       <input
         aria-label="Tìm kiếm"
@@ -360,7 +376,7 @@ export function OrganizationDiscovery(
         {current.items.map(item=>
           kind==='campaigns'
             ?<CampaignCard key={item.id}
-                item={item as Campaign}/>
+                item={item as Campaign} scope={scope}/>
             :<a key={item.id}
                 className="orgv2-card orgv2-organization-card"
                 href={'/organizations/'+item.id}>
@@ -388,12 +404,14 @@ export function OrganizationDiscovery(
                   {item.isTest?'Đã phê duyệt (Development)':'Đã xác minh'}
                 </span>
                 <h3>{item.name}</h3>
+                {item.description?.trim()&&<p className="ccorg-v2-description">{item.description}</p>}
                 <strong>Xem tổ chức →</strong>
               </div>
             </a>
         )}
       </div>
     }
+    {current&&!current.failed&&(cursors.length>1||current.nextCursor)&&<DirectoryPager page={cursors.length} previous={cursors.length>1} next={current.nextCursor} onPrevious={()=>setCursors(old=>old.length>1?old.slice(0,-1):old)} onNext={next=>setCursors(old=>[...old,next])}/>}
   </div>;
 }
 
@@ -963,12 +981,13 @@ function OrganizationProfile(
     <div className="orgv5-section-heading">
       <h2>Chiến dịch của tổ chức</h2>
       <small>{data.campaigns.length} chiến dịch hiển thị</small>
+      <a className="ccorg-v2-mine" href={'/campaigns?organizationId='+data.id}>Xem toàn bộ chiến dịch →</a>
     </div>
 
     {data.campaigns.length
       ?<div className="orgv2-grid">
         {data.campaigns.map(item=>
-          <CampaignCard key={item.id} item={item}/>
+          <CampaignCard key={item.id} item={item} scope={scope}/>
         )}
       </div>
       :<div className="orgv2-panel orgv5-empty">
@@ -1353,8 +1372,16 @@ function PublicProfile(
         :'/public/organizations/')+id,
       scope,'GET',undefined,controller.signal
     ).then(value=>{
-      if(!controller.signal.aborted){
-        setResult(value as PublicOrganization|Campaign);
+      if(controller.signal.aborted)return;
+      if(campaign){
+        if(!validCampaign(value)||value.id!==id)throw new Error('Invalid campaign');
+        setResult(value);
+      }else{
+        if(!isDirectoryItem(value)||value.id!==id||!('campaigns' in value)||!Array.isArray(value.campaigns)){
+          throw new Error('Invalid organization');
+        }
+        const campaigns=value.campaigns.filter(validCampaign).filter(item=>item.organizationId===id);
+        setResult({...value,campaigns:uniqueById(campaigns)});
       }
     }).catch(()=>{
       if(!controller.signal.aborted)setError(true);
@@ -1382,8 +1409,21 @@ export default function PublicOrganizationPage(
   const scope=auth.status==='authenticated'
     ?auth.sessionId:null;
 
+  if(match.id==='organizations'||match.id==='campaigns'){
+    return <WorkspaceFrame match={match} auth={auth}>
+      <div className="ccorg-v2-page">
+        {match.id==='campaigns'
+          ?<CampaignDirectory scope={scope}/>
+          :<>
+            <header className="org-simple-header"><h1>Tổ chức thiện nguyện</h1></header>
+            <OrganizationDiscovery scope={scope} fixedKind="organizations"/>
+          </>}
+      </div>
+    </WorkspaceFrame>;
+  }
+
   return <WorkspaceFrame match={match} auth={auth}>
-    <DemoDonationScope.Provider value={scope}><PublicProfile
+    <div className="ccorg-v2-page"><DemoDonationScope.Provider value={scope}><PublicProfile
       key={match.pathname+':'+(scope??auth.status)}
       match={match}
       scope={scope}
@@ -1391,6 +1431,6 @@ export default function PublicOrganizationPage(
         auth.status==='authenticated'&&
         auth.permissions.includes('verification.submit')
       }
-    /></DemoDonationScope.Provider>
+    /></DemoDonationScope.Provider></div>
   </WorkspaceFrame>;
 }

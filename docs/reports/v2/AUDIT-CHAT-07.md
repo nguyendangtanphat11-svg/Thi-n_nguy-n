@@ -1,0 +1,112 @@
+# CHAT 07 - MAP SOURCE AUDIT
+- Date: 2026-12-12 05:07:09 +07:00
+- Commit: 484cef9
+- Branch: main
+- Dirty entries: 53
+## Foundation
+- Read SOURCE-AUDIT.md; chars=76565
+  - Contains: Header
+  - Contains: Router
+  - Contains: Layout
+  - Contains: Map
+## Packages
+- package.json : community-connect
+- apps/web/package.json : @community-connect/web
+  - react: 19.3.1
+  - @tailwindcss/vite: 4.3.5
+  - @types/react: 19.3.3
+  - @vitejs/plugin-react: 6.3.0
+  - vite: 8.4.0
+- apps/backend/package.json : @community-connect/backend
+  - prisma: 7.10.1
+## Map configuration (presence only)
+- apps/web/.env.local VITE_GOOGLE_MAPS_JS_ENABLED : ABSENT
+- apps/web/.env.local VITE_GOOGLE_MAPS_API_KEY : PRESENT
+- apps/web/.env.local VITE_GOOGLE_MAPS_MAP_ID : ABSENT
+- apps/web/.env.local VITE_GOOGLE_MAPS_PUBLIC_AREA_POINTS : ABSENT
+- apps/web/.env.local VITE_GOOGLE_MAPS_RUNTIME_ENABLED : PRESENT
+- apps/web/.env.development.local VITE_GOOGLE_MAPS_JS_ENABLED : PRESENT
+- apps/web/.env.development.local VITE_GOOGLE_MAPS_API_KEY : ABSENT
+- apps/web/.env.development.local VITE_GOOGLE_MAPS_MAP_ID : PRESENT
+- apps/web/.env.development.local VITE_GOOGLE_MAPS_PUBLIC_AREA_POINTS : PRESENT
+- apps/web/.env.development.local VITE_GOOGLE_MAPS_RUNTIME_ENABLED : ABSENT
+- Process VITE_GOOGLE_MAPS_JS_ENABLED : ABSENT
+- Process VITE_GOOGLE_MAPS_API_KEY : ABSENT
+- Process VITE_GOOGLE_MAPS_MAP_ID : ABSENT
+- Process VITE_GOOGLE_MAPS_PUBLIC_AREA_POINTS : ABSENT
+- Process VITE_GOOGLE_MAPS_RUNTIME_ENABLED : ABSENT
+## Source inventory (symbols and line numbers only)
+- apps/backend/prisma/schema.prisma | administrative_areas:10
+- apps/backend/src/modules/administration/administration-analytics.service.ts | administrative_areas:63
+- apps/backend/src/modules/administration/administration-verification.service.ts | administrative_areas:22
+- apps/backend/src/modules/campaigns/campaign.repository.ts | administrative_areas:21
+- apps/backend/src/modules/campaigns/campaign-activity-draft.service.ts | administrative_areas:120
+- apps/backend/src/modules/campaigns/campaign-evidence-test.service.ts | administrative_areas:85
+- apps/backend/src/modules/campaigns/campaign-lifecycle.service.ts | administrative_areas:37
+- apps/backend/src/modules/campaigns/campaign-media.repository.ts | administrative_areas:86
+- apps/backend/src/modules/campaigns/campaign-publication.service.ts | administrative_areas:102
+- apps/backend/src/modules/campaigns/campaign-registration.repository.ts | administrative_areas:30
+- apps/backend/src/modules/groups/group.repository.ts | administrative_areas:6
+- apps/backend/src/modules/groups/group-post.repository.ts | administrative_areas:103
+- apps/backend/src/modules/groups/group-post-media.service.ts | administrative_areas:159
+- apps/backend/src/modules/handovers/repository.ts | administrative_areas:23
+- apps/backend/src/modules/locations/location-fixture.http.ts | /locations/map-preview:10
+- apps/backend/src/modules/locations/location-moderation.service.ts | administrative_areas:176
+- apps/backend/src/modules/locations/location-publication.service.ts | administrative_areas:62
+- apps/backend/src/modules/locations/location-report.service.ts | administrative_areas:101
+- apps/backend/src/modules/locations/location-suggestion.service.ts | administrative_areas:165
+- apps/backend/src/modules/moderation/admin-aid-management.service.ts | administrative_areas:139
+- apps/backend/src/modules/moderation/admin-aid-monitor.service.ts | administrative_areas:203
+- apps/backend/src/modules/moderation/admin-catalog.service.ts | administrative_areas:158
+- apps/backend/src/modules/moderation/admin-organization-management.service.ts | administrative_areas:617
+- apps/backend/src/modules/mutual-aid/aid-read-v2.service.ts | administrative_areas:217
+- apps/backend/src/modules/mutual-aid/aid-registration-v2.service.ts | administrative_areas:185
+- apps/backend/src/modules/mutual-aid/aid-review-v2.service.ts | administrative_areas:512
+- apps/backend/src/modules/mutual-aid/aid-social-interactions.routes.ts | administrative_areas:43
+- apps/backend/src/modules/mutual-aid/attachments.routes.ts | administrative_areas:295
+- apps/backend/src/modules/notifications/organization-notification.service.ts | administrative_areas:68
+- apps/backend/src/modules/organizations/membership.service.ts | administrative_areas:20
+- apps/backend/src/modules/organizations/membership-registration.service.ts | administrative_areas:17
+- apps/backend/src/modules/organizations/organization-follow.service.ts | administrative_areas:17
+- apps/backend/src/modules/organizations/profile.repository.ts | administrative_areas:117
+- apps/backend/src/modules/organizations/public-directory.routes.ts | /public/organizations:795, /public/campaigns:3415, administrative_areas:222
+- apps/backend/src/modules/organizations/verification.service.ts | administrative_areas:24
+- apps/backend/src/modules/organizations/verification-review.service.ts | administrative_areas:35
+- apps/backend/src/modules/posts/post.repository.ts | administrative_areas:36
+- apps/backend/src/modules/resources/service.ts | administrative_areas:38
+- apps/backend/src/modules/support/service.ts | administrative_areas:147
+- apps/backend/src/modules/users/user-profile.repository.ts | administrative_areas:30
+- apps/backend/src/modules/volunteers/service.ts | administrative_areas:19
+- apps/backend/src/routes/mutual-aid-directory.routes.ts | /mutual-aid/areas:63, /mutual-aid/availability:39, administrative_areas:80
+- apps/backend/src/routes/mutual-aid-report.routes.ts | administrative_areas:57
+- apps/web/src/features/organizations/organization-draft.api.ts | /mutual-aid/areas:57
+- apps/web/src/pages/admin/AdminAidReports.tsx | /mutual-aid/availability:19
+- apps/web/src/pages/admin/AdminQueue.tsx | /mutual-aid/availability:18
+- apps/web/src/pages/community/AidAreaMap.tsx | AidAreaMap:12
+- apps/web/src/pages/community/community-map-v2.css | ccmap2-layout:68
+- apps/web/src/pages/community/community-map-v3.css | ccmap2-layout:1, ccmap3-canvas:130
+- apps/web/src/pages/community/community-map-v4.css | ccmap4-statistics:1
+- apps/web/src/pages/community/community-map-v5.1.css | ccmap2-layout:62, ccmap4-statistics:104, ccmap3-canvas:228
+- apps/web/src/pages/community/HandoverWorkspace.tsx | /mutual-aid/availability:62
+- apps/web/src/pages/community/InteractiveAidMap.tsx | NationalAidMap:254, InteractiveAidMap:168, AidAreaMap:2, approvedAreaPoint:12, AdvancedMarkerElement:7, ccmap3-canvas:1047, getCurrentPosition:794
+- apps/web/src/pages/community/location-directory.css | ccmap2-layout:954, ccmap4-statistics:1292, ccmap3-canvas:1016
+- apps/web/src/pages/community/MutualAidWorkspace.tsx | NationalAidMap:35, InteractiveAidMap:4, CommunityMap:10898, MapDirectory:7639, MapAllActivitiesV2:8301, useMapActivityCountsV4:8601, approvedAreaPoint:4, ccmap2-layout:11392, ccmap4-statistics:11256, /mutual-aid/areas:11779, /mutual-aid/availability:11779
+- apps/web/src/pages/community/NovaChatWorkspace.tsx | /public/organizations:13, /public/campaigns:14
+- apps/web/src/pages/community/VolunteerCenter.tsx | /mutual-aid/areas:56, /mutual-aid/availability:134
+- apps/web/src/pages/home/HomeLanding.tsx | /public/organizations:17, /public/campaigns:18
+- apps/web/src/pages/organizations/CampaignGallery.tsx | /public/campaigns:111
+- apps/web/src/pages/organizations/CampaignPublicView.tsx | /public/campaigns:199
+- apps/web/src/pages/organizations/PublicOrganizationPage.tsx | /public/organizations:183, /public/campaigns:1352
+## Initial patch
+- NOT RUN (audit-only mode)
+## Local and Production API transport
+- Local: NOT RUN (API base not supplied)
+- Production: NOT RUN (API base not supplied)
+## Build and typecheck
+- NOT RUN (audit-only mode)
+## Browser QA and integration
+- Map loading, markers, search, filters, responsive, permission denial, attribution: NOT RUN
+- Coordinate provenance and Local/TiDB area mapping: NOT VERIFIED
+- Foundation compatibility: NOT VERIFIED
+- Commit/push/deployment: NOT RUN
+- Phase acceptance: NOT ACCEPTED

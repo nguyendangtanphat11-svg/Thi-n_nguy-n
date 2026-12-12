@@ -1,0 +1,17 @@
+/* CHAT 06 R6: only volunteer route and organization personal tools. */
+.ccv2-shell[data-ccv2-route="volunteers"] .ccf-main { max-width: 1120px !important; margin-inline:auto; }
+.ccv2-shell[data-ccv2-route="volunteers"] .ccf-main h1 { font-size:clamp(26px,3vw,36px) !important; line-height:1.2; letter-spacing:-.035em; margin:0 0 8px; }
+.ccv2-shell[data-ccv2-route="volunteers"] .ccf-main h2 { font-size:18px; line-height:1.4; margin:0 0 12px; }
+.ccv2-shell[data-ccv2-route="volunteers"] .ccf-main :is(section,article,div):has(> h1) { padding:20px 24px; background:#f5f7f6; border:1px solid #e0e9e3; border-radius:12px; }
+.ccv2-shell[data-ccv2-route="volunteers"] .ccf-main :is(section,article,div):has(> h2) { padding:18px 22px; border-radius:12px; }
+.ccv2-shell[data-ccv2-route="volunteers"] .ccf-main form:has(> label:only-of-type):has(> button):not(:has(textarea,select)) { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:end; }
+.ccv2-shell[data-ccv2-route="volunteers"] .ccf-main form:has(> label:only-of-type):has(> button):not(:has(textarea,select)) > button { width:auto; min-height:42px; padding-inline:20px; }
+.ccv2-shell[data-ccv2-route="volunteers"] .ccf-main :is(input,select,textarea) { min-width:0; max-width:100%; }
+.ccorg-r6-tools { margin:12px 0 20px; border:1px solid #e0e9e3; border-radius:10px; padding:12px 16px; background:#fff; }
+.ccorg-r6-tools summary { font-weight:600; color:#176b50; cursor:pointer; }
+.ccorg-r6-tools nav { display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:12px; }
+.ccorg-r6-tools a { color:#176b50; text-decoration:underline; text-underline-offset:3px; }
+@media(max-width:640px){
+ .ccv2-shell[data-ccv2-route="volunteers"] .ccf-main :is(section,article,div):has(> :is(h1,h2)){padding:14px;}
+ .ccv2-shell[data-ccv2-route="volunteers"] .ccf-main form:has(> label:only-of-type):has(> button):not(:has(textarea,select)){grid-template-columns:minmax(0,1fr);}
+}

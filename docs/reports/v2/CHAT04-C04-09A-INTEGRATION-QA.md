@@ -1,0 +1,36 @@
+﻿# CHAT04 C04-09A - Static integration and policy regression
+- Date: 2026-12-12 05:42:48 +07:00
+- Scope: read-only source marker checks, targeted diff, optional typecheck/build and pure completion policy. No DB writes, migration, seed, commit, push or deploy.
+- C04-01 activities: MARKERS FOUND
+- C04-02A support cancellation: MARKERS FOUND
+- C04-02A resource cancellation: MARKERS FOUND
+- C04-02B support close: MARKERS FOUND
+- C04-02B resource close: MARKERS FOUND
+- C04-02B support route: MARKERS FOUND
+- C04-02B resource route: MARKERS FOUND
+- C04-03 resource public progress: MARKERS FOUND
+- C04-03 progress UI: MARKERS FOUND
+- C04-04A confirmation / C04-04B contact policy: MARKERS FOUND
+- C04-04B contact revoke: MARKERS FOUND
+- C04-04B contact projection: MARKERS FOUND
+- C04-05A support metadata: MARKERS FOUND
+- C04-05A resource metadata: MARKERS FOUND
+- C04-05B media routes: MARKERS FOUND
+- C04-05B/C media UI: MARKERS FOUND
+- C04-05C inline editing: MARKERS FOUND
+- C04-06 volunteer validator: MARKERS FOUND
+- C04-06 volunteer service: MARKERS FOUND
+- C04-06 volunteer routes: MARKERS FOUND
+- C04-06 volunteer coordinator: MARKERS FOUND
+- C04-06 volunteer progress: MARKERS FOUND
+- C04-07 own report history: MARKERS FOUND
+- C04-07 report UI: MARKERS FOUND
+- Static marker groups: 24/24 found. Not a functional test.
+- Target git diff check: PASS
+- Backend typecheck: PASS
+- Frontend typecheck: PASS
+- Backend build: PASS
+- Frontend build: PASS
+- Completion quantity policy: PASS
+- Runtime: NOT RUN. Authenticated writes, guest/owner/non-owner access, public/private media and contact revocation, concurrency, notifications, history, dispute, browser mobile/keyboard and Local-Production parity remain pending.
+- Production: NOT RUN. MASTER acceptance: PENDING.

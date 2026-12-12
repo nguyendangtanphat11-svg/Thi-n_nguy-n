@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
+import {uniqueById} from '../../features/organizations/directory-items';
 import {
   request,
   isId
@@ -64,7 +65,7 @@ function parsePage(value:unknown):Page{
   });
 
   return {
-    items,
+    items:uniqueById(items),
     nextCursor:v.nextCursor as string|null
   };
 }

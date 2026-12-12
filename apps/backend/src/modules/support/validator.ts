@@ -4,6 +4,13 @@ import {mutualAidIdSchema as id, mutualAidPageSchema, itemSchema, positiveQuanti
 const title = z.string().trim().min(1).max(200);
 const text = z.string().trim().min(1).max(4000);
 export const requestBody = z.strictObject({title,description:text,categoryId:id,areaId:id,priority:supportPrioritySchema.default('NORMAL')});
+// CHAT04_C0405A: only editable public metadata, never item or quantity changes.
+const publishedText=(max:number)=>z.string().trim().min(1).max(max)
+  .refine(value=>!/[\p{L}\d._%+-]+@[\p{L}\d.-]+\.[\p{L}]{2,}|(?:\d[ .()+-]*){9,}/u.test(value));
+export const publishedContentBody=z.strictObject({
+  expectedUpdatedAt:z.iso.datetime({precision:3}),
+  title:publishedText(200),description:publishedText(4000)
+});
 export const browseQuery = mutualAidPageSchema.extend({categoryId:id.optional(),areaId:id.optional(),priority:supportPrioritySchema.optional(),q:title.optional()});
 export const itemBody = itemSchema.extend({categoryId:id.optional()});
 export const mediaBody = z.strictObject({mediaId:id,order:z.number().int().min(0).max(19)});
@@ -19,7 +26,7 @@ export const completeRequestBody = requestBody.extend({items:z.array(itemSchema)
 export const personalStatusQuery = browseQuery.extend({
  status:z.enum([
   'PENDING','APPROVED','REJECTED',
-  'IN_PROGRESS','COMPLETED','CANCELLED'
+  'IN_PROGRESS','COMPLETED','CANCELLED','CLOSED'
  ]).optional()
 });
 

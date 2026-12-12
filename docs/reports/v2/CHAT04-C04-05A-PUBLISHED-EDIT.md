@@ -1,0 +1,13 @@
+# CHAT04 C04-05A - Published V2 metadata edit (limited scope)
+- Date: 2026-12-12 04:18:04 +07:00
+- Scope: published unused V2 posts; support title/description; resource description/condition only. No schema migration, database write by script, commit, push or deploy.
+- Patch: APPLIED (7 files)
+- Backend typecheck: PASS
+- Frontend typecheck: PASS
+- Backend build: PASS
+- Frontend build: PASS
+- Target git diff check: PASS
+- Published metadata schema tests: PASS
+- Runtime owner/non-owner, stale write, registration race, data/ledger invariants: NOT RUN.
+- Existing registrations (including terminal), resource rename, media add/remove, edit after partial completion: PENDING separate policy/implementation.
+- Production: NOT RUN; MASTER: PENDING.

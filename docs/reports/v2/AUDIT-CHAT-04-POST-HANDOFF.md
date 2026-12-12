@@ -1,0 +1,1077 @@
+# COMMUNITY CONNECT V2.0 - CHAT 04 SOURCE AUDIT
+Generated: 2026-12-12 03:11:20 +07:00
+Status: SOURCE EVIDENCE COLLECTED / ANALYSIS PENDING / NOT ACCEPTED
+HEAD: 484cef961e8fd8d91cd09b2a796e74a791ac1654
+Branch: main
+Cached origin/main: 484cef961e8fd8d91cd09b2a796e74a791ac1654
+Working tree change entries: 122
+CHAT 03 reported baseline: 484cef961e8fd8d91cd09b2a796e74a791ac1654
+Baseline commit present locally: True
+## Git working tree (paths/status only)
+-  M apps/web/src/features/community/CommunityRightSidebar.tsx
+-  M apps/web/src/features/community/HeaderSearch.tsx
+-  M apps/web/src/features/community/WorkspaceFrame.tsx
+-  M apps/web/src/features/organizations/organization-branding-capability.ts
+-  M apps/web/src/pages/community/MutualAidWorkspace.tsx
+-  M apps/web/src/pages/community/VolunteerCenter.tsx
+-  M apps/web/src/pages/home/HomePage.tsx
+-  D docs/reports/COMMUNITY-CONNECT-V1.2-MASTER-DEVELOPMENT-PLAN.md
+-  D docs/reports/PRODUCTION-AUDIT-REPORT.md
+-  D docs/reports/PRODUCTION-DEFECT-REPORT.md
+-  D docs/reports/PRODUCTION-DEPLOYMENT-REPORT.md
+-  D docs/reports/PRODUCTION-FINAL-ACCEPTANCE.md
+-  D docs/reports/PRODUCTION-FIX-REPORT.md
+-  D docs/reports/PRODUCTION-TEST-REPORT.md
+-  D docs/reports/WEB-ACCEPTANCE-CHECKLIST.md
+- ?? apps/web/public/cc-home-photos/SOURCES.md
+- ?? apps/web/public/cc-home-photos/campaign.jpg
+- ?? apps/web/public/cc-home-photos/community.jpg
+- ?? apps/web/public/cc-home-photos/giving.jpg
+- ?? apps/web/public/cc-home-photos/hero.jpg
+- ?? apps/web/public/cc-home-photos/organization.jpg
+- ?? apps/web/public/cc-home-photos/support.jpg
+- ?? apps/web/public/cc-home-photos/volunteer.jpg
+- ?? apps/web/src/layouts/SharedFooter.tsx
+- ?? apps/web/src/layouts/SharedHeader.tsx
+- ?? apps/web/src/layouts/site-layout-contract.ts
+- ?? apps/web/src/pages/community/charity-marketplace-v2.css
+- ?? apps/web/src/pages/home/HomeLanding.tsx
+- ?? apps/web/src/pages/home/home-live.css
+- ?? apps/web/src/pages/home/home-photos.css
+- ?? apps/web/src/styles/site-foundation.css
+- ?? apps/web/tests/site-layout-contract.test.mts
+- ?? docs/reports/v2/ACCEPTANCE.md
+- ?? docs/reports/v2/API-INVENTORY.md
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-003225-845/browser-results.json
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-003225-845/home-guest-1024.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-003225-845/home-guest-1440.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-003225-845/home-guest-1920.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-003225-845/home-guest-360.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-003225-845/home-guest-390.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-003225-845/home-guest-430.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-003225-845/home-guest-768.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-004159-618/browser-results.json
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-004159-618/home-guest-1024.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-004159-618/home-guest-1440.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-004159-618/home-guest-1920.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-004159-618/home-guest-360.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-004159-618/home-guest-390.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-004159-618/home-guest-430.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-004159-618/home-guest-768.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-005112-500/browser-results.json
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-005112-500/home-guest-1024.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-005112-500/home-guest-1440.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-005112-500/home-guest-1920.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-005112-500/home-guest-360.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-005112-500/home-guest-390.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-005112-500/home-guest-430.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-005112-500/home-guest-768.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-005645-767/browser-results.json
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-005645-767/home-guest-1024.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-005645-767/home-guest-1440.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-005645-767/home-guest-1920.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-005645-767/home-guest-360.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-005645-767/home-guest-390.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-005645-767/home-guest-430.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-005645-767/home-guest-768.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-005645-767/home-preview-1024.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-005645-767/home-preview-1440.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-005645-767/home-preview-1920.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-005645-767/home-preview-360.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-005645-767/home-preview-390.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-005645-767/home-preview-430.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-005645-767/home-preview-768.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-010330-361/browser-results.json
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-010330-361/home-guest-1024.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-010330-361/home-guest-1440.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-010330-361/home-guest-1920.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-010330-361/home-guest-360.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-010330-361/home-guest-390.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-010330-361/home-guest-430.png
+- ?? docs/reports/v2/CHAT02-EVIDENCE-20261212-010330-361/home-guest-768.png
+- ?? docs/reports/v2/CHAT02-HANDOFF-CHAT03-V2.0.md
+- ?? docs/reports/v2/CHAT02-HOME-POLISH.md
+- ?? docs/reports/v2/CHAT02-POLISH-EVIDENCE-20261212-030158-465/browser-results.json
+- ?? docs/reports/v2/CHAT02-POLISH-EVIDENCE-20261212-030158-465/home-guest-1024.png
+- ?? docs/reports/v2/CHAT02-POLISH-EVIDENCE-20261212-030158-465/home-guest-1440.png
+- ?? docs/reports/v2/CHAT02-POLISH-EVIDENCE-20261212-030158-465/home-guest-1920.png
+- ?? docs/reports/v2/CHAT02-POLISH-EVIDENCE-20261212-030158-465/home-guest-360.png
+- ?? docs/reports/v2/CHAT02-POLISH-EVIDENCE-20261212-030158-465/home-guest-390.png
+- ?? docs/reports/v2/CHAT02-POLISH-EVIDENCE-20261212-030158-465/home-guest-430.png
+- ?? docs/reports/v2/CHAT02-POLISH-EVIDENCE-20261212-030158-465/home-guest-768.png
+- ?? docs/reports/v2/CHAT03-HOTFIX-EDIT-PUBLISH.md
+- ?? docs/reports/v2/CHAT03-HOTFIX-MEDIA-R5.md
+- ?? docs/reports/v2/CHAT03-REV01-DISCOVERY.md
+- ?? docs/reports/v2/CHAT03-REV02-DESIGN.md
+- ?? docs/reports/v2/CHAT03-REV03-DESIGN.md
+- ?? docs/reports/v2/CHAT03-REV04-REFINE.md
+- ?? docs/reports/v2/CHAT03-REV05.md
+- ?? docs/reports/v2/CHAT03-REV06-CARD-MOTION.md
+- ?? docs/reports/v2/CHAT03-TO-CHAT04-ACTIVITIES-UX.md
+- ?? docs/reports/v2/CHAT03-TO-CHAT04-CANCEL-UX.md
+- ?? docs/reports/v2/CHAT03-TO-CHAT04-CLOSE-ACTIVITY.md
+- ?? docs/reports/v2/CHAT03-TO-CHAT04-EDIT-PUBLISH.md
+- ?? docs/reports/v2/CHAT03-TO-CHAT04-REGISTRATION-CONTRACT.md
+- ?? docs/reports/v2/DATABASE-REVIEW.md
+- ?? docs/reports/v2/HANDOFF-CHAT-02-PREVIEW.md
+- ?? docs/reports/v2/HANDOFF-CHAT-02.md
+- ?? docs/reports/v2/HANDOFF.md
+- ?? docs/reports/v2/P00.02-SOURCE-REVIEW-20261211-234915.md
+- ?? docs/reports/v2/P00.03-05-BASELINE-20261211-235632.md
+- ?? docs/reports/v2/P00.06-AUDIT-CONSOLIDATION-20261211-235951.md
+- ?? docs/reports/v2/P01-IMPLEMENTATION-20261212-001056-37a851.md
+- ?? docs/reports/v2/P01-VISUAL-FIX-20261212-001901-c361c9.md
+- ?? docs/reports/v2/PRODUCTION-SYNC.md
+- ?? docs/reports/v2/PROGRESS.md
+- ?? docs/reports/v2/REQUIREMENTS.md
+- ?? docs/reports/v2/SOURCE-AUDIT.md
+- ?? docs/reports/v2/UI-UX-SPEC.md
+- ?? docs/reports/v2/audit/P00.01-20261211-234356-98fafe/API-INVENTORY.md
+- ?? docs/reports/v2/audit/P00.01-20261211-234356-98fafe/DATABASE-REVIEW.md
+- ?? docs/reports/v2/audit/P00.01-20261211-234356-98fafe/PRODUCTION-SYNC.md
+- ?? docs/reports/v2/audit/P00.01-20261211-234356-98fafe/SOURCE-AUDIT.md
+## Diff inventory (no patch content)
+### WORKTREE vs HEAD
+- M	apps/web/src/features/community/CommunityRightSidebar.tsx
+- M	apps/web/src/features/community/HeaderSearch.tsx
+- M	apps/web/src/features/community/WorkspaceFrame.tsx
+- M	apps/web/src/features/organizations/organization-branding-capability.ts
+- M	apps/web/src/pages/community/MutualAidWorkspace.tsx
+- M	apps/web/src/pages/community/VolunteerCenter.tsx
+- M	apps/web/src/pages/home/HomePage.tsx
+- D	docs/reports/COMMUNITY-CONNECT-V1.2-MASTER-DEVELOPMENT-PLAN.md
+- D	docs/reports/PRODUCTION-AUDIT-REPORT.md
+- D	docs/reports/PRODUCTION-DEFECT-REPORT.md
+- D	docs/reports/PRODUCTION-DEPLOYMENT-REPORT.md
+- D	docs/reports/PRODUCTION-FINAL-ACCEPTANCE.md
+- D	docs/reports/PRODUCTION-FIX-REPORT.md
+- D	docs/reports/PRODUCTION-TEST-REPORT.md
+- D	docs/reports/WEB-ACCEPTANCE-CHECKLIST.md
+### STAGED vs HEAD
+### UNSTAGED
+- M	apps/web/src/features/community/CommunityRightSidebar.tsx
+- M	apps/web/src/features/community/HeaderSearch.tsx
+- M	apps/web/src/features/community/WorkspaceFrame.tsx
+- M	apps/web/src/features/organizations/organization-branding-capability.ts
+- M	apps/web/src/pages/community/MutualAidWorkspace.tsx
+- M	apps/web/src/pages/community/VolunteerCenter.tsx
+- M	apps/web/src/pages/home/HomePage.tsx
+- D	docs/reports/COMMUNITY-CONNECT-V1.2-MASTER-DEVELOPMENT-PLAN.md
+- D	docs/reports/PRODUCTION-AUDIT-REPORT.md
+- D	docs/reports/PRODUCTION-DEFECT-REPORT.md
+- D	docs/reports/PRODUCTION-DEPLOYMENT-REPORT.md
+- D	docs/reports/PRODUCTION-FINAL-ACCEPTANCE.md
+- D	docs/reports/PRODUCTION-FIX-REPORT.md
+- D	docs/reports/PRODUCTION-TEST-REPORT.md
+- D	docs/reports/WEB-ACCEPTANCE-CHECKLIST.md
+### CHAT03 baseline vs current tracked working tree
+- M	apps/web/src/features/community/CommunityRightSidebar.tsx
+- M	apps/web/src/features/community/HeaderSearch.tsx
+- M	apps/web/src/features/community/WorkspaceFrame.tsx
+- M	apps/web/src/features/organizations/organization-branding-capability.ts
+- M	apps/web/src/pages/community/MutualAidWorkspace.tsx
+- M	apps/web/src/pages/community/VolunteerCenter.tsx
+- M	apps/web/src/pages/home/HomePage.tsx
+- D	docs/reports/COMMUNITY-CONNECT-V1.2-MASTER-DEVELOPMENT-PLAN.md
+- D	docs/reports/PRODUCTION-AUDIT-REPORT.md
+- D	docs/reports/PRODUCTION-DEFECT-REPORT.md
+- D	docs/reports/PRODUCTION-DEPLOYMENT-REPORT.md
+- D	docs/reports/PRODUCTION-FINAL-ACCEPTANCE.md
+- D	docs/reports/PRODUCTION-FIX-REPORT.md
+- D	docs/reports/PRODUCTION-TEST-REPORT.md
+- D	docs/reports/WEB-ACCEPTANCE-CHECKLIST.md
+## Shared-file fingerprints (current bytes)
+- apps/web/src/pages/community/MutualAidWorkspace.tsx | SHA256 3ABADCBC97FE68DFCDD51E85BA1F51D1739FB867B393D78FBBE0DB4CFD2B80B8
+- apps/web/src/pages/community/charity-marketplace-v2.css | SHA256 962BC2C570E823DF812133BCA295ED840FD932D302832C996A8DD8C7E76E1946
+- apps/web/src/features/community/account-menu-links.ts | SHA256 CC29244C9AEE241C9C7B85C947D7BE3E022A9AA53D49E79E6197899FBCD00705
+- apps/backend/src/modules/resources/dto.ts | SHA256 D19CD316158F055BA6EF570FAF5716967121126CFB41E8D1E753F92CE0A456F6
+No network fetch, database connection, build, test, migration, seed, deploy, or business-data write was performed. Cached origin/main is not proof of remote or production state.
+Evidence is based on local file contents, including uncommitted files. Git-ignored and excluded paths are not inspected. A missing match is not proof of a missing feature.
+
+## 1. Source inventory by domain
+Candidate source files: 232
+### Support requests / commitments (66)
+- apps/backend/src/modules/admin-dashboard/admin-dashboard.service.ts | CROSS REFERENCE | 308 lines
+- apps/backend/src/modules/administration/administration-analytics.core.ts | CROSS REFERENCE | 85 lines
+- apps/backend/src/modules/administration/administration-analytics.service.ts | CROSS REFERENCE | 74 lines
+- apps/backend/src/modules/admin-users/admin-account-action.service.ts | CROSS REFERENCE | 369 lines
+- apps/backend/src/modules/advanced/advanced.types.ts | CROSS REFERENCE | 135 lines
+- apps/backend/src/modules/advanced/advanced-access.policy.ts | CROSS REFERENCE | 115 lines
+- apps/backend/src/modules/conversations/conversation.repository.ts | CROSS REFERENCE | 104 lines
+- apps/backend/src/modules/conversations/conversation-create.service.ts | CROSS REFERENCE | 79 lines
+- apps/backend/src/modules/conversations/conversation-lifecycle.service.ts | CROSS REFERENCE | 105 lines
+- apps/backend/src/modules/conversations/conversation-query.service.ts | CROSS REFERENCE | 88 lines
+- apps/backend/src/modules/handovers/service.ts | CORE PATH | 208 lines
+- apps/backend/src/modules/media/media.repository.ts | CORE PATH | 622 lines
+- apps/backend/src/modules/messages/message.repository.ts | CROSS REFERENCE | 82 lines
+- apps/backend/src/modules/messages/message-report.service.ts | CROSS REFERENCE | 88 lines
+- apps/backend/src/modules/messages/message-write.service.ts | CROSS REFERENCE | 83 lines
+- apps/backend/src/modules/messenger/messenger-aid-context.service.ts | CROSS REFERENCE | 187 lines
+- apps/backend/src/modules/messenger/messenger-conversation.repository.ts | CROSS REFERENCE | 92 lines
+- apps/backend/src/modules/messenger/messenger-group.service.ts | CROSS REFERENCE | 35 lines
+- apps/backend/src/modules/messenger/messenger-report-review.service.ts | CROSS REFERENCE | 49 lines
+- apps/backend/src/modules/messenger/messenger-request.service.ts | CROSS REFERENCE | 42 lines
+- apps/backend/src/modules/moderation/admin-aid-management.service.ts | CROSS REFERENCE | 784 lines
+- apps/backend/src/modules/moderation/admin-aid-monitor.service.ts | CROSS REFERENCE | 417 lines
+- apps/backend/src/modules/moderation/admin-catalog.service.ts | CROSS REFERENCE | 1485 lines
+- apps/backend/src/modules/moderation/admin-nova-statistics.service.ts | CROSS REFERENCE | 274 lines
+- apps/backend/src/modules/moderation/moderation-community-queue.service.ts | CROSS REFERENCE | 115 lines
+- apps/backend/src/modules/moderation/moderation-post-media.service.ts | CROSS REFERENCE | 611 lines
+- apps/backend/src/modules/mutual-aid/aid-activity-progress.service.ts | CORE PATH | 500 lines
+- apps/backend/src/modules/mutual-aid/aid-agreement.authorization.ts | CORE PATH | 495 lines
+- apps/backend/src/modules/mutual-aid/aid-agreement.service.ts | CORE PATH | 813 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.history.ts | CORE PATH | 325 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.integrity.ts | CORE PATH | 446 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.reconciliation.ts | CORE PATH | 704 lines
+- apps/backend/src/modules/mutual-aid/aid-completion-v2.service.ts | CORE PATH | 1205 lines
+- apps/backend/src/modules/mutual-aid/aid-contact.service.ts | CORE PATH | 55 lines
+- apps/backend/src/modules/mutual-aid/aid-coverage.service.ts | CORE PATH | 923 lines
+- apps/backend/src/modules/mutual-aid/aid-read-v2.service.ts | CORE PATH | 1030 lines
+- apps/backend/src/modules/mutual-aid/aid-registration-v2.service.ts | CORE PATH | 1000 lines
+- apps/backend/src/modules/mutual-aid/aid-review-v2.service.ts | CORE PATH | 1109 lines
+- apps/backend/src/modules/mutual-aid/aid-social-interactions.routes.ts | CORE PATH | 269 lines
+- apps/backend/src/modules/mutual-aid/aid-workflow-v2.guard.ts | CORE PATH | 180 lines
+- apps/backend/src/modules/mutual-aid/attachments.routes.ts | CORE PATH | 484 lines
+- apps/backend/src/modules/mutual-aid/proposed-transitions.ts | CORE PATH | 12 lines
+- apps/backend/src/modules/mutual-aid/whole-package.ts | CORE PATH | 40 lines
+- apps/backend/src/modules/organizations/coordination.policy.ts | CROSS REFERENCE | 29 lines
+- apps/backend/src/modules/organizations/coordination-activity.repository.ts | CROSS REFERENCE | 44 lines
+- apps/backend/src/modules/organizations/coordination-dashboard.service.ts | CROSS REFERENCE | 38 lines
+- apps/backend/src/modules/realtime/messaging-runtime.manifest.ts | CROSS REFERENCE | 21 lines
+- apps/backend/src/modules/realtime/messaging-runtime.source.ts | CROSS REFERENCE | 21 lines
+- apps/backend/src/modules/reports/report.repository.ts | CROSS REFERENCE | 60 lines
+- apps/backend/src/modules/support/dto.ts | CORE PATH | 13 lines
+- apps/backend/src/modules/support/image.service.ts | CORE PATH | 41 lines
+- apps/backend/src/modules/support/repository.ts | CORE PATH | 201 lines
+- apps/backend/src/modules/support/routes.ts | CORE PATH | 218 lines
+- apps/backend/src/modules/support/service.ts | CORE PATH | 1073 lines
+- apps/backend/src/modules/volunteers/service.ts | CORE PATH | 291 lines
+- apps/backend/src/routes/mutual-aid-report.routes.ts | CORE PATH | 226 lines
+- apps/web/src/features/admin/admin-integration.model.ts | CROSS REFERENCE | 26 lines
+- apps/web/src/layouts/site-layout-contract.ts | CORE PATH | 56 lines
+- apps/web/src/pages/admin/AdminAidMedia.tsx | CROSS REFERENCE | 93 lines
+- apps/web/src/pages/admin/AdminAidReports.tsx | CORE PATH | 91 lines
+- apps/web/src/pages/admin/AdminOverview.tsx | CROSS REFERENCE | 686 lines
+- apps/web/src/pages/community/HandoverWorkspace.tsx | CORE PATH | 75 lines
+- apps/web/src/pages/community/MutualAidWorkspace.tsx | CORE PATH | 11731 lines
+- apps/web/src/pages/community/NovaChatWorkspace.tsx | CROSS REFERENCE | 681 lines
+- apps/web/src/pages/home/HomeLanding.tsx | CROSS REFERENCE | 82 lines
+- apps/web/src/routes/paths.ts | CROSS REFERENCE | 90 lines
+### Resources / registrations (80)
+- apps/backend/src/modules/admin-dashboard/admin-dashboard.service.ts | CROSS REFERENCE | 308 lines
+- apps/backend/src/modules/administration/administration-analytics.core.ts | CROSS REFERENCE | 85 lines
+- apps/backend/src/modules/administration/administration-analytics.service.ts | CROSS REFERENCE | 74 lines
+- apps/backend/src/modules/advanced/advanced.validator.ts | CROSS REFERENCE | 63 lines
+- apps/backend/src/modules/campaigns/organization-resource.dto.ts | CROSS REFERENCE | 22 lines
+- apps/backend/src/modules/campaigns/organization-resource-statistics.dto.ts | CROSS REFERENCE | 40 lines
+- apps/backend/src/modules/conversations/conversation-create.service.ts | CROSS REFERENCE | 79 lines
+- apps/backend/src/modules/conversations/conversation-query.service.ts | CROSS REFERENCE | 88 lines
+- apps/backend/src/modules/handovers/routes.ts | CORE PATH | 23 lines
+- apps/backend/src/modules/handovers/service.ts | CORE PATH | 208 lines
+- apps/backend/src/modules/handovers/validator.ts | CORE PATH | 6 lines
+- apps/backend/src/modules/media/media.repository.ts | CORE PATH | 622 lines
+- apps/backend/src/modules/media/media-access.policy.ts | CORE PATH | 75 lines
+- apps/backend/src/modules/media/media-access.service.ts | CORE PATH | 128 lines
+- apps/backend/src/modules/messenger/messenger-aid-context.service.ts | CROSS REFERENCE | 187 lines
+- apps/backend/src/modules/moderation/admin-aid-management.service.ts | CROSS REFERENCE | 784 lines
+- apps/backend/src/modules/moderation/admin-aid-monitor.service.ts | CROSS REFERENCE | 417 lines
+- apps/backend/src/modules/moderation/admin-catalog.service.ts | CROSS REFERENCE | 1485 lines
+- apps/backend/src/modules/moderation/admin-nova-statistics.service.ts | CROSS REFERENCE | 274 lines
+- apps/backend/src/modules/mutual-aid/aid-activity-progress.service.ts | CORE PATH | 500 lines
+- apps/backend/src/modules/mutual-aid/aid-agreement.authorization.ts | CORE PATH | 495 lines
+- apps/backend/src/modules/mutual-aid/aid-agreement.policy.ts | CORE PATH | 208 lines
+- apps/backend/src/modules/mutual-aid/aid-agreement.repository.ts | CORE PATH | 354 lines
+- apps/backend/src/modules/mutual-aid/aid-agreement.service.ts | CORE PATH | 813 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.history.ts | CORE PATH | 325 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.integrity.ts | CORE PATH | 446 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.policy.ts | CORE PATH | 253 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.reconciliation.ts | CORE PATH | 704 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.repository.ts | CORE PATH | 196 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.withdrawal.ts | CORE PATH | 340 lines
+- apps/backend/src/modules/mutual-aid/aid-completion-v2.service.ts | CORE PATH | 1205 lines
+- apps/backend/src/modules/mutual-aid/aid-contact.service.ts | CORE PATH | 55 lines
+- apps/backend/src/modules/mutual-aid/aid-coverage.service.ts | CORE PATH | 923 lines
+- apps/backend/src/modules/mutual-aid/aid-read-v2.service.ts | CORE PATH | 1030 lines
+- apps/backend/src/modules/mutual-aid/aid-registration-v2.service.ts | CORE PATH | 1000 lines
+- apps/backend/src/modules/mutual-aid/aid-review-v2.service.ts | CORE PATH | 1109 lines
+- apps/backend/src/modules/mutual-aid/aid-social-interactions.routes.ts | CORE PATH | 269 lines
+- apps/backend/src/modules/mutual-aid/aid-workflow-v2.guard.ts | CORE PATH | 180 lines
+- apps/backend/src/modules/mutual-aid/attachments.routes.ts | CORE PATH | 484 lines
+- apps/backend/src/modules/mutual-aid/proposed-transitions.ts | CORE PATH | 12 lines
+- apps/backend/src/modules/mutual-aid/whole-package.ts | CORE PATH | 40 lines
+- apps/backend/src/modules/resources/controller.ts | CORE PATH | 15 lines
+- apps/backend/src/modules/resources/dto.ts | CORE PATH | 11 lines
+- apps/backend/src/modules/resources/image.service.ts | CORE PATH | 41 lines
+- apps/backend/src/modules/resources/policy.ts | CORE PATH | 43 lines
+- apps/backend/src/modules/resources/repository.ts | CORE PATH | 239 lines
+- apps/backend/src/modules/resources/routes.ts | CORE PATH | 559 lines
+- apps/backend/src/modules/resources/service.ts | CORE PATH | 705 lines
+- apps/backend/src/modules/resources/validator.ts | CORE PATH | 36 lines
+- apps/backend/src/modules/volunteers/routes.ts | CORE PATH | 39 lines
+- apps/backend/src/routes/api-v1.routes.ts | CROSS REFERENCE | 224 lines
+- apps/backend/src/routes/mutual-aid-directory.routes.ts | CORE PATH | 91 lines
+- apps/backend/src/routes/mutual-aid-report.routes.ts | CORE PATH | 226 lines
+- apps/web/src/features/admin/admin-integration.model.ts | CROSS REFERENCE | 26 lines
+- apps/web/src/features/messenger/aid-completion-api.ts | CORE PATH | 306 lines
+- apps/web/src/features/messenger/MessengerAidContext.tsx | CROSS REFERENCE | 744 lines
+- apps/web/src/features/messenger/MessengerAidHistory.tsx | CROSS REFERENCE | 339 lines
+- apps/web/src/features/notifications/notification-presentation.ts | CROSS REFERENCE | 207 lines
+- apps/web/src/layouts/site-layout-contract.ts | CORE PATH | 56 lines
+- apps/web/src/pages/admin/AdminAidMedia.tsx | CROSS REFERENCE | 93 lines
+- apps/web/src/pages/admin/AdminAidMonitor.tsx | CROSS REFERENCE | 305 lines
+- apps/web/src/pages/admin/AdminAidReports.tsx | CORE PATH | 91 lines
+- apps/web/src/pages/admin/AdminOverview.tsx | CROSS REFERENCE | 686 lines
+- apps/web/src/pages/community/AidSocialActions.tsx | CROSS REFERENCE | 37 lines
+- apps/web/src/pages/community/aid-social-feed.css | CROSS REFERENCE | 1290 lines
+- apps/web/src/pages/community/charity-marketplace-v2.css | CORE PATH | 376 lines
+- apps/web/src/pages/community/HandoverWorkspace.tsx | CORE PATH | 75 lines
+- apps/web/src/pages/community/mutual-aid.css | CORE PATH | 110 lines
+- apps/web/src/pages/community/MutualAidAttachments.tsx | CORE PATH | 44 lines
+- apps/web/src/pages/community/MutualAidFormFields.tsx | CORE PATH | 112 lines
+- apps/web/src/pages/community/MutualAidWorkspace.tsx | CORE PATH | 11731 lines
+- apps/web/src/pages/community/NovaChatWorkspace.tsx | CROSS REFERENCE | 681 lines
+- apps/web/src/pages/community/PublicAidMedia.tsx | CROSS REFERENCE | 242 lines
+- apps/web/src/pages/home/HomeLanding.tsx | CROSS REFERENCE | 82 lines
+- apps/web/src/pages/organizations/OrganizationDashboardPage.tsx | CROSS REFERENCE | 76 lines
+- apps/web/src/routes/access-policy.ts | CROSS REFERENCE | 51 lines
+- apps/web/src/routes/AppRouter.tsx | CROSS REFERENCE | 138 lines
+- apps/web/src/routes/paths.ts | CROSS REFERENCE | 90 lines
+- apps/web/src/routes/route-config.ts | CROSS REFERENCE | 78 lines
+- packages/api-contracts/index.d.ts | CROSS REFERENCE | 404 lines
+### Volunteer profiles / tasks / applications (44)
+- apps/backend/src/modules/admin-dashboard/admin-dashboard.service.ts | CROSS REFERENCE | 308 lines
+- apps/backend/src/modules/admin-users/admin-account-action.service.ts | CROSS REFERENCE | 369 lines
+- apps/backend/src/modules/advanced/advanced-access.policy.ts | CROSS REFERENCE | 115 lines
+- apps/backend/src/modules/campaigns/campaign-delete.service.ts | CROSS REFERENCE | 282 lines
+- apps/backend/src/modules/campaigns/campaign-lifecycle.service.ts | CROSS REFERENCE | 60 lines
+- apps/backend/src/modules/campaigns/campaign-publication.service.ts | CROSS REFERENCE | 396 lines
+- apps/backend/src/modules/campaigns/campaign-registration.repository.ts | CORE PATH | 104 lines
+- apps/backend/src/modules/media/media.repository.ts | CORE PATH | 622 lines
+- apps/backend/src/modules/moderation/admin-aid-management.service.ts | CROSS REFERENCE | 784 lines
+- apps/backend/src/modules/moderation/admin-aid-monitor.service.ts | CROSS REFERENCE | 417 lines
+- apps/backend/src/modules/moderation/admin-catalog.service.ts | CROSS REFERENCE | 1485 lines
+- apps/backend/src/modules/moderation/admin-nova-statistics.service.ts | CROSS REFERENCE | 274 lines
+- apps/backend/src/modules/moderation/admin-organization-management.service.ts | CROSS REFERENCE | 880 lines
+- apps/backend/src/modules/moderation/moderation-post-media.service.ts | CROSS REFERENCE | 611 lines
+- apps/backend/src/modules/mutual-aid/attachments.routes.ts | CORE PATH | 484 lines
+- apps/backend/src/modules/mutual-aid/proposed-transitions.ts | CORE PATH | 12 lines
+- apps/backend/src/modules/organizations/coordination.dto.ts | CROSS REFERENCE | 27 lines
+- apps/backend/src/modules/organizations/coordination.routes.ts | CROSS REFERENCE | 30 lines
+- apps/backend/src/modules/organizations/coordination-activity.repository.ts | CROSS REFERENCE | 44 lines
+- apps/backend/src/modules/organizations/coordination-activity.service.ts | CROSS REFERENCE | 34 lines
+- apps/backend/src/modules/organizations/coordination-dashboard.service.ts | CROSS REFERENCE | 38 lines
+- apps/backend/src/modules/organizations/profile.service.ts | CROSS REFERENCE | 1252 lines
+- apps/backend/src/modules/organizations/public-directory.routes.ts | CROSS REFERENCE | 3552 lines
+- apps/backend/src/modules/volunteers/routes.ts | CORE PATH | 39 lines
+- apps/backend/src/modules/volunteers/service.ts | CORE PATH | 291 lines
+- apps/backend/src/routes/mutual-aid-directory.routes.ts | CORE PATH | 91 lines
+- apps/backend/src/scripts/rbac-security-check.ts | CROSS REFERENCE | 1883 lines
+- apps/web/src/features/admin/rbac-labels.ts | CROSS REFERENCE | 35 lines
+- apps/web/src/features/notifications/notification-presentation.ts | CROSS REFERENCE | 207 lines
+- apps/web/src/pages/admin/AdminAidMonitor.tsx | CROSS REFERENCE | 305 lines
+- apps/web/src/pages/community/aid-social-feed.css | CROSS REFERENCE | 1290 lines
+- apps/web/src/pages/community/charity-marketplace-v2.css | CORE PATH | 376 lines
+- apps/web/src/pages/community/mutual-aid.css | CORE PATH | 110 lines
+- apps/web/src/pages/community/MutualAidWorkspace.tsx | CORE PATH | 11731 lines
+- apps/web/src/pages/community/my-activities-list.css | CORE PATH | 561 lines
+- apps/web/src/pages/community/NovaChatWorkspace.tsx | CROSS REFERENCE | 681 lines
+- apps/web/src/pages/community/VolunteerCenter.tsx | CORE PATH | 149 lines
+- apps/web/src/pages/community/VolunteerCoordinator.tsx | CORE PATH | 101 lines
+- apps/web/src/pages/community/volunteer-detail.css | CORE PATH | 8 lines
+- apps/web/src/pages/home/HomeLanding.tsx | CROSS REFERENCE | 82 lines
+- apps/web/src/pages/organizations/CampaignVolunteerDemo.tsx | CORE PATH | 424 lines
+- apps/web/src/pages/organizations/CampaignVolunteerManagement.tsx | CORE PATH | 409 lines
+- apps/web/src/pages/organizations/CampaignVolunteerParticipants.tsx | CORE PATH | 277 lines
+- apps/web/src/pages/organizations/OrganizationDashboardPage.tsx | CROSS REFERENCE | 76 lines
+### Handover / agreement / completion (79)
+- apps/backend/src/constants/permissions.ts | CROSS REFERENCE | 177 lines
+- apps/backend/src/modules/admin-dashboard/admin-dashboard.service.ts | CROSS REFERENCE | 308 lines
+- apps/backend/src/modules/administration/administration-operations.core.ts | CROSS REFERENCE | 64 lines
+- apps/backend/src/modules/admin-users/admin-account-action.service.ts | CROSS REFERENCE | 369 lines
+- apps/backend/src/modules/advanced/advanced.types.ts | CROSS REFERENCE | 135 lines
+- apps/backend/src/modules/advanced/advanced.validator.ts | CROSS REFERENCE | 63 lines
+- apps/backend/src/modules/advanced/advanced-access.policy.ts | CROSS REFERENCE | 115 lines
+- apps/backend/src/modules/campaigns/campaign-gallery.service.ts | CROSS REFERENCE | 445 lines
+- apps/backend/src/modules/conversations/conversation.repository.ts | CROSS REFERENCE | 104 lines
+- apps/backend/src/modules/conversations/conversation-create.service.ts | CROSS REFERENCE | 79 lines
+- apps/backend/src/modules/conversations/conversation-lifecycle.service.ts | CROSS REFERENCE | 105 lines
+- apps/backend/src/modules/conversations/conversation-query.service.ts | CROSS REFERENCE | 88 lines
+- apps/backend/src/modules/handovers/repository.ts | CORE PATH | 28 lines
+- apps/backend/src/modules/handovers/routes.ts | CORE PATH | 23 lines
+- apps/backend/src/modules/handovers/service.ts | CORE PATH | 208 lines
+- apps/backend/src/modules/handovers/validator.ts | CORE PATH | 6 lines
+- apps/backend/src/modules/media/media.repository.ts | CORE PATH | 622 lines
+- apps/backend/src/modules/messages/message-report.service.ts | CROSS REFERENCE | 88 lines
+- apps/backend/src/modules/messenger/messenger.routes.ts | CROSS REFERENCE | 654 lines
+- apps/backend/src/modules/messenger/messenger-conversation.repository.ts | CROSS REFERENCE | 92 lines
+- apps/backend/src/modules/messenger/messenger-group.service.ts | CROSS REFERENCE | 35 lines
+- apps/backend/src/modules/messenger/messenger-report-review.service.ts | CROSS REFERENCE | 49 lines
+- apps/backend/src/modules/messenger/messenger-request.service.ts | CROSS REFERENCE | 42 lines
+- apps/backend/src/modules/moderation/admin-aid-management.service.ts | CROSS REFERENCE | 784 lines
+- apps/backend/src/modules/moderation/admin-aid-monitor.service.ts | CROSS REFERENCE | 417 lines
+- apps/backend/src/modules/moderation/moderation-post-media.service.ts | CROSS REFERENCE | 611 lines
+- apps/backend/src/modules/mutual-aid/aid-activity-progress.service.ts | CORE PATH | 500 lines
+- apps/backend/src/modules/mutual-aid/aid-agreement.authorization.ts | CORE PATH | 495 lines
+- apps/backend/src/modules/mutual-aid/aid-agreement.lifecycle.ts | CORE PATH | 104 lines
+- apps/backend/src/modules/mutual-aid/aid-agreement.policy.ts | CORE PATH | 208 lines
+- apps/backend/src/modules/mutual-aid/aid-agreement.repository.ts | CORE PATH | 354 lines
+- apps/backend/src/modules/mutual-aid/aid-agreement.service.ts | CORE PATH | 813 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.commands.ts | CORE PATH | 103 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.history.ts | CORE PATH | 325 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.integrity.ts | CORE PATH | 446 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.integrity-policy.ts | CORE PATH | 61 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.ledger.ts | CORE PATH | 369 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.policy.ts | CORE PATH | 253 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.reconciliation.ts | CORE PATH | 704 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.repository.ts | CORE PATH | 196 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.retry.ts | CORE PATH | 238 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.service.ts | CORE PATH | 257 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.withdrawal.ts | CORE PATH | 340 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.writer.ts | CORE PATH | 423 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.write-service.ts | CORE PATH | 373 lines
+- apps/backend/src/modules/mutual-aid/aid-completion-v2.policy.ts | CORE PATH | 184 lines
+- apps/backend/src/modules/mutual-aid/aid-completion-v2.service.ts | CORE PATH | 1205 lines
+- apps/backend/src/modules/mutual-aid/aid-coverage.service.ts | CORE PATH | 923 lines
+- apps/backend/src/modules/mutual-aid/aid-review-v2.service.ts | CORE PATH | 1109 lines
+- apps/backend/src/modules/mutual-aid/attachments.routes.ts | CORE PATH | 484 lines
+- apps/backend/src/modules/mutual-aid/notice.ts | CORE PATH | 83 lines
+- apps/backend/src/modules/mutual-aid/proposed-transitions.ts | CORE PATH | 12 lines
+- apps/backend/src/modules/permissions/permissions.service.ts | CROSS REFERENCE | 749 lines
+- apps/backend/src/modules/realtime/messaging-runtime.manifest.ts | CROSS REFERENCE | 21 lines
+- apps/backend/src/modules/resources/routes.ts | CORE PATH | 559 lines
+- apps/backend/src/modules/resources/service.ts | CORE PATH | 705 lines
+- apps/backend/src/modules/support/routes.ts | CORE PATH | 218 lines
+- apps/backend/src/modules/support/service.ts | CORE PATH | 1073 lines
+- apps/backend/src/routes/api-v1.routes.ts | CROSS REFERENCE | 224 lines
+- apps/backend/src/routes/mutual-aid-directory.routes.ts | CORE PATH | 91 lines
+- apps/backend/src/scripts/auth-audit-check.ts | CROSS REFERENCE | 1275 lines
+- apps/backend/src/scripts/rbac-security-check.ts | CROSS REFERENCE | 1883 lines
+- apps/web/src/features/admin/admin-integration.model.ts | CROSS REFERENCE | 26 lines
+- apps/web/src/features/admin/rbac-labels.ts | CROSS REFERENCE | 35 lines
+- apps/web/src/features/messenger/aid-completion.css | CORE PATH | 135 lines
+- apps/web/src/features/messenger/aid-completion-api.ts | CORE PATH | 306 lines
+- apps/web/src/features/messenger/messenger-aid-agreement.css | CORE PATH | 192 lines
+- apps/web/src/features/messenger/MessengerAidCompletion.tsx | CORE PATH | 502 lines
+- apps/web/src/features/messenger/MessengerAidContext.tsx | CROSS REFERENCE | 744 lines
+- apps/web/src/features/messenger/MessengerAidHistory.tsx | CROSS REFERENCE | 339 lines
+- apps/web/src/features/notifications/notification-presentation.ts | CROSS REFERENCE | 207 lines
+- apps/web/src/layouts/site-layout-contract.ts | CORE PATH | 56 lines
+- apps/web/src/pages/community/HandoverWorkspace.tsx | CORE PATH | 75 lines
+- apps/web/src/pages/community/MutualAidWorkspace.tsx | CORE PATH | 11731 lines
+- apps/web/src/routes/access-policy.ts | CROSS REFERENCE | 51 lines
+- apps/web/src/routes/AppRouter.tsx | CROSS REFERENCE | 138 lines
+- apps/web/src/routes/paths.ts | CROSS REFERENCE | 90 lines
+- apps/web/src/routes/route-config.ts | CROSS REFERENCE | 78 lines
+- packages/api-contracts/index.d.ts | CROSS REFERENCE | 404 lines
+### Reports / disputes (28)
+- apps/backend/src/modules/handovers/service.ts | CORE PATH | 208 lines
+- apps/backend/src/modules/handovers/validator.ts | CORE PATH | 6 lines
+- apps/backend/src/modules/mutual-aid/aid-activity-progress.service.ts | CORE PATH | 500 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.commands.ts | CORE PATH | 103 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.ledger.ts | CORE PATH | 369 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.policy.ts | CORE PATH | 253 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.reconciliation.ts | CORE PATH | 704 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.retry.ts | CORE PATH | 238 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.service.ts | CORE PATH | 257 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.withdrawal.ts | CORE PATH | 340 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.writer.ts | CORE PATH | 423 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.write-service.ts | CORE PATH | 373 lines
+- apps/backend/src/modules/mutual-aid/notice.ts | CORE PATH | 83 lines
+- apps/backend/src/modules/mutual-aid/proposed-transitions.ts | CORE PATH | 12 lines
+- apps/backend/src/routes/api-v1.routes.ts | CROSS REFERENCE | 224 lines
+- apps/backend/src/routes/mutual-aid-directory.routes.ts | CORE PATH | 91 lines
+- apps/backend/src/routes/mutual-aid-report.routes.ts | CORE PATH | 226 lines
+- apps/web/src/features/messenger/aid-completion-api.ts | CORE PATH | 306 lines
+- apps/web/src/features/messenger/MessengerAidCompletion.tsx | CORE PATH | 502 lines
+- apps/web/src/pages/admin/AdminAidMonitor.tsx | CROSS REFERENCE | 305 lines
+- apps/web/src/pages/admin/AdminAidReports.tsx | CORE PATH | 91 lines
+- apps/web/src/pages/admin/AdminQueue.tsx | CROSS REFERENCE | 48 lines
+- apps/web/src/pages/community/ActivityReceiptProgress.tsx | CROSS REFERENCE | 316 lines
+- apps/web/src/pages/community/HandoverWorkspace.tsx | CORE PATH | 75 lines
+- apps/web/src/pages/community/MutualAidWorkspace.tsx | CORE PATH | 11731 lines
+- apps/web/src/pages/community/my-activities-list.css | CORE PATH | 561 lines
+- apps/web/src/pages/community/my-activities-progress.css | CORE PATH | 119 lines
+- packages/api-contracts/index.d.ts | CROSS REFERENCE | 404 lines
+### My activities / registrations (116)
+- apps/backend/src/modules/administration/administration-analytics.core.ts | CROSS REFERENCE | 85 lines
+- apps/backend/src/modules/administration/administration-operations.core.ts | CROSS REFERENCE | 64 lines
+- apps/backend/src/modules/campaigns/campaign-registration.routes.ts | CORE PATH | 66 lines
+- apps/backend/src/modules/campaigns/organization-resource.dto.ts | CROSS REFERENCE | 22 lines
+- apps/backend/src/modules/campaigns/organization-resource-statistics.dto.ts | CROSS REFERENCE | 40 lines
+- apps/backend/src/modules/handovers/service.ts | CORE PATH | 208 lines
+- apps/backend/src/modules/handovers/validator.ts | CORE PATH | 6 lines
+- apps/backend/src/modules/locations/location-publication.service.ts | CROSS REFERENCE | 1005 lines
+- apps/backend/src/modules/locations/location-report.service.ts | CROSS REFERENCE | 677 lines
+- apps/backend/src/modules/locations/location-verification.service.ts | CROSS REFERENCE | 693 lines
+- apps/backend/src/modules/messenger/messenger.routes.ts | CROSS REFERENCE | 654 lines
+- apps/backend/src/modules/moderation/admin-nova-statistics.service.ts | CROSS REFERENCE | 274 lines
+- apps/backend/src/modules/mutual-aid/aid-activity-progress.service.ts | CORE PATH | 500 lines
+- apps/backend/src/modules/mutual-aid/aid-agreement.authorization.ts | CORE PATH | 495 lines
+- apps/backend/src/modules/mutual-aid/aid-agreement.lifecycle.ts | CORE PATH | 104 lines
+- apps/backend/src/modules/mutual-aid/aid-agreement.policy.ts | CORE PATH | 208 lines
+- apps/backend/src/modules/mutual-aid/aid-agreement.repository.ts | CORE PATH | 354 lines
+- apps/backend/src/modules/mutual-aid/aid-agreement.service.ts | CORE PATH | 813 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.commands.ts | CORE PATH | 103 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.history.ts | CORE PATH | 325 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.integrity.ts | CORE PATH | 446 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.integrity-policy.ts | CORE PATH | 61 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.ledger.ts | CORE PATH | 369 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.policy.ts | CORE PATH | 253 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.reconciliation.ts | CORE PATH | 704 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.repository.ts | CORE PATH | 196 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.retry.ts | CORE PATH | 238 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.service.ts | CORE PATH | 257 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.withdrawal.ts | CORE PATH | 340 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.writer.ts | CORE PATH | 423 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.write-service.ts | CORE PATH | 373 lines
+- apps/backend/src/modules/mutual-aid/aid-completion-v2.policy.ts | CORE PATH | 184 lines
+- apps/backend/src/modules/mutual-aid/aid-completion-v2.service.ts | CORE PATH | 1205 lines
+- apps/backend/src/modules/mutual-aid/aid-contact.policy.ts | CORE PATH | 4 lines
+- apps/backend/src/modules/mutual-aid/aid-contact.service.ts | CORE PATH | 55 lines
+- apps/backend/src/modules/mutual-aid/aid-coverage.service.ts | CORE PATH | 923 lines
+- apps/backend/src/modules/mutual-aid/aid-read-v2.service.ts | CORE PATH | 1030 lines
+- apps/backend/src/modules/mutual-aid/aid-reconciliation.policy.ts | CORE PATH | 87 lines
+- apps/backend/src/modules/mutual-aid/aid-registration-v2.policy.ts | CORE PATH | 202 lines
+- apps/backend/src/modules/mutual-aid/aid-registration-v2.service.ts | CORE PATH | 1000 lines
+- apps/backend/src/modules/mutual-aid/aid-review-v2.policy.ts | CORE PATH | 139 lines
+- apps/backend/src/modules/mutual-aid/aid-review-v2.service.ts | CORE PATH | 1109 lines
+- apps/backend/src/modules/mutual-aid/aid-social-interactions.routes.ts | CORE PATH | 269 lines
+- apps/backend/src/modules/mutual-aid/aid-workflow-v2.guard.ts | CORE PATH | 180 lines
+- apps/backend/src/modules/mutual-aid/attachments.routes.ts | CORE PATH | 484 lines
+- apps/backend/src/modules/mutual-aid/constants.ts | CORE PATH | 5 lines
+- apps/backend/src/modules/mutual-aid/dto.ts | CORE PATH | 16 lines
+- apps/backend/src/modules/mutual-aid/notice.ts | CORE PATH | 83 lines
+- apps/backend/src/modules/mutual-aid/proposed-transitions.ts | CORE PATH | 12 lines
+- apps/backend/src/modules/mutual-aid/quantity.ts | CORE PATH | 14 lines
+- apps/backend/src/modules/mutual-aid/registration-applicant.ts | CORE PATH | 59 lines
+- apps/backend/src/modules/mutual-aid/remaining-support.policy.ts | CORE PATH | 196 lines
+- apps/backend/src/modules/mutual-aid/review-signals.ts | CORE PATH | 6 lines
+- apps/backend/src/modules/mutual-aid/scope.ts | CORE PATH | 16 lines
+- apps/backend/src/modules/mutual-aid/types.ts | CORE PATH | 17 lines
+- apps/backend/src/modules/mutual-aid/validator.ts | CORE PATH | 18 lines
+- apps/backend/src/modules/mutual-aid/whole-package.ts | CORE PATH | 40 lines
+- apps/backend/src/modules/nova/nova-chat.routes.ts | CROSS REFERENCE | 211 lines
+- apps/backend/src/modules/nova/nova-history.routes.ts | CROSS REFERENCE | 138 lines
+- apps/backend/src/modules/organizations/public-directory.routes.ts | CROSS REFERENCE | 3552 lines
+- apps/backend/src/modules/resources/controller.ts | CORE PATH | 15 lines
+- apps/backend/src/modules/resources/policy.ts | CORE PATH | 43 lines
+- apps/backend/src/modules/resources/routes.ts | CORE PATH | 559 lines
+- apps/backend/src/modules/resources/service.ts | CORE PATH | 705 lines
+- apps/backend/src/modules/resources/validator.ts | CORE PATH | 36 lines
+- apps/backend/src/modules/support/controller.ts | CORE PATH | 15 lines
+- apps/backend/src/modules/support/dto.ts | CORE PATH | 13 lines
+- apps/backend/src/modules/support/policy.ts | CORE PATH | 15 lines
+- apps/backend/src/modules/support/routes.ts | CORE PATH | 218 lines
+- apps/backend/src/modules/support/service.ts | CORE PATH | 1073 lines
+- apps/backend/src/modules/support/validator.ts | CORE PATH | 38 lines
+- apps/backend/src/modules/volunteers/routes.ts | CORE PATH | 39 lines
+- apps/backend/src/modules/volunteers/service.ts | CORE PATH | 291 lines
+- apps/backend/src/modules/volunteers/validator.ts | CORE PATH | 12 lines
+- apps/backend/src/routes/api-v1.routes.ts | CROSS REFERENCE | 224 lines
+- apps/backend/src/routes/mutual-aid-directory.routes.ts | CORE PATH | 91 lines
+- apps/backend/src/routes/mutual-aid-report.routes.ts | CORE PATH | 226 lines
+- apps/web/src/features/admin/admin-integration.model.ts | CROSS REFERENCE | 26 lines
+- apps/web/src/features/community/CommunityRightSidebar.tsx | CROSS REFERENCE | 37 lines
+- apps/web/src/features/community/WorkspaceFrame.tsx | CROSS REFERENCE | 280 lines
+- apps/web/src/features/notifications/notification-presentation.ts | CROSS REFERENCE | 207 lines
+- apps/web/src/features/organizations/campaign-registration.api.ts | CORE PATH | 35 lines
+- apps/web/src/features/organizations/management-actions.api.ts | CROSS REFERENCE | 46 lines
+- apps/web/src/features/organizations/organization-draft.api.ts | CROSS REFERENCE | 59 lines
+- apps/web/src/layouts/SharedFooter.tsx | CROSS REFERENCE | 17 lines
+- apps/web/src/layouts/site-layout-contract.ts | CORE PATH | 56 lines
+- apps/web/src/pages/admin/AdminAidMedia.tsx | CROSS REFERENCE | 93 lines
+- apps/web/src/pages/admin/AdminAidReports.tsx | CORE PATH | 91 lines
+- apps/web/src/pages/admin/AdminQueue.tsx | CROSS REFERENCE | 48 lines
+- apps/web/src/pages/community/ActivityReceiptProgress.tsx | CROSS REFERENCE | 316 lines
+- apps/web/src/pages/community/AidSocialActions.tsx | CROSS REFERENCE | 37 lines
+- apps/web/src/pages/community/aid-social-feed.css | CROSS REFERENCE | 1290 lines
+- apps/web/src/pages/community/charity-marketplace-v2.css | CORE PATH | 376 lines
+- apps/web/src/pages/community/HandoverWorkspace.tsx | CORE PATH | 75 lines
+- apps/web/src/pages/community/mutual-aid.css | CORE PATH | 110 lines
+- apps/web/src/pages/community/MutualAidAttachments.tsx | CORE PATH | 44 lines
+- apps/web/src/pages/community/MutualAidFormFields.tsx | CORE PATH | 112 lines
+- apps/web/src/pages/community/mutual-aid-v2.css | CORE PATH | 68 lines
+- apps/web/src/pages/community/MutualAidWorkspace.tsx | CORE PATH | 11731 lines
+- apps/web/src/pages/community/my-activities-dashboard.css | CORE PATH | 201 lines
+- apps/web/src/pages/community/my-activities-list.css | CORE PATH | 561 lines
+- apps/web/src/pages/community/my-activities-progress.css | CORE PATH | 119 lines
+- apps/web/src/pages/community/my-activities-v3.css | CORE PATH | 96 lines
+- apps/web/src/pages/community/my-activities-v4.css | CORE PATH | 263 lines
+- apps/web/src/pages/community/my-activities-v5.css | CORE PATH | 338 lines
+- apps/web/src/pages/community/my-activities-v6.css | CORE PATH | 144 lines
+- apps/web/src/pages/community/NovaChatWorkspace.tsx | CROSS REFERENCE | 681 lines
+- apps/web/src/pages/community/PublicAidMedia.tsx | CROSS REFERENCE | 242 lines
+- apps/web/src/pages/community/VolunteerCenter.tsx | CORE PATH | 149 lines
+- apps/web/src/pages/community/VolunteerCoordinator.tsx | CORE PATH | 101 lines
+- apps/web/src/pages/home/HomeLanding.tsx | CROSS REFERENCE | 82 lines
+- apps/web/src/routes/AppRouter.tsx | CROSS REFERENCE | 138 lines
+- apps/web/src/routes/navigation.ts | CROSS REFERENCE | 33 lines
+- apps/web/src/routes/paths.ts | CROSS REFERENCE | 90 lines
+- apps/web/src/routes/route-config.ts | CROSS REFERENCE | 78 lines
+- packages/api-contracts/index.d.ts | CROSS REFERENCE | 404 lines
+### Notification / Messenger (60)
+- apps/backend/src/modules/administration/administration-operations.core.ts | CROSS REFERENCE | 64 lines
+- apps/backend/src/modules/admin-users/admin-account-action.service.ts | CROSS REFERENCE | 369 lines
+- apps/backend/src/modules/advanced/advanced.types.ts | CROSS REFERENCE | 135 lines
+- apps/backend/src/modules/advanced/advanced.validator.ts | CROSS REFERENCE | 63 lines
+- apps/backend/src/modules/advanced/advanced-access.policy.ts | CROSS REFERENCE | 115 lines
+- apps/backend/src/modules/campaigns/campaign-lifecycle.service.ts | CROSS REFERENCE | 60 lines
+- apps/backend/src/modules/conversations/conversation.repository.ts | CROSS REFERENCE | 104 lines
+- apps/backend/src/modules/conversations/conversation-create.service.ts | CROSS REFERENCE | 79 lines
+- apps/backend/src/modules/conversations/conversation-lifecycle.service.ts | CROSS REFERENCE | 105 lines
+- apps/backend/src/modules/conversations/conversation-query.service.ts | CROSS REFERENCE | 88 lines
+- apps/backend/src/modules/messages/message.repository.ts | CROSS REFERENCE | 82 lines
+- apps/backend/src/modules/messages/message-report.service.ts | CROSS REFERENCE | 88 lines
+- apps/backend/src/modules/messages/message-write.service.ts | CROSS REFERENCE | 83 lines
+- apps/backend/src/modules/messenger/messenger.routes.ts | CROSS REFERENCE | 654 lines
+- apps/backend/src/modules/messenger/messenger-aid-context.service.ts | CROSS REFERENCE | 187 lines
+- apps/backend/src/modules/messenger/messenger-conversation.repository.ts | CROSS REFERENCE | 92 lines
+- apps/backend/src/modules/messenger/messenger-group.service.ts | CROSS REFERENCE | 35 lines
+- apps/backend/src/modules/messenger/messenger-report-review.service.ts | CROSS REFERENCE | 49 lines
+- apps/backend/src/modules/messenger/messenger-request.service.ts | CROSS REFERENCE | 42 lines
+- apps/backend/src/modules/moderation/admin-aid-management.service.ts | CROSS REFERENCE | 784 lines
+- apps/backend/src/modules/moderation/moderation-community-queue.service.ts | CROSS REFERENCE | 115 lines
+- apps/backend/src/modules/mutual-aid/aid-activity-progress.service.ts | CORE PATH | 500 lines
+- apps/backend/src/modules/mutual-aid/aid-agreement.authorization.ts | CORE PATH | 495 lines
+- apps/backend/src/modules/mutual-aid/aid-agreement.policy.ts | CORE PATH | 208 lines
+- apps/backend/src/modules/mutual-aid/aid-agreement.repository.ts | CORE PATH | 354 lines
+- apps/backend/src/modules/mutual-aid/aid-agreement.service.ts | CORE PATH | 813 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.history.ts | CORE PATH | 325 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.reconciliation.ts | CORE PATH | 704 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.repository.ts | CORE PATH | 196 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.service.ts | CORE PATH | 257 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.withdrawal.ts | CORE PATH | 340 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.writer.ts | CORE PATH | 423 lines
+- apps/backend/src/modules/mutual-aid/aid-completion.write-service.ts | CORE PATH | 373 lines
+- apps/backend/src/modules/mutual-aid/aid-contact.service.ts | CORE PATH | 55 lines
+- apps/backend/src/modules/mutual-aid/aid-coverage.service.ts | CORE PATH | 923 lines
+- apps/backend/src/modules/mutual-aid/notice.ts | CORE PATH | 83 lines
+- apps/backend/src/modules/nova/nova-chat.routes.ts | CROSS REFERENCE | 211 lines
+- apps/backend/src/modules/nova/nova-history.routes.ts | CROSS REFERENCE | 138 lines
+- apps/backend/src/modules/organizations/public-directory.routes.ts | CROSS REFERENCE | 3552 lines
+- apps/backend/src/modules/realtime/messaging-runtime.manifest.ts | CROSS REFERENCE | 21 lines
+- apps/backend/src/modules/realtime/messaging-runtime.source.ts | CROSS REFERENCE | 21 lines
+- apps/backend/src/routes/api-v1.routes.ts | CROSS REFERENCE | 224 lines
+- apps/web/src/features/admin/admin-integration.model.ts | CROSS REFERENCE | 26 lines
+- apps/web/src/features/community/WorkspaceFrame.tsx | CROSS REFERENCE | 280 lines
+- apps/web/src/features/messenger/aid-completion.css | CORE PATH | 135 lines
+- apps/web/src/features/messenger/aid-completion-api.ts | CORE PATH | 306 lines
+- apps/web/src/features/messenger/messenger-aid-agreement.css | CORE PATH | 192 lines
+- apps/web/src/features/messenger/MessengerAidCompletion.tsx | CORE PATH | 502 lines
+- apps/web/src/features/messenger/MessengerAidContext.tsx | CROSS REFERENCE | 744 lines
+- apps/web/src/features/messenger/MessengerAidHistory.tsx | CROSS REFERENCE | 339 lines
+- apps/web/src/features/notifications/notification-presentation.ts | CROSS REFERENCE | 207 lines
+- apps/web/src/layouts/site-layout-contract.ts | CORE PATH | 56 lines
+- apps/web/src/pages/admin/AdminQueue.tsx | CROSS REFERENCE | 48 lines
+- apps/web/src/pages/community/MutualAidWorkspace.tsx | CORE PATH | 11731 lines
+- apps/web/src/pages/community/NovaChatWorkspace.tsx | CROSS REFERENCE | 681 lines
+- apps/web/src/routes/access-policy.ts | CROSS REFERENCE | 51 lines
+- apps/web/src/routes/AppRouter.tsx | CROSS REFERENCE | 138 lines
+- apps/web/src/routes/navigation.ts | CROSS REFERENCE | 33 lines
+- apps/web/src/routes/paths.ts | CROSS REFERENCE | 90 lines
+- apps/web/src/routes/route-config.ts | CROSS REFERENCE | 78 lines
+
+## 2. Prisma schema and relations
+- apps/backend/prisma/schema.prisma
+  - model administrative_areas (lines 10-34)
+  - model ai_classifications (lines 37-60)
+  - model ai_conversations (lines 62-72)
+  - model ai_messages (lines 74-83)
+  - model appeals (lines 112-135)
+  - model campaign_reports (lines 208-222)
+  - model campaigns (lines 258-293)
+  - model comments (lines 295-316)
+  - model conversation_members (lines 319-341)
+  - model conversations (lines 344-366)
+  - model donation_resources (lines 369-409)
+  - model handover_appointments (lines 425-445)
+  - model handover_confirmations (lines 447-461)
+  - model handover_items (lines 464-484)
+  - model handover_media (lines 486-496)
+  - model location_reports (lines 599-611)
+  - model locations (lines 650-683)
+  - model media_files (lines 685-721)
+  - model message_attachments (lines 723-732)
+  - model message_reports (lines 734-755)
+  - model messages (lines 758-780)
+  - model moderation_logs (lines 783-811)
+  - model notification_settings (lines 813-821)
+  - model notifications (lines 823-835)
+  - model organizations (lines 868-901)
+  - model posts (lines 972-1011)
+  - model reports (lines 1014-1039)
+  - model resource_categories (lines 1041-1049)
+  - model resource_handovers (lines 1052-1081)
+  - model resource_history (lines 1083-1096)
+  - model resource_images (lines 1098-1108)
+  - model resource_package_items (lines 1111-1125)
+  - model resource_requests (lines 1128-1147)
+  - model skills (lines 1173-1180)
+  - model sponsor_profiles (lines 1182-1192)
+  - model support_assignments (lines 1195-1212)
+  - model support_categories (lines 1214-1221)
+  - model support_confirmations (lines 1224-1237)
+  - model support_pledge_items (lines 1240-1256)
+  - model support_pledges (lines 1259-1291)
+  - model support_request_items (lines 1294-1313)
+  - model support_request_media (lines 1315-1325)
+  - model support_requests (lines 1327-1367)
+  - model support_updates (lines 1369-1383)
+  - model users (lines 1487-1592)
+  - model volunteer_profiles (lines 1614-1629)
+  - model volunteer_registrations (lines 1631-1646)
+  - model volunteer_skills (lines 1648-1658)
+  - model volunteer_task_updates (lines 1660-1674)
+  - model volunteer_tasks (lines 1677-1701)
+  - model community_groups (lines 1788-1825)
+  - model group_members (lines 1858-1880)
+  - model group_content_reports (lines 1958-1985)
+  - model group_notification_preferences (lines 2012-2021)
+  - model conversation_member_preferences (lines 2071-2083)
+  - model direct_conversation_pairs (lines 2086-2108)
+  - model message_reactions (lines 2131-2146)
+  - model message_user_visibility (lines 2148-2160)
+  - model messenger_conversations (lines 2162-2170)
+  - model aid_agreements (lines 2183-2211)
+  - model aid_social_interactions (lines 2214-2228)
+  - model aid_completion_rounds (lines 2231-2252)
+  - model campaign_demo_volunteers (lines 2336-2348)
+  - model resource_request_items (lines 2362-2377)
+  - enum ai_messages_sender (lines 2379-2382)
+  - enum conversation_members_member_role (lines 2384-2387)
+  - enum conversations_type (lines 2389-2393)
+  - enum handover_media_purpose (lines 2395-2398)
+  - enum appeal_reviews_action (lines 2400-2405)
+  - enum auth_tokens_token_type (lines 2407-2411)
+  - enum handover_confirmations_participant_role (lines 2413-2417)
+  - enum incident_confirmations_verdict (lines 2419-2423)
+  - enum messages_message_type (lines 2425-2429)
+  - enum organization_members_member_role (lines 2431-2435)
+  - enum area_coordinators_status (lines 2437-2442)
+  - enum handover_confirmations_decision (lines 2444-2447)
+  - enum incident_updates_status_after (lines 2449-2455)
+  - enum user_sessions_platform (lines 2457-2461)
+  - enum users_status (lines 2463-2468)
+  - enum appeals_status (lines 2470-2476)
+  - enum message_reports_status (lines 2478-2482)
+  - enum support_requests_priority (lines 2484-2488)
+  - enum conversations_status (lines 2490-2493)
+  - enum incidents_severity (lines 2495-2499)
+  - enum media_files_visibility (lines 2501-2504)
+  - enum user_profiles_profile_visibility (lines 2506-2509)
+  - enum handover_appointments_status (lines 2511-2517)
+  - enum support_pledges_status (lines 2519-2526)
+  - enum incidents_status (lines 2528-2534)
+  - enum user_mfa_methods_status (lines 2536-2540)
+  - enum user_mfa_challenges_kind (lines 2542-2547)
+  - enum user_mfa_challenges_platform (lines 2549-2553)
+  - enum group_members_role (lines 2555-2560)
+  - enum group_moderation_logs_target_type (lines 2562-2569)
+  - enum group_invitations_status (lines 2571-2577)
+  - enum group_members_status (lines 2579-2585)
+  - enum community_groups_visibility (lines 2587-2590)
+  - enum community_groups_join_policy (lines 2592-2595)
+  - enum community_groups_post_policy (lines 2597-2600)
+  - enum community_groups_status (lines 2602-2606)
+  - enum user_profile_details_nickname_visibility (lines 2608-2611)
+  - enum user_profile_details_gender_visibility (lines 2613-2616)
+  - enum user_profile_details_occupation_visibility (lines 2618-2621)
+  - enum user_profile_details_workplace_visibility (lines 2623-2626)
+  - enum user_profile_details_job_title_visibility (lines 2628-2631)
+  - enum user_profile_details_university_visibility (lines 2633-2636)
+  - enum user_profile_details_major_visibility (lines 2638-2641)
+  - enum user_profile_details_high_school_visibility (lines 2643-2646)
+  - enum user_profile_details_current_city_visibility (lines 2648-2651)
+  - enum user_profile_details_hometown_visibility (lines 2653-2656)
+  - enum user_profile_details_languages_visibility (lines 2658-2661)
+  - enum user_profile_details_interests_visibility (lines 2663-2666)
+  - enum user_profile_details_community_interests_visibility (lines 2668-2671)
+  - enum user_profile_details_website_url_visibility (lines 2673-2676)
+  - enum user_profile_details_github_url_visibility (lines 2678-2681)
+  - enum user_profile_details_facebook_url_visibility (lines 2683-2686)
+  - enum user_profile_details_linkedin_url_visibility (lines 2688-2691)
+  - enum group_role_permissions_role (lines 2693-2697)
+  - enum group_settings_post_audience (lines 2699-2703)
+  - enum group_notification_preferences_notification_level (lines 2705-2710)
+  - enum group_role_permissions_permission_code (lines 2712-2730)
+  - enum group_settings_comment_audience (lines 2732-2736)
+  - enum group_content_reports_target_type (lines 2738-2741)
+  - enum group_member_restrictions_restriction_type (lines 2743-2747)
+  - enum group_role_permissions_decision (lines 2749-2753)
+  - enum group_settings_invite_audience (lines 2755-2759)
+  - enum group_content_reports_status (lines 2761-2766)
+  - enum user_messaging_settings_message_request_policy (lines 2768-2771)
+  - enum friendships_status (lines 2773-2779)
+  - enum message_reactions_reaction (lines 2781-2788)
+  - enum direct_conversation_pairs_request_status (lines 2790-2795)
+  - enum aid_social_interactions_action (lines 2797-2800)
+  - enum aid_agreements_status (lines 2802-2806)
+  - enum aid_completion_rounds_status (lines 2808-2815)
+  - enum campaign_contribution_config_campaign_type (lines 2817-2820)
+  - enum campaign_demo_volunteers_status (lines 2822-2825)
+
+## 3. Migration inventory (names only; not executed)
+
+## 4. Shared auth / RBAC / privacy / routing candidates (paths only)
+- apps/backend/src/app.ts
+- apps/backend/src/config/auth.ts
+- apps/backend/src/constants/permissions.ts
+- apps/backend/src/errors/auth.error.ts
+- apps/backend/src/middlewares/authentication.middleware.ts
+- apps/backend/src/middlewares/authorization.middleware.ts
+- apps/backend/src/middlewares/community-error-handler.ts
+- apps/backend/src/middlewares/community-http.middleware.ts
+- apps/backend/src/middlewares/community-rate-limit.middleware.ts
+- apps/backend/src/middlewares/error-handler.ts
+- apps/backend/src/middlewares/rate-limit.middleware.ts
+- apps/backend/src/modules/admin-dashboard/admin-dashboard.routes.ts
+- apps/backend/src/modules/administration/administration-analytics.routes.ts
+- apps/backend/src/modules/administration/administration-operations.routes.ts
+- apps/backend/src/modules/administration/administration-verification.routes.ts
+- apps/backend/src/modules/admin-users/admin-role-revocation.routes.ts
+- apps/backend/src/modules/admin-users/admin-users.routes.ts
+- apps/backend/src/modules/audit/rbac-audit.service.ts
+- apps/backend/src/modules/auth/access-policy.ts
+- apps/backend/src/modules/auth/account-rate-limit.service.ts
+- apps/backend/src/modules/auth/auth.constants.ts
+- apps/backend/src/modules/auth/auth.controller.ts
+- apps/backend/src/modules/auth/auth.dto.ts
+- apps/backend/src/modules/auth/auth.repository.ts
+- apps/backend/src/modules/auth/auth.routes.ts
+- apps/backend/src/modules/auth/auth.service.ts
+- apps/backend/src/modules/auth/auth.types.ts
+- apps/backend/src/modules/auth/auth.validator.ts
+- apps/backend/src/modules/auth/login.repository.ts
+- apps/backend/src/modules/auth/login.service.ts
+- apps/backend/src/modules/auth/mfa/admin-provision.controller.ts
+- apps/backend/src/modules/auth/mfa/mfa.constants.ts
+- apps/backend/src/modules/auth/mfa/mfa.controller.ts
+- apps/backend/src/modules/auth/mfa/mfa.repository.ts
+- apps/backend/src/modules/auth/mfa/mfa.routes.ts
+- apps/backend/src/modules/auth/mfa/mfa.types.ts
+- apps/backend/src/modules/auth/mfa/mfa-bootstrap.service.ts
+- apps/backend/src/modules/auth/mfa/mfa-crypto.service.ts
+- apps/backend/src/modules/auth/mfa/mfa-email.config.ts
+- apps/backend/src/modules/auth/mfa/mfa-enrollment.service.ts
+- apps/backend/src/modules/auth/mfa/mfa-login.dto.ts
+- apps/backend/src/modules/auth/mfa/mfa-login.service.ts
+- apps/backend/src/modules/auth/mfa/mfa-login.validator.ts
+- apps/backend/src/modules/auth/mfa/mfa-password.service.ts
+- apps/backend/src/modules/auth/mfa/mfa-recovery.dto.ts
+- apps/backend/src/modules/auth/mfa/mfa-recovery.service.ts
+- apps/backend/src/modules/auth/mfa/mfa-recovery.validator.ts
+- apps/backend/src/modules/auth/mfa/mfa-session.service.ts
+- apps/backend/src/modules/auth/mfa/mfa-session-assurance.ts
+- apps/backend/src/modules/auth/mfa/mfa-totp.service.ts
+- apps/backend/src/modules/auth/password.service.ts
+- apps/backend/src/modules/auth/password-reset.controller.ts
+- apps/backend/src/modules/auth/password-reset.repository.ts
+- apps/backend/src/modules/auth/password-reset.service.ts
+- apps/backend/src/modules/auth/password-reset.validator.ts
+- apps/backend/src/modules/auth/session.controller.ts
+- apps/backend/src/modules/auth/session.repository.ts
+- apps/backend/src/modules/auth/session.service.ts
+- apps/backend/src/modules/auth/session-http.middleware.ts
+- apps/backend/src/modules/auth/session-logout.repository.ts
+- apps/backend/src/modules/auth/session-management.controller.ts
+- apps/backend/src/modules/auth/session-management.dto.ts
+- apps/backend/src/modules/auth/session-management.repository.ts
+- apps/backend/src/modules/auth/session-management.service.ts
+- apps/backend/src/modules/auth/session-management.validator.ts
+- apps/backend/src/modules/auth/token.service.ts
+- apps/backend/src/modules/blocks/block.authorization.ts
+- apps/backend/src/modules/campaigns/campaign.routes.ts
+- apps/backend/src/modules/campaigns/campaign-progress.routes.ts
+- apps/backend/src/modules/campaigns/campaign-registration.routes.ts
+- apps/backend/src/modules/campaigns/organization-resource.routes.ts
+- apps/backend/src/modules/comments/comment.authorization.ts
+- apps/backend/src/modules/comments/comment.routes.ts
+- apps/backend/src/modules/community/community-router.ts
+- apps/backend/src/modules/community/community-social.routes.ts
+- apps/backend/src/modules/conversations/conversation.routes.ts
+- apps/backend/src/modules/friends/friendship.routes.ts
+- apps/backend/src/modules/groups/group.authorization.ts
+- apps/backend/src/modules/groups/group.routes.ts
+- apps/backend/src/modules/groups/group-comment-moderation.routes.ts
+- apps/backend/src/modules/groups/group-discovery.routes.ts
+- apps/backend/src/modules/groups/group-media.routes.ts
+- apps/backend/src/modules/groups/group-membership.routes.ts
+- apps/backend/src/modules/groups/group-moderation.authorization.ts
+- apps/backend/src/modules/groups/group-moderation-approval.routes.ts
+- apps/backend/src/modules/groups/group-moderation-decision.routes.ts
+- apps/backend/src/modules/groups/group-moderation-history.routes.ts
+- apps/backend/src/modules/groups/group-moderation-preview.routes.ts
+- apps/backend/src/modules/groups/group-moderation-queue.routes.ts
+- apps/backend/src/modules/groups/group-permissions.policy.ts
+- apps/backend/src/modules/groups/group-permissions.repository.ts
+- apps/backend/src/modules/groups/group-permissions.service.ts
+- apps/backend/src/modules/groups/group-post.authorization.ts
+- apps/backend/src/modules/groups/group-post.routes.ts
+- apps/backend/src/modules/groups/group-post-media.routes.ts
+- apps/backend/src/modules/groups/group-post-social.routes.ts
+- apps/backend/src/modules/groups/group-role.routes.ts
+- apps/backend/src/modules/handovers/routes.ts
+- apps/backend/src/modules/interactions/interaction.authorization.ts
+- apps/backend/src/modules/locations/location-moderation.routes.ts
+- apps/backend/src/modules/locations/location-publication.routes.ts
+- apps/backend/src/modules/locations/location-report.routes.ts
+- apps/backend/src/modules/locations/location-suggestion.routes.ts
+- apps/backend/src/modules/locations/location-verification.routes.ts
+- apps/backend/src/modules/media/media-upload.authorization.ts
+- apps/backend/src/modules/media/media-upload.routes.ts
+- apps/backend/src/modules/messages/message.routes.ts
+- apps/backend/src/modules/messenger/messenger.routes.ts
+- apps/backend/src/modules/messenger/messenger-media.routes.ts
+- apps/backend/src/modules/moderation/moderation.authorization.ts
+- apps/backend/src/modules/moderation/moderation.routes.ts
+- apps/backend/src/modules/mutual-aid/aid-agreement.authorization.ts
+- apps/backend/src/modules/mutual-aid/aid-social-interactions.routes.ts
+- apps/backend/src/modules/mutual-aid/attachments.routes.ts
+- apps/backend/src/modules/notifications/notification.routes.ts
+- apps/backend/src/modules/nova/nova-chat.routes.ts
+- apps/backend/src/modules/nova/nova-history.routes.ts
+- apps/backend/src/modules/nova/nova-runtime.routes.ts
+- apps/backend/src/modules/nova/providers/provider.router.ts
+- apps/backend/src/modules/organizations/coordination.routes.ts
+- apps/backend/src/modules/organizations/membership.routes.ts
+- apps/backend/src/modules/organizations/organization.routes.ts
+- apps/backend/src/modules/organizations/public-directory.routes.ts
+- apps/backend/src/modules/permissions/permissions.controller.ts
+- apps/backend/src/modules/permissions/permissions.dto.ts
+- apps/backend/src/modules/permissions/permissions.repository.ts
+- apps/backend/src/modules/permissions/permissions.routes.ts
+- apps/backend/src/modules/permissions/permissions.service.ts
+- apps/backend/src/modules/permissions/permissions.types.ts
+- apps/backend/src/modules/permissions/permissions.validator.ts
+- apps/backend/src/modules/posts/post.authorization.ts
+- apps/backend/src/modules/posts/post.routes.ts
+- apps/backend/src/modules/posts/post-category.routes.ts
+- apps/backend/src/modules/profiles/profile-details.privacy.ts
+- apps/backend/src/modules/profiles/profile-details.routes.ts
+- apps/backend/src/modules/realtime/messaging-runtime.routes.ts
+- apps/backend/src/modules/reports/report.authorization.ts
+- apps/backend/src/modules/resources/routes.ts
+- apps/backend/src/modules/roles/roles.routes.ts
+- apps/backend/src/modules/search/community-search.routes.ts
+- apps/backend/src/modules/support/routes.ts
+- apps/backend/src/modules/users/user-profile.routes.ts
+- apps/backend/src/modules/volunteers/routes.ts
+- apps/backend/src/routes/api-v1.routes.ts
+- apps/backend/src/routes/health.routes.ts
+- apps/backend/src/routes/mutual-aid-directory.routes.ts
+- apps/backend/src/routes/mutual-aid-report.routes.ts
+- apps/backend/src/scripts/auth-account-rate-limit-check.ts
+- apps/backend/src/scripts/auth-audit-check.ts
+- apps/backend/src/scripts/auth-authorization-check.ts
+- apps/backend/src/scripts/auth-concurrency-check.ts
+- apps/backend/src/scripts/auth-final-policy-audit-check.ts
+- apps/backend/src/scripts/auth-final-session-race-check.ts
+- apps/backend/src/scripts/auth-http-check.ts
+- apps/backend/src/scripts/auth-lifecycle-check.ts
+- apps/backend/src/scripts/auth-multi-session-check.ts
+- apps/backend/src/scripts/auth-security-check.ts
+- apps/backend/src/scripts/auth-security-test.helpers.ts
+- apps/backend/src/scripts/auth-server-security-check.ts
+- apps/backend/src/scripts/auth-test.config.ts
+- apps/backend/src/scripts/auth-test.helpers.ts
+- apps/backend/src/scripts/auth-test.types.ts
+- apps/backend/src/scripts/auth-test-report.ts
+- apps/backend/src/scripts/auth-test-runner.ts
+- apps/backend/src/scripts/rbac-security-check.ts
+- apps/backend/src/server.ts
+- apps/web/src/App.tsx
+- apps/web/src/contexts/AuthContext.tsx
+- apps/web/src/features/admin/rbac-labels.ts
+- apps/web/src/features/admin/RolePermissions.tsx
+- apps/web/src/features/auth/auth-flow.css
+- apps/web/src/features/auth/auth-flow.ts
+- apps/web/src/features/auth/auth-form.ts
+- apps/web/src/features/auth/auth-state.adapter.ts
+- apps/web/src/features/auth/LogoutButton.tsx
+- apps/web/src/features/auth/mfa/admin-mfa.css
+- apps/web/src/features/auth/mfa/AdminMfaFlow.tsx
+- apps/web/src/features/auth/mfa/mfa-api.ts
+- apps/web/src/features/auth/mfa/MfaSetupQr.tsx
+- apps/web/src/features/auth/ResendVerificationForm.tsx
+- apps/web/src/features/auth/session-manager.ts
+- apps/web/src/features/community/profile-privacy.css
+- apps/web/src/features/community/profile-privacy-model.ts
+- apps/web/src/features/community/ProfilePrivacyPanel.tsx
+- apps/web/src/features/groups/group-role-permissions.css
+- apps/web/src/features/groups/GroupRolePermissions.tsx
+- apps/web/src/features/organizations/OrganizationRoutePages.tsx
+- apps/web/src/hooks/useAuth.ts
+- apps/web/src/layouts/AuthLayout.tsx
+- apps/web/src/layouts/auth-live.css
+- apps/web/src/pages/admin/AdminManagementRoute.tsx
+- apps/web/src/pages/auth/AdminMfaPage.tsx
+- apps/web/src/pages/auth/forgot-password-otp.css
+- apps/web/src/pages/auth/ForgotPasswordPage.tsx
+- apps/web/src/pages/auth/LoginPage.tsx
+- apps/web/src/pages/auth/RegisterPage.tsx
+- apps/web/src/pages/auth/ResetPasswordPage.tsx
+- apps/web/src/pages/auth/VerifyEmailPage.tsx
+- apps/web/src/pages/RoutePlaceholder.tsx
+- apps/web/src/routes/AppRouter.tsx
+- apps/web/src/routes/auth-state.ts
+- apps/web/src/routes/match-route.ts
+- apps/web/src/routes/ProtectedRoute.tsx
+- apps/web/src/routes/route-config.ts
+- apps/web/src/routes/RouteErrorBoundary.tsx
+- apps/web/src/services/auth.api.ts
+- apps/web/src/services/auth-response.validator.ts
+
+## 5. Package scripts (names only; not executed)
+- apps/backend/package.json: predev, dev, pretypecheck, typecheck, prebuild, build, start, predb:check, db:check, db:pull:preview, db:pull, db:generate, db:validate
+- apps/web/package.json: dev, typecheck, build, preview
+- package.json: dev, dev:web, dev:backend, typecheck, build, test, test:qa:local, start:backend, preview:web, db:check, db:pull:preview, db:pull, db:generate, db:validate
+- packages/api-contracts/package.json: 
+- packages/shared-types/package.json: 
+- packages/shared-utils/package.json: 
+
+## 6. Test candidates (paths only; no test executed)
+- apps/backend/tests/auth-foundation.test.ts
+- apps/backend/tests/integration/group-settings.qa.mts
+- apps/backend/tests/integration/local-account-realtime.qa.mts
+- apps/backend/tests/integration/nova-status.test.mts
+- apps/backend/tests/integration/organization-branding-route.test.mts
+- apps/backend/tests/integration/profile-image-publication.test.mts
+- apps/backend/tests/integration/public-location-directory.test.mts
+- apps/backend/tests/integration/public-organization-directory.test.mts
+- apps/backend/tests/integration/resource-cancellation-route.test.mts
+- apps/web/tests/auth-form.test.mts
+- apps/web/tests/campaign-draft-window.test.mts
+- apps/web/tests/nova-history.test.mts
+- apps/web/tests/organization-draft-description.test.mts
+- apps/web/tests/profile-crop.test.mts
+- apps/web/tests/return-target.test.mts
+- apps/web/tests/site-layout-contract.test.mts
+- apps/web/tests/socket-recovery.test.mts
+
+## 7. Required business analysis / verification checklist
+- [ ] Route mounts, HTTP methods, endpoint contracts, request/response projection, validation and error mapping
+- [ ] Support request and commitment transitions; owner/registrant permissions
+- [ ] Resource offer and registration transitions; quantity hold/release
+- [ ] Volunteer profile, skills, task capacity and application transitions
+- [ ] My Activities six groups, actual routes, filters, actions, actor labels and visibility
+- [ ] Agreement/handover/completion/report/dispute historical compatibility; Messenger optional
+- [ ] Notifications after approval, rejection, cancellation and completion
+- [ ] Duplicate/self-registration; overbooking; concurrent last-slot race; cancel/release
+- [ ] Partial completion; repeated completion; edit after registration; transaction/idempotency
+- [ ] Public/private fields; RBAC and owner checks; MySQL/TiDB compatibility
+- [ ] Build/typecheck and automated runtime tests; QA cleanup; Local/Production commit and deployment evidence
+
+## 8. CHAT03 handoff traceability (all checks pending source analysis)
+- [ ] C04-01: /registrations route, owner/applicant group data, existing inline actions, deep links, page guards
+- [ ] C04-02: existing cancel/withdraw guards and 409 conditions, closed states, active pending/approved records, atomic quantity release
+- [ ] C04-03: resourceDto public/private, readResourceItemBalanceV2, aidBalanceV2, wholePackage, itemProgress, guest/auth and pagination
+- [ ] C04-04: aidRegistrationV2Schema strict payload, registration profile serialization, private contact consent/storage, confirmedInformation, masking and notification boundaries
+- [ ] C04-05: support/resources PATCH service guards, edit capability and version checks, item IDs/ledgers, authorized media add/remove and publish flags
+- [ ] C04-06: volunteer profile/task/application parity and slot races
+- [ ] C04-07: completion/report/dispute, optional messenger and notifications
+- [ ] C04-08: account-menu-links and site-layout-contract; no shared menu edits in audit
+- [ ] C04-09: baseline typecheck/build and integration QA NOT RUN; inspect actual scripts and database targets first
+
+## 9. Collection limits
+Excluded paths: 119; schema files: 1; test candidates: 17
+Core source is collected with numbered lines and heuristic redaction; CSS and cross references may be excerpted. Shared implementations, ignored paths, split schema relations and tests may require targeted follow-up. Migration SQL and tests inventoried only. Redaction is best effort; manually review before uploading. No database state, build, test or deployment verified.

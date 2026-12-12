@@ -1,0 +1,40 @@
+﻿# CHAT04 C04-09B - Local read-only HTTP smoke
+- Date: 2026-12-12 05:48:09 +07:00
+- Scope: unauthenticated HTTP GET only; no application source edit, login, DB business write, build, migration, seed, commit, push or deploy.
+- No response bodies, record IDs, credentials or personal details logged. No redirects or proxies.
+- support public list: PASS (rows=4)
+- support detail 1: PASS (identity contract)
+- support sample 1 gallery: PASS (metadata only; count=1; no-store)
+- support sample 1 private gallery: PASS (HTTP 401 guest rejected)
+- support sample 1 owner content: PASS (HTTP 401 guest rejected)
+- support sample 1 owner registrations: PASS (HTTP 401 guest rejected)
+- support detail 2: PASS (identity contract)
+- support sample 2 gallery: PASS (metadata only; count=3; no-store)
+- support sample 2 private gallery: PASS (HTTP 401 guest rejected)
+- support sample 2 owner content: PASS (HTTP 401 guest rejected)
+- support sample 2 owner registrations: PASS (HTTP 401 guest rejected)
+- resource public list: PASS (rows=3)
+- Resource list progress contract: PASS (known=3; unknown=0)
+- resource detail 1: PASS (identity contract)
+- resource sample 1 gallery: PASS (metadata only; count=2; no-store)
+- resource sample 1 private gallery: PASS (HTTP 401 guest rejected)
+- resource sample 1 owner content: PASS (HTTP 401 guest rejected)
+- resource sample 1 owner registrations: PASS (HTTP 401 guest rejected)
+- resource detail 2: PASS (identity contract)
+- resource sample 2 gallery: PASS (metadata only; count=1; no-store)
+- resource sample 2 private gallery: PASS (HTTP 401 guest rejected)
+- resource sample 2 owner content: PASS (HTTP 401 guest rejected)
+- resource sample 2 owner registrations: PASS (HTTP 401 guest rejected)
+- volunteer public list: PASS (rows=0)
+- volunteer detail sample: NOT RUN (no public rows)
+- Own support requests: PASS (HTTP 401 guest rejected)
+- Own resources: PASS (HTTP 401 guest rejected)
+- Own support registrations: PASS (HTTP 401 guest rejected)
+- Own resource registrations: PASS (HTTP 401 guest rejected)
+- Own volunteer registrations: PASS (HTTP 401 guest rejected)
+- Own volunteer tasks: PASS (HTTP 401 guest rejected)
+- Own content reports: PASS (HTTP 401 guest rejected)
+- Summary: PASS=31; FAIL=0; BLOCKED=0; NOT RUN=1
+- Authenticated owner/non-owner, writes, cancellation/close, contact consent/revocation, media bytes and hide/show, concurrent transactions, realtime, browser and Production: NOT RUN.
+- No claim of full functional or MASTER acceptance.
+- C04-08 existing static report found (send separately; not a new test).

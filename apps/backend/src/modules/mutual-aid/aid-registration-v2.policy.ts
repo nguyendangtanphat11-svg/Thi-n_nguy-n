@@ -39,6 +39,12 @@ export const aidRegistrationV2Schema=z.strictObject({
 
   areaId:mutualAidIdSchema,
 
+  // CHAT04_C0404A: explicit true for new clients; omission remains compatible.
+  confirmedInformation:z.literal(true).optional(),
+
+  // CHAT04_C0404B: opt-in only; never accept a raw email address.
+  shareVerifiedEmail:z.literal(true).optional(),
+
   items:z.array(
 
     z.strictObject({
@@ -145,9 +151,13 @@ export function canRegisterQuantityV2(
 
 export function serializeAidProfileV2(
 
-  input:AidRegistrationV2Input
+  input:AidRegistrationV2Input,
+  contactEmailVerifiedAt?:string
 
 ):string{
+  if(input.shareVerifiedEmail===true&&(!contactEmailVerifiedAt||input.confirmedInformation!==true)){
+    throw new RangeError('CONTACT_CONSENT_INVALID');
+  }
 
   return JSON.stringify({
 
@@ -157,7 +167,10 @@ export function serializeAidProfileV2(
 
     reason:input.reason,
 
-    areaId:input.areaId
+    areaId:input.areaId,
+
+    ...(input.confirmedInformation===true&&{confirmedAt:new Date().toISOString()}),
+    ...(input.shareVerifiedEmail===true&&{contactEmailVerifiedAt})
 
   });
 
@@ -171,9 +184,16 @@ export const aidProfileV2Schema=z.strictObject({
 
   reason:profileText,
 
-  areaId:mutualAidIdSchema
+  areaId:mutualAidIdSchema,
+
+  confirmedAt:z.iso.datetime({precision:3}).optional(),
+  contactEmailVerifiedAt:z.iso.datetime({precision:3}).optional()
 
 });
+
+export function mayRevealAidEmail(status:string,consentedVerification:string|undefined,currentVerification:string|null,blocked:boolean,eligible:boolean):boolean{
+  return eligible&&!blocked&&['APPROVED','IN_PROGRESS'].includes(status)&&!!consentedVerification&&consentedVerification===currentVerification;
+}
 
 export function parseAidProfileV2(
 

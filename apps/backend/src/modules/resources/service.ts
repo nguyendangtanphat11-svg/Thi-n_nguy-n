@@ -20,6 +20,7 @@ import { onAidRegistrationWithdrawn } from "../mutual-aid/aid-agreement.lifecycl
 import {markWholePackage,isWholePackage,wholePackageIds} from '../mutual-aid/whole-package.js';
 import {z} from 'zod';
 import { recordAidNotice } from '../mutual-aid/notice.js';
+import {parseAidProfileV2} from '../mutual-aid/aid-registration-v2.policy.js';
 import {registrationApplicantNames,registrationContactableIds} from '../mutual-aid/registration-applicant.js';
 import {Prisma} from '../../generated/prisma/client.js';
 import {CommunityError} from '../../errors/community.error.js';
@@ -30,6 +31,7 @@ import {db,transaction,resource,personal,selection,reviewerAreas,record,itemsFor
 import {owner,quantityChange,state,resourceDirectPublishEnabled,resourceMultiItemConfigured,RESOURCE_NEW_LIMIT,RESOURCE_OPEN_LIMIT,RESOURCE_WINDOW_MS} from './policy.js';
 import {resourceDto} from './dto.js';
 import * as v from './validator.js';
+import {aidBalanceV2,type AidBalanceV2} from '../mutual-aid/aid-registration-v2.policy.js';
 
 const pending={status:state.pending,...personal};
 const visible=(now:Date)=>({...personal,status:state.available,OR:[{available_until:null},{available_until:{gt:now}}],
@@ -57,6 +59,93 @@ function findDirectDraft(tx:Prisma.TransactionClient,id:bigint,actorId:bigint){
   return tx.audit_logs.findFirst({where:{
     entity_type:'RESOURCE',entity_id:id,actor_id:actorId,action:'RESOURCE_DIRECT_DRAFT'
   },select:{id:true}});
+}
+
+type PublicResourceProgress = {
+  itemId:string; name:string; unit:string;
+} & AidBalanceV2;
+
+// Public totals only. V2 uses the item ledger, not the legacy parent counters.
+async function publicResourceProgress(
+  tx:Prisma.TransactionClient,
+  rows:readonly ResourceRow[],
+  packages:ReadonlySet<bigint>
+):Promise<Map<bigint,PublicResourceProgress[]|null>> {
+  const result=new Map<bigint,PublicResourceProgress[]|null>(
+    rows.map(r=>[r.id,null])
+  );
+  for(const r of rows){
+    if(r.workflow_version!==1)continue;
+    try{
+      const dto=resourceDto(r);
+      result.set(r.id,[{
+        itemId:String(r.id),
+        name:packages.has(r.id)?'Tiến độ cho tặng (gói hoặc đơn vị đăng ký)':r.name,
+        unit:dto.unit,
+        ...aidBalanceV2(r.quantity_total.toFixed(3),r.quantity_reserved.toFixed(3),r.quantity_delivered.toFixed(3))
+      }]);
+    }catch(e){
+      if(!(e instanceof RangeError))throw e;
+    }
+  }
+  const ids=rows.filter(r=>r.workflow_version===2).map(r=>r.id);
+  if(!ids.length)return result;
+  try{
+    await requireRuntimeAidV2(tx);
+  }catch(e){
+    // The existing runtime gate may intentionally disable V2.
+    if(!(e instanceof CommunityError))throw e;
+    return result;
+  }
+  const items=await tx.resource_package_items.findMany({
+    where:{resource_id:{in:ids}},
+    orderBy:[{resource_id:'asc'},{sort_order:'asc'},{id:'asc'}],
+    select:{id:true,resource_id:true,name:true,unit:true,quantity:true}
+  });
+  const invalid=await tx.$queryRaw<{resource_id:bigint}[]>(Prisma.sql`
+    SELECT DISTINCT r.resource_id
+    FROM resource_requests r
+    WHERE r.resource_id IN (${Prisma.join(ids)})
+      AND r.status IN ('PENDING','APPROVED','IN_PROGRESS','COMPLETED')
+      AND NOT EXISTS (
+        SELECT 1 FROM resource_request_items i
+        WHERE i.request_id=r.id AND i.resource_id=r.resource_id
+      )
+  `);
+  const balances=await tx.$queryRaw<{
+    resource_id:bigint; package_item_id:bigint; reserved:string; completed:string;
+  }[]>(Prisma.sql`
+    SELECT i.resource_id,i.package_item_id,
+      CAST(COALESCE(SUM(CASE WHEN r.status='APPROVED'
+        THEN i.quantity_requested-i.quantity_completed ELSE 0 END),0) AS CHAR) AS reserved,
+      CAST(COALESCE(SUM(i.quantity_completed),0) AS CHAR) AS completed
+    FROM resource_request_items i
+    INNER JOIN resource_requests r
+      ON r.id=i.request_id AND r.resource_id=i.resource_id
+    WHERE i.resource_id IN (${Prisma.join(ids)})
+    GROUP BY i.resource_id,i.package_item_id
+  `);
+  const invalidIds=new Set(invalid.map(x=>x.resource_id));
+  const key=(resourceId:bigint,itemId:bigint)=>`${resourceId}:${itemId}`;
+  const itemKeys=new Set(items.map(i=>key(i.resource_id,i.id)));
+  for(const b of balances){
+    if(!itemKeys.has(key(b.resource_id,b.package_item_id)))invalidIds.add(b.resource_id);
+  }
+  const byItem=new Map(balances.map(b=>[key(b.resource_id,b.package_item_id),b]));
+  for(const id of ids){
+    const lines=items.filter(i=>i.resource_id===id);
+    if(invalidIds.has(id)||!lines.length||lines.length>50)continue;
+    try{
+      result.set(id,lines.map(i=>{
+        const b=byItem.get(key(id,i.id));
+        return {itemId:String(i.id),name:i.name,unit:i.unit,
+          ...aidBalanceV2(i.quantity.toFixed(3),b?.reserved??'0.000',b?.completed??'0.000')};
+      }));
+    }catch(e){
+      if(!(e instanceof RangeError))throw e;
+    }
+  }
+  return result;
 }
 
 export async function categories(){
@@ -97,7 +186,8 @@ export async function browse(input:unknown){
     const packages=await wholePackageIds(tx,'RESOURCE',page.items.map(row=>row.id));
     const items=await itemsForResources(tx,page.items);
     const coverage=await resourceCoverage(tx,page.items.map(r=>r.id));
-    return {...page,items:page.items.map(r=>({...resourceDto(r,false,items.get(r.id)),aidCoverage:coverage.get(r.id)??'UNKNOWN',wholePackage:packages.has(r.id),
+    const progress=await publicResourceProgress(tx,page.items,packages);
+    return {...page,items:page.items.map(r=>({...resourceDto(r,false,items.get(r.id)),itemProgress:progress.get(r.id)??null,aidCoverage:coverage.get(r.id)??'UNKNOWN',wholePackage:packages.has(r.id),
       packageStatus:r.quantity_delivered.greaterThanOrEqualTo(r.quantity_total)
        ?'COMPLETED'
        :r.quantity_delivered.greaterThan(0)
@@ -115,7 +205,8 @@ export async function publicDetail(id:bigint,actor?:CommunityActor){
     const wholePackage=await isWholePackage(tx,'RESOURCE',id);
     if(!wholePackage&&quantityToMillis(qty(r).available)===0n&&r.quantity_reserved.isZero())throw new CommunityError('NOT_FOUND');
     const items=await itemsForResources(tx,[r]);
-    return {...resourceDto(r,false,items.get(r.id)),aidCoverage:(await resourceCoverage(tx,[id])).get(id)??'UNKNOWN',wholePackage,isOwner:actor?.kind==='AUTHENTICATED'&&actor.principal.user.id===String(r.donor_id),...(wholePackage&&{total:r.quantity_total.toFixed(3),packageStatus:r.quantity_delivered.isZero()?(r.quantity_reserved.isZero()?'OPEN':'IN_PROGRESS'):'COMPLETED'})};
+    const progress=await publicResourceProgress(tx,[r],new Set<bigint>(wholePackage?[id]:[]));
+    return {...resourceDto(r,false,items.get(r.id)),itemProgress:progress.get(id)??null,aidCoverage:(await resourceCoverage(tx,[id])).get(id)??'UNKNOWN',wholePackage,isOwner:actor?.kind==='AUTHENTICATED'&&actor.principal.user.id===String(r.donor_id),...(wholePackage&&{total:r.quantity_total.toFixed(3),packageStatus:r.quantity_delivered.isZero()?(r.quantity_reserved.isZero()?'OPEN':'IN_PROGRESS'):'COMPLETED'})};
   },{isolationLevel:'RepeatableRead'});
 }
 export function ownList(actor:CommunityActor,input:unknown,review=false){
@@ -304,6 +395,51 @@ export function publishResource(actor:CommunityActor,id:bigint){
   });
 }
 
+// CHAT04_C0402B: close intake without altering existing registrations or quantities.
+// CHAT04_C0405A: never replace package items or alter the resource name/quantity.
+export function publishedResourceContentV2(actor:CommunityActor,id:bigint,input?:unknown){
+  if(!resourceDirectPublishEnabled())throw new CommunityError('NOT_FOUND');
+  const patch=input===undefined?null:v.publishedContentBody.parse(input);
+  return writeResourcePublication(actor,async(tx,u)=>{
+    await requireRuntimeAidV2(tx);
+    if(u.principal.user.roles.includes('ADMIN'))throw new CommunityError('FORBIDDEN');
+    await tx.$queryRaw`SELECT id FROM donation_resources WHERE id=${id} AND donor_id=${u.userId} AND organization_id IS NULL AND sponsor_id IS NULL FOR UPDATE`;
+    const row=await resource(tx,id);
+    owner(u.userId,row.donor_id);
+    const canEdit=row.workflow_version===2&&row.status==='AVAILABLE'&&
+      (row.available_until===null||row.available_until>new Date())&&
+      row.quantity_reserved.isZero()&&row.quantity_delivered.isZero()&&
+      !await tx.resource_requests.findFirst({where:{resource_id:id},select:{id:true}});
+    const view={id:String(id),canEdit,title:row.name,description:row.description,conditionNote:row.condition_note,expectedUpdatedAt:row.updated_at.toISOString()};
+    if(!patch)return view;
+    if(!canEdit||patch.expectedUpdatedAt!==view.expectedUpdatedAt)throw new CommunityError('CONFLICT');
+    const updatedAt=new Date(Math.max(Date.now(),row.updated_at.getTime()+1));
+    assertChanged((await tx.donation_resources.updateMany({where:{id,...personal,donor_id:u.userId,workflow_version:2,status:'AVAILABLE',updated_at:row.updated_at},data:{description:patch.description,condition_note:patch.conditionNote,updated_at:updatedAt}})).count);
+    await record(tx,u.userId,id,'PUBLISHED_CONTENT_EDIT');
+    return {...view,description:patch.description,conditionNote:patch.conditionNote,expectedUpdatedAt:updatedAt.toISOString()};
+  });
+}
+
+export function stopAcceptingResourceV2(actor:CommunityActor,id:bigint){
+  if(!resourceDirectPublishEnabled())throw new CommunityError('NOT_FOUND');
+  return writeResourcePublication(actor,async(tx,u)=>{
+    await requireRuntimeAidV2(tx);
+    if(u.principal.user.roles.includes('ADMIN'))throw new CommunityError('FORBIDDEN');
+    await tx.$queryRaw`SELECT id FROM donation_resources WHERE id=${id} FOR UPDATE`;
+    const row=await resource(tx,id);
+    owner(u.userId,row.donor_id);
+    if(row.workflow_version!==2)throw new CommunityError('CONFLICT');
+    if(row.status==='CLOSED')return {id:String(id),status:'CLOSED',workflowVersion:2};
+    if(!['AVAILABLE','RESERVED','IN_PROGRESS'].includes(row.status))throw new CommunityError('CONFLICT');
+    assertChanged((await tx.donation_resources.updateMany({
+      where:{id,...personal,donor_id:u.userId,workflow_version:2,status:row.status},
+      data:{status:'CLOSED',updated_at:new Date()}
+    })).count);
+    await record(tx,u.userId,id,'INTAKE_CLOSED');
+    return {id:String(id),status:'CLOSED',workflowVersion:2};
+  });
+}
+
 export function change(actor:CommunityActor,id:bigint,input?:unknown){
   const review=input===undefined?null:v.listingReviewBody.parse(input);
   const action=review?.decision??'CANCELLED';
@@ -317,14 +453,42 @@ export function change(actor:CommunityActor,id:bigint,input?:unknown){
       owner(u.userId,r.donor_id);
       if(r.workflow_version===2)await requireRuntimeAidV2(tx);
       else await assertLegacyAidV1(tx,'RESOURCE',id);
-      if(!['PENDING','AVAILABLE'].includes(r.status)||!r.quantity_reserved.isZero()||!r.quantity_delivered.isZero()||
-        await tx.resource_requests.findFirst({
-          where:{
-            resource_id:id,
-            status:r.workflow_version===2?{notIn:['REJECTED','CANCELLED']}:{in:['PENDING','APPROVED']}
-          },
-          select:{id:true}
-        }))throw new CommunityError('CONFLICT');
+      if(!['PENDING','AVAILABLE'].includes(r.status)||!r.quantity_reserved.isZero()||!r.quantity_delivered.isZero())
+        throw new CommunityError('CONFLICT');
+      // CHAT04_C0402A: never release approved allocations by cancelling the source.
+      if(r.workflow_version===2&&r.status==='AVAILABLE'){
+        const active=await tx.resource_requests.findFirst({
+          where:{resource_id:id,status:{notIn:['PENDING','REJECTED','CANCELLED']}},select:{id:true}
+        });
+        const completedLine=await tx.resource_request_items.findFirst({
+          where:{resource_id:id,quantity_completed:{gt:0}},select:{id:true}
+        });
+        if(active||completedLine)throw new CommunityError('CONFLICT');
+        const pendingEntries=await tx.resource_requests.findMany({
+          where:{resource_id:id,status:'PENDING'},
+          select:{id:true,requester_id:true,message:true,
+            resource_request_items:{select:{quantity_completed:true,quantity_requested:true}},
+            aid_agreements:{select:{id:true}},resource_handovers:{select:{id:true},take:1}},
+          orderBy:{id:'asc'},take:101
+        });
+        if(pendingEntries.length>100||pendingEntries.some(p=>
+          p.requester_id===u.userId||!parseAidProfileV2(p.message)||p.aid_agreements!==null||
+          p.resource_handovers.length!==0||!p.resource_request_items.length||
+          p.resource_request_items.some(line=>!line.quantity_completed.isZero()||line.quantity_requested.lte(0))
+        ))throw new CommunityError('CONFLICT');
+        const now=new Date();
+        for(const entry of pendingEntries){
+          assertChanged((await tx.resource_requests.updateMany({
+            where:{id:entry.id,resource_id:id,status:'PENDING'},
+            data:{status:'REJECTED',updated_at:now}
+          })).count);
+          await record(tx,u.userId,id,'REQUEST_V2_REJECTED',entry.id);
+          await recordAidNotice(tx,u.userId,entry.requester_id,'AID_V2_REJECTED');
+        }
+      }else if(await tx.resource_requests.findFirst({
+        where:{resource_id:id,status:r.workflow_version===2?{notIn:['REJECTED','CANCELLED']}:{in:['PENDING','APPROVED']}},
+        select:{id:true}
+      }))throw new CommunityError('CONFLICT');
     }else{
       await assertLegacyAidV1(tx,'RESOURCE',id);
       await scopeReview(tx,u,r);
@@ -434,7 +598,7 @@ export function registrations(actor:CommunityActor,input:unknown,id?:bigint,revi
     const page=finishCommunityPage(rows,q,r=>r.id);
     const packages=await wholePackageIds(tx,'RESOURCE',page.items.map(r=>r.resource_id));
     const mayContact=u.principal.permissions.includes('message.use')&&!u.principal.user.roles.includes('ADMIN');
-    const sourceActive=!!ownerListing&&['AVAILABLE','RESERVED','IN_PROGRESS'].includes(ownerListing.status);
+    const sourceActive=!!ownerListing&&['AVAILABLE','RESERVED','IN_PROGRESS','CLOSED'].includes(ownerListing.status);
     const candidates=ownerListing?page.items.map(r=>({applicantId:r.requester_id,status:r.status})):[];
     const names=await registrationApplicantNames(tx,u.userId,!u.principal.user.roles.includes('ADMIN'),sourceActive,candidates);
     const contactable=await registrationContactableIds(tx,u.userId,mayContact,sourceActive,candidates);
@@ -505,7 +669,7 @@ export function registrationDetail(actor:CommunityActor,id:bigint){
 
     }
     const mayContact=u.principal.permissions.includes('message.use')&&!u.principal.user.roles.includes('ADMIN');
-    const sourceActive=u.userId===r.donor_id&&['AVAILABLE','RESERVED','IN_PROGRESS'].includes(r.status);
+    const sourceActive=u.userId===r.donor_id&&['AVAILABLE','RESERVED','IN_PROGRESS','CLOSED'].includes(r.status);
     const candidates=sourceActive?[{applicantId:p.requester_id,status:p.status}]:[];
     const names=await registrationApplicantNames(tx,u.userId,!u.principal.user.roles.includes('ADMIN'),sourceActive,candidates);
     const contactable=await registrationContactableIds(tx,u.userId,mayContact,sourceActive,candidates);

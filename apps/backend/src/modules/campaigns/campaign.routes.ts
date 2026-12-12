@@ -58,7 +58,7 @@ import { createCommunityRouter } from '../community/community-router.js';
 import { communityReadMiddleware, communityWriteMiddleware } from '../../middlewares/community-http.middleware.js';
 import { CommunityError } from '../../errors/community.error.js';
 import { actor, id, action } from '../organizations/organization.controller.js';
-import { campaignHttpEnabled } from './campaign-http.config.js';
+import { campaignAdminSuspensionEnabled, campaignHttpEnabled } from './campaign-http.config.js';
 import { campaignLifecycleSchema } from './campaign-lifecycle.validator.js';
 import { campaignVerificationDecisionSchema } from './campaign-verification.validator.js';
 import { listCampaignCategories } from './campaign-category.service.js';
@@ -316,7 +316,7 @@ export function createCampaignRouter() {
       // campaign approval. Existing ADMIN MFA and
       // verification.review policy remain enforced.
 
-      if(process.env.PROD_CAMPAIGN_ADMIN_SUSPEND_ENABLED==="true"){
+      if(campaignAdminSuspensionEnabled(process.env)){
 
         const moderate=communityWriteMiddleware(
           "moderation",
@@ -330,7 +330,7 @@ export function createCampaignRouter() {
           managementWriteGate,
           action(async req=>{
 
-            if(process.env.PROD_CAMPAIGN_ADMIN_SUSPEND_ENABLED!=="true"){
+            if(!campaignAdminSuspensionEnabled(process.env)){
               throw new CommunityError("COMMUNITY_SERVICE_UNAVAILABLE");
             }
 

@@ -1,0 +1,13 @@
+# CHAT04 C04-02A - Cancel unused V2 posts
+- Date: 2026-12-12 03:27:48 +07:00
+- Scope: existing cancel/withdraw endpoints; pending registrations only. No migration, seed, DB write by script, git commit, push or deploy.
+- Patch: APPLIED (3 files)
+- Backend typecheck: PASS
+- Frontend typecheck: PASS
+- Backend build: PASS
+- Frontend build: PASS
+- Target git diff check: PASS
+- Runtime owner cancellation, approval/cancel race, unauthorized caller, rollback, notices: NOT RUN (no QA mutation performed)
+- Stop accepting after partial completion: PENDING C04-02B; existing protections retained.
+- My Activities capability / action integration: PENDING C04-01/02B.
+- Production: NOT RUN; MASTER: PENDING

@@ -130,11 +130,13 @@ export function changeSkill(actor:CommunityActor,input:unknown,remove=false){
   await audit(d,u,'VOLUNTEER_PROFILE',p.id,remove?'SKILL_REMOVE':'SKILL_ADD');return {id:String(skillId)};
  });
 }
-export async function tasks(input:unknown,actor?:CommunityActor){
+export async function tasks(input:unknown,actor?:CommunityActor,mineOnly=false){
+ if(mineOnly&&!actor)fail('FORBIDDEN');
  const {q,w,cursor}=paged(input);
  const read=async(d:Tx,u?:User)=>{
   const scope=u?await areas(d,u):undefined;
   const rows=await d.volunteer_tasks.findMany({where:{...safe,...cursor,status:u?q.status:'OPEN',
+   ...(mineOnly&&u?{created_by:u.userId}:{}),
    ...(!u||q.status==='OPEN'?{starts_at:{gt:new Date()}}:{}),...(q.q&&{AND:[{title:{contains:q.q}}]}),
    support_requests:{...eligibleSource,area_id:{...(scope&&{in:scope}),...(q.areaId&&{equals:BigInt(q.areaId)})}}},
    select:{...taskPick,support_requests:{select:{area_id:true}},_count:{select:{volunteer_registrations:{where:{status:{in:['APPROVED','COMPLETED']}}}}}},orderBy:{id:'desc'},take:w.take});
@@ -183,9 +185,11 @@ export function transition(actor:CommunityActor,id:bigint,input:unknown){
 }
 export function register(actor:CommunityActor,id:bigint){
  return tx(actor,async(d,u)=>{
-  const t=await task(d,id,true);open(t);const p=await own(d,u);
+  const t=await task(d,id,true);open(t);
+  if(t.created_by===u.userId)fail('FORBIDDEN');
+  const p=await own(d,u);
   if(p.status!=='ACTIVE'||await used(d,id)>=t.capacity)fail('CONFLICT');
-  if(await d.volunteer_registrations.count({where:{task_id:id,volunteer_id:p.id,status:{in:['PENDING','APPROVED']}}}))fail('CONFLICT');
+  if(await d.volunteer_registrations.count({where:{task_id:id,volunteer_id:p.id}}))fail('CONFLICT');
   const r=await d.volunteer_registrations.create({data:{task_id:id,volunteer_id:p.id,status:'PENDING'}});
   await audit(d,u,'VOLUNTEER_REGISTRATION',r.id,'REGISTER');
   if(t.created_by!==null)await recordAidNotice(d,u.userId,t.created_by,'AID_VOLUNTEER_REGISTERED');
@@ -194,12 +198,16 @@ export function register(actor:CommunityActor,id:bigint){
 }
 const registrationDto=(r:{id:bigint;task_id:bigint;status:string})=>({id:String(r.id),taskId:String(r.task_id),status:r.status});
 export function registrations(actor:CommunityActor,input:unknown,taskId?:bigint){
- const {q,w,cursor}=paged(input);
+ const q=v.registrationQuery.parse(input),w=buildCommunityPageWindow(q);
+ const cursor=w.beforeId===null?{}:{id:{lt:w.beforeId}};
  return tx(actor,async(d,u)=>{
   if(taskId!==undefined)await scoped(d,u,await task(d,taskId));
   const rows=await d.volunteer_registrations.findMany({where:{...cursor,volunteer_tasks:safe,
-    ...(taskId===undefined?{volunteer_profiles:{user_id:u.userId}}:{task_id:taskId})},orderBy:{id:'desc'},take:w.take});
-  const page=finishCommunityPage(rows,q,x=>x.id);return {...page,items:page.items.map(registrationDto)};
+    ...(q.status?{status:q.status}:{}),
+    ...(taskId===undefined?{volunteer_profiles:{user_id:u.userId}}:{task_id:taskId})},
+    select:{id:true,task_id:true,status:true,created_at:true,volunteer_tasks:{select:{title:true}}},orderBy:{id:'desc'},take:w.take});
+  const page=finishCommunityPage(rows,q,x=>x.id);
+  return {...page,items:page.items.map(r=>({...registrationDto(r),title:r.volunteer_tasks.title,createdAt:r.created_at.toISOString()}))};
  });
 }
 async function registration(d:Tx,id:bigint){
